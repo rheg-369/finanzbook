@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-i6o5WnX3I+V961lHPV2fSF52Mbz5ceBKXhp24lZWfYE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-uS7q6SzlA9sgMQj1B43R8/wFBJ/8rFj+9IGbUMG3eLc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Spent – Ausgaben im Überblick</title>
@@ -981,6 +981,7 @@ section > h2{font-weight:600;font-size:1.22rem;letter-spacing:-.018em;margin:0 0
 .fxhave .fxcode{font-size:.68rem;font-weight:700;letter-spacing:.06em;padding:2px 7px;border-radius:999px;background:color-mix(in srgb,var(--accent) 14%,var(--surface));color:var(--accent)}
 .zhead + .fxhave{justify-content:flex-start;margin-top:-4px}
 .zcard .zfx{color:var(--ink)}
+.fxwarn{margin:-4px 0 0;color:var(--danger)}
 .entry .fxt{color:var(--muted);font-weight:500}
 </style>
 </head>
@@ -1238,12 +1239,41 @@ const isCashAcc = id => { const a = accById(id); return !!(a && (a.kind==="bar" 
 const fxNum = (v, dig) => new Intl.NumberFormat("de-DE",{minimumFractionDigits:dig, maximumFractionDigits:dig}).format(v);
 const fxFmt = (minor, cur) => HIDE ? "•••• "+cur : fxNum((minor||0)/100, (minor||0)%100 ? 2 : 0)+" "+cur;
 const fxRateTxt = (r, cur) => "1 € = "+fxNum(r, r>=100 ? 0 : 2)+" "+cur;
+// v2.66: Kurs nach Reihenfolge (zuerst abgehoben, zuerst ausgegeben). Jede Abhebung ist ein Stapel mit eigenem Kurs.
+// Ausgaben verbrauchen die Stapel der Reihe nach, der Euro-Wert ergibt sich daraus. So wird der Euro-Bestand genau 0, wenn die Landeswährung weg ist.
+const fxOrd = (a,b) => (a.date||"")<(b.date||"") ? -1 : (a.date||"")>(b.date||"") ? 1 : (a.createdAt||0)-(b.createdAt||0);
+function fxRun(accId, cur, skipId){
+  const L = state.entries.filter(e=>e.fx && e.fx.cur===cur && e.type==="transfer" && e.to===accId && e.id!==skipId && e.fx.amt>0 && e.amount>0).sort(fxOrd)
+    .map(e=>({f:e.fx.amt, eur:e.amount}));
+  const X = state.entries.filter(e=>e.fx && e.fx.cur===cur && e.type==="out" && accOf(e)===accId && e.id!==skipId).sort(fxOrd);
+  let i = 0, usedF = 0, cumE = 0, cumR = 0; const want = new Map();
+  const take = amt => { let e = 0, left = amt;
+    while(left>0 && i<L.length){ const avail = L[i].f - usedF, t = Math.min(avail, left); e += t * L[i].eur / L[i].f; usedF += t; left -= t; if(usedF>=L[i].f){ i++; usedF = 0; } }
+    if(left>0){ const l = L[L.length-1]; e += l ? left * l.eur / l.f : 0; }
+    return e; };
+  for(const x of X){ cumE += take(x.fx.amt); const r = Math.round(cumE); want.set(x.id, Math.max(1, r - cumR)); cumR += Math.max(1, r - cumR); }
+  const rest = L.slice(i).map((l,k)=>({f: k===0 ? l.f-usedF : l.f, eur: (k===0 ? l.f-usedF : l.f) * l.eur / l.f}));
+  return {want, rest, take, last: L[L.length-1]};
+}
 function fxPool(accId, cur, skipId){
-  let inE = 0, inF = 0, outF = 0;
-  for(const e of state.entries){ if(!e.fx || e.fx.cur!==cur || e.id===skipId) continue;
-    if(e.type==="transfer" && e.to===accId){ inE += e.amount; inF += e.fx.amt; }
-    else if(e.type==="out" && accOf(e)===accId) outF += e.fx.amt; }
-  return {have: inF - outF, rate: inE ? inF/inE : 0};
+  const r = fxRun(accId, cur, skipId), have = r.rest.reduce((s,l)=>s+l.f,0), eur = r.rest.reduce((s,l)=>s+l.eur,0);
+  const over = state.entries.filter(e=>e.fx && e.fx.cur===cur && e.type==="out" && accOf(e)===accId && e.id!==skipId).reduce((s,e)=>s+e.fx.amt,0) - state.entries.filter(e=>e.fx && e.fx.cur===cur && e.type==="transfer" && e.to===accId && e.id!==skipId).reduce((s,e)=>s+e.fx.amt,0);
+  return {have: have>0 ? have : -Math.max(0, over), rate: eur>0 ? have/eur : r.last ? r.last.f/r.last.eur : 0};
+}
+// Euro für einen neuen Betrag in Landeswährung (nach den noch übrigen Stapeln)
+function fxCost(accId, cur, amt, skipId){ const r = fxRun(accId, cur, skipId); return Math.max(1, Math.round(r.take(amt))); }
+// Gespeicherte Euro-Beträge der Barausgaben an die Reihenfolge anpassen (läuft nach jeder Änderung, schreibt nur Abweichungen)
+let fxBusy = false;
+async function fxSettle(){
+  if(fxBusy || !state.entries.some(e=>e.fx)) return; fxBusy = true;
+  try { const pairs = new Set(state.entries.filter(e=>e.fx && e.type==="transfer").map(e=>e.to+"\u0001"+e.fx.cur));
+    for(const p of pairs){ const [acc, cur] = p.split("\u0001"); const {want} = fxRun(acc, cur);
+      for(const e of state.entries.filter(x=>want.has(x.id) && want.get(x.id)!==x.amount)){
+        const nu = want.get(e.id), {id, ...d} = e;
+        d.amount = nu; d.fx = {...e.fx, rate: Math.round(e.fx.amt/nu*1e6)/1e6};
+        if(d.parts && d.parts.length){ d.parts = d.parts.map(q=>({...q, amount: Math.round(q.amount*nu/e.amount)})); let over = d.parts.reduce((s,q)=>s+q.amount,0) - nu; for(let k=d.parts.length-1; over>0 && k>=0; k--){ const c = Math.min(over, d.parts[k].amount); d.parts[k].amount -= c; over -= c; } d.parts = d.parts.filter(q=>q.amount>0); }
+        await store.set("entries", id, d); } } }
+  catch(_){} finally { fxBusy = false; }
 }
 const fxCurs = accId => [...new Set(state.entries.filter(e=>e.fx && e.type==="transfer" && e.to===accId).map(e=>e.fx.cur))];
 const fxHeld = accId => fxCurs(accId).map(cur=>({cur, ...fxPool(accId, cur)})).filter(x=>x.have>0);
@@ -1460,7 +1490,7 @@ function boot(){
     if(ch) local.write("entries", ents); localStorage.setItem("hhb.mig.gift255","1"); } } catch(e){}
   try { if(!localStorage.getItem("hhb.mig.nosb")){ const accs = local.read("accounts"); for(const a of Object.values(accs)){ delete a.saveback; delete a.savebackCap; delete a.savebackTo; } local.write("accounts", accs); localStorage.setItem("hhb.mig.nosb","1"); } } catch(e){}
   store.sub("accounts", rows => { state.accounts=rows; render(); });
-  store.sub("entries", rows => { setTimeout(runCards, 0); const was = state.ready ? curPeriod() : null; state.entries=rows; state.ready=true; if(!state.navMoved && was!==null && state.month===was) state.month = curPeriod(); render(); });
+  store.sub("entries", rows => { setTimeout(runCards, 0); setTimeout(fxSettle, 0); const was = state.ready ? curPeriod() : null; state.entries=rows; state.ready=true; if(!state.navMoved && was!==null && state.month===was) state.month = curPeriod(); render(); });
   store.sub("recurring", rows => { state.recurring=rows; render(); });
   runRecurring();
   if(localStorage.getItem("hhb.needSetup")) setTimeout(()=>openOnboarding(true), 300);
@@ -2310,7 +2340,7 @@ function entrySheet(entry, preset){
   // Fremdwährung: Kurs für Ausgaben (eigener Kurs beim Bearbeiten, sonst Durchschnitt der Abhebungen)
   const fxPayOpts = () => d.type==="out" && isCashAcc(effAcc()) ? fxCurs(effAcc()).concat(d.fxCur && !fxCurs(effAcc()).includes(d.fxCur) && entry && entry.fx ? [d.fxCur] : []) : [];
   const fxActive = () => !!(d.fxCur && fxPayOpts().includes(d.fxCur));
-  const fxRateOut = () => { if(!fxActive()) return 1; if(entry && entry.fx && entry.fx.cur===d.fxCur && entry.type==="out" && accOf(entry)===effAcc()) return entry.fx.rate || entry.fx.amt/entry.amount; return fxPool(effAcc(), d.fxCur).rate || 1; };
+  const fxRateOut = () => { if(!fxActive()) return 1; if(entry && entry.fx && entry.fx.cur===d.fxCur && entry.type==="out" && accOf(entry)===effAcc()) return entry.fx.rate || entry.fx.amt/entry.amount; const raw = parseAmount($("#fAmount").value); if(raw>0) return raw / fxCost(effAcc(), d.fxCur, raw, entry && entry.id); return fxPool(effAcc(), d.fxCur).rate || 1; };
   const toEur = v => fxActive() ? Math.round(v / fxRateOut()) : v;
   const fxTrOn = () => d.type==="transfer" && isCashAcc(d.to) && !isCashAcc(d.from) && accById(d.from);
   const fxTCode = () => d.fxTCur==="__other" ? ($("#fxOther").value||"").trim().toUpperCase() : d.fxTCur;
@@ -2948,7 +2978,9 @@ function zipSheet(a){
   openSheet(`
     <div class="sheet-head"><button class="xbtn" id="zEdit" aria-label="Zip bearbeiten">${svgI("edit")}</button><h3 id="sheetTitle">Zip</h3><button class="xbtn" id="cancel" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <div class="zhead" style="--zc:var(${zipColor(a)})"><span class="ic" aria-hidden="true">${zipSvg(a)}</span><div style="min-width:0"><div style="font-weight:600">${esc(a.name)}</div><div class="zb num ${b<0?"neg":""}">${money(b)}</div></div></div>
-    ${fxLineHtml(a.id)}
+    ${fxLineHtml(a.id)}${(()=>{ if(cash>=0) return ""; const cs = fxCurs(a.id); if(!cs.length) return ""; const since = state.entries.filter(e=>e.fx && e.type==="transfer" && e.to===a.id).map(e=>e.date).sort()[0];
+      const eu = state.entries.filter(e=>e.type==="out" && accOf(e)===a.id && !e.fx && !isKorr(e) && (e.date||"")>=since);
+      return eu.length ? `<p class="hint fxwarn">${eu.length===1?"Eine Barausgabe ist":eu.length+" Barausgaben sind"} in Euro statt ${esc(cs[0])} eingetragen (${eu.slice(0,3).map(e=>esc(e.place||e.note||catById(e.cat).name)+" "+money(e.amount)).join(", ")}). Antippen unten bei Bewegungen und oben auf ${esc(cs[0])} umstellen.</p>` : ""; })()}
     ${t?`<div><div class="bar" role="img" aria-label="${Math.round(pct*100)} Prozent"><i style="width:${(pct*100).toFixed(1)}%"></i></div><p class="hint" style="margin-top:6px">${b>=t?"Ziel erreicht 🎉":`Noch ${money(t-b)} bis ${money(t)}`}</p></div>`:""}
     ${zipTgOn() && tgs.length ? `<div class="zsplit"><div><span>${svgI("zip")}Bar im Zip</span><b class="num ${cash<0?"neg":""}">${money(cash)}</b></div><div><span>${svgI("bank")}Auf Tagesgeld</span><b class="num">${money(tg)}</b></div>
       <div class="zsplit-acts"><button data-zact="tgin">Aufs Tagesgeld</button><button data-zact="tgout" ${tg>0?"":"disabled"}>Zurückholen</button></div></div>` : tg ? `<p class="hint">Davon ${money(tg)} auf Tagesgeld.</p>` : ""}
@@ -3680,7 +3712,7 @@ function budgetSheet(){
 }
 
 // ---- backup reminder (every 14 days) ----
-const APP_VERSION = "2.65 (27.11.2026)";
+const APP_VERSION = "2.66 (28.11.2026)";
 const REMIND_DAYS = 14, DAY = 864e5;
 function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
 function checkHtml(){
