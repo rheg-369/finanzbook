@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-nSGmyf1F1u/8DW8kMmluMWAwTssd9HEu9pe6qK7Wobs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-5hRHPnTJi0FdDJTPnbUofGjgnONl6rvgg1nqSa1U7Y0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Spent – Ausgaben im Überblick</title>
@@ -1221,9 +1221,9 @@ function tgShare(zid, tid){
 // das Geld gehört aber weiter zum Zip. Ausgaben auf dem Konto mit e.zip verringern den Zip (Round-up läuft normal übers Konto).
 const isParkAcc = id => { const a = accById(id); return !!(a && (a.kind==="konto" || a.kind==="bar") && !a.tg); };
 function parkShare(zid, accId){
-  let v = 0; const zp = new Set(state.entries.filter(e=>e.type==="out" && e.zip===zid).map(e=>e.id));
+  let v = 0; const zp = new Set(state.entries.filter(e=>(e.type==="out" && e.zip===zid) || (e.type==="transfer" && e.park && !e.auto && e.to===zid && isParkAcc(e.from))).map(e=>e.id));
   for(const e of state.entries){
-    if(e.type==="transfer" && e.auto && zp.has(e.parent)){ if(!accId || e.from===accId) v -= e.amount; continue; }
+    if(e.type==="transfer" && e.auto && (zp.has(e.parent) || zp.has(e.restOf))){ if(!accId || e.from===accId) v -= e.amount; continue; }
     if(e.type==="transfer"){ if(!e.park) continue;
       if(e.from===zid && (!accId || e.to===accId)) v += e.amount;
       else if(e.to===zid && (!accId || e.from===accId)) v -= e.amount; }
@@ -1486,12 +1486,6 @@ function boot(){
       const diff = e.amount>0 ? (e.amount%100===0 ? 100 : 100 - e.amount%100) : 0;
       ents[id+"-ru"] = {type:"transfer", auto:true, parent:id, from:e.from, to:a.roundupTo, amount:diff*a.roundup, date:e.date, pending:true, note:"", createdAt:e.createdAt||Date.now()}; ch = true; }
     if(ch) local.write("entries", ents); localStorage.setItem("hhb.mig.wd265","1"); } } catch(e){}
-  // v2.67: TR investiert Round-up nur einmal im Monat (um den 2.) für den ganzen Vormonat. Round-ups ab 1.11.2026, die beim Update auf v2.55
-  // automatisch als investiert galten (kein ruDate = nie bestätigt), sind noch unterwegs.
-  try { if(!localStorage.getItem("hhb.mig.ru267")){ const accs = local.read("accounts"), ents = local.read("entries"); let ch = false;
-    for(const e of Object.values(ents)){ if(!(e.auto && !e.topup && e.type==="transfer" && e.parent) || e.pending || e.ruDate || (e.date||"") < "2026-11-01") continue;
-      const dp = accs[e.to]; if(!dp || dp.kind!=="depot") continue; e.pending = true; ch = true; }
-    if(ch) local.write("entries", ents); localStorage.setItem("hhb.mig.ru267","1"); } } catch(e){}
   try { if(!localStorage.getItem("hhb.mig.gift255")){ const ents = local.read("entries"), recs = local.read("recurring"); let ch = false;
     const isGift = e => e.type==="out" && ((e.cat==="shopping" && /^geschenk/i.test(e.sub||"")) || /^geschenk/i.test(e.place||"") || (["shopping","freizeit","sonstiges"].includes(e.cat) && /geschenk/i.test(e.note||"")));
     for(const e of Object.values(ents)) if(isGift(e)){ e.cat = "geschenke"; if(/^geschenk/i.test(e.sub||"")) delete e.sub; ch = true; }
@@ -3156,7 +3150,7 @@ function accHistHtml(acc){
     ${acc.cc && acc.cc.from ? `<div class="asub">${b<0?`Offen <b class="num">${money(-b)}</b> · wird am <b>${esc(fmtShort(ccNext(acc)))}</b> von ${esc(accName(acc.cc.from))} abgebucht`:`Nichts offen · nächste Abrechnung am ${esc(fmtShort(ccNext(acc)))}`}</div>` : ""}
     ${svc?`<div class="asub">Was fehlt, kommt von <b>${esc(accName(acc.payFrom))}</b></div>`:""}
     ${dp?`<div class="asub">im Depot <b class="num">${money(balance(dp))}</b>${depTxt?`<br><small>${esc(depTxt)}</small>`:""}</div>`:""}
-    ${ruOpen(acc.id)?`<div class="asub">Round-up <b class="num">${money(ruOpen(acc.id))}</b> abgebucht, noch nicht im Depot<br><button class="linkbtn" data-ruacc style="margin-top:2px">Ist investiert</button></div>`:""}
+    ${ruOpen(acc.id)?`<div class="asub">Round-up <b class="num">${money(ruOpen(acc.id))}</b> abgebucht, noch nicht im Depot<br><button class="linkbtn" data-ruacc style="margin-top:2px">Ist investiert</button> · <button class="linkbtn" data-rufix style="margin-top:2px">Betrag anpassen</button></div>`:acc.roundup&&acc.roundupTo?`<div class="asub"><button class="linkbtn" data-rufix>Offenen Round-up eintragen</button></div>`:""}
     <div class="ahrows"><div class="label" style="margin-bottom:2px">${svc ? `Im ${esc(monthName(m).split(" ")[0])} mit ${esc(acc.name)}` : `${esc(monthName(m).split(" ")[0])} auf diesem Konto`}</div>${parts.length ? parts.map(([l,v,g])=>`<div${g==="·"?' class="asubrow"':""}><span>${l}</span><b class="num ${g==="+"?"pos":""}">${g==="·"?"":g==="±"?(v<0?"−":"+"):g}${money(Math.abs(v))}</b></div>`).join("") + (svc ? "" : `<div class="atot"><span>Zusammen</span><b class="num">${net<0?"−":"+"}${money(Math.abs(net))}</b></div>`) : `<div><span>Noch nichts gebucht</span></div>`}</div></div>`;
   if(!list.length) return html + `<p class="hint">Noch keine Buchungen auf diesem Konto.</p>`;
   let last = ""; const shown = list.filter(e=>!e.auto).slice(0, 80);
@@ -3206,6 +3200,7 @@ function accountSheet(acc, kind, presetName, tab){
   `);
   { const dv = document.querySelector("[data-depval]"); if(dv) dv.onclick = () => depValSheet(accById(dv.dataset.depval), () => accountSheet(accById(acc.id), acc.kind, null, "e")); }
   document.querySelectorAll("[data-ruacc]").forEach(b => b.onclick = () => ruSheet());
+  document.querySelectorAll("[data-rufix]").forEach(b => b.onclick = () => ruFixSheet(acc.id));
   if($("#aHist")){ let t = tab || "v"; const seg = () => { document.querySelectorAll("[data-aseg]").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.aseg===t))); $("#aHist").hidden = t!=="v"; $("#aEdit").hidden = t!=="e"; };
     document.querySelector(".aseg").onclick = e => { const b = e.target.closest("[data-aseg]"); if(b){ t = b.dataset.aseg; seg(); } }; seg(); }
   const sync = () => {
@@ -3749,7 +3744,7 @@ function budgetSheet(){
 }
 
 // ---- backup reminder (every 14 days) ----
-const APP_VERSION = "2.68 (29.11.2026)";
+const APP_VERSION = "2.69 (29.11.2026)";
 const REMIND_DAYS = 14, DAY = 864e5;
 function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
 function checkHtml(){
@@ -3792,32 +3787,27 @@ function payGotSheet(r){
   $("#pgSkip").onclick = async () => { closeSheet(); await advance({}); toast("Übersprungen, nächster Termin "+fmtShort(addInterval(due, r.interval, day))); };
 }
 function reminderHtml(){ return payHtml() + ruHtml() + resetUndoHtml() + checkHtml() + backupHtml(); }
-// Round-up offen: Trade Republic investiert einmal im Monat (um den 2.) den Round-up des Vormonats.
-// Ab dem 3. fragen, ob das passiert ist; „Noch nicht“ fragt 2 Tage später wieder.
-const ruM1 = d => (d||dayOffset(0)).slice(0,8)+"01";
-const ruDue = () => ruPending().filter(e => (e.date||"") < ruM1());
-function ruHtml(){ const due = ruDue(); if(!due.length || new Date().getDate() < 3) return "";
-  if((lsGet("hhb.ruAsk")||"") > dayOffset(-2)) return "";
-  const open = due.reduce((s,e)=>s+e.amount,0), mon = new Date(dayOffset(-new Date().getDate())+"T12:00").toLocaleDateString("de-DE",{month:"long"});
-  return `<div class="fixcard"><div><b>Round-up ${esc(mon)}: ${money(open)}</b><p>Wurde er schon ins Depot investiert?</p></div><button id="ruLater" style="background:var(--chip);color:var(--ink)">Noch nicht</button><button id="ruDone">Investiert</button></div>`; }
+// Round-up offen: Trade Republic führt den Round-up gesammelt aus (etwa wöchentlich). Jeden Sonntag fragen, „Noch nicht“ fragt 2 Tage später wieder.
+function ruHtml(){ const open = ruOpen(); if(!open) return "";
+  const sun = dayOffset(-new Date().getDay()), ask = lsGet("hhb.ruAsk")||""; if(ask >= sun || ask > dayOffset(-2)) return "";
+  return `<div class="fixcard"><div><b>Round-up offen: ${money(open)}</b><p>Wurde er schon ins Depot investiert?</p></div><button id="ruLater" style="background:var(--chip);color:var(--ink)">Noch nicht</button><button id="ruDone">Investiert</button></div>`; }
 function ruSheet(back){
   const open = ruPending(); let d = dayOffset(0);
   openSheet(`<div class="sheet-head"><span style="width:36px;flex:none"></span><h3 id="sheetTitle">Round-up investiert</h3><button class="xbtn" id="cancel" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <p class="hint" style="text-align:center;margin:0">Offen sind <b class="num">${money(ruOpen())}</b></p>
     <div><div class="label" style="margin-bottom:6px">Wann wurde investiert?</div><div class="chips" id="ruDay"><button class="chip" data-rud="${dayOffset(0)}">Heute</button><button class="chip" data-rud="${dayOffset(-1)}">Gestern</button>
       <label class="chip datechip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14" rx="3"/><path d="M8 3.5v4M16 3.5v4M4 10h16"/></svg><span id="ruTxt">Anderes Datum</span><input type="date" id="ruIn" value="${d}" max="${d}" aria-label="Datum wählen"></label></div></div>
-    <div><div class="label" style="margin-bottom:6px">So viel wurde investiert</div><input class="input num" id="ruAmt" inputmode="decimal" autocomplete="off" aria-label="Investierter Betrag"><p class="hint" style="margin-top:6px">Steht bei Trade Republic in der Round-up-Buchung. Weicht er ab, gleicht Spent den Unterschied mit dem Konto aus.</p></div>
+    <div><div class="label" style="margin-bottom:6px">So viel wurde investiert</div><input class="input num" id="ruAmt" inputmode="decimal" autocomplete="off" aria-label="Investierter Betrag"><p class="hint" style="margin-top:6px">Steht bei Trade Republic unter Round up → Transaktionen. Spent zählt die ältesten offenen Round-ups bis zu diesem Betrag als investiert.</p></div>
     <p class="hint" id="ruSum"></p>
     <button class="primary" id="ok">Als investiert eintragen</button>`);
-  // Trade Republic investiert den Round-up des Vormonats. Gibt es den nicht, alles bis zum Investier-Tag.
-  const pick = () => { const m = open.filter(e => (e.date||"") < ruM1(d)); return m.length ? m : open.filter(e => (e.date||"") <= d); };
+  const pick = () => open.filter(e => (e.date||"") <= d).sort((a,b)=>(a.date||"").localeCompare(b.date||"") || (a.createdAt||0)-(b.createdAt||0));
   let amtTouched = false; const amt = () => { const v = parseAmount($("#ruAmt").value); return isFinite(v) && v>0 ? v : 0; };
   const sync = () => { document.querySelectorAll("#ruDay [data-rud]").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.rud===d)));
     $("#ruTxt").textContent = [dayOffset(0),dayOffset(-1)].includes(d) ? "Anderes Datum" : new Date(d+"T12:00").toLocaleDateString("de-DE",{day:"numeric", month:"short"});
     const p = pick(), sum = p.reduce((s,e)=>s+e.amount,0), rest = ruOpen() - sum;
     if(!amtTouched) $("#ruAmt").value = sum ? toInput(sum) : "";
     const a = amtTouched ? amt() : sum, diff = a - sum;
-    $("#ruSum").innerHTML = `<b class="num">${money(a)}</b> zählen ab diesem Tag zum Depot.${diff>0?` Spent kannte nur ${money(sum)}, die fehlenden ${money(diff)} gehen zusätzlich vom Konto ab.`:diff<0?` Spent hatte ${money(sum)} abgezogen, ${money(-diff)} kommen aufs Konto zurück.`:" Vom Konto sind sie schon abgezogen."}${rest>0?` Neuere ${money(rest)} bleiben offen.`:""}`; $("#ok").disabled = !sum || !a; };
+    $("#ruSum").innerHTML = `<b class="num">${money(a)}</b> zählen ab diesem Tag zum Depot.${diff>0?` Spent kannte nur ${money(sum)}, die fehlenden ${money(diff)} gehen zusätzlich vom Konto ab.`:diff<0?` ${money(-diff)} bleiben offen für die nächste Ausführung.`:" Vom Konto sind sie schon abgezogen."}${rest>0?` Neuere ${money(rest)} bleiben offen.`:""}`; $("#ok").disabled = !sum || !a; };
   sync();
   $("#ruAmt").oninput = () => { amtTouched = true; sync(); };
   $("#ruDay").onclick = e => { const b = e.target.closest("[data-rud]"); if(b){ d = b.dataset.rud; $("#ruIn").value = d; sync(); } };
@@ -3825,15 +3815,35 @@ function ruSheet(back){
   $("#cancel").onclick = () => back ? back() : closeSheet();
   $("#ok").onclick = async () => { const p = pick(), sum0 = p.reduce((s,x)=>s+x.amount,0), sum = amtTouched ? amt() : sum0; if(!sum) return;
     try { localStorage.setItem("hhb.ruAsk", dayOffset(0)); } catch(_){}
-    // Weniger investiert als gedacht: die neuesten Round-ups kürzen (das Geld bleibt auf dem Konto)
-    let cut = Math.max(0, sum0 - sum); const red = {};
-    for(const e of p.slice().sort((a,b)=>(b.date||"").localeCompare(a.date||""))){ if(!cut) break; const c = Math.min(cut, e.amount); red[e.id] = c; cut -= c; }
-    closeSheet(); for(const e of p){ const {id, pending, ...x} = e; const a = x.amount - (red[id]||0);
-      if(a>0) await save("entries", id, {...x, amount:a, ruDate: x.ruDate || x.date, date: d}); else await store.del("entries", id); }
+    // Älteste zuerst als investiert zählen, bis der Betrag erreicht ist. Ein angebrochener Round-up wird geteilt, der Rest bleibt offen.
+    closeSheet(); let left = sum;
+    for(const e of p){ if(left<=0) break; const {id, pending, ...x} = e; const a = Math.min(left, x.amount); left -= a;
+      await save("entries", id, {...x, amount:a, ruDate: x.ruDate || x.date, date: d});
+      if(a < x.amount){ const {parent, ...r} = x; await save("entries", id+"-r"+Date.now(), {...r, ...(parent?{restOf:parent}:{}), amount:x.amount-a, pending:true, note:"Round-up (Rest)"}); } }
     // Mehr investiert: Unterschied als Round-up-Ausgleich vom Konto ins Depot
     if(sum > sum0 && p[0]){ const last = p.map(e=>e.date||"").sort().pop() || d;
       await save("entries", "ru-fix-"+Date.now(), {type:"transfer", auto:true, from:p[0].from, to:p[0].to, amount:sum-sum0, date:d, ruDate: last < d ? last : d, note:"Round-up-Ausgleich", createdAt:Date.now()}); }
     render(); toast(`${money(sum)} Round-up investiert`); if(back) back(); };
+}
+// Offener Round-up stimmt nicht mit Trade Republic („Ausstehend“) überein: Unterschied als offenen Round-up-Ausgleich buchen
+function ruFixSheet(accId, back){
+  const acc = accById(accId); if(!acc) return; const open = ruOpen(accId), to = acc.roundupTo || acc.depot;
+  openSheet(`<div class="sheet-head"><span style="width:36px;flex:none"></span><h3 id="sheetTitle">Offenen Round-up anpassen</h3><button class="xbtn" id="cancel" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <p class="hint" style="text-align:center;margin:0">In Spent offen: <b class="num">${money(open)}</b></p>
+    <div><div class="label" style="margin-bottom:6px">Bei Trade Republic ausstehend</div><input class="input num" id="rfAmt" inputmode="decimal" autocomplete="off" value="${esc(toInput(open))}" aria-label="Ausstehender Round-up"><p class="hint" style="margin-top:6px">Steht bei Trade Republic unter Round up beim Eintrag „Ausstehend“.</p></div>
+    <p class="hint" id="rfSum"></p>
+    <button class="primary" id="ok">Übernehmen</button>`);
+  const val = () => parseAmount($("#rfAmt").value);
+  const sync = () => { const v = val(), diff = v - open;
+    $("#rfSum").innerHTML = !diff ? "Passt schon." : diff>0 ? `Spent bucht <b class="num">${money(diff)}</b> Round-up zusätzlich vom ${esc(acc.name)}-Kontostand ab. Er bleibt offen, bis er investiert ist.` : `<b class="num">${money(-diff)}</b> Round-up kommen auf den ${esc(acc.name)}-Kontostand zurück.`;
+    $("#ok").disabled = !diff || !to; };
+  sync(); $("#rfAmt").oninput = sync;
+  $("#cancel").onclick = () => back ? back() : closeSheet();
+  $("#ok").onclick = async () => { const v = val(); let diff = v - open; if(!diff) return; closeSheet();
+    if(diff>0) await save("entries", "ru-fix-"+Date.now(), {type:"transfer", auto:true, from:accId, to, amount:diff, date:dayOffset(0), pending:true, note:"Round-up-Ausgleich", createdAt:Date.now()});
+    else { let cut = -diff; for(const e of ruPending().filter(e=>e.from===accId).sort((a,b)=>(b.date||"").localeCompare(a.date||""))){ if(!cut) break; const c = Math.min(cut, e.amount); cut -= c;
+      if(c < e.amount){ const {id, ...x} = e; await save("entries", id, {...x, amount:e.amount-c}); } else await store.del("entries", e.id); } }
+    render(); toast(`Offener Round-up jetzt ${money(v)}`); if(back) back(); };
 }
 function backupHtml(){
   if(!state.entries.length) return "";
