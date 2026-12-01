@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-hV1t/TJEJ444QDDhoJ70LrqQgMsy/c+a1F/pIf/YCqU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-ZjFc/+Sp/sXmTHw75e5YKBbiGX1gyZoFN+WmQQ7H2oU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Spent – Ausgaben im Überblick</title>
@@ -3290,7 +3290,7 @@ function accountSheet(acc, kind, presetName, tab){
   const isEnv = kind==="umschlag";
   const isZiel = kind==="ziel" || isEnv;
   const word = isEnv ? "Zip" : kind==="ziel" ? "Sparziel" : "Konto";
-  const r = {cc: !!(acc && acc.cc), ccDay: acc && acc.cc ? acc.cc.day||0 : 0, ccFrom: acc && acc.cc ? acc.cc.from : null, tg: acc ? !!acc.tg : (zipTgOn() && /tagesgeld/i.test(presetName||"")), avail: acc && typeof acc.avail==="boolean" ? acc.avail : null, pair: acc && acc.depot && state.accounts.some(x=>x.id===acc.depot) ? acc.depot : null, kind, roundup: acc&&acc.roundup||0, ruWd: acc && Number.isInteger(acc.ruWd) ? acc.ruWd : 1, roundupTo: acc&&(acc.roundupTo||acc.savebackTo)||null, saveback: 0, payFrom: acc && acc.payFrom && accById(acc.payFrom) ? acc.payFrom : null, useBal: !!(acc && acc.useBal)};
+  const r = {cc: !!(acc && acc.cc), ccDay: acc && acc.cc ? acc.cc.day||0 : 0, ccFrom: acc && acc.cc ? acc.cc.from : null, tg: acc ? !!acc.tg : (zipTgOn() && /tagesgeld/i.test(presetName||"")), avail: acc && typeof acc.avail==="boolean" ? acc.avail : null, pair: acc && acc.depot && state.accounts.some(x=>x.id===acc.depot) ? acc.depot : null, kind, roundup: acc&&acc.roundup||0, ruWd: acc && Number.isInteger(acc.ruWd) ? acc.ruWd : 0, roundupTo: acc&&(acc.roundupTo||acc.savebackTo)||null, saveback: 0, payFrom: acc && acc.payFrom && accById(acc.payFrom) ? acc.payFrom : null, useBal: !!(acc && acc.useBal)};
   const targets = () => state.accounts.filter(a => (a.kind==="depot"||a.kind==="ziel") && (!acc || a.id!==acc.id));
   const cur = isEnv ? (acc ? acc.start||0 : 0) : acc ? balance(acc) : 0;
   openSheet(`
@@ -3884,7 +3884,7 @@ function budgetSheet(){
 }
 
 // ---- backup reminder (every 14 days) ----
-const APP_VERSION = "2.74 (01.12.2026)";
+const APP_VERSION = "2.75 (01.12.2026)";
 const REMIND_DAYS = 14, DAY = 864e5;
 function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
 function checkHtml(){
@@ -3942,8 +3942,8 @@ function payGotSheet(r){
 function unsnooze(id){ const sn = recSnooze(); if(!(id in sn)) return; delete sn[id]; try { localStorage.setItem("hhb.recSnooze", JSON.stringify(sn)); } catch(_){} }
 function reminderHtml(){ return payHtml() + ruHtml() + resetUndoHtml() + checkHtml() + backupHtml(); }
 // Round-up offen: Trade Republic führt den Round-up gesammelt aus (etwa wöchentlich).
-// v2.74: Spent fragt am eingestellten Ausführungstag (Konto → Round-up → „Ausgeführt meist am“, Standard Montag). „Noch nicht“ fragt am nächsten Tag wieder.
-const ruWd = () => { const a = konten().find(x=>x.kind==="konto" && x.roundup && x.roundupTo && ruOpen(x.id)) || konten().find(x=>x.kind==="konto" && x.roundup); return a && Number.isInteger(a.ruWd) ? a.ruWd : 1; };
+// v2.74: Spent fragt am eingestellten Ausführungstag (Konto → Round-up → „Ausgeführt meist am“, Standard Sonntag). „Noch nicht“ fragt am nächsten Tag wieder.
+const ruWd = () => { const a = konten().find(x=>x.kind==="konto" && x.roundup && x.roundupTo && ruOpen(x.id)) || konten().find(x=>x.kind==="konto" && x.roundup); return a && Number.isInteger(a.ruWd) ? a.ruWd : 0; };
 function ruDue(){ const t = new Date(); return dayOffset(-((t.getDay() - ruWd() + 7) % 7)); }
 function ruHtml(){ const open = ruOpen(); if(!open) return "";
   const due = ruDue(), ask = lsGet("hhb.ruAsk")||"", sn = lsGet("hhb.ruSnooze")||""; if(ask >= due || sn > dayOffset(0)) return "";
