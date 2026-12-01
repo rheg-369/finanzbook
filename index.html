@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-zdER/18WSHeRvovBJVz2RunziNkBjvwA3qMRkUQRZ0U='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-hCYh3oQhihdkSiKAzXqjgFh8dm9P4hRMuz1A5kT4O58='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Spent – Ausgaben im Überblick</title>
@@ -3645,11 +3645,12 @@ function checkSheet(){
       <input class="input num" data-chk="${i}"${r.cur?` data-unit="${esc(r.cur)}"`:""} inputmode="decimal" placeholder="${esc(r.ph)}" autocomplete="off" aria-label="Echter Stand ${esc(r.name)}">
       <p class="df" data-df="${i}"></p></div>`).join("")}</div>
     <div id="lossBox" hidden><div class="label" style="margin-bottom:6px">Fehlbetrag buchen als</div>
-      <div class="seg" id="lossSeg"><button data-loss="0" aria-pressed="true">Rechenfehler</button><button data-loss="1" aria-pressed="false">Verlust</button></div>
-      <p class="hint" id="lossHint" style="margin-top:6px"></p></div>
+      <div class="seg seg3" id="lossSeg"><button data-loss="0" aria-pressed="true">Nur Stand</button><button data-loss="2" aria-pressed="false">Ausgabe</button><button data-loss="1" aria-pressed="false">Verlust</button></div>
+      <p class="hint" id="lossHint" style="margin-top:6px"></p>
+      <div class="chips" id="lossCat" hidden style="margin-top:4px"></div></div>
     <div class="row"><button class="primary" id="ok">Alles stimmt</button></div>
   `);
-  let loss = false;
+  let loss = false, mode = "0", lcat = null;
   const diffs = () => rows.map((r,i) => { const v = document.querySelector(`[data-chk="${i}"]`).value.trim(); const real = v ? parseSigned(v) : NaN; return {r, d: isNaN(real) ? 0 : real - r.app, bad: !!v && (isNaN(real) || (r.cur && real<0))}; });
   const sync = () => {
     const ds = diffs(); let n = 0;
@@ -3661,13 +3662,17 @@ function checkSheet(){
     });
     const neg = ds.some(x=>x.d<0);
     $("#lossBox").hidden = !neg;
-    document.querySelectorAll("[data-loss]").forEach(b=>b.setAttribute("aria-pressed", String((b.dataset.loss==="1")===loss)));
-    $("#lossHint").textContent = loss ? "Das Geld ist weg (verloren, nicht notiert). Zählt als Ausgabe unter Sonstiges, Notiz „Bargeld-Verlust“." : "Nur den Stand richtigstellen. Zählt nicht als Ausgabe und taucht trotzdem in der Liste auf.";
+    loss = mode!=="0";
+    document.querySelectorAll("[data-loss]").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.loss===mode)));
+    $("#lossHint").textContent = mode==="1" ? "Das Geld ist weg (verloren, nicht notiert). Zählt als Ausgabe unter Sonstiges, Notiz „Bargeld-Verlust“." : mode==="2" ? "Du weißt ungefähr, wofür es war? Wähl die Kategorie. Zählt als Ausgabe, Notiz „Nachgetragen“." : "Nur den Stand richtigstellen. Zählt nicht als Ausgabe und taucht trotzdem in der Liste auf.";
+    $("#lossCat").hidden = mode!=="2";
+    if(mode==="2") $("#lossCat").innerHTML = OUT_CATS.filter(c=>!catHidden(c.id)).map(c=>catTile(c, "lcat", lcat)).join("");
     $("#ok").textContent = n ? (neg && loss ? `${n} Buchung${n>1?"en":""} speichern` : `${n} Korrektur${n>1?"en":""} buchen`) : "Alles stimmt";
-    $("#ok").disabled = ds.some(x=>x.bad);
+    $("#ok").disabled = ds.some(x=>x.bad) || (neg && mode==="2" && !lcat);
   };
   document.querySelectorAll("[data-chk]").forEach(i => i.oninput = sync);
-  $("#lossSeg").onclick = e => { const b = e.target.closest("[data-loss]"); if(b){ loss = b.dataset.loss==="1"; sync(); } };
+  $("#lossSeg").onclick = e => { const b = e.target.closest("[data-loss]"); if(b){ mode = b.dataset.loss; sync(); } };
+  $("#lossCat").onclick = e => { const b = e.target.closest("[data-lcat]"); if(b){ lcat = b.dataset.lcat; sync(); } };
   sync();
   $("#cancel").onclick = closeSheet;
   $("#ok").onclick = async () => {
@@ -3675,7 +3680,7 @@ function checkSheet(){
     closeSheet();
     try {
       for(const {r,d} of ds){
-        const asLoss = d<0 && loss, base = {account:r.a.id, date:today, createdAt:now, ...(asLoss ? {type:"out", cat:"sonstiges", note:"Bargeld-Verlust"} : {type:d>0?"in":"out", cat:"korrektur", note:""})};
+        const asLoss = d<0 && loss, base = {account:r.a.id, date:today, createdAt:now, ...(asLoss ? (mode==="2" && lcat ? {type:"out", cat:lcat, note:"Nachgetragen"} : {type:"out", cat:"sonstiges", note:"Bargeld-Verlust"}) : {type:d>0?"in":"out", cat:"korrektur", note:""})};
         if(r.cur){ const amt = Math.abs(d), eur = d<0 ? fxCost(r.a.id, r.cur, amt) : Math.max(1, Math.round(amt/(r.rate||1)));
           await save("entries", newId(), {...base, amount:eur, fx:{cur:r.cur, amt, rate:Math.round(amt/eur*1e6)/1e6}}); }
         else await save("entries", newId(), {...base, amount:Math.abs(d)});
@@ -3853,7 +3858,7 @@ function budgetSheet(){
 }
 
 // ---- backup reminder (every 14 days) ----
-const APP_VERSION = "2.71 (01.12.2026)";
+const APP_VERSION = "2.72 (01.12.2026)";
 const REMIND_DAYS = 14, DAY = 864e5;
 function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
 function checkHtml(){
