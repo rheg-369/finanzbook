@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-5hRHPnTJi0FdDJTPnbUofGjgnONl6rvgg1nqSa1U7Y0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-zdER/18WSHeRvovBJVz2RunziNkBjvwA3qMRkUQRZ0U='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Spent – Ausgaben im Überblick</title>
@@ -985,6 +985,42 @@ section > h2{font-weight:600;font-size:1.22rem;letter-spacing:-.018em;margin:0 0
 .zcard .zfx{color:var(--ink)}
 .fxwarn{margin:-4px 0 0;color:var(--danger)}
 .entry .fxt{color:var(--muted);font-weight:500}
+
+/* v2.71 Zip-Übersicht, Ausgleichen, Auflösen */
+.zspend{display:flex;flex-direction:column;gap:12px;padding:16px;border-radius:var(--r-card,20px);background:var(--surface);border:1px solid var(--line)}
+.zs-top{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
+.zs-sum{font-weight:700;font-size:1.7rem;letter-spacing:-.02em;line-height:1.15}
+.zs-since{font-size:.8rem;color:var(--muted);padding-bottom:4px}
+.zs-pay{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-radius:14px;background:var(--chip)}
+.zs-pay>span{display:grid;grid-template-columns:18px 1fr auto;align-items:center;column-gap:8px;font-size:.88rem}
+.zs-pay svg{width:18px;height:18px;color:var(--muted)}
+.zs-pay b{font-weight:600}
+.zs-pay small{grid-column:2/4;color:var(--muted);font-size:.76rem;margin-top:-2px}
+.zs-cats{display:flex;flex-direction:column}
+.zs-cat{border-top:1px solid var(--line)}
+.zs-cat:first-child{border-top:0}
+.zs-cat summary{list-style:none;display:grid;grid-template-columns:auto minmax(0,1fr) auto 14px;align-items:center;gap:10px;padding:10px 0;cursor:pointer}
+.zs-cat summary::-webkit-details-marker{display:none}
+.zs-cat .badge{width:34px;height:34px}
+.zs-nm{display:flex;flex-direction:column;gap:6px;min-width:0;font-size:.92rem;font-weight:500}
+.zs-nm>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.zs-bar{display:block;height:5px;border-radius:3px;background:var(--track)}
+.zs-bar i{display:block;height:100%;border-radius:3px}
+.zs-am{display:flex;flex-direction:column;align-items:flex-end;gap:1px;white-space:nowrap}
+.zs-am b{font-weight:600;font-size:.95rem}
+.zs-am small{font-size:.74rem;color:var(--muted)}
+.zs-chev{color:var(--muted);font-size:1.2rem;transition:transform .2s}
+.zs-cat[open] .zs-chev{transform:rotate(90deg)}
+.zs-cat .entries{margin:0 0 10px}
+.fxfix{display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:var(--r-card,20px);background:color-mix(in srgb,var(--danger) 8%,var(--surface));border:1px solid color-mix(in srgb,var(--danger) 25%,var(--line))}
+.fxfix .hint{margin:4px 0 0}
+.zend{all:unset;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;padding:12px;border-radius:14px;color:var(--muted);font-weight:600;font-size:.92rem;border:1px dashed var(--line)}
+.zend svg{width:18px;height:18px}
+.zclosed{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-radius:14px;background:var(--chip)}
+.zclosedlist{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-top:14px;padding:0 4px}
+.endlist .srow span{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.endlist .srow span svg{width:18px;height:18px;color:var(--muted)}
+.endlist .srow small{flex-basis:100%;margin-left:26px;color:var(--muted);font-size:.76rem}
 </style>
 </head>
 <body>
@@ -1184,7 +1220,7 @@ const hasDepot = () => state.accounts.some(a=>a.kind==="depot");
 const pairOf = a => a && a.kind==="konto" && a.depot ? state.accounts.find(x=>x.id===a.depot && x.kind==="depot") : null;
 const depName = n => String(n||"").replace(/(\s+depot)+\s*$/i,"").trim()+" Depot";
 const isPairedDepot = id => state.accounts.some(k=>k.kind==="konto" && k.depot===id);
-const umschlaege = () => !zipsOn() ? [] : state.accounts.filter(a=>a.kind==="umschlag").sort((a,b)=>(a.order||0)-(b.order||0));
+const umschlaege = () => !zipsOn() ? [] : state.accounts.filter(a=>a.kind==="umschlag" && !a.closed).sort((a,b)=>(a.order||0)-(b.order||0));
 const konten = () => state.accounts.filter(a=>a.kind!=="ziel" && a.kind!=="umschlag").sort((a,b)=>(a.order||0)-(b.order||0));
 const ziele = () => state.accounts.filter(a=>a.kind==="ziel").sort((a,b)=>(a.order||0)-(b.order||0));
 const accById = id => state.accounts.find(a=>a.id===id);
@@ -1213,6 +1249,7 @@ const isTg = id => { const a = accById(id); return !!(a && a.kind==="konto" && a
 function tgShare(zid, tid){
   let v = 0;
   for(const e of state.entries){ if(e.type!=="transfer") continue;
+    if(e.tgRel) continue;
     if(e.from===zid && isTg(e.to) && (!tid || e.to===tid)) v += e.amount;
     else if(e.to===zid && isTg(e.from) && (!tid || e.from===tid)) v -= e.amount; }
   return v;
@@ -1249,7 +1286,7 @@ const fxInto = (e, accId, cur) => !!e.fx && e.fx.cur===cur && ((e.type==="transf
 function fxRun(accId, cur, skipId){
   const L = state.entries.filter(e=>fxInto(e, accId, cur) && e.id!==skipId && e.fx.amt>0 && e.amount>0).sort(fxOrd)
     .map(e=>({f:e.fx.amt, eur:e.amount}));
-  const X = state.entries.filter(e=>e.fx && e.fx.cur===cur && e.type==="out" && accOf(e)===accId && e.id!==skipId).sort(fxOrd);
+  const X = state.entries.filter(e=>e.fx && e.fx.cur===cur && ((e.type==="out" && accOf(e)===accId) || (e.type==="transfer" && e.from===accId)) && e.id!==skipId).sort(fxOrd);
   let i = 0, usedF = 0, cumE = 0, cumR = 0; const want = new Map();
   const take = amt => { let e = 0, left = amt;
     while(left>0 && i<L.length){ const avail = L[i].f - usedF, t = Math.min(avail, left); e += t * L[i].eur / L[i].f; usedF += t; left -= t; if(usedF>=L[i].f){ i++; usedF = 0; } }
@@ -1261,7 +1298,7 @@ function fxRun(accId, cur, skipId){
 }
 function fxPool(accId, cur, skipId){
   const r = fxRun(accId, cur, skipId), have = r.rest.reduce((s,l)=>s+l.f,0), eur = r.rest.reduce((s,l)=>s+l.eur,0);
-  const over = state.entries.filter(e=>e.fx && e.fx.cur===cur && e.type==="out" && accOf(e)===accId && e.id!==skipId).reduce((s,e)=>s+e.fx.amt,0) - state.entries.filter(e=>fxInto(e, accId, cur) && e.id!==skipId).reduce((s,e)=>s+e.fx.amt,0);
+  const over = state.entries.filter(e=>e.fx && e.fx.cur===cur && ((e.type==="out" && accOf(e)===accId) || (e.type==="transfer" && e.from===accId)) && e.id!==skipId).reduce((s,e)=>s+e.fx.amt,0) - state.entries.filter(e=>fxInto(e, accId, cur) && e.id!==skipId).reduce((s,e)=>s+e.fx.amt,0);
   return {have: have>0 ? have : -Math.max(0, over), rate: eur>0 ? have/eur : r.last ? r.last.f/r.last.eur : 0};
 }
 // Euro für einen neuen Betrag in Landeswährung (nach den noch übrigen Stapeln)
@@ -1272,7 +1309,7 @@ async function fxSettle(){
   if(fxBusy || !state.entries.some(e=>e.fx)) return; fxBusy = true;
   try { const pairs = new Set(state.entries.filter(e=>e.fx && e.type==="transfer").map(e=>e.to+"\u0001"+e.fx.cur));
     for(const p of pairs){ const [acc, cur] = p.split("\u0001"); const {want} = fxRun(acc, cur);
-      for(const e of state.entries.filter(x=>want.has(x.id) && want.get(x.id)!==x.amount)){
+      for(const e of state.entries.filter(x=>x.type==="out" && want.has(x.id) && want.get(x.id)!==x.amount)){
         const nu = want.get(e.id), {id, ...d} = e;
         d.amount = nu; d.fx = {...e.fx, rate: Math.round(e.fx.amt/nu*1e6)/1e6};
         if(d.parts && d.parts.length){ d.parts = d.parts.map(q=>({...q, amount: Math.round(q.amount*nu/e.amount)})); let over = d.parts.reduce((s,q)=>s+q.amount,0) - nu; for(let k=d.parts.length-1; over>0 && k>=0; k--){ const c = Math.min(over, d.parts[k].amount); d.parts[k].amount -= c; over -= c; } d.parts = d.parts.filter(q=>q.amount>0); }
@@ -1281,6 +1318,25 @@ async function fxSettle(){
 }
 const fxCurs = accId => [...new Set(state.entries.filter(e=>e.fx && e.type==="transfer" && e.to===accId).map(e=>e.fx.cur))];
 const fxHeld = accId => fxCurs(accId).map(cur=>({cur, ...fxPool(accId, cur)})).filter(x=>x.have>0);
+// Euro-Wert der noch vorhandenen Landeswährung (nach Reihenfolge der Abhebungen)
+const fxValue = accId => Math.round(fxCurs(accId).reduce((s,cur)=>s + fxRun(accId, cur).rest.reduce((t,l)=>t+l.eur,0), 0));
+// Ausgaben eines Zips: bar aus dem Zip oder per Konto (e.zip), ohne Korrekturen
+const zipSpent = zid => state.entries.filter(e=>e.type==="out" && (accOf(e)===zid || e.zip===zid) && !isKorr(e));
+function zipSpendHtml(a){
+  const list = zipSpent(a.id); if(!list.length) return "";
+  const cats = new Map(), pay = new Map(); let total = 0;
+  for(const e of list){ const f = e.fx && e.amount ? e.fx.amt/e.amount : 0, cur = e.fx && e.fx.cur, how = accOf(e)===a.id ? "bar" : accOf(e);
+    total += e.amount; const p = pay.get(how) || {eur:0, fx:{}}; p.eur += e.amount; if(cur) p.fx[cur] = (p.fx[cur]||0) + e.fx.amt; pay.set(how, p);
+    for(const x of splitE(e)){ const c = cats.get(x.cat) || {eur:0, fx:{}, ids:new Set()}; c.eur += x.amount; if(cur) c.fx[cur] = (c.fx[cur]||0) + x.amount*f; c.ids.add(e.id); cats.set(x.cat, c); } }
+  const rows = [...cats].sort((x,y)=>y[1].eur-x[1].eur), mx = rows.length ? rows[0][1].eur : 1;
+  const fxs = o => Object.entries(o).filter(([,v])=>Math.round(v)>0).map(([c,v])=>fxFmt(Math.round(v/100)*100, c)).join(" · ");
+  const since = list.map(e=>e.date).sort()[0];
+  const byId = new Map(list.map(e=>[e.id, e]));
+  return `<div class="zspend"><div class="zs-top"><div><div class="label">Ausgegeben</div><div class="zs-sum num">${money(total)}</div></div>${since?`<span class="zs-since">seit ${esc(fmtShort(since))}</span>`:""}</div>
+    ${pay.size>1 || [...pay.values()].some(p=>Object.keys(p.fx).length) ? `<div class="zs-pay">${[...pay].sort((x,y)=>y[1].eur-x[1].eur).map(([how,p])=>`<span>${svgI(how==="bar"?"atm":"card")}<span class="zs-pn">${how==="bar"?"Bar":esc(accName(how))}</span><b class="num">${money(p.eur)}</b>${fxs(p.fx)?`<small>${esc(fxs(p.fx))}</small>`:""}</span>`).join("")}</div>` : ""}
+    <div class="zs-cats">${rows.map(([cid,c])=>{ const cat = catById(cid), col = cat.c==="--accent"?"--c3":cat.c; const es = [...c.ids].map(id=>byId.get(id)).sort((x,y)=>x.date===y.date?(y.createdAt||0)-(x.createdAt||0):(x.date<y.date?1:-1));
+      return `<details class="zs-cat"><summary>${catBadge(cat)}<span class="zs-nm"><span>${esc(cat.name)}</span><i class="zs-bar"><i style="width:${Math.max(3, c.eur/mx*100).toFixed(1)}%;background:var(${col})"></i></i></span><span class="zs-am"><b class="num">${money(c.eur)}</b>${fxs(c.fx)?`<small class="num">${esc(fxs(c.fx))}</small>`:""}</span><span class="zs-chev" aria-hidden="true">›</span></summary><ul class="entries">${es.map(e=>entryRow(e, a.id)).join("")}</ul></details>`; }).join("")}</div></div>`;
+}
 const fxLineHtml = accId => fxHeld(accId).map(x=>`<div class="fxhave"><span class="fxcode">${esc(x.cur)}</span><b class="num">${esc(fxFmt(x.have, x.cur))}</b><span>bar · ${esc(fxRateTxt(x.rate, x.cur))}</span></div>`).join("");
 // Investiert: alles, was in einem Jahr auf Depot-Konten geflossen ist (Einzahlungen, Round-up, Saveback)
 function investedYear(year){
@@ -2284,7 +2340,7 @@ function entrySheet(entry, preset){
   let dest = "konto"; const chosen = [];
   let editAcc = false;
   const na = {slot:null, kind:"konto"};
-  const accChips = (sel, attr) => state.accounts.slice().sort((a,b)=>(KIND_ORDER[a.kind||"konto"]-KIND_ORDER[b.kind||"konto"])||(a.order||0)-(b.order||0))
+  const accChips = (sel, attr) => state.accounts.filter(a=>!a.closed || a.id===sel).sort((a,b)=>(KIND_ORDER[a.kind||"konto"]-KIND_ORDER[b.kind||"konto"])||(a.order||0)-(b.order||0))
     .map(a=>`<button class="chip" data-${editAcc?"delacc":attr}="${esc(a.id)}" aria-pressed="${!editAcc && a.id===sel}" ${editAcc?`aria-label="${esc(a.name)} löschen"`:""}>${a.kind==="ziel"?"🎯 ":a.kind==="umschlag"?`<i class="zi">${zipSvg(a)}</i>`:""}${esc(a.name)}${editAcc?'<span class="x" aria-hidden="true">×</span>':""}</button>`).join("")
     + (attr==="acc" ? "" : editAcc ? `<button class="chip ghost" data-editdone="1">Fertig</button>` : `<button class="chip ghost" data-newfor="${attr}">+ Neu</button><button class="chip ghost" data-editacc="1">Bearbeiten</button>`);
   const drawAcc = () => {
@@ -2788,7 +2844,7 @@ function renderSips(){
         <span class="zm">${x.out ? `${zmWhen(m)} ausgegeben ${money(x.out)}` : x.inn ? `${zmWhen(m)} befüllt ${money(x.inn)}` : ""}</span>
       </button>
     </div>`;
-  }).join("")}<button class="zcard addz" id="addEnv">+ Neuer Zip</button></div>`;
+  }).join("")}<button class="zcard addz" id="addEnv">+ Neuer Zip</button></div>${(()=>{ const cl = state.accounts.filter(x=>x.kind==="umschlag" && x.closed); return cl.length ? `<div class="zclosedlist"><span class="label">Aufgelöst</span>${cl.map(x=>`<button class="linkbtn" data-zip="${esc(x.id)}">${esc(x.name)}</button>`).join("")}</div>` : ""; })()}`;
   html += `</section>`;
   if(us.length && zipTgOn()){
     html += `<section><h2><span>Tagesgeld</span><button class="linkbtn" id="addTg">+ Neu</button></h2>`;
@@ -2980,13 +3036,14 @@ function zipSheet(a){
     .sort((x,y)=> x.date===y.date ? (y.createdAt||0)-(x.createdAt||0) : (x.date<y.date?1:-1)).slice(0,12);
   const spent = state.entries.filter(e=>e.type==="out" && (accOf(e)===a.id || e.zip===a.id) && !isKorr(e));
   const pks = parkAccs(a.id), pkTo = konten().filter(a=>isParkAcc(a.id)).sort((x,y)=>(!!y.roundup - !!x.roundup))[0];
-  const byCat = OUT_CATS.map(c=>({c, sum: catParts(spent).filter(e=>e.cat===c.id).reduce((s,e)=>s+e.amount,0)})).filter(x=>x.sum).sort((x,y)=>y.sum-x.sum).slice(0,3);
+  const fxV = fxCurs(a.id).length ? fxValue(a.id) : 0, fixAmt = cash<0 ? (fxV - cash) : 0;
   openSheet(`
     <div class="sheet-head"><button class="xbtn" id="zEdit" aria-label="Zip bearbeiten">${svgI("edit")}</button><h3 id="sheetTitle">Zip</h3><button class="xbtn" id="cancel" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <div class="zhead" style="--zc:var(${zipColor(a)})"><span class="ic" aria-hidden="true">${zipSvg(a)}</span><div style="min-width:0"><div style="font-weight:600">${esc(a.name)}</div><div class="zb num ${b<0?"neg":""}">${money(b)}</div></div></div>
-    ${fxLineHtml(a.id)}${(()=>{ if(cash>=0) return ""; const cs = fxCurs(a.id); if(!cs.length) return ""; const since = state.entries.filter(e=>e.fx && e.type==="transfer" && e.to===a.id).map(e=>e.date).sort()[0];
-      const eu = state.entries.filter(e=>e.type==="out" && accOf(e)===a.id && !e.fx && !isKorr(e) && (e.date||"")>=since);
-      return eu.length ? `<p class="hint fxwarn">${eu.length===1?"Eine Barausgabe ist":eu.length+" Barausgaben sind"} in Euro statt ${esc(cs[0])} eingetragen (${eu.slice(0,3).map(e=>esc(e.place||e.note||catById(e.cat).name)+" "+money(e.amount)).join(", ")}). Antippen unten bei Bewegungen und oben auf ${esc(cs[0])} umstellen.</p>` : ""; })()}
+    ${a.closed ? `<div class="zclosed"><p class="hint" style="margin:0">Dieser Zip ist aufgelöst. Die Ausgaben bleiben in deiner Übersicht.</p><button class="linkbtn" id="zReopen">Wieder öffnen</button></div>` : ""}
+    ${fxLineHtml(a.id)}${(()=>{ if(fixAmt<=0) return ""; const cs = fxCurs(a.id), since = cs.length ? state.entries.filter(e=>e.fx && e.type==="transfer" && e.to===a.id).map(e=>e.date).sort()[0] : "";
+      const eu = cs.length ? state.entries.filter(e=>e.type==="out" && accOf(e)===a.id && !e.fx && !isKorr(e) && (e.date||"")>=since) : [];
+      return `<div class="fxfix"><div><b>Bar im Zip <span class="neg num">${money(cash)}</span></b><p class="hint">${eu.length ? `Kommt von ${eu.length===1?"einer Barausgabe":eu.length+" Barausgaben"} in Euro (${eu.slice(0,3).map(e=>esc(e.place||e.note||catById(e.cat).name)+" "+money(e.amount)).join(", ")}). ` : ""}Ausgleichen bringt den Zip auf ${cs.length ? `den Wert deiner ${esc(fxHeld(a.id).map(x=>fxFmt(x.have, x.cur)).join(" + ")||cs[0])} (${money(fxV)})` : money(0)}. Die Ausgaben zählen weiter.</p></div><button class="primary" id="zFix">Ausgleichen</button></div>`; })()}
     ${t?`<div><div class="bar" role="img" aria-label="${Math.round(pct*100)} Prozent"><i style="width:${(pct*100).toFixed(1)}%"></i></div><p class="hint" style="margin-top:6px">${b>=t?"Ziel erreicht 🎉":`Noch ${money(t-b)} bis ${money(t)}`}</p></div>`:""}
     ${zipTgOn() && tgs.length ? `<div class="zsplit"><div><span>${svgI("zip")}Bar im Zip</span><b class="num ${cash<0?"neg":""}">${money(cash)}</b></div><div><span>${svgI("bank")}Auf Tagesgeld</span><b class="num">${money(tg)}</b></div>
       <div class="zsplit-acts"><button data-zact="tgin">Aufs Tagesgeld</button><button data-zact="tgout" ${tg>0?"":"disabled"}>Zurückholen</button></div></div>` : tg ? `<p class="hint">Davon ${money(tg)} auf Tagesgeld.</p>` : ""}
@@ -2994,13 +3051,14 @@ function zipSheet(a){
       ${x.v>0?`<button class="primary" style="width:100%" data-zback="${esc(x.a.id)}">Abheben</button>`:""}`).join("")}
       <p class="hint">Zum Bezahlen tippst du unten auf „Bezahlen“ und wählst Bar oder ${esc(pks[0].a.name)}.</p>
       ${pks.filter(x=>x.v>0).map(x=>`<button class="linkbtn" style="justify-self:start" data-zfree="${esc(x.a.id)}">Rest soll nicht mehr zum Zip gehören</button>`).join("")}</div>` : ""}
-    <div class="zacts"><button data-zact="pay">${svgI("pay")}Bezahlen</button><button data-zact="fill">${svgI("plus")}Befüllen</button>${pkTo?`<button data-zact="park">${svgI("bank")}Aufs Konto</button>`:""}<button data-zact="take">${svgI("out")}Rausnehmen</button></div>
+    ${zipSpendHtml(a)}
+    <div class="zacts"${a.closed?" hidden":""}><button data-zact="pay">${svgI("pay")}Bezahlen</button><button data-zact="fill">${svgI("plus")}Befüllen</button>${pkTo?`<button data-zact="park">${svgI("bank")}Aufs Konto</button>`:""}<button data-zact="take">${svgI("out")}Rausnehmen</button></div>
     <div><div class="label" style="margin-bottom:8px">Letzte 6 Monate</div>
       <div class="hist" role="img" aria-label="Befüllt und ausgegeben pro Monat">${months.map(x=>`<div class="col"><i class="in" style="height:${x.inn?Math.max(3,x.inn/mx*100):0}%" title="${x.l}: +${money(x.inn)}"></i><i class="out" style="height:${x.out?Math.max(3,x.out/mx*100):0}%" title="${x.l}: −${money(x.out)}"></i></div>`).join("")}</div>
       <div class="hlab">${months.map(x=>`<span>${x.l}</span>`).join("")}</div>
       <div class="legend" style="margin-top:8px"><span><i style="background:var(--accent)"></i>Befüllt</span><span><i style="background:var(--danger)"></i>Raus</span></div>
     </div>
-    ${byCat.length?`<div><div class="label" style="margin-bottom:6px">Wofür ausgegeben</div><p class="hint" style="color:var(--ink)">${byCat.map(x=>`${esc(x.c.name)} <b class="num">${money(x.sum)}</b>`).join(" · ")}</p></div>`:""}
+    ${a.closed ? "" : `<button class="zend" id="zEnd">${svgI("check")}Zip auflösen</button>`}
     <div><div class="label" style="margin-bottom:6px">Bewegungen</div>${moves.length?`<ul class="entries">${moves.map(e=>entryRow(e, a.id)).join("")}</ul>`:`<p class="hint">Noch keine.</p>`}</div>
   `);
   $("#cancel").onclick = closeSheet;
@@ -3015,6 +3073,11 @@ function zipSheet(a){
     else accountSheet(a);
   });
   $("#zEdit").onclick = () => accountSheet(a);
+  if($("#zFix")) $("#zFix").onclick = async () => { const id = newId(); closeSheetNow();
+    await save("entries", id, {type:"in", cat:"korrektur", account:a.id, amount:fixAmt, date:iso(new Date()), note:"Euro-Rest ausgeglichen", createdAt:Date.now()});
+    zipSheet(accById(a.id)); toast(`Ausgeglichen: +${money(fixAmt)}`, async () => { await store.del("entries", id); }); };
+  if($("#zEnd")) $("#zEnd").onclick = () => zipEndSheet(a);
+  if($("#zReopen")) $("#zReopen").onclick = async () => { const {id, closed, ...d} = a; await store.set("accounts", id, d); closeSheet(); toast(`${a.name} ist wieder da`); };
   // Rest vom Konto zurück in den Zip (nur Zuordnung) oder freigeben (gehört dann dem Konto)
   document.querySelectorAll("[data-zback],[data-zfree]").forEach(btn => btn.onclick = async () => {
     const acc = accById(btn.dataset.zback || btn.dataset.zfree), v = parkShare(a.id, acc.id); if(!acc || v<=0) return;
@@ -3026,6 +3089,51 @@ function zipSheet(a){
     await save("entries", id2, {type:"transfer", from:a.id, to:acc.id, amount:v, date:today, note:"Rest gehört jetzt "+acc.name, createdAt:now+1});
     toast(`${money(v)} gehören jetzt ${acc.name}`, async () => { await store.del("entries", id1); await store.del("entries", id2); });
   });
+}
+
+// Zip auflösen: Bargeld auf ein Konto/Bargeld/anderen Zip, Geld auf Konten und Tagesgeld gehört danach dem Konto. Zip wird ausgeblendet.
+function zipEndSheet(a){
+  const cash = balance(a), held = fxHeld(a.id), fxV = held.length ? fxValue(a.id) : 0;
+  const fix = cash < fxV && (held.length || cash<0) ? fxV - cash : 0, bar = cash + fix;
+  const pk = parkAccs(a.id).filter(x=>x.v>0), tgp = tgAccs().map(t=>({a:t, v:tgShare(a.id, t.id)})).filter(x=>x.v>0);
+  const targets = state.accounts.filter(x=>x.id!==a.id && !x.closed && (held.length ? (x.kind==="bar" || x.kind==="umschlag") : (x.kind==="bar" || x.kind==="umschlag" || x.kind==="konto")))
+    .sort((x,y)=>(KIND_ORDER[x.kind||"konto"]-KIND_ORDER[y.kind||"konto"])||(x.order||0)-(y.order||0));
+  let to = (targets.find(x=>x.kind==="bar")||targets[0]||{}).id;
+  openSheet(`
+    <div class="sheet-head"><span style="width:36px;flex:none"></span><h3 id="sheetTitle">${esc(a.name)} auflösen</h3><button class="xbtn" id="cancel" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <p class="hint" style="margin-top:0">Das Restgeld geht auf deine Konten. Alle Ausgaben bleiben in deiner Übersicht, der Zip verschwindet aus der Liste.</p>
+    <div class="sgroup endlist">
+      ${fix>0 ? `<div class="srow"><span>Euro-Rest ausgleichen<small>zählt nicht als Ausgabe</small></span><b class="num pos">+${money(fix)}</b></div>` : ""}
+      ${bar>0 ? `<div class="srow"><span>${svgI("atm")}Bargeld im Zip${held.length?`<small>${esc(held.map(x=>fxFmt(x.have,x.cur)).join(" + "))}</small>`:""}</span><b class="num">${money(bar)}</b></div>` : ""}
+      ${pk.map(x=>`<div class="srow"><span>${svgI("bank")}Auf ${esc(x.a.name)}<small>gehört danach ${esc(x.a.name)}</small></span><b class="num">${money(x.v)}</b></div>`).join("")}
+      ${tgp.map(x=>`<div class="srow"><span>${svgI("bank")}Auf ${esc(x.a.name)}<small>gehört danach ${esc(x.a.name)}</small></span><b class="num">${money(x.v)}</b></div>`).join("")}
+      ${!(fix>0 || bar>0 || pk.length || tgp.length) ? `<div class="srow"><span>Kein Geld mehr im Zip</span><b class="num">${money(0)}</b></div>` : ""}
+    </div>
+    ${bar>0 ? `<div><div class="label" style="margin-bottom:6px">Bargeld kommt auf</div><div class="chips" id="endTo">${targets.map(x=>`<button class="chip" data-endto="${esc(x.id)}">${x.kind==="umschlag"?`<i class="zi">${zipSvg(x)}</i>`:""}${esc(x.name)}</button>`).join("")}</div>
+      ${held.length?`<p class="hint" style="margin-top:8px">Die ${esc(held.map(x=>x.cur).join(", "))} ziehen mit um. Dort kannst du weiter in Landeswährung bezahlen.</p>`:""}</div>` : ""}
+    <div class="row"><button class="primary" id="ok">Zip auflösen</button></div>
+  `);
+  const sync = () => { document.querySelectorAll("[data-endto]").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.endto===to))); $("#ok").disabled = bar>0 && !to; };
+  sync();
+  if($("#endTo")) $("#endTo").onclick = e => { const b = e.target.closest("[data-endto]"); if(b){ to = b.dataset.endto; sync(); } };
+  $("#cancel").onclick = () => zipSheet(a);
+  $("#ok").onclick = async () => {
+    const today = iso(new Date()); let now = Date.now(); const ids = [], put = async d => { const id = d.id || newId(); delete d.id; ids.push(id); await save("entries", id, {date:today, note:"", createdAt:now++, ...d}); return id; };
+    closeSheetNow();
+    if(fix>0) await put({type:"in", cat:"korrektur", account:a.id, amount:fix, note:"Euro-Rest ausgeglichen"});
+    if(bar>0 && to){ let left = bar;
+      for(const h of held){ const v = Math.min(left, Math.max(1, Math.round(fxRun(a.id, h.cur).rest.reduce((s,l)=>s+l.eur,0)))); left -= v;
+        await put({type:"transfer", from:a.id, to, amount:v, fx:{cur:h.cur, amt:h.have}, note:"Zip "+a.name+" aufgelöst"}); }
+      if(left>0) await put({type:"transfer", from:a.id, to, amount:left, note:"Zip "+a.name+" aufgelöst"}); }
+    for(const x of pk){ const id1 = newId(), id2 = newId();
+      await put({id:id1, type:"transfer", park:true, parkRel:true, relTo:id2, from:x.a.id, to:a.id, amount:x.v});
+      await put({id:id2, type:"transfer", from:a.id, to:x.a.id, amount:x.v, note:"Rest gehört jetzt "+x.a.name}); }
+    for(const x of tgp){ const id1 = newId(), id2 = newId();
+      await put({id:id1, type:"transfer", parkRel:true, relTo:id2, from:x.a.id, to:a.id, amount:x.v});
+      await put({id:id2, type:"transfer", tgRel:true, from:a.id, to:x.a.id, amount:x.v, note:"Rest gehört jetzt "+x.a.name}); }
+    const {id:aid, ...ad} = a; await store.set("accounts", aid, {...ad, closed:today});
+    toast(`${a.name} aufgelöst`, async () => { for(const id of ids) await store.del("entries", id); await store.set("accounts", aid, ad); });
+  };
 }
 
 // Anfangsbestände aller Zips (ohne Buchung, ohne Bargeld-Abzug)
@@ -3173,7 +3281,7 @@ function accountSheet(acc, kind, presetName, tab){
     ${isEnv?`<div><div class="label" style="margin-bottom:6px">Symbol</div><div class="chips" id="aIcon">${ZIP_PICK.filter((i,k,arr)=>arr.findIndex(x=>(ZIP_SVG[x]||"zip")===(ZIP_SVG[i]||"zip"))===k).map(i=>`<button class="chip zpick" data-icon="${i}" aria-label="Symbol">${svgI(ZIP_SVG[i]||"zip")}</button>`).join("")}</div></div>`:""}
     ${isZiel?`<div><div class="label" style="margin-bottom:6px">${isEnv?"Zielbetrag (optional)":"Zielbetrag"}</div><input class="input num" id="aTarget" inputmode="decimal" placeholder="z. B. 1.500" value="${esc(toInput(acc&&acc.target||0))}" autocomplete="off"></div>`:""}
     <div><div class="label" style="margin-bottom:6px">${isEnv?"Anfangsbestand":isZiel?"Schon angespart":acc?"Aktueller Kontostand":"Anfangsbestand (heutiger Kontostand)"}</div><input class="input num" id="aBal" inputmode="decimal" placeholder="0" value="${esc(toSigned(cur))}" autocomplete="off"></div>
-    <p class="sublabel">${isEnv?`Geld, das schon im Zip steckt. Zählt nicht als Ausgabe und wird nicht vom Bargeld abgezogen.${acc?` Aktuell im Zip: <b class="num">${money(balance(acc))}</b>.`:" Neues Geld kommt später mit „Befüllen“ dazu."}`:isZiel?"Weiteres Geld legst du über „Zurücklegen“ dazu.":acc?`Änderst du den Stand hier, wird der Anfangsbestand angepasst. Für Abweichungen im Alltag lieber „Kontostände prüfen“ nutzen, dann bleibt die Differenz sichtbar.`:"Ab jetzt rechnet die App den Stand mit deinen Einträgen weiter. Minus für Dispo, z. B. -250."}</p>
+    <p class="sublabel">${isEnv?`Geld, das schon im Zip steckt. Zählt nicht als Ausgabe und wird nicht vom Bargeld abgezogen.${acc?` Aktuell im Zip: <b class="num">${money(balance(acc))}</b> · danach <b class="num" id="aZipAfter">${money(balance(acc))}</b>. Vertan? Einfach den Anfangsbestand ändern, bis „danach“ stimmt. Taucht nicht in der Bilanz auf.`:" Neues Geld kommt später mit „Befüllen“ dazu."}`:isZiel?"Weiteres Geld legst du über „Zurücklegen“ dazu.":acc?`Änderst du den Stand hier, wird der Anfangsbestand angepasst. Für Abweichungen im Alltag lieber „Kontostände prüfen“ nutzen, dann bleibt die Differenz sichtbar.`:"Ab jetzt rechnet die App den Stand mit deinen Einträgen weiter. Minus für Dispo, z. B. -250."}</p>
     ${acc && (pairOf(acc) || acc.kind==="depot") ? (() => { const dp = pairOf(acc) || acc, lv = depLast(dp); return `<button class="depinfo" data-depval="${esc(dp.id)}"><div><b>${pairOf(acc)?"Im Depot":"Depotwert"}</b><small>${lv ? `Wert vom ${esc(fmtShort(lv.d))} · antippen zum Ändern` : "Antippen, um den Wert jetzt einzutragen"}</small></div><span class="depv"><b class="num">${money(depNow(dp))}</b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span></button>`; })() : ""}
     ${acc && !isEnv ? (() => { const x = accBreak(acc.id); const row = (l,v,k) => `<div><span>${l}</span><b class="num ${k||""}">${v}</b></div>`;
       return `<details class="abrk2"><summary><span>So setzt sich der Stand zusammen</span><span class="achev" aria-hidden="true">›</span></summary><div class="abrk">
@@ -3204,6 +3312,7 @@ function accountSheet(acc, kind, presetName, tab){
   if($("#aHist")){ let t = tab || "v"; const seg = () => { document.querySelectorAll("[data-aseg]").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.aseg===t))); $("#aHist").hidden = t!=="v"; $("#aEdit").hidden = t!=="e"; };
     document.querySelector(".aseg").onclick = e => { const b = e.target.closest("[data-aseg]"); if(b){ t = b.dataset.aseg; seg(); } }; seg(); }
   const sync = () => {
+    if(isEnv && acc && $("#aZipAfter")){ const w = parseSigned($("#aBal").value); if(!isNaN(w)) $("#aZipAfter").textContent = money(balance(acc) - (acc.start||0) + w); }
     if(!isZiel && (r.roundup||r.saveback) && !r.roundupTo){ if(r.pair && r.pair!=="__new") r.roundupTo = r.pair; else { const ts0 = targets(); if(ts0.length===1) r.roundupTo = ts0[0].id; } }
     $("#ok").disabled = !$("#aName").value.trim() || isNaN(parseSigned($("#aBal").value)) || (!isZiel && r.kind==="konto" && (r.roundup>0 || r.saveback) && !r.roundupTo && r.pair!=="__new");
     if($("#ccBox")){ $("#ccBox").hidden = r.kind!=="konto" || !!r.pair; $("#aCc").setAttribute("aria-checked", String(!!r.cc)); $("#ccOpts").hidden = !r.cc;
@@ -3744,7 +3853,7 @@ function budgetSheet(){
 }
 
 // ---- backup reminder (every 14 days) ----
-const APP_VERSION = "2.69 (29.11.2026)";
+const APP_VERSION = "2.71 (01.12.2026)";
 const REMIND_DAYS = 14, DAY = 864e5;
 function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
 function checkHtml(){
