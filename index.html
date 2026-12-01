@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-ggwrdhQ9jAI5UJjVByr60dXAqie9NbOizSFn86cJKG8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-RCQhxKKDpBJMkgnsm1rdLMd+DN7joXX2qwdEGP9C1g4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Spent – Ausgaben im Überblick</title>
@@ -1023,6 +1023,9 @@ section > h2{font-weight:600;font-size:1.22rem;letter-spacing:-.018em;margin:0 0
 .fxfix .hint{margin:4px 0 0}
 .zend{all:unset;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;padding:12px;border-radius:14px;color:var(--muted);font-weight:600;font-size:.92rem;border:1px dashed var(--line)}
 .zend svg{width:18px;height:18px}
+.zpk-tg{all:unset;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;padding:11px;border-radius:999px;background:var(--surface);font-weight:600;font-size:.92rem}
+.zpk-tg svg{width:18px;height:18px}
+.fxfix .linkbtn{margin-top:-2px}
 .zend{flex-direction:column;gap:3px;border-style:solid;background:var(--surface);color:var(--ink)}
 .zend>span{display:flex;align-items:center;gap:8px}
 .zend small{font-weight:400;font-size:.78rem;color:var(--muted);text-align:center}
@@ -1528,7 +1531,7 @@ function roundupFor(amount, acc){
   return ruDiff(amount) * acc.roundup;
 }
 // Abheben am Automaten mit der Karte (Konto → Bargeld/Zip): TR rundet auch das auf (186,93 € → 0,07 € × 10 = 0,70 €)
-const isWd = e => !!(e && e.type==="transfer" && !e.auto && !e.parkRel && isCashAcc(e.to) && (accById(e.from)||{}).kind==="konto");
+const isWd = e => !!(e && e.type==="transfer" && !e.auto && !e.parkRel && !e.noRu && isCashAcc(e.to) && (accById(e.from)||{}).kind==="konto");
 const ruPending = () => state.entries.filter(e => e.pending && e.type==="transfer");
 const ruOpen = (fromId, toId) => ruPending().filter(e => (!fromId || e.from===fromId) && (!toId || e.to===toId)).reduce((s,e)=>s+e.amount,0);
 const childOf = id => state.entries.find(e => e.auto && !e.topup && e.parent===id && e.type==="transfer");
@@ -3355,21 +3358,22 @@ function zipSheet(a){
   const spent = state.entries.filter(e=>e.type==="out" && (accOf(e)===a.id || e.zip===a.id) && !isKorr(e));
   const pks = parkAccs(a.id), pkTo = konten().filter(a=>isParkAcc(a.id)).sort((x,y)=>(!!y.roundup - !!x.roundup))[0];
   const fxV = fxCurs(a.id).length ? fxValue(a.id) : 0, fixAmt = cash<0 ? (fxV - cash) : 0;
+  const pkFix = cash<0 && !fxCurs(a.id).length ? parkAccs(a.id).filter(x=>x.v>0).sort((x,y)=>y.v-x.v)[0] : null, pkFixV = pkFix ? Math.min(-cash, pkFix.v) : 0;
   openSheet(`
     <div class="sheet-head"><button class="xbtn" id="zEdit" aria-label="Zip bearbeiten">${svgI("edit")}</button><h3 id="sheetTitle">Zip</h3><button class="xbtn" id="cancel" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <div class="zhead" style="--zc:var(${zipColor(a)})"><span class="ic" aria-hidden="true">${zipSvg(a)}</span><div style="min-width:0"><div style="font-weight:600">${esc(a.name)}</div><div class="zb num ${b<0?"neg":""}">${money(b)}</div></div></div>
     ${a.closed ? `<div class="zclosed"><p class="hint" style="margin:0">Dieser Zip ist geschlossen. Die Ausgaben bleiben in deiner Übersicht.</p><button class="linkbtn" id="zReopen">Wieder öffnen</button></div>` : ""}
     ${fxLineHtml(a.id)}${(()=>{ if(fixAmt<=0) return ""; const cs = fxCurs(a.id), since = cs.length ? state.entries.filter(e=>e.fx && e.type==="transfer" && e.to===a.id).map(e=>e.date).sort()[0] : "";
       const eu = cs.length ? state.entries.filter(e=>e.type==="out" && accOf(e)===a.id && !e.fx && !isKorr(e) && (e.date||"")>=since) : [];
+      if(pkFix) return `<div class="fxfix"><div><b>Bar im Zip <span class="neg num">${money(cash)}</span></b><p class="hint">Bar ist mehr rausgegangen, als drin war. Auf ${esc(pkFix.a.name)} liegen aber noch ${money(pkFix.v)} von diesem Zip. Damit gleichst du das aus, ohne dass sich der Zip-Betrag ändert.</p></div><button class="primary" id="zFixPk">Mit ${esc(pkFix.a.name)} ausgleichen (${money(pkFixV)})</button><button class="linkbtn" id="zFix" style="justify-self:center">Lieber als Korrektur ausgleichen</button></div>`;
       return `<div class="fxfix"><div><b>Bar im Zip <span class="neg num">${money(cash)}</span></b><p class="hint">${eu.length ? `Kommt von ${eu.length===1?"einer Barausgabe":eu.length+" Barausgaben"} in Euro (${eu.slice(0,3).map(e=>esc(e.place||e.note||catById(e.cat).name)+" "+money(e.amount)).join(", ")}). ` : ""}Ausgleichen bringt den Zip auf ${cs.length ? `den Wert deiner ${esc(fxHeld(a.id).map(x=>fxFmt(x.have, x.cur)).join(" + ")||cs[0])} (${money(fxV)})` : money(0)}. Die Ausgaben zählen weiter.</p></div><button class="primary" id="zFix">Ausgleichen</button></div>`; })()}
     ${t?`<div><div class="bar" role="img" aria-label="${Math.round(pct*100)} Prozent"><i style="width:${(pct*100).toFixed(1)}%"></i></div><p class="hint" style="margin-top:6px">${b>=t?"Ziel erreicht 🎉":`Noch ${money(t-b)} bis ${money(t)}`}</p></div>`:""}
     ${zipTgOn() && tgs.length ? `<div class="zsplit"><div><span>${svgI("zip")}Bar im Zip</span><b class="num ${cash<0?"neg":""}">${money(cash)}</b></div><div><span>${svgI("bank")}Auf Tagesgeld</span><b class="num">${money(tg)}</b></div>
       <div class="zsplit-acts"><button data-zact="tgin">Aufs Tagesgeld</button><button data-zact="tgout" ${tg>0?"":"disabled"}>Zurückholen</button></div></div>` : tg ? `<p class="hint">Davon ${money(tg)} auf Tagesgeld.</p>` : ""}
     ${pks.length ? `<div class="zpark">${zipTgOn() && tgs.length ? "" : `<div class="zpk"><span>${svgI("zip")}Bar im Zip</span><b class="num ${cash<0?"neg":""}">${money(cash)}</b></div>`}${pks.map(x=>`<div class="zpk"><span>${svgI("bank")}Auf ${esc(x.a.name)}</span><b class="num ${x.v<0?"neg":""}">${money(x.v)}</b></div>
-      ${x.v>0?`<button class="primary" style="width:100%" data-zback="${esc(x.a.id)}">Abheben</button>`:""}`).join("")}
+      ${x.v>0?`<button class="primary" style="width:100%" data-zback="${esc(x.a.id)}">Abheben</button>${zipTgOn() && tgs.length ? `<button class="zpk-tg" data-ztg="${esc(x.a.id)}">${svgI("bank")}Aufs Tagesgeld</button>` : ""}`:""}`).join("")}
       <p class="hint">Zum Bezahlen tippst du unten auf „Bezahlen“ und wählst Bar oder ${esc(pks[0].a.name)}.</p>
       ${pks.filter(x=>x.v>0).map(x=>`<button class="linkbtn" style="justify-self:start" data-zfree="${esc(x.a.id)}">Rest soll nicht mehr zum Zip gehören</button>`).join("")}</div>` : ""}
-    ${a.closed ? "" : `<button class="zend" id="zEnd"><span>${svgI("check")}Zip schließen</span><small>Nicht mehr gebraucht? Restgeld geht aufs Konto, die Übersicht bleibt.</small></button>`}
     ${zipSpendHtml(a)}
     <div class="zacts"${a.closed?" hidden":""}><button data-zact="pay">${svgI("pay")}Bezahlen</button><button data-zact="fill">${svgI("plus")}Befüllen</button>${pkTo?`<button data-zact="park">${svgI("bank")}Aufs Konto</button>`:""}<button data-zact="take">${svgI("out")}Rausnehmen</button></div>
     <div><div class="label" style="margin-bottom:8px">Letzte 6 Monate</div>
@@ -3378,6 +3382,7 @@ function zipSheet(a){
       <div class="legend" style="margin-top:8px"><span><i style="background:var(--accent)"></i>Befüllt</span><span><i style="background:var(--danger)"></i>Raus</span></div>
     </div>
     <div><div class="label" style="margin-bottom:6px">Bewegungen</div>${moves.length?`<ul class="entries">${moves.map(e=>entryRow(e, a.id)).join("")}</ul>`:`<p class="hint">Noch keine.</p>`}</div>
+    ${a.closed ? "" : `<button class="zend" id="zEnd"><span>${svgI("check")}Zip schließen</span><small>Nicht mehr gebraucht? Restgeld geht aufs Konto, die Übersicht bleibt.</small></button>`}
   `);
   $("#cancel").onclick = closeSheet;
   document.querySelectorAll("[data-zact]").forEach(btn => btn.onclick = () => {
@@ -3394,6 +3399,10 @@ function zipSheet(a){
   if($("#zFix")) $("#zFix").onclick = async () => { const id = newId(); closeSheetNow();
     await save("entries", id, {type:"in", cat:"korrektur", account:a.id, amount:fixAmt, date:iso(new Date()), note:"Euro-Rest ausgeglichen", createdAt:Date.now()});
     zipSheet(accById(a.id)); toast(`Ausgeglichen: +${money(fixAmt)}`, async () => { await store.del("entries", id); }); };
+  if($("#zFixPk")) $("#zFixPk").onclick = async () => { const id = newId(); closeSheetNow();
+    await save("entries", id, {type:"transfer", park:true, noRu:true, from:pkFix.a.id, to:a.id, amount:pkFixV, date:iso(new Date()), note:"Ausgleich von "+pkFix.a.name, createdAt:Date.now()});
+    zipSheet(accById(a.id)); toast(`Ausgeglichen mit ${pkFix.a.name}`, async () => { await store.del("entries", id); }); };
+  document.querySelectorAll("[data-ztg]").forEach(btn => btn.onclick = () => pkToTgSheet(a, accById(btn.dataset.ztg)));
   if($("#zEnd")) $("#zEnd").onclick = () => zipEndSheet(a);
   if($("#zReopen")) $("#zReopen").onclick = async () => { const {id, closed, ...d} = a; await store.set("accounts", id, d); closeSheet(); toast(`${a.name} ist wieder da`); };
   // Rest vom Konto zurück in den Zip (nur Zuordnung) oder freigeben (gehört dann dem Konto)
@@ -3409,6 +3418,26 @@ function zipSheet(a){
   });
 }
 
+// Zip-Geld von einem Konto (z. B. Trade Republic) aufs Tagesgeld: echte Überweisung Konto → Tagesgeld, gehört weiter zum Zip
+function pkToTgSheet(z, acc){
+  const max = parkShare(z.id, acc.id), tgs = tgAccs(); let t = tgs[0].id;
+  openSheet(`
+    <div class="sheet-head"><span style="width:36px;flex:none"></span><h3 id="sheetTitle">Aufs Tagesgeld</h3><button class="xbtn" id="cancel" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <p class="hint" style="margin-top:0">Von ${esc(acc.name)} aufs Tagesgeld. Das Geld gehört weiter zu ${esc(z.name)}. Überweis es in deiner Bank-App genauso.</p>
+    <label class="amount"><input id="ptAmt" inputmode="decimal" placeholder="0,00" value="${esc(toInput(max))}" aria-label="Betrag in Euro" autocomplete="off"><span>€</span></label>
+    <p class="hint" style="text-align:center;margin-top:-6px">${esc(z.name)} hat auf ${esc(acc.name)}: <b class="num">${money(max)}</b></p>
+    ${tgs.length>1?`<div class="chips" id="ptTg">${tgs.map(x=>`<button class="chip" data-pttg="${esc(x.id)}">${esc(x.name)}</button>`).join("")}</div>`:""}
+    <div class="row"><button class="primary" id="ok">Aufs Tagesgeld</button></div>
+  `);
+  const sync = () => { const v = parseAmount($("#ptAmt").value); $("#ok").disabled = !(v>0 && v<=max); document.querySelectorAll("[data-pttg]").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.pttg===t))); };
+  $("#ptAmt").oninput = sync; if($("#ptTg")) $("#ptTg").onclick = e => { const b = e.target.closest("[data-pttg]"); if(b){ t = b.dataset.pttg; sync(); } }; sync();
+  $("#cancel").onclick = () => zipSheet(z);
+  $("#ok").onclick = async () => { const v = parseAmount($("#ptAmt").value), today = iso(new Date()), now = Date.now(), i1 = newId(), i2 = newId(); closeSheetNow();
+    await save("entries", i1, {type:"transfer", park:true, parkRel:true, relTo:i2, from:acc.id, to:z.id, amount:v, date:today, note:"", createdAt:now});
+    await save("entries", i2, {type:"transfer", from:z.id, to:t, amount:v, date:today, note:"Von "+acc.name+" aufs Tagesgeld", createdAt:now+1});
+    zipSheet(accById(z.id)); toast(`${money(v)} aufs Tagesgeld`, async () => { await store.del("entries", i1); await store.del("entries", i2); }); };
+}
+
 // Zip auflösen: Bargeld auf ein Konto/Bargeld/anderen Zip, Geld auf Konten und Tagesgeld gehört danach dem Konto. Zip wird ausgeblendet.
 function zipEndSheet(a){
   const cash = balance(a), held = fxHeld(a.id), fxV = held.length ? fxValue(a.id) : 0;
@@ -3418,6 +3447,7 @@ function zipEndSheet(a){
     .sort((x,y)=>(KIND_ORDER[x.kind||"konto"]-KIND_ORDER[y.kind||"konto"])||(x.order||0)-(y.order||0));
   let to = (targets.find(x=>x.kind==="bar")||targets[0]||{}).id;
   const others = umschlaege().filter(z=>z.id!==a.id), pkSum = pk.reduce((t,x)=>t+x.v,0), pkName = pk.map(x=>x.a.name).join(", ");
+  let mvWhere = zipTgOn() && tgAccs().length ? "tg" : "acc";
   const mvs = () => [...document.querySelectorAll("[data-mv]")].map(i=>({z:i.dataset.mv, v:parseAmount(i.value)})).filter(x=>x.v>0);
   openSheet(`
     <div class="sheet-head"><span style="width:36px;flex:none"></span><h3 id="sheetTitle">${esc(a.name)} schließen</h3><button class="xbtn" id="cancel" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
@@ -3431,7 +3461,8 @@ function zipEndSheet(a){
     </div>
     ${pkSum>0 && others.length ? `<div><div class="label" style="margin-bottom:6px">Davon in andere Zips?</div>
       <div class="splits">${others.map(z=>`<label class="splitrow" style="--zc:var(${zipColor(z)})"><span><i class="zi" style="color:var(${zipColor(z)})">${zipSvg(z)}</i>${esc(z.name)}</span><input class="input num" inputmode="decimal" placeholder="0" data-mv="${esc(z.id)}" autocomplete="off" aria-label="Betrag für ${esc(z.name)}"></label>`).join("")}</div>
-      <p class="splitrest" id="mvRest"></p></div>` : ""}
+      <p class="splitrest" id="mvRest"></p>
+      ${zipTgOn() && tgAccs().length ? `<div class="label" style="margin:12px 0 6px">Im anderen Zip landet es</div><div class="seg" id="mvWhere"><button data-mvw="tg">Auf Tagesgeld</button><button data-mvw="acc">Auf ${esc(pkName)}</button></div>` : ""}</div>` : ""}
     ${bar>0 ? `<div><div class="label" style="margin-bottom:6px">Bargeld kommt auf</div><div class="chips" id="endTo">${targets.map(x=>`<button class="chip" data-endto="${esc(x.id)}">${x.kind==="umschlag"?`<i class="zi">${zipSvg(x)}</i>`:""}${esc(x.name)}</button>`).join("")}</div>
       ${held.length?`<p class="hint" style="margin-top:8px">Die ${esc(held.map(x=>x.cur).join(", "))} ziehen mit um. Dort kannst du weiter in Landeswährung bezahlen.</p>`:""}</div>` : ""}
     <div class="row"><button class="primary" id="ok">Zip schließen</button></div>
@@ -3439,7 +3470,9 @@ function zipEndSheet(a){
   const sync = () => { document.querySelectorAll("[data-endto]").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.endto===to)));
     const used = mvs().reduce((t,x)=>t+x.v,0), rest = pkSum - used;
     if($("#mvRest")) $("#mvRest").innerHTML = rest<0 ? `<span class="neg">Das sind <b class="neg">${money(-rest)}</b> zu viel.</span>` : `Bleibt auf ${esc(pkName)}: <b class="num">${money(rest)}</b>`;
+    document.querySelectorAll("[data-mvw]").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.mvw===mvWhere)));
     $("#ok").disabled = (bar>0 && !to) || rest<0; };
+  if($("#mvWhere")) $("#mvWhere").onclick = e => { const b = e.target.closest("[data-mvw]"); if(b){ mvWhere = b.dataset.mvw; sync(); } };
   document.querySelectorAll("[data-mv]").forEach(i=>i.oninput = sync);
   sync();
   if($("#endTo")) $("#endTo").onclick = e => { const b = e.target.closest("[data-endto]"); if(b){ to = b.dataset.endto; sync(); } };
@@ -3460,8 +3493,11 @@ function zipEndSheet(a){
       for(const m of moves){ let need = m.v;
         for(const x of avail){ if(need<=0) break; const t = Math.min(need, x.v); if(t<=0) continue; x.v -= t; need -= t;
           const ia = newId(), ib = newId();
-          await put({id:ia, type:"transfer", park:true, from:m.z, to:x.a.id, amount:t, note:"Aus Zip "+a.name});
-          await put({id:ib, type:"transfer", parkRel:true, relTo:ia, from:x.a.id, to:m.z, amount:t}); } } }
+          if(mvWhere==="tg"){ // echte Überweisung Konto → Tagesgeld, gehört dem anderen Zip
+            await put({id:ib, type:"transfer", parkRel:true, noRu:true, relTo:ia, from:x.a.id, to:m.z, amount:t});
+            await put({id:ia, type:"transfer", from:m.z, to:tgAccs()[0].id, amount:t, note:"Aus Zip "+a.name+" aufs Tagesgeld"}); }
+          else { await put({id:ia, type:"transfer", park:true, from:m.z, to:x.a.id, amount:t, note:"Aus Zip "+a.name});
+            await put({id:ib, type:"transfer", parkRel:true, relTo:ia, from:x.a.id, to:m.z, amount:t}); } } } }
     for(const x of tgp){ const id1 = newId(), id2 = newId();
       await put({id:id1, type:"transfer", parkRel:true, relTo:id2, from:x.a.id, to:a.id, amount:x.v});
       await put({id:id2, type:"transfer", tgRel:true, from:a.id, to:x.a.id, amount:x.v, note:"Rest gehört jetzt "+x.a.name}); }
@@ -4219,7 +4255,7 @@ function budgetSheet(){
 }
 
 // ---- backup reminder (every 14 days) ----
-const APP_VERSION = "2.83 (02.12.2026)";
+const APP_VERSION = "2.84 (02.12.2026)";
 const REMIND_DAYS = 14, DAY = 864e5;
 function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
 function checkHtml(){
