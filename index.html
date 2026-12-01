@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-+eR8DAq4D0kpdxKfVr0hmGPmNGshH5X2ziu4IQgWxbo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-ggwrdhQ9jAI5UJjVByr60dXAqie9NbOizSFn86cJKG8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Spent – Ausgaben im Überblick</title>
@@ -1023,6 +1023,9 @@ section > h2{font-weight:600;font-size:1.22rem;letter-spacing:-.018em;margin:0 0
 .fxfix .hint{margin:4px 0 0}
 .zend{all:unset;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;padding:12px;border-radius:14px;color:var(--muted);font-weight:600;font-size:.92rem;border:1px dashed var(--line)}
 .zend svg{width:18px;height:18px}
+.zend{flex-direction:column;gap:3px;border-style:solid;background:var(--surface);color:var(--ink)}
+.zend>span{display:flex;align-items:center;gap:8px}
+.zend small{font-weight:400;font-size:.78rem;color:var(--muted);text-align:center}
 .zclosed{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-radius:14px;background:var(--chip)}
 .zclosedlist{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-top:14px;padding:0 4px}
 .endlist .srow span{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -3159,7 +3162,7 @@ function renderSips(){
         <span class="zm">${x.out ? `${zmWhen(m)} ausgegeben ${money(x.out)}` : x.inn ? `${zmWhen(m)} befüllt ${money(x.inn)}` : ""}</span>
       </button>
     </div>`;
-  }).join("")}<button class="zcard addz" id="addEnv">+ Neuer Zip</button></div>${(()=>{ const cl = state.accounts.filter(x=>x.kind==="umschlag" && x.closed); return cl.length ? `<div class="zclosedlist"><span class="label">Aufgelöst</span>${cl.map(x=>`<button class="linkbtn" data-zip="${esc(x.id)}">${esc(x.name)}</button>`).join("")}</div>` : ""; })()}`;
+  }).join("")}<button class="zcard addz" id="addEnv">+ Neuer Zip</button></div>${(()=>{ const cl = state.accounts.filter(x=>x.kind==="umschlag" && x.closed); return cl.length ? `<div class="zclosedlist"><span class="label">Geschlossen</span>${cl.map(x=>`<button class="linkbtn" data-zip="${esc(x.id)}">${esc(x.name)}</button>`).join("")}</div>` : ""; })()}`;
   html += `</section>`;
   if(us.length && zipTgOn()){
     html += `<section><h2><span>Tagesgeld</span><button class="linkbtn" id="addTg">+ Neu</button></h2>`;
@@ -3355,7 +3358,7 @@ function zipSheet(a){
   openSheet(`
     <div class="sheet-head"><button class="xbtn" id="zEdit" aria-label="Zip bearbeiten">${svgI("edit")}</button><h3 id="sheetTitle">Zip</h3><button class="xbtn" id="cancel" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <div class="zhead" style="--zc:var(${zipColor(a)})"><span class="ic" aria-hidden="true">${zipSvg(a)}</span><div style="min-width:0"><div style="font-weight:600">${esc(a.name)}</div><div class="zb num ${b<0?"neg":""}">${money(b)}</div></div></div>
-    ${a.closed ? `<div class="zclosed"><p class="hint" style="margin:0">Dieser Zip ist aufgelöst. Die Ausgaben bleiben in deiner Übersicht.</p><button class="linkbtn" id="zReopen">Wieder öffnen</button></div>` : ""}
+    ${a.closed ? `<div class="zclosed"><p class="hint" style="margin:0">Dieser Zip ist geschlossen. Die Ausgaben bleiben in deiner Übersicht.</p><button class="linkbtn" id="zReopen">Wieder öffnen</button></div>` : ""}
     ${fxLineHtml(a.id)}${(()=>{ if(fixAmt<=0) return ""; const cs = fxCurs(a.id), since = cs.length ? state.entries.filter(e=>e.fx && e.type==="transfer" && e.to===a.id).map(e=>e.date).sort()[0] : "";
       const eu = cs.length ? state.entries.filter(e=>e.type==="out" && accOf(e)===a.id && !e.fx && !isKorr(e) && (e.date||"")>=since) : [];
       return `<div class="fxfix"><div><b>Bar im Zip <span class="neg num">${money(cash)}</span></b><p class="hint">${eu.length ? `Kommt von ${eu.length===1?"einer Barausgabe":eu.length+" Barausgaben"} in Euro (${eu.slice(0,3).map(e=>esc(e.place||e.note||catById(e.cat).name)+" "+money(e.amount)).join(", ")}). ` : ""}Ausgleichen bringt den Zip auf ${cs.length ? `den Wert deiner ${esc(fxHeld(a.id).map(x=>fxFmt(x.have, x.cur)).join(" + ")||cs[0])} (${money(fxV)})` : money(0)}. Die Ausgaben zählen weiter.</p></div><button class="primary" id="zFix">Ausgleichen</button></div>`; })()}
@@ -3366,6 +3369,7 @@ function zipSheet(a){
       ${x.v>0?`<button class="primary" style="width:100%" data-zback="${esc(x.a.id)}">Abheben</button>`:""}`).join("")}
       <p class="hint">Zum Bezahlen tippst du unten auf „Bezahlen“ und wählst Bar oder ${esc(pks[0].a.name)}.</p>
       ${pks.filter(x=>x.v>0).map(x=>`<button class="linkbtn" style="justify-self:start" data-zfree="${esc(x.a.id)}">Rest soll nicht mehr zum Zip gehören</button>`).join("")}</div>` : ""}
+    ${a.closed ? "" : `<button class="zend" id="zEnd"><span>${svgI("check")}Zip schließen</span><small>Nicht mehr gebraucht? Restgeld geht aufs Konto, die Übersicht bleibt.</small></button>`}
     ${zipSpendHtml(a)}
     <div class="zacts"${a.closed?" hidden":""}><button data-zact="pay">${svgI("pay")}Bezahlen</button><button data-zact="fill">${svgI("plus")}Befüllen</button>${pkTo?`<button data-zact="park">${svgI("bank")}Aufs Konto</button>`:""}<button data-zact="take">${svgI("out")}Rausnehmen</button></div>
     <div><div class="label" style="margin-bottom:8px">Letzte 6 Monate</div>
@@ -3373,7 +3377,6 @@ function zipSheet(a){
       <div class="hlab">${months.map(x=>`<span>${x.l}</span>`).join("")}</div>
       <div class="legend" style="margin-top:8px"><span><i style="background:var(--accent)"></i>Befüllt</span><span><i style="background:var(--danger)"></i>Raus</span></div>
     </div>
-    ${a.closed ? "" : `<button class="zend" id="zEnd">${svgI("check")}Zip auflösen</button>`}
     <div><div class="label" style="margin-bottom:6px">Bewegungen</div>${moves.length?`<ul class="entries">${moves.map(e=>entryRow(e, a.id)).join("")}</ul>`:`<p class="hint">Noch keine.</p>`}</div>
   `);
   $("#cancel").onclick = closeSheet;
@@ -3414,40 +3417,56 @@ function zipEndSheet(a){
   const targets = state.accounts.filter(x=>x.id!==a.id && !x.closed && (held.length ? (x.kind==="bar" || x.kind==="umschlag") : (x.kind==="bar" || x.kind==="umschlag" || x.kind==="konto")))
     .sort((x,y)=>(KIND_ORDER[x.kind||"konto"]-KIND_ORDER[y.kind||"konto"])||(x.order||0)-(y.order||0));
   let to = (targets.find(x=>x.kind==="bar")||targets[0]||{}).id;
+  const others = umschlaege().filter(z=>z.id!==a.id), pkSum = pk.reduce((t,x)=>t+x.v,0), pkName = pk.map(x=>x.a.name).join(", ");
+  const mvs = () => [...document.querySelectorAll("[data-mv]")].map(i=>({z:i.dataset.mv, v:parseAmount(i.value)})).filter(x=>x.v>0);
   openSheet(`
-    <div class="sheet-head"><span style="width:36px;flex:none"></span><h3 id="sheetTitle">${esc(a.name)} auflösen</h3><button class="xbtn" id="cancel" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="sheet-head"><span style="width:36px;flex:none"></span><h3 id="sheetTitle">${esc(a.name)} schließen</h3><button class="xbtn" id="cancel" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <p class="hint" style="margin-top:0">Das Restgeld geht auf deine Konten. Alle Ausgaben bleiben in deiner Übersicht, der Zip verschwindet aus der Liste.</p>
     <div class="sgroup endlist">
       ${fix>0 ? `<div class="srow"><span>Euro-Rest ausgleichen<small>zählt nicht als Ausgabe</small></span><b class="num pos">+${money(fix)}</b></div>` : ""}
       ${bar>0 ? `<div class="srow"><span>${svgI("atm")}Bargeld im Zip${held.length?`<small>${esc(held.map(x=>fxFmt(x.have,x.cur)).join(" + "))}</small>`:""}</span><b class="num">${money(bar)}</b></div>` : ""}
-      ${pk.map(x=>`<div class="srow"><span>${svgI("bank")}Auf ${esc(x.a.name)}<small>gehört danach ${esc(x.a.name)}</small></span><b class="num">${money(x.v)}</b></div>`).join("")}
+      ${pk.map(x=>`<div class="srow"><span>${svgI("bank")}Auf ${esc(x.a.name)}<small>${others.length?"Was nicht in andere Zips geht, gehört danach "+esc(x.a.name):"gehört danach "+esc(x.a.name)}</small></span><b class="num">${money(x.v)}</b></div>`).join("")}
       ${tgp.map(x=>`<div class="srow"><span>${svgI("bank")}Auf ${esc(x.a.name)}<small>gehört danach ${esc(x.a.name)}</small></span><b class="num">${money(x.v)}</b></div>`).join("")}
       ${!(fix>0 || bar>0 || pk.length || tgp.length) ? `<div class="srow"><span>Kein Geld mehr im Zip</span><b class="num">${money(0)}</b></div>` : ""}
     </div>
+    ${pkSum>0 && others.length ? `<div><div class="label" style="margin-bottom:6px">Davon in andere Zips?</div>
+      <div class="splits">${others.map(z=>`<label class="splitrow" style="--zc:var(${zipColor(z)})"><span><i class="zi" style="color:var(${zipColor(z)})">${zipSvg(z)}</i>${esc(z.name)}</span><input class="input num" inputmode="decimal" placeholder="0" data-mv="${esc(z.id)}" autocomplete="off" aria-label="Betrag für ${esc(z.name)}"></label>`).join("")}</div>
+      <p class="splitrest" id="mvRest"></p></div>` : ""}
     ${bar>0 ? `<div><div class="label" style="margin-bottom:6px">Bargeld kommt auf</div><div class="chips" id="endTo">${targets.map(x=>`<button class="chip" data-endto="${esc(x.id)}">${x.kind==="umschlag"?`<i class="zi">${zipSvg(x)}</i>`:""}${esc(x.name)}</button>`).join("")}</div>
       ${held.length?`<p class="hint" style="margin-top:8px">Die ${esc(held.map(x=>x.cur).join(", "))} ziehen mit um. Dort kannst du weiter in Landeswährung bezahlen.</p>`:""}</div>` : ""}
-    <div class="row"><button class="primary" id="ok">Zip auflösen</button></div>
+    <div class="row"><button class="primary" id="ok">Zip schließen</button></div>
   `);
-  const sync = () => { document.querySelectorAll("[data-endto]").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.endto===to))); $("#ok").disabled = bar>0 && !to; };
+  const sync = () => { document.querySelectorAll("[data-endto]").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.endto===to)));
+    const used = mvs().reduce((t,x)=>t+x.v,0), rest = pkSum - used;
+    if($("#mvRest")) $("#mvRest").innerHTML = rest<0 ? `<span class="neg">Das sind <b class="neg">${money(-rest)}</b> zu viel.</span>` : `Bleibt auf ${esc(pkName)}: <b class="num">${money(rest)}</b>`;
+    $("#ok").disabled = (bar>0 && !to) || rest<0; };
+  document.querySelectorAll("[data-mv]").forEach(i=>i.oninput = sync);
   sync();
   if($("#endTo")) $("#endTo").onclick = e => { const b = e.target.closest("[data-endto]"); if(b){ to = b.dataset.endto; sync(); } };
   $("#cancel").onclick = () => zipSheet(a);
   $("#ok").onclick = async () => {
     const today = iso(new Date()); let now = Date.now(); const ids = [], put = async d => { const id = d.id || newId(); delete d.id; ids.push(id); await save("entries", id, {date:today, note:"", createdAt:now++, ...d}); return id; };
-    closeSheetNow();
+    const moves = mvs(); closeSheetNow();
     if(fix>0) await put({type:"in", cat:"korrektur", account:a.id, amount:fix, note:"Euro-Rest ausgeglichen"});
     if(bar>0 && to){ let left = bar;
       for(const h of held){ const v = Math.min(left, Math.max(1, Math.round(fxRun(a.id, h.cur).rest.reduce((s,l)=>s+l.eur,0)))); left -= v;
-        await put({type:"transfer", from:a.id, to, amount:v, fx:{cur:h.cur, amt:h.have}, note:"Zip "+a.name+" aufgelöst"}); }
-      if(left>0) await put({type:"transfer", from:a.id, to, amount:left, note:"Zip "+a.name+" aufgelöst"}); }
+        await put({type:"transfer", from:a.id, to, amount:v, fx:{cur:h.cur, amt:h.have}, note:"Zip "+a.name+" geschlossen"}); }
+      if(left>0) await put({type:"transfer", from:a.id, to, amount:left, note:"Zip "+a.name+" geschlossen"}); }
     for(const x of pk){ const id1 = newId(), id2 = newId();
       await put({id:id1, type:"transfer", park:true, parkRel:true, relTo:id2, from:x.a.id, to:a.id, amount:x.v});
       await put({id:id2, type:"transfer", from:a.id, to:x.a.id, amount:x.v, note:"Rest gehört jetzt "+x.a.name}); }
+    // Teile davon anderen Zips zuordnen: Geld bleibt auf dem Konto, gehört aber dem anderen Zip (Zip-Bargeld bleibt gleich)
+    { const avail = pk.map(x=>({a:x.a, v:x.v}));
+      for(const m of moves){ let need = m.v;
+        for(const x of avail){ if(need<=0) break; const t = Math.min(need, x.v); if(t<=0) continue; x.v -= t; need -= t;
+          const ia = newId(), ib = newId();
+          await put({id:ia, type:"transfer", park:true, from:m.z, to:x.a.id, amount:t, note:"Aus Zip "+a.name});
+          await put({id:ib, type:"transfer", parkRel:true, relTo:ia, from:x.a.id, to:m.z, amount:t}); } } }
     for(const x of tgp){ const id1 = newId(), id2 = newId();
       await put({id:id1, type:"transfer", parkRel:true, relTo:id2, from:x.a.id, to:a.id, amount:x.v});
       await put({id:id2, type:"transfer", tgRel:true, from:a.id, to:x.a.id, amount:x.v, note:"Rest gehört jetzt "+x.a.name}); }
     const {id:aid, ...ad} = a; await store.set("accounts", aid, {...ad, closed:today});
-    toast(`${a.name} aufgelöst`, async () => { for(const id of ids) await store.del("entries", id); await store.set("accounts", aid, ad); });
+    toast(`${a.name} geschlossen`, async () => { for(const id of ids) await store.del("entries", id); await store.set("accounts", aid, ad); });
   };
 }
 
@@ -3636,6 +3655,7 @@ function accountSheet(acc, kind, presetName, tab){
       <div id="ruWdBox" style="margin-top:12px"><div class="label" style="margin-bottom:6px">Ausgeführt meist am</div><div class="chips" id="aRuWd">${[1,2,3,4,5,6,0].map(w=>`<button class="chip" data-ruwd="${w}">${WD[w]}</button>`).join("")}</div>
         <p class="sublabel" style="margin:8px 0 0">An diesem Tag fragt Spent jede Woche, ob der Round-up investiert wurde. Bis dahin ist er schon vom Konto weg, aber noch nicht im Depot.</p></div></div>`}
     <p class="warnmsg" id="aWarn" hidden></p>
+    ${acc && isEnv && !acc.closed ? `<button class="zend" id="aClose"><span>${svgI("check")}Zip schließen</span><small>Restgeld aufs Konto, Ausgaben bleiben in der Übersicht.</small></button>` : ""}
     <div class="row">${acc?`<button class="danger" id="del">Löschen</button>`:""}<button class="primary" id="ok">${acc?"Speichern":"Anlegen"}</button></div></div>
   `);
   { const dv = document.querySelector("[data-depval]"); if(dv) dv.onclick = () => depValSheet(accById(dv.dataset.depval), () => accountSheet(accById(acc.id), acc.kind, null, "e")); }
@@ -3728,6 +3748,7 @@ function accountSheet(acc, kind, presetName, tab){
       for(const e of moved){ const {id:eid, ...ed} = e; const nd = r.useBal ? ed : {...ed, account:r.payFrom, via:acc.id}; if(!r.useBal) await save("entries", eid, nd); await syncRoundup(eid, nd); }
       toast(moved.length ? `${moved.length} Zahlung${moved.length>1?"en":""} jetzt über ${accName(r.payFrom)}` : acc ? "Gespeichert" : word+" angelegt"); } catch(e){}
   };
+  if($("#aClose")) $("#aClose").onclick = () => zipEndSheet(acc);
   if(acc) $("#del").onclick = async () => {
     const w = $("#aWarn");
     if(usedBy(acc.id) && (isEnv || isZiel)){
@@ -4198,7 +4219,7 @@ function budgetSheet(){
 }
 
 // ---- backup reminder (every 14 days) ----
-const APP_VERSION = "2.82 (01.12.2026)";
+const APP_VERSION = "2.83 (02.12.2026)";
 const REMIND_DAYS = 14, DAY = 864e5;
 function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
 function checkHtml(){
