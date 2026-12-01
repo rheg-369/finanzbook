@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-h0mgV/43da0+DrG8gVg3rnaYqLbpEesBzXpqJWo37Rs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-PhNrnBajeWmGwYXMZiwTsbjiw5BTBE7ZDr3JXkxCf0g='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Spent – Ausgaben im Überblick</title>
@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Spent">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#f5f3ee">
+<meta name="theme-color" content="#eceef6">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
@@ -1025,6 +1025,117 @@ section > h2{font-weight:600;font-size:1.22rem;letter-spacing:-.018em;margin:0 0
 .endlist .srow span{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .endlist .srow span svg{width:18px;height:18px;color:var(--muted)}
 .endlist .srow small{flex-basis:100%;margin-left:26px;color:var(--muted);font-size:.76rem}
+/* v2.78 Farbe: kühles Hellgrau statt Creme, kräftige Verläufe pro Bereich, satte Kategorie-Symbole, neue Diagramme */
+:root{
+  --bg:#eceef6; --surface:#ffffff; --ink:#12142a; --muted:#6a6f8c; --line:#e1e4ef;
+  --accent:#5b4ff5; --accent-soft:#e7e5fe; --danger:#e5484d; --warn:#e08a00; --chip:#e4e6f1; --track:#e7e9f3; --pos-c:#0f9f6e;
+  --gold:#f6c35b; --glow:rgba(255,140,200,.45);
+  --hero1:#7b5cff; --hero2:#3a2bd6; --hero3:#ff7ab6;
+  --c1:#3b82f6; --c2:#ff7a3d; --c3:#12b981; --c4:#f5a524; --c5:#ec4899; --c6:#52c41a; --c7:#8b5cf6; --c8:#f43f5e; --c9:#94a3b8; --c10:#06b6d4; --c11:#d946ef;
+  --w1:#60a5fa; --w2:#fbbf24; --w3:#f472b6; --w4:#34d399;
+  --card-shadow:0 1px 2px rgba(25,28,60,.04),0 8px 24px -16px rgba(25,28,60,.18); --card-border:0 solid transparent;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0b0c16; --surface:#161828; --ink:#f1f2fb; --muted:#9197b5; --line:#252840;
+  --accent:#9b8cff; --accent-soft:#272450; --danger:#ff6b7a; --warn:#ffb547; --chip:#202338; --track:#23263c; --pos-c:#4ade9c;
+  --hero1:#6f4dff; --hero2:#2a1d9e; --hero3:#ff5fa8; --glow:rgba(255,95,168,.35);
+  --c1:#5b9dff; --c2:#ff8a50; --c3:#2fd39a; --c4:#ffbe3d; --c5:#ff6fb5; --c6:#7ad94f; --c7:#a78bfa; --c8:#ff5d7a; --c9:#8c95ad; --c10:#2dd4ef; --c11:#e879f9;
+  --card-shadow:none; --card-border:0 solid transparent }}
+:root[data-theme="dark"]{
+  --bg:#0b0c16; --surface:#161828; --ink:#f1f2fb; --muted:#9197b5; --line:#252840;
+  --accent:#9b8cff; --accent-soft:#272450; --danger:#ff6b7a; --warn:#ffb547; --chip:#202338; --track:#23263c; --pos-c:#4ade9c;
+  --hero1:#6f4dff; --hero2:#2a1d9e; --hero3:#ff5fa8; --glow:rgba(255,95,168,.35);
+  --c1:#5b9dff; --c2:#ff8a50; --c3:#2fd39a; --c4:#ffbe3d; --c5:#ff6fb5; --c6:#7ad94f; --c7:#a78bfa; --c8:#ff5d7a; --c9:#8c95ad; --c10:#2dd4ef; --c11:#e879f9;
+  --card-shadow:none; --card-border:0 solid transparent }
+:root[data-theme="pink"]{
+  --bg:#13070f; --surface:#22101b; --ink:#fff0f7; --muted:#c495ad; --line:#3a1c2d;
+  --accent:#ff6fb1; --accent-soft:#4a1832; --danger:#ff7a7a; --warn:#ffbf5c; --chip:#2e1525; --track:#341a2b; --pos-c:#5fe3a8;
+  --hero1:#ff4d9d; --hero2:#7a1bb8; --hero3:#ffb36b; --glow:rgba(255,179,107,.4);
+  --c1:#6aa8ff; --c2:#ff9255; --c3:#3fe0a6; --c4:#ffc94d; --c5:#ff7ac0; --c6:#8be05c; --c7:#c08bff; --c8:#ff6080; --c9:#a98fa0; --c10:#45d6ee; --c11:#f080ff;
+  --w1:#7cb6ff; --w2:#ffd166; --w3:#ff8cc6; --w4:#5fe3a8;
+  --card-shadow:none; --card-border:0 solid transparent }
+body{background:var(--bg)}
+.pos,.hero .pos{color:var(--pos-c)}
+/* Kopfkarten: kräftiger Verlauf, jeder Bereich mit eigener Farbe */
+body[data-tab="sips"]{--hero1:#ff5fa2;--hero2:#7b3cf0;--hero3:#ffb067}
+body[data-tab="konten"]{--hero1:#14b8a6;--hero2:#2f45d8;--hero3:#7ee0ff}
+body[data-tab="biz"]{--hero1:#ff8a3d;--hero2:#d6336c;--hero3:#ffd166}
+:root[data-theme="pink"] body[data-tab]{--hero1:#ff4d9d;--hero2:#7a1bb8;--hero3:#ffb36b}
+:root[data-theme="pink"] body[data-tab="konten"]{--hero1:#c03bff;--hero2:#5a1aa8;--hero3:#ff8fd0}
+.hero{border-radius:28px;background:radial-gradient(80% 90% at 100% 0%,color-mix(in srgb,var(--hero3) 65%,transparent),transparent 62%),radial-gradient(70% 80% at 0% 100%,color-mix(in srgb,var(--hero2) 90%,#000 10%),transparent 70%),linear-gradient(135deg,var(--hero1),var(--hero2));box-shadow:0 22px 40px -24px color-mix(in srgb,var(--hero2) 85%,transparent),inset 0 1px 0 rgba(255,255,255,.18)}
+:root[data-theme="pink"] .hero{box-shadow:0 22px 40px -24px color-mix(in srgb,var(--hero2) 85%,transparent),inset 0 1px 0 rgba(255,255,255,.18)}
+.hero .label{color:rgba(255,255,255,.82)}
+.hero .big .cents,.avail .abig .cents,.hero.fc .abig .cents{color:rgba(255,255,255,.7)}
+.hero .acts button{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.22);color:#fff}
+.hero .acts button.main{background:#fff;color:var(--hero2)}
+.hero .pos{color:#c9ffe6}
+.hero .hrows{border-top-color:rgba(255,255,255,.2)}
+.hero .hrows span{display:flex;align-items:center;gap:8px}
+.avail .abrk{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.14)}
+.hrows .wbar{display:flex;gap:3px;height:8px;border-radius:999px;overflow:hidden;margin-bottom:4px;align-items:stretch}
+.hrows .wbar i{display:block;min-width:4px;border-radius:999px;align-self:stretch}
+.wdot{display:inline-block;width:9px;height:9px;border-radius:50%;flex:none;box-shadow:0 0 0 2px rgba(255,255,255,.25)}
+/* Plus-Knopf und Tableiste */
+.fab{background:linear-gradient(135deg,var(--hero1),var(--hero2));color:#fff;box-shadow:0 14px 28px -10px color-mix(in srgb,var(--hero2) 80%,transparent),inset 0 1px 0 rgba(255,255,255,.25)}
+.tabbar{background:color-mix(in srgb,var(--surface) 80%,transparent);border-top:0;box-shadow:0 -1px 0 color-mix(in srgb,var(--line) 80%,transparent)}
+.tabbar button[aria-pressed="true"]{color:var(--accent)}
+.tabbar button[aria-pressed="true"] svg{background:var(--accent-soft);color:var(--accent)}
+/* Hinweis-Karte */
+.remind{background:var(--surface);border:0;box-shadow:var(--card-shadow);border-left:4px solid var(--accent)}
+.remind .go,.primary{background:linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent) 70%,var(--hero3)));color:#fff}
+/* Karten ohne Rand, weiche Schatten */
+.cats,.entries,.accs,.goal,.inv,.pie,.zcard,.addbtn,.recsum,.sgroup,.qacts button,.icon{border:0}
+.icon{background:var(--surface)}
+.qacts button{background:var(--surface)}
+.qacts button svg{color:var(--accent)}
+/* Kategorie-Symbole: satte Farbe, weißes Symbol */
+.badge{background:linear-gradient(145deg,color-mix(in srgb,var(--bc,var(--c9)) 82%,#fff),var(--bc,var(--c9)));color:#fff;box-shadow:0 4px 10px -6px var(--bc,var(--c9));border-radius:12px}
+.badge svg{stroke-width:2}
+.zcard .ic,.zhead .ic{background:linear-gradient(145deg,color-mix(in srgb,var(--zc) 80%,#fff),var(--zc));color:#fff;box-shadow:0 4px 10px -6px var(--zc)}
+.zcard .zbar{height:6px;border-radius:999px} .zcard .zbar i{border-radius:999px;background:linear-gradient(90deg,color-mix(in srgb,var(--zc) 70%,#fff),var(--zc))}
+/* Kuchendiagramm: dicker Ring */
+.pie .donut{width:190px;height:190px}
+.pie .donut circle{stroke-width:6.4}
+.cat .track{height:6px;border-radius:999px}.cat .track i{border-radius:999px}
+.cat .name .dot{width:10px;height:10px;border-radius:50%}
+/* Neu: Ausgaben pro Tag */
+.dchart{background:var(--surface);border-radius:var(--r-card);box-shadow:var(--card-shadow);padding:16px 16px 12px;margin-top:14px}
+.dchead{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:12px}
+.dchead .label{margin:0 0 2px}
+.dchead b{font-size:1.25rem;font-weight:700;letter-spacing:-.02em}
+.dctop{text-align:right;font-size:.78rem;color:var(--muted);display:flex;flex-direction:column}
+.dctop b{font-size:.86rem;font-weight:600;color:var(--ink);letter-spacing:0}
+.dbars{position:relative;display:flex;align-items:flex-end;gap:3px;height:86px}
+.dbars i{flex:1;min-width:2px;border-radius:4px 4px 2px 2px;background:color-mix(in srgb,var(--accent) 28%,var(--track))}
+.dbars i.hi{background:linear-gradient(180deg,var(--hero3,#ff7ab6),var(--accent))}
+.dbars i.td{box-shadow:0 0 0 1.5px var(--ink)}
+.davg{position:absolute;left:0;right:0;border-top:1.5px dashed color-mix(in srgb,var(--muted) 70%,transparent);pointer-events:none}
+.dlab{display:flex;justify-content:space-between;font-size:.72rem;color:var(--muted);margin-top:6px}
+/* Konto-Blatt: Kopfkarte mit Verlauf und Linie */
+.sheet{background:var(--bg)}
+.sheet .xbtn{background:var(--surface)}
+.aseg{background:var(--chip)}
+.ahero{margin-top:6px;padding:20px 18px 14px;border-radius:24px;color:#fff;background:radial-gradient(80% 90% at 100% 0%,color-mix(in srgb,var(--hero3) 60%,transparent),transparent 62%),linear-gradient(135deg,var(--hero1),var(--hero2));box-shadow:0 20px 36px -24px color-mix(in srgb,var(--hero2) 85%,transparent),inset 0 1px 0 rgba(255,255,255,.18);overflow:hidden}
+.ahero .label{color:rgba(255,255,255,.8);letter-spacing:.04em}
+.ahero .big{color:#fff}.ahero .big .cents{color:rgba(255,255,255,.7)}
+.ahero .asub{color:rgba(255,255,255,.82)}.ahero .asub b{color:#fff}
+.ahero .linkbtn{color:#fff;background:rgba(255,255,255,.18);border-radius:999px;padding:6px 12px;text-decoration:none;font-size:.86rem;margin-top:8px!important}
+.aspark{margin:10px -18px -14px;color:#fff}
+.aspark svg{display:block;width:100%;height:64px}
+.asplab{display:flex;justify-content:space-between;padding:4px 18px 12px;font-size:.72rem;color:rgba(255,255,255,.7)}
+.asplab .up,.asplab .dn{font-weight:600;color:#fff;background:rgba(255,255,255,.16);border-radius:999px;padding:1px 8px}
+.ahrows{background:var(--surface);box-shadow:var(--card-shadow);border-radius:20px;padding:16px;gap:12px;margin-top:14px}
+.ahrows .arow{display:grid!important;grid-template-columns:1fr auto;gap:6px 12px;align-items:center}
+.ahrows .arow span{display:flex;align-items:center;gap:8px;color:var(--ink)}
+.ahrows .arow b{font-weight:600}
+.adot{width:10px;height:10px;border-radius:50%;background:var(--rc);flex:none}
+.atrk{grid-column:1/-1;height:6px;border-radius:999px;background:var(--track);overflow:hidden;display:block!important}
+.atrk i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,color-mix(in srgb,var(--rc) 65%,#fff),var(--rc))}
+.ahrows .atot{border-top:1px solid var(--line);padding-top:12px;font-size:1rem}
+.ahrows .atot b.pos{color:var(--pos-c)}
+.ahist .entries{box-shadow:var(--card-shadow);border:0}
+.sheet .input,.sheet .chip,.sheet .ppanel{background:var(--surface)}
+.sheet .sgroup,.sheet .depinfo,.sheet details.abrk2,.sheet details.more{background:var(--surface)}
 </style>
 </head>
 <body>
@@ -1060,12 +1171,12 @@ section > h2{font-weight:600;font-size:1.22rem;letter-spacing:-.018em;margin:0 0
 <script>
 (function(){
 "use strict";
-const THEMES = {auto:{n:"Auto", sw:"linear-gradient(135deg,#f5f3ee 50%,#0d0e0d 50%)"}, light:{n:"Hell", sw:"#f5f3ee"}, dark:{n:"Dunkel", sw:"#0d0e0d"}, pink:{n:"Rosa", sw:"linear-gradient(135deg,#7e2b53,#130b0f)"}};
+const THEMES = {auto:{n:"Auto", sw:"linear-gradient(135deg,#eceef6 50%,#0b0c16 50%)"}, light:{n:"Hell", sw:"linear-gradient(135deg,#eceef6 55%,#7b5cff)"}, dark:{n:"Dunkel", sw:"linear-gradient(135deg,#0b0c16 55%,#6f4dff)"}, pink:{n:"Rosa", sw:"linear-gradient(135deg,#ff4d9d,#7a1bb8)"}};
 function applyTheme(t){
   if(!THEMES[t]) t = "auto";
   if(t==="auto") document.documentElement.removeAttribute("data-theme"); else document.documentElement.setAttribute("data-theme", t);
   const dark = t==="dark" || t==="pink" || (t==="auto" && matchMedia("(prefers-color-scheme: dark)").matches);
-  const m = document.querySelector('meta[name="theme-color"]'); if(m) m.setAttribute("content", t==="pink" ? "#130b0f" : dark ? "#0d0e0d" : "#f5f3ee");
+  const m = document.querySelector('meta[name="theme-color"]'); if(m) m.setAttribute("content", t==="pink" ? "#13070f" : dark ? "#0b0c16" : "#eceef6");
 }
 try { applyTheme(localStorage.getItem("hhb.theme")||"auto"); } catch(e){}
 const $ = s => document.querySelector(s);
@@ -2045,6 +2156,18 @@ function accOverview(inMonth, m, bare){
 }
 
 // ---- render ----
+// v2.78: Ausgaben pro Tag als Säulen (Tage über dem Schnitt farbig betont)
+function dayChart(m, outs){
+  const r = periodRange(m), today = iso(new Date()), end = r.to < today ? r.to : today;
+  const days = []; for(let d = r.from; d <= end && days.length < 45; d = addDays(d, 1)) days.push(d);
+  if(days.length < 2) return "";
+  const sums = days.map(d => outs.filter(e=>e.date===d).reduce((s,e)=>s+(e.amount||0),0));
+  const tot = sums.reduce((a,b)=>a+b,0), avg = tot/days.length, mx = Math.max(...sums, 1);
+  const top = sums.indexOf(Math.max(...sums));
+  return `<section class="dchart"><div class="dchead"><div><div class="label">Pro Tag</div><b class="num">Ø ${esc(money(Math.round(avg)))}</b></div><div class="dctop"><span>Teuerster Tag</span><b class="num">${esc(fmtShort(days[top]))} · ${esc(money(sums[top]))}</b></div></div>
+    <div class="dbars" role="img" aria-label="Ausgaben pro Tag, Schnitt ${esc(money(Math.round(avg)))}">${sums.map((v,i)=>`<i class="${v>avg?"hi":""}${days[i]===today?" td":""}" style="height:${v?Math.max(4,v/mx*100).toFixed(1):0}%" title="${esc(fmtShort(days[i]))}: ${esc(money(v))}"></i>`).join("")}<span class="davg" style="bottom:${(avg/mx*100).toFixed(1)}%"></span></div>
+    <div class="dlab"><span>${esc(fmtShort(days[0]))}</span><span>${days[days.length-1]===today?"Heute":esc(fmtShort(days[days.length-1]))}</span></div></section>`;
+}
 function render(){
   const m = state.month;
   if(!zipsOn() && state.tab==="sips") state.tab = "monat";
@@ -2054,7 +2177,7 @@ function render(){
   document.querySelectorAll("#tabs [data-tab]").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.tab===state.tab)));
   $("#monthNav").hidden = state.tab!=="monat"; $("#pageTitle").hidden = state.tab==="monat";
   $("#pageTitle").textContent = state.tab==="sips" ? "Zips" : state.tab==="biz" ? bizName() : "Konten";
-  $("#fab").hidden = state.tab==="konten";
+  $("#fab").hidden = state.tab==="konten"; document.body.dataset.tab = state.tab;
   if(state.tab==="konten" && state.ready){ renderKonten(); return; }
   if(state.tab==="sips" && state.ready){ renderSips(); return; }
   if(state.tab==="biz" && state.ready){ renderBiz(); return; }
@@ -2097,6 +2220,7 @@ function render(){
     </div>
   </div>`;
 
+  if(spent>0) html += dayChart(m, outs);
   if(m===curPeriod()) html += wrappedBanner();
   // categories + Kuchendiagramm
   const couts = catParts(outs);
@@ -2760,18 +2884,22 @@ function depValSheet(a, back){
     await store1(vals); toast("Depotwert gespeichert"); if(back) back(); else closeSheet(); };
 }
 
+// v2.78: Vermögen als farbiger Balken + Zeilen mit Farbpunkt
+function wealthBar(parts){
+  const pos = parts.filter(x=>x[0]>0), tot = pos.reduce((s,x)=>s+x[0],0);
+  const bar = tot && pos.length>1 ? `<div class="wbar" aria-hidden="true">${pos.map(x=>`<i style="flex:${x[0]};background:var(${x[2]})"></i>`).join("")}</div>` : "";
+  return bar + parts.map(([v,l,c])=>`<div><span><i class="wdot" style="background:var(${c})"></i>${l}</span><b class="num">${money(v)}</b></div>`).join("");
+}
 // ---- Konten & Sparziele ----
 function renderKonten(){
   const ks = konten(), zs = ziele(), us = umschlaege();
-  const onAcc = ks.reduce((s,a)=>s+accVal(a),0), inGoals = zs.reduce((s,a)=>s+balance(a),0), inEnv = us.reduce((s,a)=>s+balance(a),0);
+  const onAcc = ks.reduce((s,a)=>s+accVal(a),0), inDep = ks.filter(a=>a.kind==="depot").reduce((s,a)=>s+accVal(a),0), inGoals = zs.reduce((s,a)=>s+balance(a),0), inEnv = us.reduce((s,a)=>s+balance(a),0);
   const total = onAcc + inGoals + inEnv;
   const [whole, cents] = money(Math.abs(total)).replace(/\s?€/,"").split(",");
   let html = reminderHtml() + `<div class="hero">
     <button class="wbtn" id="wealthBtn" aria-label="Gesamtvermögen ansehen"><div><div class="label">Gesamtvermögen</div><div class="big num ${total<0?"neg":""}">${total<0?"−":""}${esc(whole)}<span class="cents">,${esc(cents)} €</span></div></div><span class="achev" aria-hidden="true">›</span></button>
     <div class="hrows">
-      <div><span>Auf Konten</span><b class="num">${money(onAcc)}</b></div>
-      ${us.length||inEnv?`<div><span>In Zips</span><b class="num">${money(inEnv)}</b></div>`:""}
-      ${zs.length||inGoals?`<div><span>In Sparzielen</span><b class="num">${money(inGoals)}</b></div>`:""}
+      ${wealthBar([[onAcc-inDep,"Auf Konten","--w1"],[inDep,"In Depots","--w2"],[inEnv,"In Zips","--w3"],[inGoals,"In Sparzielen","--w4"]].filter((x,i)=>i===0||x[0]||(i===1&&ks.some(a=>a.kind==="depot"))||(i===2&&us.length)||(i===3&&zs.length)))}
     </div></div>
     <div class="qacts">
       <button id="addTransfer">${svgI("transfer")}Umbuchen</button>
@@ -3247,6 +3375,19 @@ function fillAllSheet(){
   };
 }
 
+// v2.78: Kontostand-Verlauf der letzten 60 Tage als Linie
+function accSpark(acc){
+  if(acc.kind==="umschlag" || acc.kind==="depot") return "";
+  const N = 60, t = new Date(), pts = [];
+  for(let i=N;i>=0;i--){ const d = new Date(t); d.setDate(t.getDate()-i); pts.push(balAt(acc, iso(d))); }
+  const mn = Math.min(...pts), mx = Math.max(...pts);
+  if(mx===mn) return "";
+  const W = 300, H = 64, y = v => (H-6) - (v-mn)/(mx-mn)*(H-14), x = i => i/N*W;
+  const line = pts.map((v,i)=>`${i?"L":"M"}${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join(" ");
+  const d0 = new Date(t); d0.setDate(t.getDate()-N);
+  const ch = pts[N]-pts[0];
+  return `<div class="aspark"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Kontostand der letzten 60 Tage"><defs><linearGradient id="spg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="currentColor" stop-opacity=".35"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs><path d="${line} L${W} ${H} L0 ${H} Z" fill="url(#spg)"/><path d="${line}" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg><div class="asplab"><span>${esc(fmtShort(iso(d0)))}</span><span class="${ch>=0?"up":"dn"}">${ch>=0?"+":"−"}${money(Math.abs(ch))} in 60 Tagen</span><span>Heute</span></div></div>`;
+}
 function accHistHtml(acc){
   const dp = pairOf(acc), ids = new Set([acc.id]);
   const list = state.entries.filter(e => e.type==="transfer" ? (ids.has(e.from)||ids.has(e.to)) : (accOf(e)===acc.id || e.via===acc.id))
@@ -3284,7 +3425,9 @@ function accHistHtml(acc){
     ${svc?`<div class="asub">Was fehlt, kommt von <b>${esc(accName(acc.payFrom))}</b></div>`:""}
     ${dp?`<div class="asub">im Depot <b class="num">${money(balance(dp))}</b>${depTxt?`<br><small>${esc(depTxt)}</small>`:""}</div>`:""}
     ${ruOpen(acc.id)?`<div class="asub">Round-up <b class="num">${money(ruOpen(acc.id))}</b> abgebucht, noch nicht im Depot<br><button class="linkbtn" data-ruacc style="margin-top:2px">Ist investiert</button> · <button class="linkbtn" data-rufix style="margin-top:2px">Betrag anpassen</button></div>`:acc.roundup&&acc.roundupTo?`<div class="asub"><button class="linkbtn" data-rufix>Offenen Round-up eintragen</button></div>`:""}
-    <div class="ahrows"><div class="label" style="margin-bottom:2px">${svc ? `Im ${esc(monthName(m).split(" ")[0])} mit ${esc(acc.name)}` : `${esc(monthName(m).split(" ")[0])} auf diesem Konto`}</div>${parts.length ? parts.map(([l,v,g])=>`<div${g==="·"?' class="asubrow"':""}><span>${l}</span><b class="num ${g==="+"?"pos":""}">${g==="·"?"":g==="±"?(v<0?"−":"+"):g}${money(Math.abs(v))}</b></div>`).join("") + (svc ? "" : `<div class="atot"><span>Zusammen</span><b class="num">${net<0?"−":"+"}${money(Math.abs(net))}</b></div>`) : `<div><span>Noch nichts gebucht</span></div>`}</div></div>`;
+    ${accSpark(acc)}</div>
+    <div class="ahrows"><div class="label" style="margin-bottom:2px">${svc ? `Im ${esc(monthName(m).split(" ")[0])} mit ${esc(acc.name)}` : `${esc(monthName(m).split(" ")[0])} auf diesem Konto`}</div>${parts.length ? (()=>{ const mx = Math.max(1, ...parts.filter(x=>x[2]!=="·").map(x=>Math.abs(x[1]))); const col = (l,g) => g==="+" ? "--c3" : /^Ausgaben|^Bezahlt/.test(l) ? "--c8" : /^Round/.test(l) ? "--c7" : /^Selbst/.test(l) ? "--c4" : /^Umbuchungen/.test(l) ? "--c1" : "--c9";
+      return parts.map(([l,v,g])=>g==="·" ? `<div class="asubrow"><span>${l}</span><b class="num">${money(Math.abs(v))}</b></div>` : `<div class="arow" style="--rc:var(${col(l,g)})"><span><i class="adot"></i>${l}</span><b class="num ${g==="+"?"pos":""}">${g==="±"?(v<0?"−":"+"):g}${money(Math.abs(v))}</b><span class="atrk"><i style="width:${Math.max(2,Math.abs(v)/mx*100).toFixed(1)}%"></i></span></div>`).join(""); })() + (svc ? "" : `<div class="atot"><span>Zusammen</span><b class="num ${net>0?"pos":net<0?"neg":""}">${net<0?"−":"+"}${money(Math.abs(net))}</b></div>`) : `<div><span>Noch nichts gebucht</span></div>`}</div>`;
   if(!list.length) return html + `<p class="hint">Noch keine Buchungen auf diesem Konto.</p>`;
   let last = ""; const shown = list.filter(e=>!e.auto).slice(0, 80);
   html += `<div class="ahist">` + shown.map(e => { const mm = periodOf(e.date); const head = mm!==last ? `${last?"</ul>":""}<div class="label ahm">${esc(monthName(mm))}</div><ul class="entries">` : ""; last = mm; return head + entryRow(e, acc.id); }).join("") + `</ul>${list.length>80?`<p class="hint">Die letzten 80 von ${list.length} Buchungen.</p>`:""}</div>`;
@@ -3890,7 +4033,7 @@ function budgetSheet(){
 }
 
 // ---- backup reminder (every 14 days) ----
-const APP_VERSION = "2.77 (01.12.2026)";
+const APP_VERSION = "2.78 (01.12.2026)";
 const REMIND_DAYS = 14, DAY = 864e5;
 function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
 function checkHtml(){
