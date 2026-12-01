@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-kvIqRpYvmjS8ghOeY3BNBcB/X1cMQJlpLtU1Z6dln/4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-h0mgV/43da0+DrG8gVg3rnaYqLbpEesBzXpqJWo37Rs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Spent – Ausgaben im Überblick</title>
@@ -1557,6 +1557,8 @@ function boot(){
       if(first) r.next = first; }
     if(chr) local.write("recurring", recs); if(ch) local.write("entries", ents); localStorage.setItem("hhb.mig.ask274","1"); } } catch(e){}
   // v2.76: Auch Zahlungen (Versicherung, Miete, Abos …) fragen ab dem nächsten Termin nach. Nach 3 pünktlichen Malen schlägt Spent automatisches Buchen vor.
+  // v2.76: Unterkategorie „Kontoführung“ (Abos & Verträge) auch in eigene Listen aufnehmen
+  try { if(!localStorage.getItem("hhb.mig.kf276")){ const st = local.read("settings"), m = st.main; if(m && m.subsList && m.subsList.abos && !m.subsList.abos.includes("Kontoführung")){ m.subsList.abos.splice(2, 0, "Kontoführung"); local.write("settings", st); } localStorage.setItem("hhb.mig.kf276","1"); } } catch(e){}
   try { if(!localStorage.getItem("hhb.mig.ask276")){ const recs = local.read("recurring"); let ch = false;
     for(const r of Object.values(recs)) if(r.type==="out" && !r.confirm){ r.confirm = true; ch = true; }
     if(ch) local.write("recurring", recs); localStorage.setItem("hhb.mig.ask276","1"); } } catch(e){}
@@ -1763,7 +1765,7 @@ const SUBS = {
   versicherung:["KFZ","Haftpflicht","Hausrat","Kranken","Zahnzusatz","Leben","Berufsunfähigkeit","Rechtsschutz","Reise"],
   wohnen:["Miete","Strom","Gas / Heizung","Wasser","Internet","Rundfunk","Möbel"],
   mobilitaet:["Tanken","ÖPNV","Bahn","Werkstatt","Parken","KFZ-Steuer"],
-  abos:["Handy","Streaming","Musik","Fitnessstudio","Software","Zeitung"],
+  abos:["Handy","Streaming","Kontoführung","Musik","Fitnessstudio","Software","Zeitung"],
   lebensmittel:["Supermarkt","Bäcker","Markt","Getränke"],
   restaurant:["Restaurant","Café","Lieferdienst","Imbiss"],
   freizeit:["Kino","Konzert","Sport","Urlaub","Hobby"],
@@ -3571,7 +3573,7 @@ function recSheet(rec){
   const k0 = (konten()[0]||{}).id || "giro";
   const firstOf = () => { const t = new Date(); return iso(new Date(t.getFullYear(), t.getMonth()+1, 1)); };
   const d = rec ? {...rec} : {type:"out", interval:"monthly", start:firstOf(), account:k0, cat:"wohnen", from:k0, to:null, amount:0, name:"", confirm:true};
-  const TPL = [["📱","Handy",{type:"out",cat:"abos",sub:"Handy"}],["📺","Abo",{type:"out",cat:"abos",sub:"Streaming"}],["🏠","Miete",{type:"out",cat:"wohnen",sub:"Miete"}],["⚡","Strom",{type:"out",cat:"wohnen",sub:"Strom"}],["🛡️","Versicherung",{type:"out",cat:"versicherung"}],["📈","Investment",{type:"transfer"}],["💼","Gehalt",{type:"in",cat:"gehalt"}]];
+  const TPL = [["📱","Handy",{type:"out",cat:"abos",sub:"Handy"}],["📺","Abo",{type:"out",cat:"abos",sub:"Streaming"}],["🏠","Miete",{type:"out",cat:"wohnen",sub:"Miete"}],["⚡","Strom",{type:"out",cat:"wohnen",sub:"Strom"}],["🏦","Kontogebühr",{type:"out",cat:"abos",sub:"Kontoführung"}],["🛡️","Versicherung",{type:"out",cat:"versicherung"}],["📈","Investment",{type:"transfer"}],["💼","Gehalt",{type:"in",cat:"gehalt"}]];
   openSheet(`
     <div class="sheet-head"><span style="width:36px;flex:none"></span><h3 id="sheetTitle">${rec?"Dauerauftrag":"Neuer Dauerauftrag"}</h3><button class="xbtn" id="cancel" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     ${rec?"":`<div class="chips" id="rTpl">${TPL.map(([i,n],k)=>`<button class="chip" data-tpl="${k}">${n}</button>`).join("")}</div>`}
@@ -3734,7 +3736,7 @@ function korrSheet(x){
 }
 
 // ---- Alles zurücksetzen (mit Sicherheitsabfrage) ----
-const RESET_KEYS = ["entries","accounts","settings","recurring","lastCheck","checkSnooze","snooze","mig.paypal","mig.union","mig.pair","mig.nosb","mig.park249","mig.rel253","mig.ru255","mig.ru267","mig.wd265","ruAsk","ruSnooze","recSnooze","mig.ask274","mig.ask276","mig.gift255"];
+const RESET_KEYS = ["entries","accounts","settings","recurring","lastCheck","checkSnooze","snooze","mig.paypal","mig.union","mig.pair","mig.nosb","mig.park249","mig.rel253","mig.ru255","mig.ru267","mig.wd265","ruAsk","ruSnooze","recSnooze","mig.ask274","mig.ask276","mig.kf276","mig.gift255"];
 const RESET_WORD = "LÖSCHEN";
 function resetSheet(){
   const nE = state.entries.length, nA = state.accounts.length, nR = state.recurring.length;
@@ -3888,7 +3890,7 @@ function budgetSheet(){
 }
 
 // ---- backup reminder (every 14 days) ----
-const APP_VERSION = "2.76 (01.12.2026)";
+const APP_VERSION = "2.77 (01.12.2026)";
 const REMIND_DAYS = 14, DAY = 864e5;
 function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
 function checkHtml(){
