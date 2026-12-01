@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-hCYh3oQhihdkSiKAzXqjgFh8dm9P4hRMuz1A5kT4O58='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-+8DAykTM6wt34h8eGdbf5oIhrN6LfDdXh/KDWnBWb58='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Spent – Ausgaben im Überblick</title>
@@ -1961,6 +1961,9 @@ function pendingRecs(m){
   for(const r of state.recurring){
     const isInv = r.type==="transfer" && (accById(r.to)||{}).kind==="depot";
     if(!(r.type==="out" || isInv) || !r.amount || !r.start) continue;
+    // v2.73: Nur was von einem Konto abgeht, das bei „Noch verfügbar“ mitzählt (Kreditkarte zählt über ihr Referenzkonto)
+    const src = accById(r.type==="transfer" ? r.from : r.account);
+    if(src && !src.cc && !inAvail(src)) continue;
     const day = Number(r.start.slice(8,10)); let d = r.next || r.start, g = 0;
     while(d <= end && g++ < 100){
       if(inPer(d, m) && d > today && !state.entries.some(e=>e.id==="rec-"+r.id+"-"+d)) out.push({r, d, inv:isInv});
@@ -3858,7 +3861,7 @@ function budgetSheet(){
 }
 
 // ---- backup reminder (every 14 days) ----
-const APP_VERSION = "2.72 (01.12.2026)";
+const APP_VERSION = "2.73 (01.12.2026)";
 const REMIND_DAYS = 14, DAY = 864e5;
 function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
 function checkHtml(){
