@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-PhNrnBajeWmGwYXMZiwTsbjiw5BTBE7ZDr3JXkxCf0g='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-sJ99ahMmAmwrvd3u74FLmQkajREUpsiY/G7J0YQNkCE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Spent – Ausgaben im Überblick</title>
@@ -804,6 +804,9 @@ html.locked body > :not(.lock){visibility:hidden}
 .lock-foot .linkbtn{align-self:center;font-weight:500}
 .lock-foot .hint{text-align:center}
 .lock-foot .wipe{color:var(--danger)}
+.lock-bio{display:inline-flex;align-items:center;gap:8px;color:var(--ink)}.lock-bio svg{width:20px;height:20px}
+.lock-ask{width:100%;margin-top:28px}.lock-ask .primary{width:100%;flex:none}
+.lock-ic-bio{width:72px;height:72px}.lock-ic-bio svg{width:34px;height:34px}
 @media (max-height:680px){.lk{width:64px;height:64px;font-size:1.6rem}.lock-pad{grid-template-columns:repeat(3,64px);gap:12px 22px}.lock-dots{margin-top:18px}.lock-ic{width:46px;height:46px;margin-bottom:8px}}
 .hbtns{display:flex;gap:8px;align-items:center}
 .icon svg{width:20px;height:20px}
@@ -4033,7 +4036,7 @@ function budgetSheet(){
 }
 
 // ---- backup reminder (every 14 days) ----
-const APP_VERSION = "2.78 (01.12.2026)";
+const APP_VERSION = "2.79 (01.12.2026)";
 const REMIND_DAYS = 14, DAY = 864e5;
 function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
 function checkHtml(){
@@ -4427,6 +4430,16 @@ async function bioCheck(id){
   const c = await navigator.credentials.get({publicKey:{challenge:rnd(32), allowCredentials:[{type:"public-key", id:unb64(id), transports:["internal"]}], userVerification:"required", timeout:60000}});
   return !!c;
 }
+// Austauschbarer Baustein: heute Passkey im iPhone (WebAuthn), später in der echten App (Capacitor) das native Face ID.
+// Für die App reicht das Plugin @capgo/capacitor-native-biometric, der Rest der App bleibt gleich.
+const BIO = (() => {
+  const cap = window.Capacitor, nat = cap && cap.isNativePlatform && cap.isNativePlatform() && cap.Plugins && cap.Plugins.NativeBiometric;
+  if(nat) return { native:true,
+    avail: async () => { try { return !!(await nat.isAvailable()).isAvailable; } catch(e){ return false; } },
+    register: async () => { await nat.verifyIdentity({reason:"Face ID für Spent einschalten", title:"Spent"}); return "native"; },
+    check: async () => { await nat.verifyIdentity({reason:"Spent entsperren", title:"Spent"}); return true; } };
+  return { native:false, avail:bioAvail, register:bioRegister, check:bioCheck };
+})();
 
 // Ziffernfeld (Sperre, Code festlegen, Code prüfen)
 function pinPad(o){
@@ -4434,7 +4447,7 @@ function pinPad(o){
   let pin = "", len = o.len || 4, busy = false;
   el.innerHTML = `<div class="lock-in"><div class="lock-ic">${ICON.lock}</div><h2 class="lock-t"></h2><p class="lock-s"></p>
     <div class="lock-dots" aria-hidden="true"></div><p class="lock-err" role="alert"></p>
-    <div class="lock-pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button class="lk" data-k="${n}">${n}</button>`).join("")}${o.bio?`<button class="lk lk-x" data-bio aria-label="Mit Face ID entsperren">${ICON.face}</button>`:"<span></span>"}<button class="lk" data-k="0">0</button><button class="lk lk-x" data-del aria-label="Ziffer löschen">${ICON.del}</button></div>
+    <div class="lock-pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button class="lk" data-k="${n}">${n}</button>`).join("")}<span></span><button class="lk" data-k="0">0</button><button class="lk lk-x" data-del aria-label="Ziffer löschen">${ICON.del}</button></div>
     <div class="lock-foot">${o.foot||""}</div></div>`;
   const q = sel => el.querySelector(sel);
   const draw = () => { q(".lock-dots").innerHTML = Array.from({length:len}, (_,i)=>`<i class="${i<pin.length?"on":""}"></i>`).join(""); };
@@ -4475,17 +4488,17 @@ function unlockNow(){ if(!lockApi) return; lockApi.close(); lockApi = null; docu
 function showLock(){
   const cfg = lockCfg(); if(!cfg || lockApi) return;
   document.documentElement.classList.add("locked");
-  const bio = cfg.bio ? async (api, auto) => { try { if(await bioCheck(cfg.bio)){ setFail({n:0, until:0}); unlockNow(); } } catch(e){ if(!auto) api.err("Face ID hat nicht geklappt. Gib deinen Code ein."); } } : null;
+  const bio = cfg.bio ? async (api, auto) => { try { if(await BIO.check(cfg.bio)){ setFail({n:0, until:0}); unlockNow(); } } catch(e){ if(!auto) api.err("Face ID hat nicht geklappt. Gib deinen Code ein."); } } : null;
   lockApi = pinPad({title:"Spent", sub:"Code eingeben", len:cfg.len||4, bio,
-    foot:`<button class="linkbtn" data-forgot>Code vergessen?</button>`,
+    foot:`${bio?`<button class="linkbtn lock-bio" data-bio>${ICON.face}<span>Mit Face ID entsperren</span></button>`:""}<button class="linkbtn" data-forgot>Code vergessen?</button>`,
     onFoot:(b, api) => { if(b.hasAttribute("data-forgot")) forgotPin(api); },
     onDone: async (pin, api) => { if(await checkPin(pin, api)) unlockNow(); } });
   if(bio && document.visibilityState==="visible") setTimeout(()=>{ if(lockApi) bio(lockApi, true); }, 400);
 }
 function forgotPin(api){
-  const f = api.el.querySelector(".lock-foot");
+  const f = api.el.querySelector(".lock-foot"), old = f.innerHTML;
   f.innerHTML = `<p class="hint">Den Code kann niemand zurückholen. Du kannst nur alle Daten auf diesem Gerät löschen und danach deine Sicherung wieder laden.</p><button class="linkbtn wipe" data-wipe>Alles löschen und neu starten</button><button class="linkbtn" data-back>Doch nicht</button>`;
-  f.querySelector("[data-back]").onclick = () => { f.innerHTML = `<button class="linkbtn" data-forgot>Code vergessen?</button>`; };
+  f.querySelector("[data-back]").onclick = () => { f.innerHTML = old; };
   f.querySelector("[data-wipe]").onclick = e => { const b = e.currentTarget; if(!b.dataset.sure){ b.dataset.sure = "1"; b.textContent = "Wirklich alles löschen? Nochmal tippen"; return; }
     SAFE.save("vor-loeschen", true).finally(() => { try { Object.keys(localStorage).filter(k=>k.startsWith("hhb.")).forEach(k=>localStorage.removeItem(k)); sessionStorage.setItem("hhb.importMsg", "Alles gelöscht. Deine letzte Kopie findest du beim Start."); } catch(_){} location.reload(); }); };
 }
@@ -4525,7 +4538,7 @@ function securityHtml(){
   const cfg = lockCfg(), after = cfg ? (cfg.after ?? 60) : 60;
   return `<div class="sgl label">Sicherheit & Privatsphäre</div>
     <div class="sgroup">
-      <div class="optrow"><div><b>App-Sperre</b><p class="hint">Beim Öffnen nach deinem Code fragen.</p></div>
+      <div class="optrow"><div><b>App-Sperre</b><p class="hint">Beim Öffnen nach Face ID oder deinem Code fragen.</p></div>
         <button class="switch" id="tLock" role="switch" aria-checked="${!!cfg}" aria-label="App-Sperre"${hasCrypto()?"":" disabled"}><i></i></button></div>
       ${cfg ? `<div class="optrow" id="bioRow" hidden><div><b>Face ID / Touch ID</b><p class="hint">Statt Code mit dem Gesicht oder Finger entsperren.</p></div>
         <button class="switch" id="tBio" role="switch" aria-checked="${!!cfg.bio}" aria-label="Face ID verwenden"><i></i></button></div>
@@ -4536,19 +4549,36 @@ function securityHtml(){
     </div>
     <p class="shint">Die App schickt nichts ins Internet: kein Konto, keine Werbung, kein Tracking.</p>`;
 }
+// Nach dem Code gleich fragen, ob Face ID dazu soll (der Tipp auf den Knopf startet Face ID, das verlangt das iPhone so)
+function offerBio(after){
+  BIO.avail().then(ok => {
+    if(!ok || !lockCfg()) return;
+    const el = document.createElement("div"); el.className = "lock"; el.setAttribute("role","dialog"); el.setAttribute("aria-modal","true"); el.setAttribute("aria-label","Face ID verwenden?");
+    el.innerHTML = `<div class="lock-in"><div class="lock-ic lock-ic-bio">${ICON.face}</div><h2 class="lock-t">Face ID verwenden?</h2>
+      <p class="lock-s">Dann öffnest du Spent mit einem Blick. Dein Code bleibt als Ersatz, falls Face ID mal nicht klappt.</p>
+      <div class="lock-foot lock-ask"><button class="primary" data-yes>Face ID einschalten</button><button class="linkbtn" data-no>Später</button></div><p class="lock-err" role="alert"></p></div>`;
+    const close = () => { el.classList.add("out"); setTimeout(()=>el.remove(), 220); after && after(); };
+    el.querySelector("[data-no]").onclick = close;
+    el.querySelector("[data-yes]").onclick = async () => {
+      try { const id = await BIO.register(); setLockCfg({...lockCfg(), bio:id}); toast("Face ID ist an"); close(); }
+      catch(e){ el.querySelector(".lock-err").textContent = "Face ID hat nicht geklappt. Du kannst es später in den Einstellungen einschalten."; }
+    };
+    document.body.appendChild(el);
+  });
+}
 function bindSecurity(){
   const reopen = () => { const sc = $("#sheet").scrollTop; budgetSheet(); $("#sheet").scrollTop = sc; };
   $("#tLock").onclick = () => {
     if(lockCfg()) verifyPin("Sperre ausschalten", ok => { if(ok){ setLockCfg(null); toast("App-Sperre ist aus"); reopen(); } });
-    else setupPin(c => { if(c){ setLockCfg({...c, after:60}); toast("App-Sperre ist an"); reopen(); } });
+    else setupPin(c => { if(c){ setLockCfg({...c, after:60}); toast("App-Sperre ist an"); reopen(); offerBio(reopen); } });
   };
   $("#tHide").onclick = () => { setHide(!HIDE); reopen(); };
   if(!lockCfg()) return;
-  bioAvail().then(ok => { const r = $("#bioRow"); if(ok && r) r.hidden = false; });
+  BIO.avail().then(ok => { const r = $("#bioRow"); if(ok && r) r.hidden = false; });
   $("#tBio").onclick = async () => {
     const cfg = lockCfg();
     if(cfg.bio){ setLockCfg({...cfg, bio:null}); reopen(); return; }
-    try { const id = await bioRegister(); setLockCfg({...lockCfg(), bio:id}); toast("Face ID ist an"); } catch(e){ toast("Face ID konnte nicht eingerichtet werden."); }
+    try { const id = await BIO.register(); setLockCfg({...lockCfg(), bio:id}); toast("Face ID ist an"); } catch(e){ toast("Face ID konnte nicht eingerichtet werden."); }
     reopen();
   };
   $("#lockAfter").onclick = e => { const b = e.target.closest("[data-after]"); if(!b) return; setLockCfg({...lockCfg(), after:+b.dataset.after}); document.querySelectorAll("#lockAfter [data-after]").forEach(x=>x.setAttribute("aria-pressed", String(x===b))); };
