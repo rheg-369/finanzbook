@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-+8DAykTM6wt34h8eGdbf5oIhrN6LfDdXh/KDWnBWb58='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-hV1t/TJEJ444QDDhoJ70LrqQgMsy/c+a1F/pIf/YCqU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Spent – Ausgaben im Überblick</title>
@@ -697,6 +697,10 @@ details.more summary span{margin-left:auto;color:var(--accent);font-weight:500}
 .ruchip .ru-calc{color:var(--muted);font-size:.76rem;padding-left:8px;border-left:1px solid var(--line);white-space:nowrap}
 .paycard{border-color:color-mix(in srgb,var(--accent) 35%,var(--line));background:color-mix(in srgb,var(--accent) 8%,var(--surface))}
 .paycard button{background:var(--accent)!important;color:#fff!important}
+.paycard:has(.later){flex-wrap:wrap;row-gap:12px}
+.paycard:has(.later)>div{flex:1 1 100%}
+.paycard:has(.later) button{flex:1}
+.paycard button.later{background:var(--chip)!important;color:var(--ink)!important}
 .fixcard button{flex:none;border:0;border-radius:999px;padding:10px 14px;font-weight:600;font-size:.85rem;background:var(--ink);color:var(--surface)}
 .fixlist .acc{gap:12px}
 .fixlist .tick{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;color:transparent;flex:none}
@@ -1542,6 +1546,16 @@ function boot(){
       const diff = e.amount>0 ? (e.amount%100===0 ? 100 : 100 - e.amount%100) : 0;
       ents[id+"-ru"] = {type:"transfer", auto:true, parent:id, from:e.from, to:a.roundupTo, amount:diff*a.roundup, date:e.date, pending:true, note:"", createdAt:e.createdAt||Date.now()}; ch = true; }
     if(ch) local.write("entries", ents); localStorage.setItem("hhb.mig.wd265","1"); } } catch(e){}
+  // v2.74: Sparpläne (Umbuchung aufs Depot) werden nicht mehr automatisch gebucht, die App fragt am Ausführungstag nach.
+  // Automatisch gebuchte Sparpläne der letzten 3 Tage gehen zurück auf „offen“, damit der Kontostand wieder zur Bank passt.
+  try { if(!localStorage.getItem("hhb.mig.ask274")){ const accs = local.read("accounts"), ents = local.read("entries"), recs = local.read("recurring"); let ch = false, chr = false;
+    const d3 = (()=>{ const t = new Date(); t.setDate(t.getDate()-3); return t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0"); })();
+    for(const [rid, r] of Object.entries(recs)){ if(r.confirm || r.type!=="transfer" || !accs[r.to] || accs[r.to].kind!=="depot") continue;
+      r.confirm = true; chr = true; let first = null;
+      for(const [eid, e] of Object.entries(ents)){ if(e.rec!==rid || e.pay || !eid.startsWith("rec-"+rid+"-")) continue; const d = eid.slice(("rec-"+rid+"-").length);
+        if(d >= d3){ delete ents[eid]; ch = true; if(!first || d < first) first = d; } }
+      if(first) r.next = first; }
+    if(chr) local.write("recurring", recs); if(ch) local.write("entries", ents); localStorage.setItem("hhb.mig.ask274","1"); } } catch(e){}
   try { if(!localStorage.getItem("hhb.mig.gift255")){ const ents = local.read("entries"), recs = local.read("recurring"); let ch = false;
     const isGift = e => e.type==="out" && ((e.cat==="shopping" && /^geschenk/i.test(e.sub||"")) || /^geschenk/i.test(e.place||"") || (["shopping","freizeit","sonstiges"].includes(e.cat) && /geschenk/i.test(e.note||"")));
     for(const e of Object.values(ents)) if(isGift(e)){ e.cat = "geschenke"; if(/^geschenk/i.test(e.sub||"")) delete e.sub; ch = true; }
@@ -1966,7 +1980,9 @@ function pendingRecs(m){
     if(src && !src.cc && !inAvail(src)) continue;
     const day = Number(r.start.slice(8,10)); let d = r.next || r.start, g = 0;
     while(d <= end && g++ < 100){
-      if(inPer(d, m) && d > today && !state.entries.some(e=>e.id==="rec-"+r.id+"-"+d)) out.push({r, d, inv:isInv});
+      // v2.74: Mit Nachfrage (r.confirm) bleibt ein Termin offen, bis er bestätigt ist, auch wenn der Tag schon vorbei ist
+      const open = r.confirm ? (d <= today || inPer(d, m)) : (inPer(d, m) && d > today);
+      if(open && !state.entries.some(e=>e.id==="rec-"+r.id+"-"+d)) out.push({r, d, inv:isInv, late: d <= today});
       d = addInterval(d, r.interval, day);
     }
   }
@@ -1984,7 +2000,7 @@ function availHtml(m, earned, spent, invM){
   const rows = live ? fm.rows.map(x=>[esc(x.a.name)+(x.cc?` <small>nach Kreditkarte</small>`:x.a.kind==="bar"&&umschlaege().length?` <small>ohne Zips</small>`:""), (x.v<0?"−":"")+money(Math.abs(x.v)), ""])
     : [["Einnahmen", "+"+money(earned), "pos"], ["Ausgaben", "−"+money(spent)]]; if(!live && (hasDepot()||invM)) rows.push(["Investiert", "−"+money(invM)]);
   if(cur){ if(pFix || !live) rows.push(["Noch fällige Fixkosten", "−"+money(pFix)]); if(pInv) rows.push(["Noch fällige Sparpläne", "−"+money(pInv)]); }
-  const list = pend.map(x=>`<div class="pl"><span>${esc(fmtShort(x.d))} · ${esc(x.r.name || (x.inv?"Sparplan":(catById(x.r.cat)||{}).name||"Dauerauftrag"))}</span><span class="num">−${money(x.r.amount)}</span></div>`).join("");
+  const list = pend.map(x=>`<div class="pl"><span>${esc(fmtShort(x.d))} · ${esc(x.r.name || (x.inv?"Sparplan":(catById(x.r.cat)||{}).name||"Dauerauftrag"))}${x.late?` <small>noch nicht ausgeführt</small>`:""}</span><span class="num">−${money(x.r.amount)}</span></div>`).join("");
   return `<details class="avail"><summary>
       <div><div class="label">${PD() ? (cur ? "Noch verfügbar bis "+esc(fmtShort(periodRange(m).to)) : "Übrig · "+esc(perLabel(m))) : cur?"Noch verfügbar im "+esc(monthName(m).split(" ")[0]):"Übrig im "+esc(monthName(m).split(" ")[0])}</div>
         <div class="abig num ${v<0?"neg":""}">${esc(w)}<span class="cents">,${esc(c)} €</span></div>
@@ -3274,7 +3290,7 @@ function accountSheet(acc, kind, presetName, tab){
   const isEnv = kind==="umschlag";
   const isZiel = kind==="ziel" || isEnv;
   const word = isEnv ? "Zip" : kind==="ziel" ? "Sparziel" : "Konto";
-  const r = {cc: !!(acc && acc.cc), ccDay: acc && acc.cc ? acc.cc.day||0 : 0, ccFrom: acc && acc.cc ? acc.cc.from : null, tg: acc ? !!acc.tg : (zipTgOn() && /tagesgeld/i.test(presetName||"")), avail: acc && typeof acc.avail==="boolean" ? acc.avail : null, pair: acc && acc.depot && state.accounts.some(x=>x.id===acc.depot) ? acc.depot : null, kind, roundup: acc&&acc.roundup||0, roundupTo: acc&&(acc.roundupTo||acc.savebackTo)||null, saveback: 0, payFrom: acc && acc.payFrom && accById(acc.payFrom) ? acc.payFrom : null, useBal: !!(acc && acc.useBal)};
+  const r = {cc: !!(acc && acc.cc), ccDay: acc && acc.cc ? acc.cc.day||0 : 0, ccFrom: acc && acc.cc ? acc.cc.from : null, tg: acc ? !!acc.tg : (zipTgOn() && /tagesgeld/i.test(presetName||"")), avail: acc && typeof acc.avail==="boolean" ? acc.avail : null, pair: acc && acc.depot && state.accounts.some(x=>x.id===acc.depot) ? acc.depot : null, kind, roundup: acc&&acc.roundup||0, ruWd: acc && Number.isInteger(acc.ruWd) ? acc.ruWd : 1, roundupTo: acc&&(acc.roundupTo||acc.savebackTo)||null, saveback: 0, payFrom: acc && acc.payFrom && accById(acc.payFrom) ? acc.payFrom : null, useBal: !!(acc && acc.useBal)};
   const targets = () => state.accounts.filter(a => (a.kind==="depot"||a.kind==="ziel") && (!acc || a.id!==acc.id));
   const cur = isEnv ? (acc ? acc.start||0 : 0) : acc ? balance(acc) : 0;
   openSheet(`
@@ -3305,7 +3321,9 @@ function accountSheet(acc, kind, presetName, tab){
     <div id="ruBox"><div class="label" style="margin-bottom:6px">Round-up</div>
       <p class="sublabel" style="margin:0 0 8px">Jede Ausgabe wird auf den nächsten vollen Euro aufgerundet, die Differenz mal Faktor geht aufs Depot. Beispiel bei 10×: 0,85 € ergibt 1,50 €, 15,00 € ergibt 10,00 €.</p>
       <div class="chips" id="aMult">${[0,1,2,3,5,10].map(m=>`<button class="chip" data-mult="${m}">${m?m+"×":"Aus"}</button>`).join("")}</div>
-      <div id="ruTo" style="margin-top:10px"></div></div>`}
+      <div id="ruTo" style="margin-top:10px"></div>
+      <div id="ruWdBox" style="margin-top:12px"><div class="label" style="margin-bottom:6px">Ausgeführt meist am</div><div class="chips" id="aRuWd">${[1,2,3,4,5,6,0].map(w=>`<button class="chip" data-ruwd="${w}">${WD[w]}</button>`).join("")}</div>
+        <p class="sublabel" style="margin:8px 0 0">An diesem Tag fragt Spent jede Woche, ob der Round-up investiert wurde. Bis dahin ist er schon vom Konto weg, aber noch nicht im Depot.</p></div></div>`}
     <p class="warnmsg" id="aWarn" hidden></p>
     <div class="row">${acc?`<button class="danger" id="del">Löschen</button>`:""}<button class="primary" id="ok">${acc?"Speichern":"Anlegen"}</button></div></div>
   `);
@@ -3331,6 +3349,7 @@ function accountSheet(acc, kind, presetName, tab){
     document.querySelectorAll("#aKind [data-kind]").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.kind===r.kind)));
     $("#ruBox").hidden = r.kind!=="konto";
     document.querySelectorAll("#aMult [data-mult]").forEach(b=>b.setAttribute("aria-pressed", String(+b.dataset.mult===r.roundup)));
+    $("#ruWdBox").hidden = !r.roundup; document.querySelectorAll("#aRuWd [data-ruwd]").forEach(b=>b.setAttribute("aria-pressed", String(+b.dataset.ruwd===r.ruWd)));
     if($("#payBox")){ const pk = r.kind==="konto" && !r.pair; $("#payBox").hidden = !pk; $("#aPay").setAttribute("aria-checked", String(!!r.payFrom));
       $("#aPayFrom").innerHTML = !r.payFrom ? "" : `<div class="label" style="margin:0 0 6px;width:100%">Verrechnungskonto</div>` + state.accounts.filter(x=>x.kind==="konto" && !x.cc && !x.payFrom && !x.tg && (!acc || x.id!==acc.id)).map(x=>`<button class="chip" data-payf="${esc(x.id)}" aria-pressed="${x.id===r.payFrom}">${esc(x.name)}</button>`).join("");
       $("#useBalRow").hidden = !(pk && r.payFrom); $("#aUseBal").setAttribute("aria-checked", String(!!r.useBal));
@@ -3352,6 +3371,7 @@ function accountSheet(acc, kind, presetName, tab){
     $("#aKind").onclick = e => { const b=e.target.closest("[data-kind]"); if(b){ r.kind=b.dataset.kind; sync(); } };
     $("#aMult").onclick = e => { const b=e.target.closest("[data-mult]"); if(b){ r.roundup=+b.dataset.mult; sync(); } };
     $("#ruTo").onclick = e => { const b=e.target.closest("[data-rto]"); if(b){ r.roundupTo=b.dataset.rto; sync(); } };
+    $("#aRuWd").onclick = e => { const b=e.target.closest("[data-ruwd]"); if(b){ r.ruWd=+b.dataset.ruwd; sync(); } };
     if($("#aPay")){ $("#aPay").onclick = () => { if(r.payFrom) r.payFrom = null; else { const g = state.accounts.find(x=>x.kind==="konto" && !x.cc && !x.payFrom && !x.tg && !x.depot && (!acc || x.id!==acc.id)) || state.accounts.find(x=>x.kind==="konto" && !x.payFrom && (!acc || x.id!==acc.id)); r.payFrom = g ? g.id : null; } sync(); };
       $("#aPayFrom").onclick = e => { const b = e.target.closest("[data-payf]"); if(b){ r.payFrom = b.dataset.payf; sync(); } };
       $("#aUseBal").onclick = () => { r.useBal = !r.useBal; sync(); }; }
@@ -3374,7 +3394,7 @@ function accountSheet(acc, kind, presetName, tab){
       else { const dp = accById(r.pair); if(dp && dp.name!==depName(name)){ const {id:did, ...dd} = dp; await save("accounts", did, {...dd, name: depName(name)}); } }
       data.depot = r.pair; if((r.roundup||r.saveback) && !r.roundupTo) r.roundupTo = r.pair;
     }
-    if(r.kind==="konto" && r.roundup && r.roundupTo){ data.roundup = r.roundup; data.roundupTo = r.roundupTo; }
+    if(r.kind==="konto" && r.roundup && r.roundupTo){ data.roundup = r.roundup; data.roundupTo = r.roundupTo; data.ruWd = r.ruWd; }
     if(r.kind==="konto" && r.saveback && r.roundupTo){
       const pct = Number(String($("#aSbPct").value).replace(",",".")); 
       data.saveback = isFinite(pct) && pct>0 ? pct : 1; data.savebackCap = parseAmount($("#aSbCap").value); data.savebackTo = r.roundupTo;
@@ -3510,7 +3530,7 @@ function recRow(r){
   const c = r.type==="transfer" ? null : catById(r.cat);
   const sign = r.type==="in" ? "+" : r.type==="out" ? "−" : "";
   const where = r.type==="transfer" ? accName(r.from)+" → "+accName(r.to) : accName(r.account);
-  return `<li><button class="acc" data-rec="${esc(r.id)}">${c?catBadge(c):`<span class="badge" style="--bc:var(${(accById(r.to)||{}).kind==="depot"?"--c4":"--c1"})" aria-hidden="true">${svgI((accById(r.to)||{}).kind==="depot"?"invest":"transfer")}</span>`}<span class="mid"><div class="t">${esc(r.name || (c?c.name:(accById(r.to)||{}).kind==="depot"?"Sparplan":"Umbuchung"))}</div><div class="s">${esc(IV[r.interval]||"")}${r.interval==="weekly"?" ("+WD[new Date((r.start||"")+"T12:00").getDay()]+")":r.start?" am "+Number(r.start.slice(8,10))+".":""} · nächster ${esc(fmtShort(r.next||r.start))}</div><div class="s">${esc(where)}</div></span><span class="a num ${r.type==="in"?"pos":""}">${sign}${money(r.amount)}</span></button></li>`;
+  return `<li><button class="acc" data-rec="${esc(r.id)}">${c?catBadge(c):`<span class="badge" style="--bc:var(${(accById(r.to)||{}).kind==="depot"?"--c4":"--c1"})" aria-hidden="true">${svgI((accById(r.to)||{}).kind==="depot"?"invest":"transfer")}</span>`}<span class="mid"><div class="t">${esc(r.name || (c?c.name:(accById(r.to)||{}).kind==="depot"?"Sparplan":"Umbuchung"))}</div><div class="s">${esc(IV[r.interval]||"")}${r.interval==="weekly"?" ("+WD[new Date((r.start||"")+"T12:00").getDay()]+")":r.start?" am "+Number(r.start.slice(8,10))+".":""} · ${r.confirm && (r.next||r.start) <= iso(new Date()) ? (r.type==="in" ? "wartet auf „Ist es da?“ seit" : "wartet auf „Ausgeführt?“ seit") : "nächster"} ${esc(fmtShort(r.next||r.start))}${r.confirm && r.type!=="in" && (r.next||r.start) > iso(new Date()) ? " · fragt nach" : ""}</div><div class="s">${esc(where)}</div></span><span class="a num ${r.type==="in"?"pos":""}">${sign}${money(r.amount)}</span></button></li>`;
 }
 function recParts(){
   const recs = state.recurring.slice().sort((a,b)=>(a.next||a.start||"").localeCompare(b.next||b.start||""));
@@ -3561,7 +3581,7 @@ function recSheet(rec){
     <div id="rDayBox"><div class="label" style="margin-bottom:6px">Am Tag</div>
       <div style="display:flex;align-items:center;gap:10px"><input class="input num" id="rDay" inputmode="numeric" style="width:5.5em;text-align:center" value="${Number(d.start.slice(8,10))}" aria-label="Tag im Monat" autocomplete="off"><span class="hint" style="color:var(--ink)">. des Monats</span></div></div>
     <div id="rWdBox" hidden><div class="label" style="margin-bottom:6px">Am Wochentag</div><div class="chips" id="rWd">${[1,2,3,4,5,6,0].map(w=>`<button class="chip" data-wd="${w}">${WD[w]}</button>`).join("")}</div></div>
-    <div class="optrow" id="rConfBox"><div><b>Datum schwankt (z. B. Gehalt)</b><p class="hint">Nicht automatisch buchen. Ab 2 Tage vorher fragt die App „Ist es da?“ und du bestätigst mit echtem Betrag und Tag.</p></div>
+    <div class="optrow" id="rConfBox"><div><b id="rConfT"></b><p class="hint" id="rConfH"></p></div>
       <button class="switch" id="rConf" role="switch" aria-checked="false" aria-label="Eingang bestätigen statt automatisch buchen"><i></i></button></div>
     <details class="more" ${rec?"":""}><summary>Erster Termin: <b id="rStartTxt"></b><span>ändern</span></summary><input type="date" class="input date-in" id="rStart" value="${esc(d.start)}" style="margin-top:8px"></details>
     <p class="hint" id="rHint"></p>
@@ -3582,13 +3602,16 @@ function recSheet(rec){
     $("#rTo").innerHTML = accChips(d.to, "rto2", state.accounts.slice().sort((a,b)=>(KIND_ORDER[a.kind||"konto"]-KIND_ORDER[b.kind||"konto"])||(a.order||0)-(b.order||0)));
     document.querySelectorAll("#rIv [data-iv]").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.iv===d.interval)));
     const wk = d.interval==="weekly"; $("#rDayBox").hidden = wk; $("#rWdBox").hidden = !wk;
-    $("#rConfBox").hidden = d.type!=="in"; $("#rConf").setAttribute("aria-checked", String(!!d.confirm));
+    $("#rConf").setAttribute("aria-checked", String(!!d.confirm));
+    $("#rConfT").textContent = d.type==="in" ? "Datum schwankt (z. B. Gehalt)" : "Erst nachfragen, dann buchen";
+    $("#rConfH").textContent = d.type==="in" ? "Nicht automatisch buchen. Ab 2 Tage vorher fragt die App „Ist es da?“ und du bestätigst mit echtem Betrag und Tag."
+      : "Nicht automatisch abziehen. Am Ausführungstag fragt die App „Ausgeführt?“ und du bestätigst Betrag und Tag. Gut für Sparpläne, die sich um ein paar Tage verschieben.";
     const sd = $("#rStart").value ? new Date($("#rStart").value+"T12:00") : null;
     document.querySelectorAll("#rWd [data-wd]").forEach(b=>b.setAttribute("aria-pressed", String(!!sd && +b.dataset.wd===sd.getDay())));
     if(sd && document.activeElement!==$("#rDay")) $("#rDay").value = sd.getDate();
     const start = $("#rStart").value, today = iso(new Date());
     $("#rStartTxt").textContent = start ? new Date(start+"T12:00").toLocaleDateString("de-DE",{weekday:"short", day:"numeric", month:"long", year:"numeric"}) : "–";
-    $("#rHint").textContent = !start ? "" : d.type==="in" && d.confirm ? "Wird nicht automatisch gebucht. Um den Termin herum erscheint oben „Ist es da?“." : start <= today && (!rec || start!==rec.start) ? "Termine ab dem Startdatum bis heute werden gleich nachgetragen, danach bucht die App automatisch beim Öffnen." : "Die App bucht automatisch, sobald ein Termin erreicht ist (beim Öffnen).";
+    $("#rHint").textContent = !start ? "" : d.confirm ? (d.type==="in" ? "Wird nicht automatisch gebucht. Um den Termin herum erscheint oben „Ist es da?“." : "Wird nicht automatisch gebucht. Am Termin erscheint oben „Ausgeführt?“.") : start <= today && (!rec || start!==rec.start) ? "Termine ab dem Startdatum bis heute werden gleich nachgetragen, danach bucht die App automatisch beim Öffnen." : "Die App bucht automatisch, sobald ein Termin erreicht ist (beim Öffnen).";
     $("#ok").disabled = !(parseAmount($("#rAmount").value)>0) || !start || (tr ? !(d.from && d.to && d.from!==d.to) : !(d.cat && d.account));
   };
   sync();
@@ -3609,7 +3632,7 @@ function recSheet(rec){
     const i = e.target.closest("[data-iv]"); if(i){ d.interval = i.dataset.iv; sync(); return; }
     const w = e.target.closest("[data-wd]"); if(w){ const t = new Date(); const add = (+w.dataset.wd - t.getDay() + 7) % 7; $("#rStart").value = iso(new Date(t.getFullYear(), t.getMonth(), t.getDate()+add)); sync(); return; }
     const tp = e.target.closest("[data-tpl]"); if(tp){ const [ic, n, o] = TPL[+tp.dataset.tpl]; d.sub = null; Object.assign(d, o); d.icon = ic;
-      if(o.type==="transfer"){ const dep = konten().filter(a=>a.kind==="depot"); d.to = (dep[0]||{}).id || null; d.from = (konten().find(a=>a.kind==="konto")||{}).id || k0; }
+      if(o.type==="transfer"){ const dep = konten().filter(a=>a.kind==="depot"); d.to = (dep[0]||{}).id || null; d.from = (konten().find(a=>a.kind==="konto")||{}).id || k0; d.confirm = true; }
       $("#rName").value = n==="Investment" ? "Sparplan" : n; document.querySelectorAll("#rTpl [data-tpl]").forEach(b=>b.setAttribute("aria-pressed", String(b===tp))); sync(); $("#rAmount").focus(); return; }
   };
   $("#cancel").onclick = () => { $("#sheet").onclick = null; closeSheet(); };
@@ -3618,7 +3641,7 @@ function recSheet(rec){
     const data = {type:d.type, amount:parseAmount($("#rAmount").value), name:$("#rName").value.trim(), interval:d.interval, start, ...(d.icon?{icon:d.icon}:{}),
       next: rec && rec.start===start && rec.interval===d.interval ? (rec.next||start) : (rec ? (start > iso(new Date()) ? start : nextAfterToday(start, d.interval)) : start)};
     if(d.type==="transfer"){ data.from = d.from; data.to = d.to; } else { data.cat = d.cat; data.account = d.account; if(d.type==="out" && d.sub) data.sub = d.sub; }
-    if(d.type==="in" && d.confirm){ data.confirm = true; if(rec && !rec.confirm) data.next = rec.next || start; }
+    if(d.confirm){ data.confirm = true; if(rec && !rec.confirm) data.next = rec.next || start; }
     $("#sheet").onclick = null; closeSheet();
     await store.set("recurring", rec ? rec.id : newId(), data);
     toast(rec ? "Dauerauftrag gespeichert" : "Dauerauftrag angelegt");
@@ -3707,7 +3730,7 @@ function korrSheet(x){
 }
 
 // ---- Alles zurücksetzen (mit Sicherheitsabfrage) ----
-const RESET_KEYS = ["entries","accounts","settings","recurring","lastCheck","checkSnooze","snooze","mig.paypal","mig.union","mig.pair","mig.nosb","mig.park249","mig.rel253","mig.ru255","mig.ru267","mig.wd265","ruAsk","mig.gift255"];
+const RESET_KEYS = ["entries","accounts","settings","recurring","lastCheck","checkSnooze","snooze","mig.paypal","mig.union","mig.pair","mig.nosb","mig.park249","mig.rel253","mig.ru255","mig.ru267","mig.wd265","ruAsk","ruSnooze","recSnooze","mig.ask274","mig.gift255"];
 const RESET_WORD = "LÖSCHEN";
 function resetSheet(){
   const nE = state.entries.length, nA = state.accounts.length, nR = state.recurring.length;
@@ -3861,7 +3884,7 @@ function budgetSheet(){
 }
 
 // ---- backup reminder (every 14 days) ----
-const APP_VERSION = "2.73 (01.12.2026)";
+const APP_VERSION = "2.74 (01.12.2026)";
 const REMIND_DAYS = 14, DAY = 864e5;
 function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
 function checkHtml(){
@@ -3869,22 +3892,34 @@ function checkHtml(){
   if(+(lsGet("hhb.checkSnooze")||0) > Date.now()) return "";
   return `<div class="remind" role="status"><span>Neuer Monat: Stimmen deine Kontostände und dein Bargeld noch?</span><button class="later" id="checkLater">Später</button><button class="go" id="checkNow">Jetzt prüfen</button></div>`;
 }
-function payDue(){ const soon = dayOffset(2); return state.recurring.filter(r => r.confirm && r.type==="in" && r.amount && accById(r.account) && (r.next||r.start) <= soon).sort((a,b)=>(a.next||a.start).localeCompare(b.next||b.start)); }
+// v2.74: Daueraufträge mit Nachfrage. Einnahmen fragen ab 2 Tage vorher „Ist es da?“, Ausgaben und Sparpläne am Ausführungstag „Ausgeführt?“.
+// „Noch nicht“ fragt am nächsten Tag wieder (hhb.recSnooze = {id: Datum}).
+const recOk = r => r.type==="transfer" ? accById(r.from) && accById(r.to) : accById(r.account);
+const recLabel = r => r.name || (r.type==="transfer" ? ((accById(r.to)||{}).kind==="depot" ? "Sparplan" : "Umbuchung") : (catById(r.cat)||{}).name || (r.type==="in" ? "Einnahme" : "Dauerauftrag"));
+function recSnooze(){ try { return JSON.parse(lsGet("hhb.recSnooze")||"{}") || {}; } catch(_){ return {}; } }
+function payDue(){ const sn = recSnooze(), t = dayOffset(0);
+  return state.recurring.filter(r => r.confirm && r.amount && r.start && recOk(r) && (r.next||r.start) <= (r.type==="in" ? dayOffset(2) : t) && !(sn[r.id] > t))
+    .sort((a,b)=>(a.next||a.start).localeCompare(b.next||b.start)); }
 function payHtml(){
-  return payDue().map(r => { const due = r.next||r.start, late = due < dayOffset(-5);
-    return `<div class="fixcard paycard"><div><b>${esc(r.name || (catById(r.cat)||{}).name || "Einnahme")}: ist es da?</b><p>${late?"Erwartet war es um den":"Erwartet um den"} ${esc(fmtShort(due))} · ${money(r.amount)} auf ${esc(accName(r.account))}</p></div><button data-paygot="${esc(r.id)}">Ist da</button></div>`; }).join("");
+  return payDue().map(r => { const due = r.next||r.start, t = dayOffset(0);
+    if(r.type==="in"){ const late = due < dayOffset(-5);
+      return `<div class="fixcard paycard"><div><b>${esc(recLabel(r))}: ist es da?</b><p>${late?"Erwartet war es um den":"Erwartet um den"} ${esc(fmtShort(due))} · ${money(r.amount)} auf ${esc(accName(r.account))}</p></div><button data-paygot="${esc(r.id)}">Ist da</button></div>`; }
+    const where = r.type==="transfer" ? accName(r.from)+" → "+accName(r.to) : "von "+accName(r.account);
+    return `<div class="fixcard paycard"><div><b>${esc(recLabel(r))}: ausgeführt?</b><p>${due<t?"Fällig seit "+esc(fmtShort(due)):"Heute fällig"} · ${money(r.amount)} ${esc(where)}</p></div><button class="later" data-paylater="${esc(r.id)}">Noch nicht</button><button data-paygot="${esc(r.id)}">Ja</button></div>`; }).join("");
 }
 function payGotSheet(r){
   const due = r.next||r.start, day = Number(r.start.slice(8,10));
-  let date = dayOffset(0) < due ? dayOffset(0) : dayOffset(0);
-  openSheet(`<div class="sheet-head"><span style="width:36px;flex:none"></span><h3 id="sheetTitle">${esc(r.name || "Gehalt")} ist da</h3><button class="xbtn" id="cancel" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  const date = dayOffset(0), isIn = r.type==="in", dep = r.type==="transfer" && (accById(r.to)||{}).kind==="depot";
+  const where = isIn ? `Wird auf ${esc(accName(r.account))} gebucht. ${PD()?"Ab diesem Tag beginnt dein neuer Gehaltsmonat.":""}`
+    : r.type==="transfer" ? `Geht ab diesem Tag von ${esc(accName(r.from))} ab${dep?" und zählt zum Depot":" nach "+esc(accName(r.to))}.` : `Wird ab diesem Tag von ${esc(accName(r.account))} abgezogen.`;
+  openSheet(`<div class="sheet-head"><span style="width:36px;flex:none"></span><h3 id="sheetTitle">${isIn ? esc(r.name || "Gehalt")+" ist da" : esc(recLabel(r))+" ausgeführt"}</h3><button class="xbtn" id="cancel" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <label class="amount"><input id="pgAmt" inputmode="decimal" value="${esc(toInput(r.amount))}" aria-label="Betrag in Euro" autocomplete="off"><span>€</span></label>
-    <div><div class="label" style="margin-bottom:6px">Wann kam es?</div><div class="chips" id="pgDay"><button class="chip" data-pgd="${dayOffset(0)}">Heute</button><button class="chip" data-pgd="${dayOffset(-1)}">Gestern</button><button class="chip" data-pgd="${dayOffset(-2)}">Vorgestern</button></div>
+    <div><div class="label" style="margin-bottom:6px">${isIn?"Wann kam es?":"Wann wurde es ausgeführt?"}</div><div class="chips" id="pgDay"><button class="chip" data-pgd="${dayOffset(0)}">Heute</button><button class="chip" data-pgd="${dayOffset(-1)}">Gestern</button><button class="chip" data-pgd="${dayOffset(-2)}">Vorgestern</button></div>
       <input type="date" class="input date-in" id="pgDate" value="${date}" style="margin-top:10px"></div>
     <div class="optrow" id="pgKeepRow" hidden><div><b>Betrag fürs nächste Mal merken</b><p class="hint">Sonst rechnet die Prognose weiter mit ${money(r.amount)}.</p></div><button class="switch" id="pgKeep" role="switch" aria-checked="true" aria-label="Betrag merken"><i></i></button></div>
-    <p class="hint">Wird auf ${esc(accName(r.account))} gebucht. ${PD()?"Ab diesem Tag beginnt dein neuer Gehaltsmonat.":""}</p>
+    <p class="hint">${where}${!isIn?` Geplant war der ${esc(fmtShort(due))}`:""}</p>
     <button class="primary" id="ok">Eintragen</button>
-    <button class="linkbtn" id="pgSkip" style="align-self:center;color:var(--muted)">Kam diesmal nicht, überspringen</button>`);
+    <button class="linkbtn" id="pgSkip" style="align-self:center;color:var(--muted)">${isIn?"Kam diesmal nicht, überspringen":"Wurde diesmal nicht ausgeführt, überspringen"}</button>`);
   let keep = true;
   const sync = () => { document.querySelectorAll("#pgDay [data-pgd]").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.pgd===$("#pgDate").value))); const a = parseAmount($("#pgAmt").value); $("#pgKeepRow").hidden = !a || a===r.amount; $("#pgKeep").setAttribute("aria-checked", String(keep)); $("#ok").disabled = !(a>0) || !$("#pgDate").value; };
   sync();
@@ -3896,18 +3931,25 @@ function payGotSheet(r){
   $("#ok").onclick = async () => {
     const amount = parseAmount($("#pgAmt").value), d = $("#pgDate").value;
     closeSheet();
-    await store.set("entries", "rec-"+r.id+"-"+due, {type:"in", amount, date:d, note:r.name||"", createdAt:Date.now(), rec:r.id, pay:1, cat:r.cat, account:r.account});
-    await advance(keep && amount!==r.amount ? {amount} : {});
+    const base = {amount, date:d, note:r.name||"", createdAt:Date.now(), rec:r.id, pay:1};
+    await store.set("entries", "rec-"+r.id+"-"+due, r.type==="transfer" ? {...base, type:"transfer", from:r.from, to:r.to} : {...base, type:r.type, cat:r.cat, account:r.account, ...(r.sub?{sub:r.sub}:{})});
+    await advance(keep && amount!==r.amount ? {amount} : {}); unsnooze(r.id);
     if(!state.navMoved) state.month = curPeriod();
     render(); toast(`${money(amount)} eingetragen`);
   };
-  $("#pgSkip").onclick = async () => { closeSheet(); await advance({}); toast("Übersprungen, nächster Termin "+fmtShort(addInterval(due, r.interval, day))); };
+  $("#pgSkip").onclick = async () => { closeSheet(); await advance({}); unsnooze(r.id); toast("Übersprungen, nächster Termin "+fmtShort(addInterval(due, r.interval, day))); };
 }
+function unsnooze(id){ const sn = recSnooze(); if(!(id in sn)) return; delete sn[id]; try { localStorage.setItem("hhb.recSnooze", JSON.stringify(sn)); } catch(_){} }
 function reminderHtml(){ return payHtml() + ruHtml() + resetUndoHtml() + checkHtml() + backupHtml(); }
-// Round-up offen: Trade Republic führt den Round-up gesammelt aus (etwa wöchentlich). Jeden Sonntag fragen, „Noch nicht“ fragt 2 Tage später wieder.
+// Round-up offen: Trade Republic führt den Round-up gesammelt aus (etwa wöchentlich).
+// v2.74: Spent fragt am eingestellten Ausführungstag (Konto → Round-up → „Ausgeführt meist am“, Standard Montag). „Noch nicht“ fragt am nächsten Tag wieder.
+const ruWd = () => { const a = konten().find(x=>x.kind==="konto" && x.roundup && x.roundupTo && ruOpen(x.id)) || konten().find(x=>x.kind==="konto" && x.roundup); return a && Number.isInteger(a.ruWd) ? a.ruWd : 1; };
+function ruDue(){ const t = new Date(); return dayOffset(-((t.getDay() - ruWd() + 7) % 7)); }
 function ruHtml(){ const open = ruOpen(); if(!open) return "";
-  const sun = dayOffset(-new Date().getDay()), ask = lsGet("hhb.ruAsk")||""; if(ask >= sun || ask > dayOffset(-2)) return "";
-  return `<div class="fixcard"><div><b>Round-up offen: ${money(open)}</b><p>Wurde er schon ins Depot investiert?</p></div><button id="ruLater" style="background:var(--chip);color:var(--ink)">Noch nicht</button><button id="ruDone">Investiert</button></div>`; }
+  const due = ruDue(), ask = lsGet("hhb.ruAsk")||"", sn = lsGet("hhb.ruSnooze")||""; if(ask >= due || sn > dayOffset(0)) return "";
+  // Nur fragen, wenn seit dem letzten Ausführungstag schon Round-up offen war
+  if(!ruPending().some(e => (e.ruDate||e.date||"") < due)) return "";
+  return `<div class="fixcard paycard"><div><b>Round-up ausgeführt?</b><p>${money(open)} offen · ${["Sonntag","Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Samstag"][ruWd()]} ist Round-up-Tag. Schon ins Depot investiert?</p></div><button class="later" id="ruLater">Noch nicht</button><button id="ruDone">Ja</button></div>`; }
 function ruSheet(back){
   const open = ruPending(); let d = dayOffset(0);
   openSheet(`<div class="sheet-head"><span style="width:36px;flex:none"></span><h3 id="sheetTitle">Round-up investiert</h3><button class="xbtn" id="cancel" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
@@ -4364,13 +4406,14 @@ document.addEventListener("click", e => {
   const tga = e.target.closest("[data-tgall]"); if(tga){ const t = accById(tga.dataset.tgall); if(t) tgAllSheet(t); return; }
   const ti = e.target.closest("[data-tgint]"); if(ti){ entrySheet(null, {type:"in", cat:"zinsen", account:ti.dataset.tgint, note:"Zinsen"}); return; }
   if(e.target.closest("#addTg")){ accountSheet(null, "konto", "Tagesgeld"); return; }
+  const pl = e.target.closest("[data-paylater]"); if(pl){ const sn = recSnooze(); sn[pl.dataset.paylater] = dayOffset(1); try { localStorage.setItem("hhb.recSnooze", JSON.stringify(sn)); } catch(_){} render(); toast("Morgen fragt Spent nochmal"); return; }
   const pg = e.target.closest("[data-paygot]"); if(pg){ const r = state.recurring.find(x=>x.id===pg.dataset.paygot); if(r) payGotSheet(r); return; }
   if(e.target.closest("#undoReset")){ try { const u = JSON.parse(localStorage.getItem("hhb.resetUndo")); Object.entries(u.data).forEach(([k,v]) => { if(v===null) localStorage.removeItem("hhb."+k); else localStorage.setItem("hhb."+k, v); }); localStorage.removeItem("hhb.resetUndo"); sessionStorage.setItem("hhb.importMsg", "Daten wiederhergestellt"); } catch(_){} location.reload(); return; }
   if(e.target.closest("#undoResetNo")){ try { localStorage.removeItem("hhb.resetUndo"); } catch(_){} render(); return; }
   const kr = e.target.closest("[data-korr]");
   if(kr){ const x = state.entries.find(y=>y.id===kr.dataset.korr); if(x) korrSheet(x); return; }
   if(e.target.closest("#checkNow") || e.target.closest("#checkAcc")){ checkSheet(); return; }
-  if(e.target.closest("#ruLater")){ try { localStorage.setItem("hhb.ruAsk", dayOffset(0)); } catch(_){} render(); return; }
+  if(e.target.closest("#ruLater")){ try { localStorage.setItem("hhb.ruSnooze", dayOffset(1)); } catch(_){} render(); toast("Morgen fragt Spent nochmal"); return; }
   if(e.target.closest("#ruDone")){ ruSheet(); return; }
   if(e.target.closest("#checkLater")){ try { localStorage.setItem("hhb.checkSnooze", String(Date.now()+DAY)); } catch(_){} render(); return; }
   const ed = e.target.closest("[data-edit]");
