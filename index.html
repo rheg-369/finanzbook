@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-ZjFc/+Sp/sXmTHw75e5YKBbiGX1gyZoFN+WmQQ7H2oU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-kvIqRpYvmjS8ghOeY3BNBcB/X1cMQJlpLtU1Z6dln/4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Spent – Ausgaben im Überblick</title>
@@ -1556,6 +1556,10 @@ function boot(){
         if(d >= d3){ delete ents[eid]; ch = true; if(!first || d < first) first = d; } }
       if(first) r.next = first; }
     if(chr) local.write("recurring", recs); if(ch) local.write("entries", ents); localStorage.setItem("hhb.mig.ask274","1"); } } catch(e){}
+  // v2.76: Auch Zahlungen (Versicherung, Miete, Abos …) fragen ab dem nächsten Termin nach. Nach 3 pünktlichen Malen schlägt Spent automatisches Buchen vor.
+  try { if(!localStorage.getItem("hhb.mig.ask276")){ const recs = local.read("recurring"); let ch = false;
+    for(const r of Object.values(recs)) if(r.type==="out" && !r.confirm){ r.confirm = true; ch = true; }
+    if(ch) local.write("recurring", recs); localStorage.setItem("hhb.mig.ask276","1"); } } catch(e){}
   try { if(!localStorage.getItem("hhb.mig.gift255")){ const ents = local.read("entries"), recs = local.read("recurring"); let ch = false;
     const isGift = e => e.type==="out" && ((e.cat==="shopping" && /^geschenk/i.test(e.sub||"")) || /^geschenk/i.test(e.place||"") || (["shopping","freizeit","sonstiges"].includes(e.cat) && /geschenk/i.test(e.note||"")));
     for(const e of Object.values(ents)) if(isGift(e)){ e.cat = "geschenke"; if(/^geschenk/i.test(e.sub||"")) delete e.sub; ch = true; }
@@ -3566,7 +3570,7 @@ function recListSheet(){
 function recSheet(rec){
   const k0 = (konten()[0]||{}).id || "giro";
   const firstOf = () => { const t = new Date(); return iso(new Date(t.getFullYear(), t.getMonth()+1, 1)); };
-  const d = rec ? {...rec} : {type:"out", interval:"monthly", start:firstOf(), account:k0, cat:"wohnen", from:k0, to:null, amount:0, name:""};
+  const d = rec ? {...rec} : {type:"out", interval:"monthly", start:firstOf(), account:k0, cat:"wohnen", from:k0, to:null, amount:0, name:"", confirm:true};
   const TPL = [["📱","Handy",{type:"out",cat:"abos",sub:"Handy"}],["📺","Abo",{type:"out",cat:"abos",sub:"Streaming"}],["🏠","Miete",{type:"out",cat:"wohnen",sub:"Miete"}],["⚡","Strom",{type:"out",cat:"wohnen",sub:"Strom"}],["🛡️","Versicherung",{type:"out",cat:"versicherung"}],["📈","Investment",{type:"transfer"}],["💼","Gehalt",{type:"in",cat:"gehalt"}]];
   openSheet(`
     <div class="sheet-head"><span style="width:36px;flex:none"></span><h3 id="sheetTitle">${rec?"Dauerauftrag":"Neuer Dauerauftrag"}</h3><button class="xbtn" id="cancel" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
@@ -3605,7 +3609,7 @@ function recSheet(rec){
     $("#rConf").setAttribute("aria-checked", String(!!d.confirm));
     $("#rConfT").textContent = d.type==="in" ? "Datum schwankt (z. B. Gehalt)" : "Erst nachfragen, dann buchen";
     $("#rConfH").textContent = d.type==="in" ? "Nicht automatisch buchen. Ab 2 Tage vorher fragt die App „Ist es da?“ und du bestätigst mit echtem Betrag und Tag."
-      : "Nicht automatisch abziehen. Am Ausführungstag fragt die App „Ausgeführt?“ und du bestätigst Betrag und Tag. Gut für Sparpläne, die sich um ein paar Tage verschieben.";
+      : "Nicht automatisch abziehen. Am Ausführungstag fragt die App „Ausgeführt?“ und du bestätigst Betrag und Tag. Gut für Sparpläne und Zahlungen, die sich verschieben. Kommt es 3× pünktlich, schlägt Spent automatisches Buchen vor.";
     const sd = $("#rStart").value ? new Date($("#rStart").value+"T12:00") : null;
     document.querySelectorAll("#rWd [data-wd]").forEach(b=>b.setAttribute("aria-pressed", String(!!sd && +b.dataset.wd===sd.getDay())));
     if(sd && document.activeElement!==$("#rDay")) $("#rDay").value = sd.getDate();
@@ -3730,7 +3734,7 @@ function korrSheet(x){
 }
 
 // ---- Alles zurücksetzen (mit Sicherheitsabfrage) ----
-const RESET_KEYS = ["entries","accounts","settings","recurring","lastCheck","checkSnooze","snooze","mig.paypal","mig.union","mig.pair","mig.nosb","mig.park249","mig.rel253","mig.ru255","mig.ru267","mig.wd265","ruAsk","ruSnooze","recSnooze","mig.ask274","mig.gift255"];
+const RESET_KEYS = ["entries","accounts","settings","recurring","lastCheck","checkSnooze","snooze","mig.paypal","mig.union","mig.pair","mig.nosb","mig.park249","mig.rel253","mig.ru255","mig.ru267","mig.wd265","ruAsk","ruSnooze","recSnooze","mig.ask274","mig.ask276","mig.gift255"];
 const RESET_WORD = "LÖSCHEN";
 function resetSheet(){
   const nE = state.entries.length, nA = state.accounts.length, nR = state.recurring.length;
@@ -3884,7 +3888,7 @@ function budgetSheet(){
 }
 
 // ---- backup reminder (every 14 days) ----
-const APP_VERSION = "2.75 (01.12.2026)";
+const APP_VERSION = "2.76 (01.12.2026)";
 const REMIND_DAYS = 14, DAY = 864e5;
 function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
 function checkHtml(){
@@ -3927,20 +3931,40 @@ function payGotSheet(r){
   $("#pgDay").onclick = e => { const b = e.target.closest("[data-pgd]"); if(b){ $("#pgDate").value = b.dataset.pgd; sync(); } };
   $("#pgKeep").onclick = () => { keep = !keep; sync(); };
   $("#cancel").onclick = closeSheet;
-  const advance = async extra => { const {id, ...d} = r; await store.set("recurring", id, {...d, ...extra, next: addInterval(due, r.interval, day)}); };
+  // v2.76: Jede Antwort merken (geplant, echter Tag, Betrag), damit Spent nach 3 pünktlichen Malen automatisches Buchen vorschlagen kann
+  const advance = async (extra, h) => { const {id, ...d} = r; await store.set("recurring", id, {...d, ...extra, hist: (r.hist||[]).concat(h||{due, skip:1}).slice(-6), next: addInterval(due, r.interval, day)}); };
   $("#ok").onclick = async () => {
     const amount = parseAmount($("#pgAmt").value), d = $("#pgDate").value;
     closeSheet();
     const base = {amount, date:d, note:r.name||"", createdAt:Date.now(), rec:r.id, pay:1};
     await store.set("entries", "rec-"+r.id+"-"+due, r.type==="transfer" ? {...base, type:"transfer", from:r.from, to:r.to} : {...base, type:r.type, cat:r.cat, account:r.account, ...(r.sub?{sub:r.sub}:{})});
-    await advance(keep && amount!==r.amount ? {amount} : {}); unsnooze(r.id);
+    await advance(keep && amount!==r.amount ? {amount} : {}, {due, d, a:amount}); unsnooze(r.id);
     if(!state.navMoved) state.month = curPeriod();
     render(); toast(`${money(amount)} eingetragen`);
   };
   $("#pgSkip").onclick = async () => { closeSheet(); await advance({}); unsnooze(r.id); toast("Übersprungen, nächster Termin "+fmtShort(addInterval(due, r.interval, day))); };
 }
+// v2.76: 3× hintereinander am geplanten Tag und mit gleichem Betrag bestätigt → vorschlagen, ab jetzt automatisch zu buchen
+const recSteady = r => { const h = (r.hist||[]).slice(-3); return r.confirm && !r.keepAsk && h.length===3 && h.every(x => !x.skip && x.d===x.due && x.a===r.amount); };
+function steadyHtml(){
+  return state.recurring.filter(recSteady).map(r => `<div class="fixcard paycard"><div><b>${esc(recLabel(r))} kam 3× pünktlich</b><p>Jedes Mal am geplanten Tag und mit ${money(r.amount)}. Soll Spent das ab jetzt automatisch buchen?</p></div><button class="later" data-steadyask="${esc(r.id)}">Weiter fragen</button><button data-steadyauto="${esc(r.id)}">Automatisch</button></div>`).join("");
+}
+// „Noch nicht“: gleich fragen, wann es ausgeführt wird, und erst dann wieder nachfragen
+function laterSheet(title, hint, onPick){
+  let d = dayOffset(1);
+  openSheet(`<div class="sheet-head"><span style="width:36px;flex:none"></span><h3 id="sheetTitle">${esc(title)}</h3><button class="xbtn" id="cancel" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div><div class="label" style="margin-bottom:6px">Wann wird es ausgeführt?</div><div class="chips" id="ltDay"><button class="chip" data-ltd="${dayOffset(1)}">Morgen</button><button class="chip" data-ltd="${dayOffset(2)}">Übermorgen</button><button class="chip" data-ltd="${dayOffset(3)}">In 3 Tagen</button></div>
+      <input type="date" class="input date-in" id="ltDate" value="${d}" min="${dayOffset(1)}" style="margin-top:10px"></div>
+    <p class="hint">${hint}</p>
+    <button class="primary" id="ok">An diesem Tag nachfragen</button>`);
+  const sync = () => { d = $("#ltDate").value; document.querySelectorAll("#ltDay [data-ltd]").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.ltd===d))); $("#ok").disabled = !d || d <= dayOffset(0); };
+  sync(); $("#ltDate").onchange = sync; $("#ltDate").oninput = sync;
+  $("#ltDay").onclick = e => { const b = e.target.closest("[data-ltd]"); if(b){ $("#ltDate").value = b.dataset.ltd; sync(); } };
+  $("#cancel").onclick = closeSheet;
+  $("#ok").onclick = () => { closeSheet(); onPick(d); render(); toast("Spent fragt am "+fmtShort(d)+" nochmal"); };
+}
 function unsnooze(id){ const sn = recSnooze(); if(!(id in sn)) return; delete sn[id]; try { localStorage.setItem("hhb.recSnooze", JSON.stringify(sn)); } catch(_){} }
-function reminderHtml(){ return payHtml() + ruHtml() + resetUndoHtml() + checkHtml() + backupHtml(); }
+function reminderHtml(){ return payHtml() + steadyHtml() + ruHtml() + resetUndoHtml() + checkHtml() + backupHtml(); }
 // Round-up offen: Trade Republic führt den Round-up gesammelt aus (etwa wöchentlich).
 // v2.74: Spent fragt am eingestellten Ausführungstag (Konto → Round-up → „Ausgeführt meist am“, Standard Sonntag). „Noch nicht“ fragt am nächsten Tag wieder.
 const ruWd = () => { const a = konten().find(x=>x.kind==="konto" && x.roundup && x.roundupTo && ruOpen(x.id)) || konten().find(x=>x.kind==="konto" && x.roundup); return a && Number.isInteger(a.ruWd) ? a.ruWd : 0; };
@@ -4387,7 +4411,7 @@ function bindSecurity(){
 }
 
 // ---- events ----
-document.addEventListener("click", e => {
+document.addEventListener("click", async e => {
   const c = e.target.closest(".cat[data-cat]");
   if(c){ state.cat = state.cat===c.dataset.cat ? null : c.dataset.cat; render(); return; }
   if(e.target.closest("#clearCat")){ state.cat=null; render(); return; }
@@ -4406,14 +4430,16 @@ document.addEventListener("click", e => {
   const tga = e.target.closest("[data-tgall]"); if(tga){ const t = accById(tga.dataset.tgall); if(t) tgAllSheet(t); return; }
   const ti = e.target.closest("[data-tgint]"); if(ti){ entrySheet(null, {type:"in", cat:"zinsen", account:ti.dataset.tgint, note:"Zinsen"}); return; }
   if(e.target.closest("#addTg")){ accountSheet(null, "konto", "Tagesgeld"); return; }
-  const pl = e.target.closest("[data-paylater]"); if(pl){ const sn = recSnooze(); sn[pl.dataset.paylater] = dayOffset(1); try { localStorage.setItem("hhb.recSnooze", JSON.stringify(sn)); } catch(_){} render(); toast("Morgen fragt Spent nochmal"); return; }
+  const pl = e.target.closest("[data-paylater]"); if(pl){ const r = state.recurring.find(x=>x.id===pl.dataset.paylater); if(r) laterSheet(recLabel(r)+" noch nicht ausgeführt", r.to && (accById(r.to)||{}).kind==="depot" ? "Bei Trade Republic steht der Termin unter „Demnächst“. Bis dahin bleibt der Betrag bei „Noch verfügbar“ eingeplant." : "Bis dahin bleibt der Betrag bei „Noch verfügbar“ eingeplant.", d => { const sn = recSnooze(); sn[r.id] = d; try { localStorage.setItem("hhb.recSnooze", JSON.stringify(sn)); } catch(_){} }); return; }
+  const sa = e.target.closest("[data-steadyask]"); if(sa){ const r = state.recurring.find(x=>x.id===sa.dataset.steadyask); if(r){ const {id, ...d} = r; await store.set("recurring", id, {...d, keepAsk:true}); toast("Spent fragt weiter nach"); } return; }
+  const sau = e.target.closest("[data-steadyauto]"); if(sau){ const r = state.recurring.find(x=>x.id===sau.dataset.steadyauto); if(r){ const {id, confirm, hist, ...d} = r; await store.set("recurring", id, d); toast(recLabel(r)+" wird ab jetzt automatisch gebucht"); await runRecurring(); } return; }
   const pg = e.target.closest("[data-paygot]"); if(pg){ const r = state.recurring.find(x=>x.id===pg.dataset.paygot); if(r) payGotSheet(r); return; }
   if(e.target.closest("#undoReset")){ try { const u = JSON.parse(localStorage.getItem("hhb.resetUndo")); Object.entries(u.data).forEach(([k,v]) => { if(v===null) localStorage.removeItem("hhb."+k); else localStorage.setItem("hhb."+k, v); }); localStorage.removeItem("hhb.resetUndo"); sessionStorage.setItem("hhb.importMsg", "Daten wiederhergestellt"); } catch(_){} location.reload(); return; }
   if(e.target.closest("#undoResetNo")){ try { localStorage.removeItem("hhb.resetUndo"); } catch(_){} render(); return; }
   const kr = e.target.closest("[data-korr]");
   if(kr){ const x = state.entries.find(y=>y.id===kr.dataset.korr); if(x) korrSheet(x); return; }
   if(e.target.closest("#checkNow") || e.target.closest("#checkAcc")){ checkSheet(); return; }
-  if(e.target.closest("#ruLater")){ try { localStorage.setItem("hhb.ruSnooze", dayOffset(1)); } catch(_){} render(); toast("Morgen fragt Spent nochmal"); return; }
+  if(e.target.closest("#ruLater")){ laterSheet("Round-up noch nicht ausgeführt", "Bei Trade Republic steht der Termin unter Round up beim Eintrag „Ausstehend“.", d => { try { localStorage.setItem("hhb.ruSnooze", d); } catch(_){} }); return; }
   if(e.target.closest("#ruDone")){ ruSheet(); return; }
   if(e.target.closest("#checkLater")){ try { localStorage.setItem("hhb.checkSnooze", String(Date.now()+DAY)); } catch(_){} render(); return; }
   const ed = e.target.closest("[data-edit]");
