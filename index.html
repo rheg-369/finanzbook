@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-buMwDyu3sCT55tef4pNZVE+SBRkKTK8K8edVzWbVt54='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-3DGWb+XuwjSL/w00ki3+a3wul1JYDWYvN/pEemY+wRU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Spent – Ausgaben im Überblick</title>
@@ -3427,7 +3427,7 @@ function zipSheet(a){
   document.querySelectorAll("[data-zact]").forEach(btn => btn.onclick = () => {
     const bar0 = konten().find(x=>x.kind==="bar") || konten()[0]; const k = btn.dataset.zact;
     if(k==="pay") entrySheet(null, {type:"out", account:a.id});
-    else if(k==="fill") entrySheet(null, {type:"transfer", from:bar0&&bar0.id, to:a.id});
+    else if(k==="fill") zipFillSheet(a);
     else if(k==="take") entrySheet(null, {type:"transfer", from:a.id, to:bar0&&bar0.id});
     else if(k==="tgin") entrySheet(null, {type:"transfer", from:a.id, to:tgs[0].id, note:"Aufs Tagesgeld"});
     else if(k==="tgout"){ const src = tgs.find(t=>tgShare(a.id, t.id)>0) || tgs[0]; entrySheet(null, {type:"transfer", from:src.id, to:a.id, note:"Vom Tagesgeld"}); }
@@ -3456,6 +3456,60 @@ function zipSheet(a){
     await save("entries", id2, {type:"transfer", from:a.id, to:acc.id, amount:v, date:today, note:"Rest gehört jetzt "+acc.name, createdAt:now+1});
     toast(`${money(v)} gehören jetzt ${acc.name}`, async () => { await store.del("entries", id1); await store.del("entries", id2); });
   });
+}
+
+// v2.88: Zip direkt befüllen und wählen, wo das Geld landet (Bar im Zip, Tagesgeld oder Konto, auf dem Zip-Geld liegt)
+function zipFillDests(a){
+  const ds = [{id:"bar", name:"Bar im Zip", v:balance(a)}];
+  if(zipTgOn()) tgAccs().forEach(t=>ds.push({id:t.id, name:tgAccs().length>1 ? t.name : "Tagesgeld", acc:t, tg:true, v:tgShare(a.id, t.id)}));
+  parkAccs(a.id).filter(x=>x.v>0).forEach(x=>ds.push({id:x.a.id, name:x.a.name, acc:x.a, v:x.v}));
+  return ds;
+}
+function zipFillSheet(a){
+  const ds = zipFillDests(a), srcs = konten().filter(x=>x.kind!=="depot");
+  let dest = (ds.slice(1).filter(x=>x.v>0).sort((x,y)=>y.v-x.v)[0] || (ds[0].v<=0 && ds.find(x=>x.tg)) || ds[0]).id;
+  const defSrc = dId => { const last = (a.fillFrom||{})[dId]; if(last && srcs.some(x=>x.id===last)) return last;
+    if(dId==="bar") return (srcs.find(x=>x.kind==="bar")||srcs[0]||{}).id;
+    return (srcs.find(x=>x.kind==="konto" && !x.tg && x.id!==dId)||srcs.find(x=>x.id!==dId)||{}).id; };
+  let src = defSrc(dest);
+  const D = () => ds.find(x=>x.id===dest);
+  openSheet(`
+    <div class="sheet-head"><span style="width:36px;flex:none"></span><h3 id="sheetTitle">${esc(a.name)} befüllen</h3><button class="xbtn" id="cancel" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <label class="amount"><input id="zfAmt" inputmode="decimal" placeholder="0,00" value="${a.lastFill?esc(toInput(a.lastFill)):""}" aria-label="Betrag in Euro" autocomplete="off"><span>€</span></label>
+    <div><div class="label" style="margin-bottom:6px">Landet</div><div class="${ds.length<=3?`seg${ds.length===3?" seg3":""}`:"chips"}" id="zfDest">${ds.map(x=>`<button${ds.length>3?' class="chip"':""} data-zfd="${esc(x.id)}">${esc(x.name)}</button>`).join("")}</div></div>
+    <div><div class="label" style="margin-bottom:6px">Geld kommt von</div><div class="chips" id="zfSrc"></div><p class="hint" id="zfHint" style="margin-top:8px"></p></div>
+    <p class="splitrest" id="zfSum" style="text-align:center"></p>
+    <div class="row"><button class="primary" id="ok">Befüllen</button></div>
+  `);
+  const sync = () => {
+    const d = D(), v = parseAmount($("#zfAmt").value), ok = v>0 && !!src, s = accById(src), same = src===dest;
+    document.querySelectorAll("[data-zfd]").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.zfd===dest)));
+    $("#zfSrc").innerHTML = srcs.map(x=>`<button class="chip" data-zfs="${esc(x.id)}" aria-pressed="${x.id===src}">${esc(x.name)}</button>`).join("");
+    $("#zfHint").textContent = !s ? "" : dest==="bar" ? (s.kind==="bar" ? `Aus deinem Geldbeutel in den Zip.` : `Von ${s.name} abgehoben, steckt dann als Bargeld im Zip.`)
+      : same ? `Liegt schon auf ${s.name}. Ab jetzt gehört es zu ${a.name}, der Kontostand bleibt gleich.`
+      : `Überweis es in deiner Bank-App von ${s.name} auf ${d.acc.name}. Es gehört dann zu ${a.name}.`;
+    $("#zfSum").innerHTML = ok ? `Danach in ${esc(a.name)} <b class="num">${money(zipTotal(a)+v)}</b>${ds.length>1?` · davon ${esc(d.id==="bar"?"bar":"auf "+d.name)} <b class="num">${money(d.v+v)}</b>`:""}` : `Jetzt in ${esc(a.name)} <b class="num">${money(zipTotal(a))}</b>`;
+    $("#ok").disabled = !ok; $("#ok").textContent = ok ? `${money(v)} ${dest==="bar" ? "in den Zip" : d.tg ? "aufs Tagesgeld" : "auf "+d.name}` : "Befüllen";
+  };
+  sync();
+  $("#zfAmt").oninput = sync;
+  $("#zfDest").onclick = e => { const b = e.target.closest("[data-zfd]"); if(b && b.dataset.zfd!==dest){ dest = b.dataset.zfd; src = defSrc(dest); sync(); } };
+  $("#zfSrc").onclick = e => { const b = e.target.closest("[data-zfs]"); if(b){ src = b.dataset.zfs; sync(); } };
+  $("#cancel").onclick = () => zipSheet(accById(a.id));
+  $("#ok").onclick = async () => {
+    const v = parseAmount($("#zfAmt").value), d = D(), today = iso(new Date()), now = Date.now(), ids = []; if(!(v>0) || !src) return;
+    closeSheetNow();
+    const i1 = newId(), i2 = newId();
+    if(dest==="bar"){ const data = {type:"transfer", from:src, to:a.id, amount:v, date:today, note:"", createdAt:now};
+      ids.push(i1); await save("entries", i1, data); await syncRoundup(i1, data); }
+    else { const same = src===dest;
+      // sichtbar: Geld kommt in den Zip; versteckt (parkRel): Zip-Geld liegt auf Tagesgeld / Konto
+      await save("entries", i1, {type:"transfer", noRu:true, ...(same && d.tg ? {tgRel:true} : {}), from:src, to:a.id, amount:v, date:today, note:d.tg ? "Aufs Tagesgeld befüllt" : "Befüllt, liegt auf "+d.name, createdAt:now});
+      await save("entries", i2, {type:"transfer", parkRel:true, relTo:i1, ...(d.tg ? {} : {park:true}), from:a.id, to:dest, amount:v, date:today, note:a.name+(d.tg ? " aufs Tagesgeld" : " liegt auf "+d.name), createdAt:now+1});
+      ids.push(i1, i2); }
+    const {id:aid, ...ad} = accById(a.id); await store.set("accounts", aid, {...ad, lastFill:v, fillFrom:{...(ad.fillFrom||{}), [dest]:src}});
+    zipSheet(accById(a.id)); toast(`${money(v)} in ${a.name}`, async () => { for(const id of ids) await store.del("entries", id); if(state.entries.some(e=>e.id===i1+"-ru")) await store.del("entries", i1+"-ru"); });
+  };
 }
 
 // Zip-Geld liegt in Wahrheit auf einem anderen Konto: Anteil umziehen (wahlweise mit Anpassung der Kontostände)
@@ -4358,7 +4412,7 @@ function budgetSheet(){
 }
 
 // ---- backup reminder (every 14 days) ----
-const APP_VERSION = "2.87 (02.12.2026)";
+const APP_VERSION = "2.88 (02.12.2026)";
 const REMIND_DAYS = 14, DAY = 864e5;
 function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
 function checkHtml(){
