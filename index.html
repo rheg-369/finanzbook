@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-wPfmMtuscExZkeBsqOzDNnJSzGxNu61+awY//l2AKs4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-buMwDyu3sCT55tef4pNZVE+SBRkKTK8K8edVzWbVt54='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Spent – Ausgaben im Überblick</title>
@@ -665,7 +665,7 @@ details.more summary span{margin-left:auto;color:var(--accent);font-weight:500}
 .aseg{display:flex;background:var(--chip);border-radius:999px;padding:3px;align-self:center}
 .aseg button{border:0;background:none;border-radius:999px;padding:8px 18px;font-weight:600;font-size:.9rem;color:var(--muted);font-family:var(--f-body)}
 .aseg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.15)}
-.aedit{display:flex;flex-direction:column;gap:18px}.aedit[hidden],#aHist[hidden]{display:none}
+.aedit{display:flex;flex-direction:column;gap:18px}[data-apanebox][hidden]{display:none}.aedit[hidden],#aHist[hidden]{display:none}
 .ahero{display:flex;flex-direction:column;gap:4px;text-align:center;padding:4px 0 6px}
 .ahero .big{font-family:var(--f-serif);font-size:2.6rem;font-weight:600;line-height:1.1}.ahero .cents{font-size:.5em;color:var(--muted)}
 .ahero .asub{color:var(--muted);font-size:.92rem}
@@ -1153,6 +1153,27 @@ section > h2{font-weight:700;letter-spacing:-.02em}
 .owbig .cents{font-size:.5em;font-weight:600;opacity:.7;margin-left:1px}
 .owlist{margin:0;padding:0}
 #owBox .optrow .hint{margin:2px 0 0}
+
+/* v2.87 Konto + Depot als ein Ding */
+.apsw{display:inline-flex;align-self:center;background:rgba(255,255,255,.1);border-radius:999px;padding:3px;margin:0 auto 6px}
+.apsw button{border:0;background:none;color:rgba(255,255,255,.62);font:600 .82rem/1 var(--f-body);letter-spacing:.01em;padding:8px 16px;border-radius:999px;transition:background-color .2s ease,color .2s ease}
+.apsw button[aria-pressed="true"]{background:rgba(255,255,255,.2);color:#fff}
+.dvline{align-self:center;display:inline-flex;align-items:center;gap:4px;border:0;background:none;color:rgba(255,255,255,.7);font:inherit;font-size:.9rem;padding:2px 4px}
+.dvline svg{width:14px;height:14px;opacity:.7}
+.aru{margin:12px 0 4px;background:rgba(255,255,255,.08);border-radius:18px;padding:12px;text-align:left;display:flex;flex-direction:column;gap:10px}
+.aru-t{display:flex;align-items:center;gap:10px}.aru-t>div{flex:1;min-width:0}.aru-t b{color:#fff;font-weight:600;font-size:.95rem}.aru-t small{display:block;color:rgba(255,255,255,.6);font-size:.78rem;margin-top:2px}
+.aru-ic{width:30px;height:30px;flex:none;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--c7,#a78bfa) 85%,transparent);color:#fff}.aru-ic svg{width:16px;height:16px}
+.aru-a{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.aru-a button{border:0;border-radius:999px;padding:9px 10px;font:600 .86rem/1.1 var(--f-body);background:rgba(255,255,255,.14);color:#fff}
+.aru-a button:first-child{background:#fff;color:#1c1c1e}
+.pairseg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.pairseg button{display:flex;align-items:center;gap:8px;border:1.5px solid transparent;background:var(--chip);color:var(--ink);border-radius:14px;padding:10px 12px;font:600 .92rem/1.15 var(--f-body);text-align:left;min-width:0;transition:border-color .2s ease,background-color .2s ease}
+.pairseg button svg{width:18px;height:18px;flex:none;color:var(--muted)}
+.pairseg button span{flex:1;min-width:0}
+.pairseg button small{display:block;font-weight:500;font-size:.78rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.pairseg button[aria-pressed="true"]{border-color:color-mix(in srgb,var(--accent) 60%,transparent);background:var(--accent-soft)}
+.pairseg button[aria-pressed="true"] svg{color:var(--accent)}
+.pairhint{display:flex;align-items:center;gap:6px;margin:8px 2px 0;font-size:.82rem;color:var(--muted)}.pairhint svg{width:15px;height:15px;color:var(--accent)}
 </style>
 </head>
 <body>
@@ -1384,6 +1405,18 @@ const hasDepot = () => state.accounts.some(a=>a.kind==="depot");
 const pairOf = a => a && a.kind==="konto" && a.depot ? state.accounts.find(x=>x.id===a.depot && x.kind==="depot") : null;
 const depName = n => String(n||"").replace(/(\s+depot)+\s*$/i,"").trim()+" Depot";
 const isPairedDepot = id => state.accounts.some(k=>k.kind==="konto" && k.depot===id);
+// v2.87: Konto + Depot einer Bank erscheinen als EIN Ding. In Auswahl-Listen ein Chip, darunter „Guthaben | Depot“.
+const pairKonto = id => { const k = id && state.accounts.find(x=>x.kind==="konto" && x.depot===id); return k && pairOf(k) ? k : null; };
+const pairMain = id => { const k = pairKonto(id); return k ? k.id : id; };
+function pairSubHtml(sel, attr){ const k = accById(pairMain(sel)), dp = pairOf(k); if(!dp) return "";
+  return `<div class="pairseg" role="group" aria-label="${esc(k.name)}: Guthaben oder Depot"><button type="button" data-${attr}="${esc(k.id)}" aria-pressed="${sel===k.id}">${svgI("bank")}<span>Guthaben<small class="num">${money(balance(k))}</small></span></button><button type="button" data-${attr}="${esc(dp.id)}" aria-pressed="${sel===dp.id}">${svgI("invest")}<span>Depot<small class="num">${money(depNow(dp))}</small></span></button></div>`; }
+// Auswahl in Von/Nach: Chip tippt die Bank an, die Unterauswahl entscheidet Guthaben oder Depot
+function pairPick(d, side, id, sub){ const o = side==="from" ? "to" : "from"; const k = accById(pairMain(id)), dp = pairOf(k);
+  if(!dp){ d[side] = id; if(d[o]===id) d[o] = null; return; }
+  if(sub){ d[side] = id; if(d[o]===id) d[o] = id===k.id ? dp.id : k.id; return; }
+  if(pairMain(d[side])===k.id) return;
+  if(side==="to") d.to = d.from===k.id ? dp.id : k.id;
+  else { if(d.to===k.id){ d.from = k.id; d.to = dp.id; } else { d.from = k.id; if(d.to===d.from) d.to = null; } } }
 const umschlaege = () => !zipsOn() ? [] : state.accounts.filter(a=>a.kind==="umschlag" && !a.closed).sort((a,b)=>(a.order||0)-(b.order||0));
 const konten = () => state.accounts.filter(a=>a.kind!=="ziel" && a.kind!=="umschlag").sort((a,b)=>(a.order||0)-(b.order||0));
 const ziele = () => state.accounts.filter(a=>a.kind==="ziel").sort((a,b)=>(a.order||0)-(b.order||0));
@@ -2520,15 +2553,15 @@ function entrySheet(entry, preset){
           <button class="switch" id="owPart" role="switch" aria-checked="false" aria-label="Nur einen Teil ausgelegt"><i></i></button></div>
         <div id="owAmtBox" hidden><div class="label" style="margin:10px 0 6px">Davon für andere</div><input class="input num" id="owAmt" inputmode="decimal" placeholder="0,00" value="${esc(toInput(d.owAmt||0))}" autocomplete="off" aria-label="Davon ausgelegt in Euro"></div>
         <p class="hint" id="owHint" style="margin-top:10px"></p></div></div>
-    <div id="accBox"><div class="label" style="margin-bottom:6px" id="accLabel">Konto</div><div class="chips" id="fAcc"></div></div>
+    <div id="accBox"><div class="label" style="margin-bottom:6px" id="accLabel">Konto</div><div class="chips" id="fAcc"></div><div id="fAccSub"></div></div>
     <p class="hint" id="svcHint" hidden style="margin-top:-6px"></p>
     <div id="zipBox" hidden><div class="label" style="margin-bottom:6px" id="zipLabel">Aus Zip-Geld bezahlt?</div><div class="chips" id="fZip"></div></div>
     <div id="splitBox" hidden><div class="label" style="margin-bottom:6px">Verteilen auf</div>
       <div class="splits" id="splitRows"></div>
       <select class="input" id="splitAdd" aria-label="Zip zum Verteilen hinzufügen" style="margin-top:8px"></select>
       <p class="splitrest" id="splitRest"></p></div>
-    <div id="trBox"><div class="label" style="margin-bottom:6px">Von</div><div class="chips" id="fFrom"></div>
-      <div class="label" style="margin:12px 0 6px">Nach</div><div class="chips" id="fTo"></div>
+    <div id="trBox"><div class="label" style="margin-bottom:6px">Von</div><div class="chips" id="fFrom"></div><div id="fFromSub"></div>
+      <div class="label" style="margin:12px 0 6px">Nach</div><div class="chips" id="fTo"></div><div id="fToSub"></div>
       <div class="newacc" id="newAcc" hidden>
         <div class="label">Neu anlegen für „<span id="naSlot"></span>“</div>
         <input class="input" id="naName" placeholder="Name, z. B. PayPal oder Tagesgeld" autocomplete="off">
@@ -2560,8 +2593,8 @@ function entrySheet(entry, preset){
   let dest = "konto"; const chosen = [];
   let editAcc = false;
   const na = {slot:null, kind:"konto"};
-  const accChips = (sel, attr) => state.accounts.filter(a=>!a.closed || a.id===sel).sort((a,b)=>(KIND_ORDER[a.kind||"konto"]-KIND_ORDER[b.kind||"konto"])||(a.order||0)-(b.order||0))
-    .map(a=>`<button class="chip" data-${editAcc?"delacc":attr}="${esc(a.id)}" aria-pressed="${!editAcc && a.id===sel}" ${editAcc?`aria-label="${esc(a.name)} löschen"`:""}>${a.kind==="ziel"?"🎯 ":a.kind==="umschlag"?`<i class="zi">${zipSvg(a)}</i>`:""}${esc(a.name)}${editAcc?'<span class="x" aria-hidden="true">×</span>':""}</button>`).join("")
+  const accChips = (sel, attr) => state.accounts.filter(a=>(!a.closed || a.id===sel) && !(pairKonto(a.id) && (attr!=="acc" || d.type!=="out" || a.id!==sel))).sort((a,b)=>(KIND_ORDER[a.kind||"konto"]-KIND_ORDER[b.kind||"konto"])||(a.order||0)-(b.order||0))
+    .map(a=>`<button class="chip" data-${editAcc?"delacc":attr}="${esc(a.id)}" aria-pressed="${!editAcc && a.id===pairMain(sel)}" ${editAcc?`aria-label="${esc(a.name)} löschen"`:""}>${a.kind==="ziel"?"🎯 ":a.kind==="umschlag"?`<i class="zi">${zipSvg(a)}</i>`:""}${esc(a.name)}${editAcc?'<span class="x" aria-hidden="true">×</span>':""}</button>`).join("")
     + (attr==="acc" ? "" : editAcc ? `<button class="chip ghost" data-editdone="1">Fertig</button>` : `<button class="chip ghost" data-newfor="${attr}">+ Neu</button><button class="chip ghost" data-editacc="1">Bearbeiten</button>`);
   const drawAcc = () => {
     $("#fAcc").innerHTML = accChips(d.account, "acc");
@@ -2570,6 +2603,9 @@ function entrySheet(entry, preset){
     if(typeof splitOn==="function" && splitOn()) document.querySelectorAll("#fAcc [data-acc]").forEach(b => { const k = (accById(b.dataset.acc)||{}).kind; if(k==="depot"||k==="umschlag"||k==="ziel") b.hidden = true; });
     $("#fFrom").innerHTML = accChips(d.from, "from");
     $("#fTo").innerHTML = accChips(d.to, "to");
+    $("#fAccSub").innerHTML = editAcc || d.type!=="in" ? "" : pairSubHtml(d.account, "acc");
+    $("#fFromSub").innerHTML = editAcc ? "" : pairSubHtml(d.from, "from");
+    $("#fToSub").innerHTML = editAcc ? "" : pairSubHtml(d.to, "to") + ((accById(d.to)||{}).kind==="depot" && (accById(d.from)||{}).kind!=="depot" ? `<p class="pairhint">${svgI("invest")}Zählt als investiert.</p>` : "");
     $("#catBox").hidden = d.type==="transfer";
     $("#placeBox").hidden = d.type!=="out";
     $("#accBox").hidden = d.type==="transfer" || state.accounts.length<2 || owMode()==="owe";
@@ -2831,7 +2867,8 @@ function entrySheet(entry, preset){
   prepAmountInputs($("#owBox"));
   drawCats(); sync();
   $("#fType").onclick = e => { const b=e.target.closest("[data-type]"); if(b){ d.type=b.dataset.type; if(d.type==="transfer"){ d.from ||= d.account||k0; $("#fBiz").hidden = true; } else { d.account ||= d.from||k0; drawCats(); } sync(); } };
-  $("#fAcc").onclick = e => { const b=e.target.closest("[data-acc]"); if(b){ d.account=b.dataset.acc; if(!d.fxUser) d.fxCur = undefined; sync(); } };
+  $("#fAccSub").onclick = e => { const b=e.target.closest("[data-acc]"); if(b){ d.account=b.dataset.acc; sync(); } };
+  $("#fAcc").onclick = e => { const b=e.target.closest("[data-acc]"); if(b){ if(pairMain(d.account)===b.dataset.acc && pairOf(accById(b.dataset.acc))) return; d.account=b.dataset.acc; if(!d.fxUser) d.fxCur = undefined; sync(); } };
   $("#fBiz").onclick = e => { const b=e.target.closest("[data-biz]"); if(b){ d.biz = b.dataset.biz==="1"; d.sub = null; drawCats(); sync(); } };
   $("#fZip").onclick = e => { const w=e.target.closest("[data-pw]"); if(w){ d.account = w.dataset.pw || d.payZip; if(!d.fxUser) d.fxCur = undefined; sync(); return; } const b=e.target.closest("[data-zipsel]"); if(b){ d.zip = b.dataset.zipsel || null; d.zipTouched = true; sync(); } };
   $("#fPark").onclick = () => { d.park = !d.park; sync(); };
@@ -2863,8 +2900,10 @@ function entrySheet(entry, preset){
     if(na.slot==="from"){ d.from = id; if(d.to===id) d.to=null; } else { d.to = id; if(d.from===id) d.from=null; }
     $("#newAcc").hidden = true; sync(); toast(`„${name}“ angelegt`);
   };
-  $("#fFrom").onclick = e => { if(manage(e)) return; const b=e.target.closest("[data-from]"); if(b){ d.from=b.dataset.from; if(d.to===d.from) d.to=null; sync(); } };
-  $("#fTo").onclick = e => { if(manage(e)) return; const b=e.target.closest("[data-to]"); if(b){ d.to=b.dataset.to; if(d.from===d.to) d.from=null; sync(); } };
+  $("#fFrom").onclick = e => { if(manage(e)) return; const b=e.target.closest("[data-from]"); if(b){ pairPick(d, "from", b.dataset.from, false); sync(); } };
+  $("#fTo").onclick = e => { if(manage(e)) return; const b=e.target.closest("[data-to]"); if(b){ pairPick(d, "to", b.dataset.to, false); sync(); } };
+  $("#fFromSub").onclick = e => { const b=e.target.closest("[data-from]"); if(b){ pairPick(d, "from", b.dataset.from, true); sync(); } };
+  $("#fToSub").onclick = e => { const b=e.target.closest("[data-to]"); if(b){ pairPick(d, "to", b.dataset.to, true); sync(); } };
   const autoBar = () => { if(!entry && d.type==="in" && ["trinkgeld","taschengeld","geschenk"].includes(d.cat)){ const bar = konten().find(a=>a.kind==="bar"); if(bar) d.account = bar.id; } };
   $("#fCatSel").onchange = e => { d.cat = e.target.value; autoBar(); sync(); };
   $("#fDest").onclick = e => { const b = e.target.closest("[data-dest]"); if(!b) return; dest = b.dataset.dest; if(dest==="zips" && (accById(d.account)||{}).kind==="umschlag"){ const bar = konten().find(a=>a.kind==="bar")||konten()[0]; if(bar) d.account = bar.id; } drawSplit(); sync(); };
@@ -3632,8 +3671,8 @@ function fillAllSheet(){
 }
 
 // v2.78: Kontostand-Verlauf der letzten 60 Tage als Linie
-function accSpark(acc){
-  if(acc.kind==="umschlag" || acc.kind==="depot") return "";
+function accSpark(acc, force){
+  if(!force && (acc.kind==="umschlag" || acc.kind==="depot")) return "";
   const N = 60, t = new Date(), pts = [];
   for(let i=N;i>=0;i--){ const d = new Date(t); d.setDate(t.getDate()-i); pts.push(balAt(acc, iso(d))); }
   const mn = Math.min(...pts), mx = Math.max(...pts);
@@ -3644,6 +3683,7 @@ function accSpark(acc){
   const ch = pts[N]-pts[0];
   return `<div class="aspark"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Kontostand der letzten 60 Tage"><defs><linearGradient id="spg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="currentColor" stop-opacity=".35"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs><path d="${line} L${W} ${H} L0 ${H} Z" fill="url(#spg)"/><path d="${line}" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg><div class="asplab"><span>${esc(fmtShort(iso(d0)))}</span><span class="${ch>=0?"up":"dn"}">${ch>=0?"+":"−"}${money(Math.abs(ch))} in 60 Tagen</span><span>Heute</span></div></div>`;
 }
+let accPane = "g";
 function accHistHtml(acc){
   const dp = pairOf(acc), ids = new Set([acc.id]);
   const list = state.entries.filter(e => e.type==="transfer" ? (ids.has(e.from)||ids.has(e.to)) : (accOf(e)===acc.id || e.via===acc.id))
@@ -3674,23 +3714,42 @@ function accHistHtml(acc){
   if(dp){ const dIn = state.entries.filter(e=>e.type==="transfer" && e.to===dp.id && !e.pending), r = dIn.filter(e=>e.auto).reduce((s,e)=>s+e.amount,0), mn = dIn.filter(e=>!e.auto).reduce((s,e)=>s+e.amount,0);
     depTxt = [mn?money(mn)+" eingezahlt":"", r?money(r)+" Round-up":"", dp.start?money(dp.start)+" Startwert":""].filter(Boolean).join(" + "); }
   const b = balance(acc), [w,c] = money(Math.abs(b)).replace(/\s?€/,"").split(",");
-  let html = `<div class="ahero"><div class="label">${svc?"Guthaben":"Kontostand"}</div><div class="big num ${b<0?"neg":""}">${b<0?"−":""}${esc(w)}<span class="cents">,${esc(c)} €</span></div>
+  const psw = p => `<div class="apsw" role="tablist" aria-label="Guthaben oder Depot"><button data-apane="g" role="tab" aria-pressed="${p==="g"}">Guthaben</button><button data-apane="d" role="tab" aria-pressed="${p==="d"}">Depot</button></div>`;
+  let html = `<div class="ahero">${dp ? psw("g") : `<div class="label">${svc?"Guthaben":"Kontostand"}</div>`}<div class="big num ${b<0?"neg":""}">${b<0?"−":""}${esc(w)}<span class="cents">,${esc(c)} €</span></div>
     ${fxLineHtml(acc.id)}
     ${(()=>{ const o = ccOpen(acc.id), sm = o.reduce((s,x)=>s+x.open,0); return sm ? `<div class="asub">Nach Kreditkarten-Abbuchung am <b>${esc(fmtShort(o[0].d))}</b>: <b class="num">${money(b - sm)}</b><br><small>${o.map(x=>`${esc(x.a.name)} offen ${money(x.open)}`).join(" · ")}</small></div>` : ""; })()}
     ${acc.cc && acc.cc.from ? `<div class="asub">${b<0?`Offen <b class="num">${money(-b)}</b> · wird am <b>${esc(fmtShort(ccNext(acc)))}</b> von ${esc(accName(acc.cc.from))} abgebucht`:`Nichts offen · nächste Abrechnung am ${esc(fmtShort(ccNext(acc)))}`}</div>` : ""}
     ${svc?`<div class="asub">Was fehlt, kommt von <b>${esc(accName(acc.payFrom))}</b></div>`:""}
-    ${dp?`<div class="asub">im Depot <b class="num">${money(balance(dp))}</b>${depTxt?`<br><small>${esc(depTxt)}</small>`:""}</div>`:""}
-    ${ruOpen(acc.id)?`<div class="asub">Round-up <b class="num">${money(ruOpen(acc.id))}</b> abgebucht, noch nicht im Depot<br><button class="linkbtn" data-ruacc style="margin-top:2px">Ist investiert</button> · <button class="linkbtn" data-rufix style="margin-top:2px">Betrag anpassen</button></div>`:acc.roundup&&acc.roundupTo?`<div class="asub"><button class="linkbtn" data-rufix>Offenen Round-up eintragen</button></div>`:""}
+    ${!dp && ruOpen(acc.id)?`<div class="asub">Round-up <b class="num">${money(ruOpen(acc.id))}</b> abgebucht, noch nicht im Depot<br><button class="linkbtn" data-ruacc style="margin-top:2px">Ist investiert</button> · <button class="linkbtn" data-rufix style="margin-top:2px">Betrag anpassen</button></div>`:!dp&&acc.roundup&&acc.roundupTo?`<div class="asub"><button class="linkbtn" data-rufix>Offenen Round-up eintragen</button></div>`:""}
     ${accSpark(acc)}</div>
     <div class="ahrows"><div class="label" style="margin-bottom:2px">${svc ? `Im ${esc(monthName(m).split(" ")[0])} mit ${esc(acc.name)}` : `${esc(monthName(m).split(" ")[0])} auf diesem Konto`}</div>${parts.length ? (()=>{ const mx = Math.max(1, ...parts.filter(x=>x[2]!=="·").map(x=>Math.abs(x[1]))); const col = (l,g) => g==="+" ? "--c3" : /^Ausgaben|^Bezahlt/.test(l) ? "--c8" : /^Round/.test(l) ? "--c7" : /^Selbst/.test(l) ? "--c4" : /^Umbuchungen/.test(l) ? "--c1" : "--c9";
       return parts.map(([l,v,g])=>g==="·" ? `<div class="asubrow"><span>${l}</span><b class="num">${money(Math.abs(v))}</b></div>` : `<div class="arow" style="--rc:var(${col(l,g)})"><span><i class="adot"></i>${l}</span><b class="num ${g==="+"?"pos":""}">${g==="±"?(v<0?"−":"+"):g}${money(Math.abs(v))}</b><span class="atrk"><i style="width:${Math.max(2,Math.abs(v)/mx*100).toFixed(1)}%"></i></span></div>`).join(""); })() + (svc ? "" : `<div class="atot"><span>Zusammen</span><b class="num ${net>0?"pos":net<0?"neg":""}">${net<0?"−":"+"}${money(Math.abs(net))}</b></div>`) : `<div><span>Noch nichts gebucht</span></div>`}</div>`;
+  if(dp){ // Depot-Seite derselben Bank: Wert, Round-up unterwegs, was diesen Monat ins Depot ging
+    const dv = depNow(dp), lv = depLast(dp), paid = balance(dp), [dw,dc] = money(Math.abs(dv)).replace(/\s?€/,"").split(","), ro = ruOpen(acc.id);
+    const dE = state.entries.filter(e => !e.pending && inPer(e.date, m) && (e.type==="transfer" ? (e.to===dp.id || e.from===dp.id) : accOf(e)===dp.id));
+    const dParts = [
+      ["Eingezahlt", sum(dE, e => e.type==="transfer" && e.to===dp.id && !e.auto), "+", "--c4"],
+      ["Round-up angekommen", sum(dE, e => e.type==="transfer" && e.to===dp.id && e.auto), "+", "--c7"],
+      ["Saveback <small>(geschenkt)</small>", sum(dE, e => e.type==="in" && e.cat==="saveback"), "+", "--c3"],
+      ["Sonstige Erträge", sum(dE, e => e.type==="in" && e.cat!=="saveback" && !isKorr(e)), "+", "--c3"],
+      ["Entnommen", sum(dE, e => e.type==="transfer" && e.from===dp.id) + sum(dE, e => e.type==="out" && !isKorr(e)), "−", "--c8"]].filter(x=>x[1]);
+    const dNet = dParts.reduce((t,[,v,g]) => t + (g==="−" ? -v : v), 0), dMx = Math.max(1, ...dParts.map(x=>x[1]));
+    const dHtml = `<div class="ahero dhero">${psw("d")}<div class="big num ${dv<0?"neg":""}">${dv<0?"−":""}${esc(dw)}<span class="cents">,${esc(dc)} €</span></div>
+      <button class="dvline" data-depval2="${esc(dp.id)}">${lv ? `Wert vom ${esc(fmtShort(lv.d))}${Math.abs(paid-dv)>=0.005?` · eingezahlt ${money(paid)}`:""}` : `Eingezahlt · Wert eintragen`}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+      ${ro ? `<div class="aru"><div class="aru-t"><span class="aru-ic" aria-hidden="true">${svgI("invest")}</span><div><b>Round-up unterwegs</b><small>Schon vom Guthaben weg, kommt am ${esc(["Sonntag","Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Samstag"][Number.isInteger(acc.ruWd)?acc.ruWd:0])} ins Depot</small></div><b class="num">${money(ro)}</b></div><div class="aru-a"><button data-ruacc>Ist angekommen</button><button data-rufix>Betrag anpassen</button></div></div>` : acc.roundup && acc.roundupTo ? `<div class="asub"><button class="linkbtn" data-rufix>Offenen Round-up eintragen</button></div>` : ""}
+      ${accSpark(dp, true)}</div>
+      <div class="ahrows"><div class="label" style="margin-bottom:2px">${esc(monthName(m).split(" ")[0])} im Depot</div>${dParts.length ? dParts.map(([l,v,g,c])=>`<div class="arow" style="--rc:var(${c})"><span><i class="adot"></i>${l}</span><b class="num ${g==="+"?"pos":""}">${g}${money(v)}</b><span class="atrk"><i style="width:${Math.max(2,v/dMx*100).toFixed(1)}%"></i></span></div>`).join("") + `<div class="atot"><span>Zusammen</span><b class="num ${dNet>0?"pos":dNet<0?"neg":""}">${dNet<0?"−":"+"}${money(Math.abs(dNet))}</b></div>` : `<div><span>Diesen Monat noch nichts</span></div>`}</div>
+      ${dParts.some(x=>/^Saveback/.test(x[0])) ? `<p class="hint" style="margin:10px 4px 0">Saveback ist geschenkt und zählt nicht als investiert.</p>` : ""}`;
+    html = `<div data-apanebox="g"${accPane==="d"?" hidden":""}>${html}</div><div data-apanebox="d"${accPane==="d"?"":" hidden"}>${dHtml}</div>`;
+  }
   if(!list.length) return html + `<p class="hint">Noch keine Buchungen auf diesem Konto.</p>`;
   let last = ""; const shown = list.filter(e=>!e.auto).slice(0, 80);
   html += `<div class="ahist">` + shown.map(e => { const mm = periodOf(e.date); const head = mm!==last ? `${last?"</ul>":""}<div class="label ahm">${esc(monthName(mm))}</div><ul class="entries">` : ""; last = mm; return head + entryRow(e, acc.id); }).join("") + `</ul>${list.length>80?`<p class="hint">Die letzten 80 von ${list.length} Buchungen.</p>`:""}</div>`;
   return html;
 }
 function accountSheet(acc, kind, presetName, tab){
-  if(acc && acc.kind==="depot" && isPairedDepot(acc.id)){ const k = state.accounts.find(x=>x.kind==="konto" && x.depot===acc.id); if(k) acc = k; }
+  accPane = "g";
+  if(acc && acc.kind==="depot" && isPairedDepot(acc.id)){ const k = state.accounts.find(x=>x.kind==="konto" && x.depot===acc.id); if(k){ acc = k; accPane = "d"; } }
   kind = acc ? (acc.kind||"konto") : kind;
   const isEnv = kind==="umschlag";
   const isZiel = kind==="ziel" || isEnv;
@@ -3734,6 +3793,10 @@ function accountSheet(acc, kind, presetName, tab){
     <div class="row">${acc?`<button class="danger" id="del">Löschen</button>`:""}<button class="primary" id="ok">${acc?"Speichern":"Anlegen"}</button></div></div>
   `);
   { const dv = document.querySelector("[data-depval]"); if(dv) dv.onclick = () => depValSheet(accById(dv.dataset.depval), () => accountSheet(accById(acc.id), acc.kind, null, "e")); }
+  { const dv = document.querySelector("[data-depval2]"); if(dv) dv.onclick = () => depValSheet(accById(dv.dataset.depval2), () => accountSheet(accById(dv.dataset.depval2), "depot", null, "v")); }
+  if($("#aHist")) $("#aHist").addEventListener("click", e => { const b = e.target.closest("[data-apane]"); if(!b) return; accPane = b.dataset.apane;
+    document.querySelectorAll("[data-apanebox]").forEach(x => x.hidden = x.dataset.apanebox!==accPane);
+    document.querySelectorAll("[data-apane]").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.apane===accPane))); if(typeof HAPTIC!=="undefined" && HAPTIC.fire) HAPTIC.fire(); });
   document.querySelectorAll("[data-ruacc]").forEach(b => b.onclick = () => ruSheet());
   document.querySelectorAll("[data-rufix]").forEach(b => b.onclick = () => ruFixSheet(acc.id));
   if($("#aHist")){ let t = tab || "v"; const seg = () => { document.querySelectorAll("[data-aseg]").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.aseg===t))); $("#aHist").hidden = t!=="v"; $("#aEdit").hidden = t!=="e"; };
@@ -3983,7 +4046,7 @@ function recSheet(rec){
     <input class="input" id="rName" placeholder="Name, z. B. Miete, Netflix oder Sparplan" value="${esc(d.name||"")}" autocomplete="off">
     <div id="rCatBox"><div class="label" style="margin-bottom:6px">Kategorie</div><div class="chips" id="rCat"></div><div id="rSubBox"><div class="label" style="margin:12px 0 6px">Genauer (optional)</div><div class="chips" id="rSub"></div></div></div>
     <div id="rAccBox"><div class="label" style="margin-bottom:6px">Konto</div><div class="chips" id="rAcc"></div></div>
-    <div id="rTrBox"><div class="label" style="margin-bottom:6px">Von</div><div class="chips" id="rFrom"></div><div class="label" style="margin:12px 0 6px">Nach</div><div class="chips" id="rTo"></div></div>
+    <div id="rTrBox"><div class="label" style="margin-bottom:6px">Von</div><div class="chips" id="rFrom"></div><div id="rFromSub"></div><div class="label" style="margin:12px 0 6px">Nach</div><div class="chips" id="rTo"></div><div id="rToSub"></div></div>
     <div><div class="label" style="margin-bottom:6px">Wie oft?</div><div class="chips" id="rIv">${Object.entries(IV).map(([k,v])=>`<button class="chip" data-iv="${k}">${v}</button>`).join("")}</div></div>
     <div id="rDayBox"><div class="label" style="margin-bottom:6px">Am Tag</div>
       <div style="display:flex;align-items:center;gap:10px"><input class="input num" id="rDay" inputmode="numeric" style="width:5.5em;text-align:center" value="${Number(d.start.slice(8,10))}" aria-label="Tag im Monat" autocomplete="off"><span class="hint" style="color:var(--ink)">. des Monats</span></div></div>
@@ -3994,7 +4057,7 @@ function recSheet(rec){
     <p class="hint" id="rHint"></p>
     <div class="row">${rec?`<button class="danger" id="del">Löschen</button>`:""}<button class="primary" id="ok">Speichern</button></div>
   `);
-  const accChips = (sel, attr, list) => list.map(a=>`<button class="chip" data-${attr}="${esc(a.id)}" aria-pressed="${a.id===sel}">${a.kind==="umschlag"?`<i class="zi">${zipSvg(a)}</i>`:a.kind==="ziel"?"🎯 ":""}${esc(a.name)}</button>`).join("");
+  const accChips = (sel, attr, list) => list.filter(a=>!pairKonto(a.id)).map(a=>`<button class="chip" data-${attr}="${esc(a.id)}" aria-pressed="${a.id===pairMain(sel)}">${a.kind==="umschlag"?`<i class="zi">${zipSvg(a)}</i>`:a.kind==="ziel"?"🎯 ":""}${esc(a.name)}</button>`).join("");
   const sync = () => {
     const tr = d.type==="transfer";
     document.querySelectorAll("#rType [data-rt]").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.rt===d.type)));
@@ -4007,6 +4070,7 @@ function recSheet(rec){
     $("#rAcc").innerHTML = accChips(d.account, "ra", accList);
     $("#rFrom").innerHTML = accChips(d.from, "rf", state.accounts.slice().sort((a,b)=>(KIND_ORDER[a.kind||"konto"]-KIND_ORDER[b.kind||"konto"])||(a.order||0)-(b.order||0)));
     $("#rTo").innerHTML = accChips(d.to, "rto2", state.accounts.slice().sort((a,b)=>(KIND_ORDER[a.kind||"konto"]-KIND_ORDER[b.kind||"konto"])||(a.order||0)-(b.order||0)));
+    $("#rFromSub").innerHTML = pairSubHtml(d.from, "rf"); $("#rToSub").innerHTML = pairSubHtml(d.to, "rto2");
     document.querySelectorAll("#rIv [data-iv]").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.iv===d.interval)));
     const wk = d.interval==="weekly"; $("#rDayBox").hidden = wk; $("#rWdBox").hidden = !wk;
     $("#rConf").setAttribute("aria-checked", String(!!d.confirm));
@@ -4034,8 +4098,8 @@ function recSheet(rec){
     if(subClick(e, $("#rSub"), d, sync)) return;
     const c = e.target.closest("[data-rc]"); if(c){ if(d.cat!==c.dataset.rc) d.sub = null; d.cat = c.dataset.rc; sync(); return; }
     const a = e.target.closest("[data-ra]"); if(a){ d.account = a.dataset.ra; sync(); return; }
-    const f = e.target.closest("[data-rf]"); if(f){ d.from = f.dataset.rf; sync(); return; }
-    const o = e.target.closest("[data-rto2]"); if(o){ d.to = o.dataset.rto2; sync(); return; }
+    const f = e.target.closest("[data-rf]"); if(f){ pairPick(d, "from", f.dataset.rf, !!f.closest(".pairseg")); sync(); return; }
+    const o = e.target.closest("[data-rto2]"); if(o){ pairPick(d, "to", o.dataset.rto2, !!o.closest(".pairseg")); sync(); return; }
     const i = e.target.closest("[data-iv]"); if(i){ d.interval = i.dataset.iv; sync(); return; }
     const w = e.target.closest("[data-wd]"); if(w){ const t = new Date(); const add = (+w.dataset.wd - t.getDay() + 7) % 7; $("#rStart").value = iso(new Date(t.getFullYear(), t.getMonth(), t.getDate()+add)); sync(); return; }
     const tp = e.target.closest("[data-tpl]"); if(tp){ const [ic, n, o] = TPL[+tp.dataset.tpl]; d.sub = null; Object.assign(d, o); d.icon = ic;
@@ -4294,7 +4358,7 @@ function budgetSheet(){
 }
 
 // ---- backup reminder (every 14 days) ----
-const APP_VERSION = "2.86 (02.12.2026)";
+const APP_VERSION = "2.87 (02.12.2026)";
 const REMIND_DAYS = 14, DAY = 864e5;
 function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
 function checkHtml(){
