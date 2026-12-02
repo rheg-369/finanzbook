@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-4F2ZHdwGH4OwsPeIcT3V0zbGmdkIKN8C2ywoBwOunoI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-wPfmMtuscExZkeBsqOzDNnJSzGxNu61+awY//l2AKs4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Spent – Ausgaben im Überblick</title>
@@ -2166,7 +2166,7 @@ function availHtml(m, earned, spent, invM, owNet){
   const sg = n => (n<0?"−":"")+money(Math.abs(n));
   const [w,c] = sg(v).replace(/\s?€/,"").split(",");
   const daysLeft = cur ? perDaysLeft(m) : 0;
-  const rows = live ? fm.rows.map(x=>[esc(x.a.name)+(x.cc?` <small>nach Kreditkarte</small>`:x.a.kind==="bar"&&umschlaege().length?` <small>ohne Zips</small>`:""), (x.v<0?"−":"")+money(Math.abs(x.v)), ""])
+  const rows = live ? fm.rows.map(x=>[esc(x.a.name)+(x.cc?` <small>nach Kreditkarte</small>`:x.a.kind==="bar"&&umschlaege().length?` <small>ohne Zips</small>`:"")+(x.pk && x.a.kind!=="bar"?` <small>ohne ${money(x.pk)} Zip-Geld</small>`:""), (x.v<0?"−":"")+money(Math.abs(x.v)), ""])
     : [["Einnahmen", "+"+money(earned), "pos"], ["Ausgaben", "−"+money(spent)]]; if(!live && (hasDepot()||invM)) rows.push(["Investiert", "−"+money(invM)]); if(!live && owNet) rows.push([owNet<0?"Ausgelegt (noch offen)":"Rückzahlungen & Geliehenes", (owNet<0?"−":"+")+money(Math.abs(owNet)), owNet>0?"pos":""]);
   if(cur){ if(pFix || !live) rows.push(["Noch fällige Fixkosten", "−"+money(pFix)]); if(pInv) rows.push(["Noch fällige Sparpläne", "−"+money(pInv)]); }
   const list = pend.map(x=>`<div class="pl"><span>${esc(fmtShort(x.d))} · ${esc(x.r.name || (x.inv?"Sparplan":(catById(x.r.cat)||{}).name||"Dauerauftrag"))}${x.late?` <small>noch nicht ausgeführt</small>`:""}</span><span class="num">−${money(x.r.amount)}</span></div>`).join("");
@@ -3371,7 +3371,7 @@ function zipSheet(a){
     ${zipTgOn() && tgs.length ? `<div class="zsplit"><div><span>${svgI("zip")}Bar im Zip</span><b class="num ${cash<0?"neg":""}">${money(cash)}</b></div><div><span>${svgI("bank")}Auf Tagesgeld</span><b class="num">${money(tg)}</b></div>
       <div class="zsplit-acts"><button data-zact="tgin">Aufs Tagesgeld</button><button data-zact="tgout" ${tg>0?"":"disabled"}>Zurückholen</button></div></div>` : tg ? `<p class="hint">Davon ${money(tg)} auf Tagesgeld.</p>` : ""}
     ${pks.length ? `<div class="zpark">${zipTgOn() && tgs.length ? "" : `<div class="zpk"><span>${svgI("zip")}Bar im Zip</span><b class="num ${cash<0?"neg":""}">${money(cash)}</b></div>`}${pks.map(x=>`<div class="zpk"><span>${svgI("bank")}Auf ${esc(x.a.name)}</span><b class="num ${x.v<0?"neg":""}">${money(x.v)}</b></div>
-      ${x.v>0?`<button class="primary" style="width:100%" data-zback="${esc(x.a.id)}">Abheben</button>${zipTgOn() && tgs.length ? `<button class="zpk-tg" data-ztg="${esc(x.a.id)}">${svgI("bank")}Aufs Tagesgeld</button>` : ""}`:""}`).join("")}
+      ${x.v>0?`<button class="primary" style="width:100%" data-zback="${esc(x.a.id)}">Abheben</button>${zipTgOn() && tgs.length ? `<button class="zpk-tg" data-ztg="${esc(x.a.id)}">${svgI("bank")}Aufs Tagesgeld</button>` : ""}<button class="linkbtn" style="justify-self:center" data-zmove="${esc(x.a.id)}">Liegt auf einem anderen Konto?</button>`:""}`).join("")}
       <p class="hint">Zum Bezahlen tippst du unten auf „Bezahlen“ und wählst Bar oder ${esc(pks[0].a.name)}.</p>
       ${pks.filter(x=>x.v>0).map(x=>`<button class="linkbtn" style="justify-self:start" data-zfree="${esc(x.a.id)}">Rest soll nicht mehr zum Zip gehören</button>`).join("")}</div>` : ""}
     ${zipSpendHtml(a)}
@@ -3402,6 +3402,7 @@ function zipSheet(a){
   if($("#zFixPk")) $("#zFixPk").onclick = async () => { const id = newId(); closeSheetNow();
     await save("entries", id, {type:"transfer", park:true, noRu:true, from:pkFix.a.id, to:a.id, amount:pkFixV, date:iso(new Date()), note:"Ausgleich von "+pkFix.a.name, createdAt:Date.now()});
     zipSheet(accById(a.id)); toast(`Ausgeglichen mit ${pkFix.a.name}`, async () => { await store.del("entries", id); }); };
+  document.querySelectorAll("[data-zmove]").forEach(btn => btn.onclick = () => pkMoveSheet(a, accById(btn.dataset.zmove)));
   document.querySelectorAll("[data-ztg]").forEach(btn => btn.onclick = () => pkToTgSheet(a, accById(btn.dataset.ztg)));
   if($("#zEnd")) $("#zEnd").onclick = () => zipEndSheet(a);
   if($("#zReopen")) $("#zReopen").onclick = async () => { const {id, closed, ...d} = a; await store.set("accounts", id, d); closeSheet(); toast(`${a.name} ist wieder da`); };
@@ -3416,6 +3417,41 @@ function zipSheet(a){
     await save("entries", id2, {type:"transfer", from:a.id, to:acc.id, amount:v, date:today, note:"Rest gehört jetzt "+acc.name, createdAt:now+1});
     toast(`${money(v)} gehören jetzt ${acc.name}`, async () => { await store.del("entries", id1); await store.del("entries", id2); });
   });
+}
+
+// Zip-Geld liegt in Wahrheit auf einem anderen Konto: Anteil umziehen (wahlweise mit Anpassung der Kontostände)
+function pkMoveSheet(z, acc){
+  const max = parkShare(z.id, acc.id), list = konten().filter(x=>x.id!==acc.id && isParkAcc(x.id));
+  let to = (list.find(x=>!x.roundup)||list[0]||{}).id, mode = "real";
+  openSheet(`
+    <div class="sheet-head"><span style="width:36px;flex:none"></span><h3 id="sheetTitle">Wo liegt das Geld?</h3><button class="xbtn" id="cancel" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <p class="hint" style="margin-top:0">${esc(z.name)} hat ${money(max)} auf ${esc(acc.name)}. Wähl das Konto, auf dem das Geld wirklich liegt.</p>
+    <label class="amount"><input id="pmAmt" inputmode="decimal" placeholder="0,00" value="${esc(toInput(max))}" aria-label="Betrag in Euro" autocomplete="off"><span>€</span></label>
+    <div><div class="label" style="margin-bottom:6px">Liegt wirklich auf</div><div class="chips" id="pmTo">${list.map(x=>`<button class="chip" data-pmto="${esc(x.id)}">${esc(x.name)}</button>`).join("")}</div></div>
+    <div><div class="label" style="margin-bottom:6px">Kontostände</div><div class="seg" id="pmMode"><button data-pmm="real">Mit anpassen</button><button data-pmm="tag">Nur Zuordnung</button></div><p class="hint" id="pmHint" style="margin-top:6px"></p></div>
+    <div class="row"><button class="primary" id="ok">Umstellen</button></div>
+  `);
+  const sync = () => { const v = parseAmount($("#pmAmt").value), tn = accName(to);
+    document.querySelectorAll("[data-pmto]").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.pmto===to)));
+    document.querySelectorAll("[data-pmm]").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.pmm===mode)));
+    $("#pmHint").textContent = mode==="real" ? `${acc.name} bekommt ${money(v)} weniger, ${tn} ${money(v)} mehr. Richtig, wenn Spent das Geld bisher beim falschen Konto gezählt hat.` : `Die Kontostände bleiben, nur die Zuordnung zum Zip wechselt.`;
+    $("#ok").disabled = !(v>0 && v<=max && to); };
+  $("#pmAmt").oninput = sync;
+  $("#pmTo").onclick = e => { const b = e.target.closest("[data-pmto]"); if(b){ to = b.dataset.pmto; sync(); } };
+  $("#pmMode").onclick = e => { const b = e.target.closest("[data-pmm]"); if(b){ mode = b.dataset.pmm; sync(); } };
+  sync(); $("#cancel").onclick = () => zipSheet(z);
+  $("#ok").onclick = async () => { const v = parseAmount($("#pmAmt").value), today = iso(new Date()); let now = Date.now(); const ids = []; closeSheetNow();
+    const put = async d => { const id = d.id || newId(); delete d.id; ids.push(id); await save("entries", id, {date:today, note:"", createdAt:now++, ...d}); };
+    const i1 = newId(), i2 = newId();
+    if(mode==="real"){ // Geld A → Zip → B (A weniger, B mehr), Zip-Bargeld unverändert
+      await put({id:i1, type:"transfer", park:true, parkRel:true, noRu:true, relTo:i2, from:acc.id, to:z.id, amount:v});
+      await put({id:i2, type:"transfer", park:true, from:z.id, to:to, amount:v, note:"Liegt auf "+accName(to)}); }
+    else { const i3 = newId(), i4 = newId(); // Anteil auf A freigeben, auf B zuordnen, Kontostände gleich
+      await put({id:i1, type:"transfer", park:true, parkRel:true, relTo:i2, from:acc.id, to:z.id, amount:v});
+      await put({id:i2, type:"transfer", parkRel:true, from:z.id, to:acc.id, amount:v});
+      await put({id:i3, type:"transfer", park:true, from:z.id, to:to, amount:v, note:"Zugeordnet: liegt auf "+accName(to)});
+      await put({id:i4, type:"transfer", parkRel:true, noRu:true, relTo:i3, from:to, to:z.id, amount:v}); }
+    zipSheet(accById(z.id)); toast(`${money(v)} liegen jetzt auf ${accName(to)}`, async () => { for(const id of ids) await store.del("entries", id); }); };
 }
 
 // Zip-Geld von einem Konto (z. B. Trade Republic) aufs Tagesgeld: echte Überweisung Konto → Tagesgeld, gehört weiter zum Zip
@@ -4258,7 +4294,7 @@ function budgetSheet(){
 }
 
 // ---- backup reminder (every 14 days) ----
-const APP_VERSION = "2.85 (02.12.2026)";
+const APP_VERSION = "2.86 (02.12.2026)";
 const REMIND_DAYS = 14, DAY = 864e5;
 function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
 function checkHtml(){
