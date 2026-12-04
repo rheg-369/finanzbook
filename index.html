@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-YifZRD03LJonlyx2w00+UcLaUwGUrXVrifpp9Ukgle0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-fbEff4sg7M2koTF0JxD2a5dqWSCa3kd8ji6Ghm0+ezQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Spent – Ausgaben im Überblick</title>
@@ -3788,10 +3788,11 @@ function accHistHtml(acc){
   const psw = p => `<div class="apsw" role="tablist" aria-label="Guthaben oder Depot"><button data-apane="g" role="tab" aria-pressed="${p==="g"}">Guthaben</button><button data-apane="d" role="tab" aria-pressed="${p==="d"}">Depot</button></div>`;
   let html = `<div class="ahero">${dp ? psw("g") : `<div class="label">${svc?"Guthaben":"Kontostand"}</div>`}<div class="big num ${b<0?"neg":""}">${b<0?"−":""}${esc(w)}<span class="cents">,${esc(c)} €</span></div>
     ${fxLineHtml(acc.id)}
+    ${acc.kind==="konto" && !acc.payFrom && !acc.cc ? `<div class="asub"><button class="linkbtn" data-bankchk>Stimmt nicht? Mit ${esc(acc.name)} abgleichen</button></div>` : ""}
     ${(()=>{ const o = ccOpen(acc.id), sm = o.reduce((s,x)=>s+x.open,0); return sm ? `<div class="asub">Nach Kreditkarten-Abbuchung am <b>${esc(fmtShort(o[0].d))}</b>: <b class="num">${money(b - sm)}</b><br><small>${o.map(x=>`${esc(x.a.name)} offen ${money(x.open)}`).join(" · ")}</small></div>` : ""; })()}
     ${acc.cc && acc.cc.from ? `<div class="asub">${b<0?`Offen <b class="num">${money(-b)}</b> · wird am <b>${esc(fmtShort(ccNext(acc)))}</b> von ${esc(accName(acc.cc.from))} abgebucht`:`Nichts offen · nächste Abrechnung am ${esc(fmtShort(ccNext(acc)))}`}</div>` : ""}
     ${svc?`<div class="asub">Was fehlt, kommt von <b>${esc(accName(acc.payFrom))}</b></div>`:""}
-    ${!dp && ruOpen(acc.id)?`<div class="asub">Round-up <b class="num">${money(ruOpen(acc.id))}</b> abgebucht, noch nicht im Depot<br><button class="linkbtn" data-ruacc style="margin-top:2px">Ist investiert</button> · <button class="linkbtn" data-rufix style="margin-top:2px">Betrag anpassen</button></div>`:!dp&&acc.roundup&&acc.roundupTo?`<div class="asub"><button class="linkbtn" data-rufix>Offenen Round-up eintragen</button></div>`:""}
+    ${!dp && ruOpen(acc.id)?`<div class="asub">Round-up <b class="num">${money(ruOpen(acc.id))}</b> abgebucht, noch nicht im Depot<br><button class="linkbtn" data-ruacc style="margin-top:2px">Ist investiert</button> · <button class="linkbtn" data-rufix style="margin-top:2px">Abgleichen</button></div>`:!dp&&acc.roundup&&acc.roundupTo?`<div class="asub"><button class="linkbtn" data-rufix>Offenen Round-up eintragen</button></div>`:""}
     ${accSpark(acc)}</div>
     <div class="ahrows"><div class="label" style="margin-bottom:2px">${svc ? `Im ${esc(monthName(m).split(" ")[0])} mit ${esc(acc.name)}` : `${esc(monthName(m).split(" ")[0])} auf diesem Konto`}</div>${parts.length ? (()=>{ const mx = Math.max(1, ...parts.filter(x=>x[2]!=="·").map(x=>Math.abs(x[1]))); const col = (l,g) => g==="+" ? "--c3" : /^Ausgaben|^Bezahlt/.test(l) ? "--c8" : /^Round/.test(l) ? "--c7" : /^Selbst/.test(l) ? "--c4" : /^Umbuchungen/.test(l) ? "--c1" : "--c9";
       return parts.map(([l,v,g])=>g==="·" ? `<div class="asubrow"><span>${l}</span><b class="num">${money(Math.abs(v))}</b></div>` : `<div class="arow" style="--rc:var(${col(l,g)})"><span><i class="adot"></i>${l}</span><b class="num ${g==="+"?"pos":""}">${g==="±"?(v<0?"−":"+"):g}${money(Math.abs(v))}</b><span class="atrk"><i style="width:${Math.max(2,Math.abs(v)/mx*100).toFixed(1)}%"></i></span></div>`).join(""); })() + (svc ? "" : `<div class="atot"><span>Zusammen</span><b class="num ${net>0?"pos":net<0?"neg":""}">${net<0?"−":"+"}${money(Math.abs(net))}</b></div>`) : `<div><span>Noch nichts gebucht</span></div>`}</div>`;
@@ -3807,7 +3808,7 @@ function accHistHtml(acc){
     const dNet = dParts.reduce((t,[,v,g]) => t + (g==="−" ? -v : v), 0), dMx = Math.max(1, ...dParts.map(x=>x[1]));
     const dHtml = `<div class="ahero dhero">${psw("d")}<div class="big num ${dv<0?"neg":""}">${dv<0?"−":""}${esc(dw)}<span class="cents">,${esc(dc)} €</span></div>
       <button class="dvline" data-depval2="${esc(dp.id)}">${lv ? `Wert vom ${esc(fmtShort(lv.d))}${Math.abs(paid-dv)>=0.005?` · eingezahlt ${money(paid)}`:""}` : `Eingezahlt · Wert eintragen`}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
-      ${ro ? `<div class="aru"><div class="aru-t"><span class="aru-ic" aria-hidden="true">${svgI("invest")}</span><div><b>Round-up unterwegs</b><small>Schon vom Guthaben weg, kommt am ${esc(["Sonntag","Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Samstag"][Number.isInteger(acc.ruWd)?acc.ruWd:0])} ins Depot</small></div><b class="num">${money(ro)}</b></div><div class="aru-a"><button data-ruacc>Ist angekommen</button><button data-rufix>Betrag anpassen</button></div></div>` : acc.roundup && acc.roundupTo ? `<div class="asub"><button class="linkbtn" data-rufix>Offenen Round-up eintragen</button></div>` : ""}
+      ${ro ? `<div class="aru"><div class="aru-t"><span class="aru-ic" aria-hidden="true">${svgI("invest")}</span><div><b>Round-up unterwegs</b><small>Schon vom Guthaben weg, kommt am ${esc(["Sonntag","Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Samstag"][Number.isInteger(acc.ruWd)?acc.ruWd:0])} ins Depot</small></div><b class="num">${money(ro)}</b></div><div class="aru-a"><button data-ruacc>Ist angekommen</button><button data-rufix>Abgleichen</button></div></div>` : acc.roundup && acc.roundupTo ? `<div class="asub"><button class="linkbtn" data-rufix>Offenen Round-up eintragen</button></div>` : ""}
       ${accSpark(dp, true)}</div>
       <div class="ahrows"><div class="label" style="margin-bottom:2px">${esc(monthName(m).split(" ")[0])} im Depot</div>${dParts.length ? dParts.map(([l,v,g,c])=>`<div class="arow" style="--rc:var(${c})"><span><i class="adot"></i>${l}</span><b class="num ${g==="+"?"pos":""}">${g}${money(v)}</b><span class="atrk"><i style="width:${Math.max(2,v/dMx*100).toFixed(1)}%"></i></span></div>`).join("") + `<div class="atot"><span>Zusammen</span><b class="num ${dNet>0?"pos":dNet<0?"neg":""}">${dNet<0?"−":"+"}${money(Math.abs(dNet))}</b></div>` : `<div><span>Diesen Monat noch nichts</span></div>`}</div>
       ${dParts.some(x=>/^Saveback/.test(x[0])) ? `<p class="hint" style="margin:10px 4px 0">Saveback ist geschenkt und zählt nicht als investiert.</p>` : ""}`;
@@ -3869,7 +3870,7 @@ function accountSheet(acc, kind, presetName, tab){
     document.querySelectorAll("[data-apanebox]").forEach(x => x.hidden = x.dataset.apanebox!==accPane);
     document.querySelectorAll("[data-apane]").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.apane===accPane))); if(typeof HAPTIC!=="undefined" && HAPTIC.fire) HAPTIC.fire(); });
   document.querySelectorAll("[data-ruacc]").forEach(b => b.onclick = () => ruSheet());
-  document.querySelectorAll("[data-rufix]").forEach(b => b.onclick = () => ruFixSheet(acc.id));
+  document.querySelectorAll("[data-rufix],[data-bankchk]").forEach(b => b.onclick = () => bankSheet(acc.id));
   if($("#aHist")){ let t = tab || "v"; const seg = () => { document.querySelectorAll("[data-aseg]").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.aseg===t))); $("#aHist").hidden = t!=="v"; $("#aEdit").hidden = t!=="e"; };
     document.querySelector(".aseg").onclick = e => { const b = e.target.closest("[data-aseg]"); if(b){ t = b.dataset.aseg; seg(); } }; seg(); }
   const sync = () => {
@@ -4429,7 +4430,7 @@ function budgetSheet(){
 }
 
 // ---- backup reminder (every 14 days) ----
-const APP_VERSION = "2.89 (02.12.2026)";
+const APP_VERSION = "2.90 (04.12.2026)";
 const REMIND_DAYS = 14, DAY = 864e5;
 function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
 function checkHtml(){
@@ -4568,6 +4569,45 @@ function ruFixSheet(accId, back){
     else { let cut = -diff; for(const e of ruPending().filter(e=>e.from===accId).sort((a,b)=>(b.date||"").localeCompare(a.date||""))){ if(!cut) break; const c = Math.min(cut, e.amount); cut -= c;
       if(c < e.amount){ const {id, ...x} = e; await save("entries", id, {...x, amount:e.amount-c}); } else await store.del("entries", e.id); } }
     render(); toast(`Offener Round-up jetzt ${money(v)}`); if(back) back(); };
+}
+// v2.90: Mit der Bank abgleichen. Verfügbar (und bei Round-up „Ausstehend“) aus der Bank-App eintragen, danach stimmt beides genau.
+// Weniger ausstehend als in Spent heißt: die Bank hat schon investiert. Das Geld bleibt vom Guthaben weg (früher kam es fälschlich zurück).
+function bankSheet(accId, back){
+  const acc = accById(accId); if(!acc) return; const to = acc.roundupTo || acc.depot, ru = !!(acc.roundup && to && accById(to));
+  const open = ruOpen(accId), bal = balance(acc);
+  openSheet(`<div class="sheet-head"><span style="width:36px;flex:none"></span><h3 id="sheetTitle">Mit ${esc(acc.name)} abgleichen</h3><button class="xbtn" id="cancel" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <p class="hint" style="margin:0">Öffne die ${esc(acc.name)}-App und schreib die Zahlen ab. Danach zeigt Spent genau dasselbe.</p>
+    <div><div class="label" style="margin-bottom:6px">Verfügbar laut ${esc(acc.name)}</div><input class="input num" id="bkBal" inputmode="decimal" autocomplete="off" placeholder="${esc(toSigned(bal)||"0")}" aria-label="Verfügbar laut Bank"><p class="hint" style="margin-top:6px">In Spent: <b class="num">${money(bal)}</b></p></div>
+    ${ru ? `<div><div class="label" style="margin-bottom:6px">Round-up ausstehend</div><input class="input num" id="bkRu" inputmode="decimal" autocomplete="off" placeholder="${esc(toInput(open)||"0")}" aria-label="Round-up ausstehend"><p class="hint" style="margin-top:6px">In Spent: <b class="num">${money(open)}</b>. Steht bei Round up → Transaktionen beim Eintrag „Ausstehend“. Steht dort nichts, trag 0 ein.</p></div>` : ""}
+    <p class="hint" id="bkSum"></p>
+    <button class="primary" id="ok">Übernehmen</button>`);
+  const num = id => { const el = $(id); if(!el) return NaN; const v = el.value.trim(); return v ? parseSigned(v) : NaN; };
+  const plan = () => { const rv = num("#bkRu"), bv = num("#bkBal");
+    const ruD = ru && !isNaN(rv) && rv>=0 ? rv - open : 0;           // + mehr ausstehend (zusätzlich vom Guthaben weg), − schon investiert
+    const after = bal - (ruD>0 ? ruD : 0);
+    const korr = isNaN(bv) ? 0 : bv - after;
+    return {ruD, korr, bad: ($("#bkRu") && $("#bkRu").value.trim() && (isNaN(rv)||rv<0)) || ($("#bkBal").value.trim() && isNaN(bv))}; };
+  const sync = () => { const p = plan(), t = [];
+    if(p.ruD>0) t.push(`Round-up: <b class="num">${money(p.ruD)}</b> kommen zusätzlich als offen dazu und gehen vom Guthaben weg.`);
+    if(p.ruD<0) t.push(`Round-up: <b class="num">${money(-p.ruD)}</b> hat ${esc(acc.name)} schon investiert. Sie zählen jetzt zum Depot und bleiben vom Guthaben weg.`);
+    if(p.korr) t.push(`Guthaben: Spent lag <b class="num">${money(Math.abs(p.korr))}</b> ${p.korr<0?"zu hoch":"zu niedrig"}. Das wird als Korrektur gebucht und bleibt im Verlauf sichtbar.`);
+    $("#bkSum").innerHTML = p.bad ? "Bitte eine Zahl eingeben." : t.length ? t.join("<br>") : "Trag die Zahlen ein. Leere Felder heißen „stimmt“.";
+    $("#ok").textContent = t.length ? "Übernehmen" : "Alles stimmt";
+    $("#ok").disabled = !!p.bad; };
+  sync(); $("#bkBal").oninput = sync; if($("#bkRu")) $("#bkRu").oninput = sync;
+  $("#cancel").onclick = () => back ? back() : closeSheet();
+  $("#ok").onclick = async () => { const p = plan(); if(p.bad) return; closeSheet(); const today = dayOffset(0), now = Date.now();
+    try {
+      if(p.ruD>0) await save("entries", "ru-fix-"+now, {type:"transfer", auto:true, from:accId, to, amount:p.ruD, date:today, pending:true, note:"Round-up-Ausgleich", createdAt:now});
+      if(p.ruD<0){ let left = -p.ruD;
+        for(const e of ruPending().filter(e=>e.from===accId).sort((a,b)=>(a.date||"").localeCompare(b.date||"") || (a.createdAt||0)-(b.createdAt||0))){ if(left<=0) break;
+          const {id, pending, ...x} = e, a = Math.min(left, x.amount); left -= a;
+          await save("entries", id, {...x, amount:a, ruDate: x.ruDate || x.date, date: today});
+          if(a < x.amount){ const {parent, ...r} = x; await save("entries", id+"-r"+now, {...r, ...(parent?{restOf:parent}:{}), amount:x.amount-a, pending:true, note:"Round-up (Rest)"}); } }
+        try { localStorage.setItem("hhb.ruAsk", today); } catch(_){} }
+      if(p.korr) await save("entries", newId(), {type:p.korr>0?"in":"out", cat:"korrektur", account:accId, amount:Math.abs(p.korr), date:today, note:"Abgleich mit "+acc.name, createdAt:now+1});
+      render(); toast(p.ruD||p.korr ? `${acc.name} stimmt jetzt` : "Super, alles stimmt"); if(back) back();
+    } catch(e){} };
 }
 function backupHtml(){
   if(!state.entries.length) return "";
