@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-x0OYuF4U6U+jPlnm064i8Qf21m23/7VJAL2c24AhvTI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-98y+sAvSs2k+JzxElwH22C8FK4JH8Ei3EcaxUW0A2Bg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Zip’s – Ausgaben im Überblick</title>
@@ -1449,6 +1449,14 @@ section > h2,.sheet-head h3{font-family:var(--f-om)!important;font-weight:500!im
 .dvinv{display:flex;align-items:center;gap:12px;width:100%;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:20px;padding:14px 16px;text-align:left;font:inherit;font-weight:600}
 .dvinv svg{width:22px;height:22px;color:var(--accent);flex:none}.dvinv small{display:block;font-weight:400;font-size:.8rem;color:var(--muted);margin-top:2px}
 .wact small{font-size:.78rem;margin-right:8px}
+
+/* v3.09 Kontokarte Bank mit Depot: links Kontostand, rechts Depotwert */
+.acc .pr{display:none}
+.accs.wallet .acc .pr{display:block;grid-area:r;font-family:var(--f-sys,system-ui);text-transform:uppercase;letter-spacing:.2em;font-size:.7rem;font-weight:500;opacity:.85;text-align:right}
+.accs.wallet .a.pairsplit{justify-content:space-between;flex-wrap:nowrap}
+.accs .a.pairsplit .pdv{text-align:right;white-space:nowrap}
+.accs:not(.wallet) .a.pairsplit .pdv{display:block;font-size:.76rem;color:var(--muted)}
+.accs:not(.wallet) .a.pairsplit .pdv::before{content:"Depot "}
 </style>
 </head>
 <body>
@@ -1981,6 +1989,25 @@ function boot(){
         ents[id+"-ru"] = {type:"transfer", auto:true, parent:id, from:aid, to:a.roundupTo, amount:100*a.roundup, date:e.date, note:"", createdAt:e.createdAt||Date.now()}; ch = true; } }
     if(ch) local.write("entries", ents); localStorage.setItem("hhb.mig.ru0","1"); } } catch(e){}
   try { const accs = local.read("accounts"); let ch = false; for(const a of Object.values(accs)){ const d = a.kind==="konto" && a.depot && accs[a.depot]; if(d && d.kind!=="depot" && /depot/i.test(d.name||"")){ d.kind = "depot"; ch = true; } } if(ch) local.write("accounts", accs); } catch(e){}
+  // v3.09: Ein Konto mit Ausgaben, das als „Depot“ gespeichert ist (z. B. Trade Republic), wird wieder Konto mit eigenem Depot.
+  // Sonst fehlte es bei Ausgaben, Umbuchungen aufs Konto zählten als „Investiert“ und der Round-up ging nicht vom Kontostand ab.
+  try { const accs = local.read("accounts"), ents = local.read("entries"); let ch = false, che = false;
+    const norm = n => String(n||"").toLowerCase().replace(/\s+/g," ").trim(), taken = id => Object.values(accs).some(o=>o.kind==="konto" && o.depot===id);
+    for(const [aid, a] of Object.entries(accs)){ if(a.kind!=="depot" || taken(aid)) continue;
+      const spends = Object.values(ents).some(e => e.type==="out" && (e.account||"giro")===aid && e.cat!=="korrektur" && !e.auto);
+      if(!spends && !a.roundup) continue;
+      let did = [a.roundupTo, a.savebackTo].find(id => id && id!==aid && accs[id] && accs[id].kind==="depot" && !taken(id));
+      if(!did) did = Object.keys(accs).find(id => id!==aid && accs[id].kind==="depot" && !taken(id) && norm(accs[id].name).startsWith(norm(a.name)));
+      if(!did){ did = "dep"+aid; accs[did] = {name: depName(a.name), kind:"depot", start:0, order:(a.order||0)+0.5}; }
+      const D = accs[did];
+      if(a.vals && a.vals.length){ const m = {}; (D.vals||[]).concat(a.vals).forEach(x=>{ m[x.d] = x; }); D.vals = Object.values(m).sort((x,y)=>x.d<y.d?-1:1); }
+      delete a.vals; a.kind = "konto"; a.depot = did;
+      if(a.roundup && (!a.roundupTo || a.roundupTo===aid)) a.roundupTo = did;
+      if(a.savebackTo===aid) a.savebackTo = did;
+      for(const e of Object.values(ents)){ if(e.type==="transfer" && e.from===aid && e.to===aid){ e.to = did; che = true; }
+        if(e.type==="in" && e.cat==="saveback" && e.account===aid){ e.account = did; che = true; } }
+      ch = true; }
+    if(ch) local.write("accounts", accs); if(che) local.write("entries", ents); } catch(e){}
   // Doppeltes Depot zusammenführen: lose Depot-Konten mit gleichem Namen wie das Depot eines Kontos gehen darin auf
   try { const accs = local.read("accounts"); let ch = false;
     for(const [kid, k] of Object.entries(accs)){ const did = k.kind==="konto" && k.depot; const D = did && accs[did]; if(!D) continue;
@@ -3534,7 +3561,7 @@ function renderKonten(){
     const b = accVal(a), dp = pairOf(a);
     const cco = ccOpen(a.id), ccSum = cco.reduce((s,x)=>s+x.open,0);
     const extra = a.kind==="bar" && umschlaege().length && !ccSum ? `frei verfügbar, ohne Zips` : ccSum ? `nach Kreditkarte <b class="num">${money(b - ccSum)}</b> (am ${fmtShort(cco[0].d)})` : a.cc && a.cc.from ? `${b<0?`offen ${money(-b)} · `:""}Abbuchung ${fmtShort(ccNext(a))} von ${esc(accName(a.cc.from))}` : `${a.roundup&&a.roundupTo?`Round-up ${a.roundup}×`:""}${a.roundup&&a.roundupTo&&a.roundupTo!==a.depot?` → ${esc(accName(a.roundupTo))}`:""}`;
-    if(dp) return `<li><button class="acc" data-account="${esc(a.id)}"><span class="badge" style="--bc:var(--c4)" aria-hidden="true">${svgI("invest")}</span><span class="mid"><div class="t">${esc(a.name)}</div><div class="s">Konto &amp; Depot${extra?" · "+extra:""}</div></span><span class="a num ${b<0?"neg":""}">${money(b)}<small class="dep">im Depot ${money(depNow(dp))}</small></span></button></li>`;
+    if(dp) return `<li><button class="acc" data-account="${esc(a.id)}"><span class="badge" style="--bc:var(--c4)" aria-hidden="true">${svgI("invest")}</span><span class="mid"><div class="t">${esc(a.name)}</div><div class="s">Konto &amp; Depot${extra?" · "+extra:""}</div></span><span class="pr" aria-hidden="true">Depot</span><span class="a num pairsplit ${b<0?"neg":""}"><span>${money(b)}</span><span class="pdv" aria-label="Depot ${money(depNow(dp))}">${money(depNow(dp))}</span></span></button></li>`;
     return `<li class="${dp?"paired":""}"><button class="acc" data-account="${esc(a.id)}"><span class="badge" style="--bc:var(${a.kind==="depot"||dp?"--c4":a.kind==="bar"?"--c3":a.cc?"--c6":"--c1"})" aria-hidden="true">${svgI(a.kind==="depot"?"invest":a.kind==="bar"?"atm":dp?"invest":a.cc?"card":"bank")}</span><span class="mid"><div class="t">${esc(a.name)}</div>${extra?`<div class="s">${extra}</div>`:""}</span><span class="a num ${b<0?"neg":""}">${money(b)}</span></button>${dp?`<button class="acc dsub" data-account="${esc(dp.id)}"><span class="mid"><div class="t">Depot</div><div class="s">${esc(dp.name)}</div></span><span class="a num">${money(depNow(dp))}</span></button>`:""}</li>`;
   }).join("")}</ul></section>`;
 
@@ -4363,7 +4390,12 @@ function accountSheet(acc, kind, presetName, tab){
   drawIcon();
   sync(); $("#aName").oninput = () => { sync(); drawIcon(); }; $("#aBal").oninput = sync;
   if(!isZiel){
-    $("#aKind").onclick = e => { const b=e.target.closest("[data-kind]"); if(b){ r.kind=b.dataset.kind; sync(); } };
+    $("#aKind").onclick = e => { const b=e.target.closest("[data-kind]"); if(!b) return;
+      // v3.09: Ein Konto mit Ausgaben wird nicht zum Depot, sondern bekommt sein Depot dazu (z. B. Trade Republic)
+      if(b.dataset.kind==="depot" && acc && acc.kind==="konto" && state.entries.some(x=>x.type==="out" && accOf(x)===acc.id && !isKorr(x))){
+        r.kind = "konto"; if(!r.pair){ const free = state.accounts.find(x=>x.kind==="depot" && !isPairedDepot(x.id)); r.pair = (free||{}).id || "__new"; }
+        toast("Bleibt ein Konto, das Depot gehört jetzt dazu"); sync(); return; }
+      r.kind=b.dataset.kind; sync(); };
     $("#aMult").onclick = e => { const b=e.target.closest("[data-mult]"); if(b){ r.roundup=+b.dataset.mult; sync(); } };
     $("#ruTo").onclick = e => { const b=e.target.closest("[data-rto]"); if(b){ r.roundupTo=b.dataset.rto; sync(); } };
     $("#aRuWd").onclick = e => { const b=e.target.closest("[data-ruwd]"); if(b){ r.ruWd=+b.dataset.ruwd; sync(); } };
@@ -4902,7 +4934,7 @@ function budgetSheet(){
 
 // ---- backup reminder (every 14 days) ----
 const APP_NAME = "Zip’s";
-const APP_VERSION = "3.08 (06.12.2026)";
+const APP_VERSION = "3.09 (07.12.2026)";
 const REMIND_DAYS = 14, DAY = 864e5;
 function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
 function checkHtml(){
