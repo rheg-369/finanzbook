@@ -1,6 +1,6 @@
 // Spent: hält die App-Dateien auf dem Gerät, damit sie ohne Internet startet.
 // Mit Internet wird immer zuerst die neueste Version geladen (network-first), ohne Internet die gespeicherte.
-const CACHE = "haushaltsbuch-v106";
+const CACHE = "haushaltsbuch-v107";
 const FILES = ["./", "index.html", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png", "fonts/cormorant-500.woff2", "fonts/cormorant-600.woff2", "fonts/ebgaramond.woff2", "fonts/ebgaramond-i.woff2"];
 
 self.addEventListener("install", e => {

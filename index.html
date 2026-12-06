@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-Log/MOjJ/0vTTD1lXNYetDkHwytuV08A3jD8sgQxBAI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-7C4gMnbij2BH97vClGV5hr571kdK0ov7xRLlkdG3heo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Spent – Ausgaben im Überblick</title>
@@ -1689,6 +1689,9 @@ function accBreak(id){
   return r;
 }
 // Zips mit Tagesgeld: Teil eines Zips liegt auf einem Tagesgeldkonto (Konto mit tg:true). Anteil = Umbuchungen Zip ↔ Tagesgeld.
+// v3.02: Reihenfolge der Zips – nach Betrag (Standard), A–Z oder eigene (Halten und Ziehen)
+const zipSort = () => { const v = (state.settings||{}).zipSort; return v==="az" || v==="eigen" ? v : "betrag"; };
+const zipsSorted = () => { const us = umschlaege(), m = zipSort(); if(m==="az") return us.slice().sort((a,b)=>(a.name||"").localeCompare(b.name||"","de",{sensitivity:"base"})); if(m==="betrag") return us.slice().sort((a,b)=>zipTotal(b)-zipTotal(a) || (a.order||0)-(b.order||0)); return us; };
 const zipTgOn = () => zipsOn() && !!(state.settings||{}).zipTg;
 const tgAccs = () => state.accounts.filter(a=>a.kind==="konto" && a.tg).sort((a,b)=>(a.order||0)-(b.order||0));
 const isTg = id => { const a = accById(id); return !!(a && a.kind==="konto" && a.tg); };
@@ -3584,7 +3587,7 @@ function renderSips(){
   if(!us.length) html += `<div class="empty" style="padding:20px 16px"><strong>Noch keine Zips</strong>Für dein Bargeld im Budgetplaner. Leg los mit einem Tipp:</div>
     <div class="chips" style="justify-content:center">${["Urlaub","Auto","Rückzahlung","Geschenke","Lebensmittel","Notgroschen"].map(n=>`<button class="chip" data-newenv="${n}">+ ${n}</button>`).join("")}</div>
     <div class="addrow" style="margin-top:14px"><button class="addbtn" id="addEnv">+ Eigenen Zip anlegen</button></div>`;
-  else html += `<div class="zgrid${state.zipEdit?" zedit":""}" id="zgrid">${us.map(a => {
+  else html += `<div class="zgrid${state.zipEdit?" zedit":""}" id="zgrid">${zipsSorted().map(a => {
     const b = zipTotal(a), tg = tgShare(a.id), t = a.target||0, pct = t ? Math.max(0,Math.min(1,b/t)) : 0, x = zipMonth(a.id, m);
     return `<div class="zcard" data-zid="${esc(a.id)}" style="--zc:var(${zipColor(a)})">
       <button class="open" data-zip="${esc(a.id)}" aria-label="${esc(a.name)} öffnen">
@@ -3654,7 +3657,7 @@ function renderSips(){
     if(ch){ const last = ids[ids.length-1]; const {id:_, ...d} = accById(last); local.write("accounts", accs); await store.set("accounts", last, {...d, order:ids.length}); }
   };
   document.addEventListener("pointerdown", e => {
-    const c = e.target.closest && e.target.closest("#zgrid .zcard[data-zid]"); if(!c || (e.pointerType==="mouse" && e.button!==0)) return;
+    const c = e.target.closest && e.target.closest("#zgrid .zcard[data-zid]"); if(!c || (e.pointerType==="mouse" && e.button!==0) || zipSort()!=="eigen") return;
     sx = e.clientX; sy = e.clientY;
     if(state.zipEdit){ start(c, sx, sy); return; }
     clearTimeout(hold); hold = setTimeout(() => { hold = null; eatClick = true; enter(); start(c, sx, sy); }, 450);
@@ -4748,6 +4751,7 @@ function budgetSheet(){
         <button class="switch" id="tHap" role="switch" aria-checked="${HAPTIC.on()}" aria-label="Haptisches Feedback"><i></i></button></div>
       <div class="optrow"><div><b>Zips</b><p class="hint">Bargeld-Umschläge. Aus blendet sie nur aus.</p></div>
         <button class="switch" id="tZips" role="switch" aria-checked="${zipsOn()}" aria-label="Zips verwenden"><i></i></button></div>
+      ${zipsOn()?`<label class="srow"><span>Zips sortieren</span><select class="input" id="zipSortSel" style="width:auto;max-width:12em" aria-label="Zips sortieren">${[["betrag","Nach Betrag"],["az","Von A bis Z"],["eigen","Eigene Reihenfolge"]].map(([k,n])=>`<option value="${k}" ${zipSort()===k?"selected":""}>${n}</option>`).join("")}</select></label>`:""}
       <div class="optrow"><div><b>Ausgelegt &amp; zurückgezahlt</b><p class="hint">Für andere bezahlen, Geld leihen, zurückzahlen. Zählt nicht als Ausgabe oder Einnahme.</p></div>
         <button class="switch" id="tOw" role="switch" aria-checked="${owOn()}" aria-label="Ausgelegt und zurückgezahlt"><i></i></button></div>
       <div class="optrow"><div><b>Selbstständigkeit</b><p class="hint">Eigener Bereich unten für Geschäftsausgaben, auch wenn du sie privat bezahlst. Zählt nicht bei deinen privaten Ausgaben.</p></div>
@@ -4811,6 +4815,7 @@ function budgetSheet(){
   $("#tBiz").onclick = async e => { const on = !bizOn(); try { await save("settings","main",{...settingsData(), biz:{...((state.settings||{}).biz||{}), on, name: bizName()==="Selbstständig" && !(state.settings.biz||{}).name ? "Selbstständig" : bizName()}}); } catch(_){} budgetSheet(); toast(on ? "Bereich eingeschaltet, unten neuer Reiter" : "Bereich ausgeblendet"); };
   if($("#bizNameIn")) $("#bizNameIn").onchange = async e => { const name = e.target.value.trim().slice(0,30) || "Selbstständig"; try { await save("settings","main",{...settingsData(), biz:{...((state.settings||{}).biz||{}), on:true, name}}); } catch(_){} };
   $("#tOw").onclick = async e => { const on = !owOn(); e.currentTarget.setAttribute("aria-checked", String(on)); try { await save("settings","main",{...settingsData(), owOff:!on}); toast(on ? "Ausgelegt ist wieder im Eintrag" : "Ausgelegt ausgeblendet, alte Einträge bleiben"); } catch(_){} };
+  if($("#zipSortSel")) $("#zipSortSel").onchange = async e => { const v = e.target.value; try { await save("settings","main",{...settingsData(), zipSort:v}); toast(v==="az" ? "Zips von A bis Z" : v==="eigen" ? "Eigene Reihenfolge: Zip halten und ziehen" : "Zips nach Betrag"); } catch(_){} };
   $("#tZips").onclick = async e => { const on = !zipsOn(); e.currentTarget.setAttribute("aria-checked", String(on)); try { await save("settings","main",{...settingsData(), zips:on}); toast(on ? "Zips eingeschaltet" : "Zips ausgeblendet"); } catch(_){} };
   $("#imp").onclick = pickBackup;
   $("#snaps").onclick = snapSheet;
@@ -4823,7 +4828,7 @@ function budgetSheet(){
 }
 
 // ---- backup reminder (every 14 days) ----
-const APP_VERSION = "3.01 (06.12.2026)";
+const APP_VERSION = "3.02 (06.12.2026)";
 const REMIND_DAYS = 14, DAY = 864e5;
 function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
 function checkHtml(){
@@ -5503,7 +5508,7 @@ drawEye();
 $("#fab").onclick = () => state.tab==="biz" && bizOn() ? entrySheet(null, {biz:true}) : paySheet();
 // v3.0: Woraus zahlst du? Erst Zip oder Konto wählen, dann nur noch Betrag
 function paySheet(){
-  const zs = zipsOn() ? umschlaege().filter(a=>!a.closed) : [], ks = konten().filter(a=>a.kind!=="depot" && !a.cc);
+  const zs = zipsOn() ? zipsSorted().filter(a=>!a.closed) : [], ks = konten().filter(a=>a.kind!=="depot" && !a.cc);
   if(!zs.length && ks.length<=1){ entrySheet(null); return; }
   const tile = (a, zip) => `<button class="paytile${zip?"":" acc"}" data-payfrom="${esc(a.id)}" ${zip?`style="--tc:var(${zipColor(a)})"`:""}><span>${esc(a.name)}</span><b class="num">${money(zip?zipTotal(a):accVal(a))}</b></button>`;
   const cards = konten().filter(a=>a.cc);
