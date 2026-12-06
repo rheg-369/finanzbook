@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-R4mwe5HqiHHwK43nLsiAvMdKa8z5xTxqwi9GjIGTtk8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-RUVgX/WK2uWtE5mAJAnVR3ppCwQXL5o/gj/RpbI+emM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Spent – Ausgaben im Überblick</title>
@@ -1550,7 +1550,10 @@ function owPeople(){
   state.entries.filter(e=>owK(e) && !e.auto).sort((a,b)=> a.date===b.date ? (a.createdAt||0)-(b.createdAt||0) : (a.date<b.date?-1:1)).forEach(e => {
     const key = owKey(e.ow.p); if(!key) return;
     const p = map.get(key) || {key, name:e.ow.p, bal:0, items:[], q:[], last:""};
-    const v = OW_SIGN[e.ow.k] * owAmt(e), it = {e, v, open:Math.abs(v)};
+    // Rückzahlung über das Offene hinaus = Geld, das schon vor Spent ausgelegt/geliehen war: macht keine neuen Schulden
+    let v = OW_SIGN[e.ow.k] * owAmt(e), pre = 0;
+    if(e.ow.k==="back" || e.ow.k==="repay"){ const cov = Math.max(0, Math.min(Math.abs(v), e.ow.k==="back" ? p.bal : -p.bal)); pre = Math.abs(v) - cov; v = Math.sign(v) * cov; }
+    const it = {e, v, open:Math.abs(v), pre};
     let left = Math.abs(v);
     while(left>0 && p.q.length && Math.sign(p.q[0].v)!==Math.sign(v)){ const h = p.q[0], x = Math.min(left, h.open); h.open -= x; left -= x; if(!h.open) p.q.shift(); }
     it.open = left; if(left) p.q.push(it);
@@ -3221,14 +3224,16 @@ function entrySheet(entry, preset){
     $("#owPeople").hidden = !list.length;
     $("#owPart").setAttribute("aria-checked", String(!!d.owPart));
     const amt = toEur(parseAmount($("#fAmount").value)||0), part = m==="lend" && d.owPart ? Math.min(amt, toEur(parseAmount($("#owAmt").value)||0)) : amt;
-    const b0 = name ? owBase(name) : 0, b1 = b0 + OW_SIGN[m]*part, who = esc(name || "die Person");
+    const b0 = name ? owBase(name) : 0, who = esc(name || "die Person");
+    const pre = m==="back" ? Math.max(0, part - Math.max(0,b0)) : m==="repay" ? Math.max(0, part - Math.max(0,-b0)) : 0;
+    const b1 = b0 + OW_SIGN[m]*(part - pre);
     const after = b1>0 ? `${who} schuldet dir dann <b class="num">${money(b1)}</b>.` : b1<0 ? `Du schuldest ${who} dann <b class="num">${money(-b1)}</b>.` : `Dann ist mit ${who} alles beglichen.`;
     const now = !name || !b0 ? "" : b0>0 ? `${who} schuldet dir noch <b class="num">${money(b0)}</b>. ` : `Du schuldest ${who} noch <b class="num">${money(-b0)}</b>. `;
     $("#owHint").innerHTML = ({
       lend: d.owPart ? (amt && part ? `Nur <b class="num">${money(Math.max(0,amt-part))}</b> zählen als deine Ausgabe. ` : "Tipp ein, wie viel davon für andere war. ") : "Zählt nicht als deine Ausgabe. ",
       owe: "Zählt als deine Ausgabe, geht aber von keinem Konto ab. ",
-      repay: now + "Zählt nicht noch mal als Ausgabe. ",
-      back: now + "Zählt nicht als Einnahme. ",
+      repay: now + "Zählt nicht noch mal als Ausgabe. " + (amt && pre ? `<b class="num">${money(pre)}</b> hattest du dir schon vor Spent geliehen. ` : ""),
+      back: now + "Zählt nicht als Einnahme. " + (amt && pre ? `<b class="num">${money(pre)}</b> hattest du schon vor Spent ausgelegt, das ist damit erledigt. ` : ""),
       borrow: "Zählt nicht als Einnahme. "})[m] + (amt && name ? after : "");
     $("#owAmt").closest("#owAmtBox").hidden = !(m==="lend" && d.owPart);
   }
@@ -3539,8 +3544,8 @@ function owSheet(key){
     <div class="row" style="margin:4px 0 18px">${b ? `<button class="primary" id="owPay">${b>0?"Zurückbekommen":"Zurückzahlen"}</button>` : ""}<button class="${b?"danger":"primary"}" ${b?'style="color:var(--ink)"':""} id="owNew">Neu ausgelegt</button></div>
     <div class="label" style="margin-bottom:6px">Verlauf</div>
     <ul class="entries owlist">${items.map(it => `<li><button class="entry" data-owedit="${esc(it.e.id)}">${catBadge({c:"--c3", ico: it.v>0 ? "lend" : it.e.ow.k==="owe" ? (catById(it.e.cat).ico||it.e.cat) : "giveback"})}
-      <span class="mid"><div class="t">${esc(it.e.note || it.e.place || owTxt(it.e))}</div><div class="s">${esc(fmtShort(it.e.date))}${(it.e.ow.k==="lend"||it.e.ow.k==="owe"||it.e.ow.k==="borrow") ? ` · ${it.open ? `<b>offen ${money(it.open)}</b>` : "beglichen ✓"}` : ""}</div></span>
-      <span class="a num ${it.v>0?"":"pos"}">${money(Math.abs(it.v))}</span></button></li>`).join("")}</ul>
+      <span class="mid"><div class="t">${esc(it.e.note || it.e.place || owTxt(it.e))}</div><div class="s">${esc(fmtShort(it.e.date))}${(it.e.ow.k==="lend"||it.e.ow.k==="owe"||it.e.ow.k==="borrow") ? ` · ${it.open ? `<b>offen ${money(it.open)}</b>` : "beglichen ✓"}` : ""}${it.pre ? ` · ${money(it.pre)} ${it.e.ow.k==="back"?"vor Spent ausgelegt":"vor Spent geliehen"}` : ""}</div></span>
+      <span class="a num ${it.v>0?"":"pos"}">${money(Math.abs(it.v)+(it.pre||0))}</span></button></li>`).join("")}</ul>
     <p class="hint" style="margin-top:10px">Rückzahlungen gleichen immer zuerst den ältesten offenen Betrag aus, auch in Teilen. Ausgelegtes zählt nicht als deine Ausgabe, Rückzahlungen nicht als Einnahme.</p>`);
   $("#cancel").onclick = closeSheet;
   const go = preset => { closeSheetNow(); entrySheet(null, preset); };
@@ -4829,7 +4834,7 @@ function budgetSheet(){
 }
 
 // ---- backup reminder (every 14 days) ----
-const APP_VERSION = "3.03 (06.12.2026)";
+const APP_VERSION = "3.04 (06.12.2026)";
 const REMIND_DAYS = 14, DAY = 864e5;
 function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
 function checkHtml(){
