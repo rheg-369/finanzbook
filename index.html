@@ -2,14 +2,14 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-BDLg0wCf3a7prjQCeLXB6YpX0AK7Vh2eiFB1RBrGDFc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-8kF78o1mKRPC7Sqra/ScBiHADeJA4e1wwyvWkyOaPyQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Spent – Ausgaben im Überblick</title>
-<meta name="application-name" content="Spent">
-<meta name="description" content="Spent – Ausgaben im Überblick">
+<title>Zip’s – Ausgaben im Überblick</title>
+<meta name="application-name" content="Zip’s">
+<meta name="description" content="Zip’s – Ausgaben im Überblick">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Spent">
+<meta name="apple-mobile-web-app-title" content="Zip’s">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#f2f2f7">
 <link rel="manifest" href="manifest.webmanifest">
@@ -832,6 +832,9 @@ h2.pieh .mini button{flex:1;padding:7px 4px}
 .sgroup .optrow .hint{font-size:.8rem}
 .sgroup .theme{padding:12px}
 .sgroup #lockAfter,.sgroup .chips{padding:0}
+.pcover{position:fixed;inset:0;z-index:95;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(120% 60% at 50% 0%,color-mix(in srgb,var(--gold) 16%,transparent),transparent 60%),var(--bg)}
+html.covered .pcover{display:flex}
+html.covered body > :not(.pcover):not(.lock){visibility:hidden}
 .srow{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;border:0;background:none;text-align:left;font-size:.97rem;color:var(--ink);min-height:48px}
 .srow svg{width:16px;height:16px;color:var(--muted);flex:none}
 .srow.red{color:var(--danger);justify-content:center;font-weight:600}
@@ -1554,7 +1557,7 @@ function owPeople(){
   state.entries.filter(e=>owK(e) && !e.auto).sort((a,b)=> a.date===b.date ? (a.createdAt||0)-(b.createdAt||0) : (a.date<b.date?-1:1)).forEach(e => {
     const key = owKey(e.ow.p); if(!key) return;
     const p = map.get(key) || {key, name:e.ow.p, bal:0, items:[], q:[], last:""};
-    // Rückzahlung über das Offene hinaus = Geld, das schon vor Spent ausgelegt/geliehen war: macht keine neuen Schulden
+    // Rückzahlung über das Offene hinaus = Geld, das schon vor Zip’s ausgelegt/geliehen war: macht keine neuen Schulden
     let v = OW_SIGN[e.ow.k] * owAmt(e), pre = 0;
     if(e.ow.k==="back" || e.ow.k==="repay"){ const cov = Math.max(0, Math.min(Math.abs(v), e.ow.k==="back" ? p.bal : -p.bal)); pre = Math.abs(v) - cov; v = Math.sign(v) * cov; }
     const it = {e, v, open:Math.abs(v), pre};
@@ -1732,7 +1735,7 @@ const zipTotal = a => balance(a) + tgShare(a.id) + parkShare(a.id);
 // amount bleibt immer Euro. Kurs = alle Abhebungen in dieser Währung auf diesem Bargeld/Zip (Landeswährung pro Euro).
 const FX_LIST = [["MAD","Marokkanischer Dirham"],["USD","US-Dollar"],["GBP","Britisches Pfund"],["CHF","Schweizer Franken"],["TRY","Türkische Lira"],["EGP","Ägyptisches Pfund"],["TND","Tunesischer Dinar"],["AED","VAE-Dirham"],["THB","Thailändischer Baht"],["IDR","Indonesische Rupiah"],["VND","Vietnamesischer Dong"],["JPY","Japanischer Yen"],["CNY","Chinesischer Yuan"],["INR","Indische Rupie"],["CZK","Tschechische Krone"],["HUF","Ungarischer Forint"],["PLN","Polnischer Złoty"],["RON","Rumänischer Leu"],["DKK","Dänische Krone"],["SEK","Schwedische Krone"],["NOK","Norwegische Krone"],["ISK","Isländische Krone"],["CAD","Kanadischer Dollar"],["AUD","Australischer Dollar"],["MXN","Mexikanischer Peso"],["BRL","Brasilianischer Real"],["ZAR","Südafrikanischer Rand"]];
 const isCashAcc = id => { const a = accById(id); return !!(a && (a.kind==="bar" || a.kind==="umschlag")); };
-// v2.91: Letztes echtes Abheben in Landeswährung (vom Konto, nicht Umzug aus einem Zip). Nur danach (30 Tage) schlägt Spent die Landeswährung von selbst vor.
+// v2.91: Letztes echtes Abheben in Landeswährung (vom Konto, nicht Umzug aus einem Zip). Nur danach (30 Tage) schlägt Zip’s die Landeswährung von selbst vor.
 const fxRecent = (toId, days=30) => { const lim = dayOffset(-days); return state.entries.some(e => e.fx && e.type==="transfer" && !isCashAcc(e.from) && (!toId || e.to===toId) && (e.date||"") >= lim && (e.date||"") <= dayOffset(0)); };
 const fxNum = (v, dig) => new Intl.NumberFormat("de-DE",{minimumFractionDigits:dig, maximumFractionDigits:dig}).format(v);
 const fxFmt = (minor, cur) => HIDE ? "•••• "+cur : fxNum((minor||0)/100, (minor||0)%100 ? 2 : 0)+" "+cur;
@@ -1901,6 +1904,7 @@ const SAFE = (() => {
       return out.sort((a,b)=>b.at-a.at);
     },
     async best(){ const l = (await api.list()).filter(x=>x.n>0); if(!l.length) return null; const mx = Math.max(...l.map(x=>x.n)); return l.find(x=>x.n >= mx*0.8); },
+    clear(){ return tx("readwrite", st => { st.clear(); }); },
     restore(snap){
       try { Object.keys(localStorage).filter(k=>k.startsWith("hhb.") && !/^hhb\.(lock)$/.test(k)).forEach(k=>localStorage.removeItem(k)); Object.entries(snap.data).forEach(([k,v]) => { if(v!=null) localStorage.setItem(k, v); }); sessionStorage.setItem("hhb.importMsg", "Daten wiederhergestellt: "+snap.n+" Einträge"); } catch(e){}
       location.reload();
@@ -2011,7 +2015,7 @@ function boot(){
         if(d >= d3){ delete ents[eid]; ch = true; if(!first || d < first) first = d; } }
       if(first) r.next = first; }
     if(chr) local.write("recurring", recs); if(ch) local.write("entries", ents); localStorage.setItem("hhb.mig.ask274","1"); } } catch(e){}
-  // v2.76: Auch Zahlungen (Versicherung, Miete, Abos …) fragen ab dem nächsten Termin nach. Nach 3 pünktlichen Malen schlägt Spent automatisches Buchen vor.
+  // v2.76: Auch Zahlungen (Versicherung, Miete, Abos …) fragen ab dem nächsten Termin nach. Nach 3 pünktlichen Malen schlägt Zip’s automatisches Buchen vor.
   // v2.76: Unterkategorie „Kontoführung“ (Abos & Verträge) auch in eigene Listen aufnehmen
   try { if(!localStorage.getItem("hhb.mig.kf276")){ const st = local.read("settings"), m = st.main; if(m && m.subsList && m.subsList.abos && !m.subsList.abos.includes("Kontoführung")){ m.subsList.abos.splice(2, 0, "Kontoführung"); local.write("settings", st); } localStorage.setItem("hhb.mig.kf276","1"); } } catch(e){}
   try { if(!localStorage.getItem("hhb.mig.ask276")){ const recs = local.read("recurring"); let ch = false;
@@ -2074,7 +2078,7 @@ const wrMoney = c => { const [w,ct] = money(c).replace(/\s?€/,"").split(","); 
 const wrCount = (c, cls="") => `<span class="wr-num ${cls}" data-count="${c}">${wrMoney(c)}</span>`;
 function wrSlides(st){
   const Y = st.Y, S = [];
-  S.push({tone:"gold", html:`<p class="wr-k">Spent · Jahresrückblick</p><h1 class="wr-year">${Y}</h1><p class="wr-lead">Ein Jahr, ${st.n} Einträge.<br>Zeit, zurückzuschauen.</p><p class="wr-tiny">Tippen zum Weiterblättern</p>`});
+  S.push({tone:"gold", html:`<p class="wr-k">Zip’s · Jahresrückblick</p><h1 class="wr-year">${Y}</h1><p class="wr-lead">Ein Jahr, ${st.n} Einträge.<br>Zeit, zurückzuschauen.</p><p class="wr-tiny">Tippen zum Weiterblättern</p>`});
   if(!st.spent && !st.earned){ S.push({tone:"night", html:`<p class="wr-k">Noch etwas Geduld</p><h2 class="wr-h">Für ${Y} gibt es noch zu wenige Einträge.</h2><p class="wr-lead">Tragt eure Ausgaben ein, dann füllt sich der Rückblick von selbst.</p>`}); return S; }
   const kept = st.earned ? Math.round((st.earned-st.spent-st.inv.total)/st.earned*100) : 0;
   S.push({tone:"emerald", html:`<p class="wr-k">Reingekommen</p>${wrCount(st.earned,"xl")}
@@ -2319,14 +2323,14 @@ function openOnboarding(fresh){
   const dayIn = (attr, key, val, label) => `<input class="input num ob-day" inputmode="numeric" maxlength="2" ${attr}="${esc(key)}" value="${esc(String(val||""))}" placeholder="–" autocomplete="off" aria-label="${esc(label)}">`;
   const centTip = () => centMode() ? `<p class="ob-note">Ohne Komma tippen: 125000 wird 1.250,00 €.</p>` : "";
   const P = {
-    w: () => `<div class="ob-hero"><h1 class="ob-h big">Spent</h1><p class="ob-lead">Weißt du, was bis zum nächsten Gehalt noch übrig ist? Spent zeigt es dir mit einer Zahl.</p>
+    w: () => `<div class="ob-hero"><h1 class="ob-h big">Zip’s</h1><p class="ob-lead">Weißt du, was bis zum nächsten Gehalt noch übrig ist? Zip’s zeigt es dir mit einer Zahl.</p>
       <ul class="ob-prom"><li>${svgI("check")}<span>In zwei Minuten eingerichtet</span></li><li>${svgI("check")}<span>Konten, Bargeld und Depots an einem Ort</span></li><li>${svgI("lock")}<span>Alles bleibt auf deinem Gerät. Kein Konto, keine Cloud.</span></li></ul>
       ${fresh?`<div id="obSafe"></div><button class="ob-restore" data-obimp>Ich habe schon eine Sicherung</button>`:""}</div>`,
-    home: () => `<p class="ob-k">Bevor es losgeht</p><h2 class="ob-h">Leg Spent auf deinen Home&#8209;Bildschirm.</h2>
-      <p class="ob-lead">Dann startet Spent wie eine echte App und funktioniert auch ohne Internet. Wichtig: Was du hier im Browser einträgst, sieht die App auf dem Home-Bildschirm nicht.</p>
+    home: () => `<p class="ob-k">Bevor es losgeht</p><h2 class="ob-h">Leg Zip’s auf deinen Home&#8209;Bildschirm.</h2>
+      <p class="ob-lead">Dann startet Zip’s wie eine echte App und funktioniert auch ohne Internet. Wichtig: Was du hier im Browser einträgst, sieht die App auf dem Home-Bildschirm nicht.</p>
       <ol class="ob-steps">${isIOS()
-        ? `<li><span>1</span><div>Tippe unten in Safari auf <b>Teilen</b> ${svgI("share")}</div></li><li><span>2</span><div>Wähle <b>Zum Home-Bildschirm</b></div></li><li><span>3</span><div>Öffne Spent über das neue Symbol</div></li>`
-        : `<li><span>1</span><div>Öffne das Menü des Browsers ${svgI("dots")}</div></li><li><span>2</span><div>Wähle <b>App installieren</b> oder <b>Zum Startbildschirm</b></div></li><li><span>3</span><div>Öffne Spent über das neue Symbol</div></li>`}</ol>`,
+        ? `<li><span>1</span><div>Tippe unten in Safari auf <b>Teilen</b> ${svgI("share")}</div></li><li><span>2</span><div>Wähle <b>Zum Home-Bildschirm</b></div></li><li><span>3</span><div>Öffne Zip’s über das neue Symbol</div></li>`
+        : `<li><span>1</span><div>Öffne das Menü des Browsers ${svgI("dots")}</div></li><li><span>2</span><div>Wähle <b>App installieren</b> oder <b>Zum Startbildschirm</b></div></li><li><span>3</span><div>Öffne Zip’s über das neue Symbol</div></li>`}</ol>`,
     acc: () => `<p class="ob-k">${q("acc")}</p><h2 class="ob-h">Wo liegt dein Geld?</h2><p class="ob-lead">Wähle alles, was du nutzt.</p>
       <div class="ob-list">${ACC.map(([k,ic,n,sub])=>`<button class="ob-opt" data-acc="${k}" aria-pressed="${st.acc.has(k)}"><span class="ob-ic">${svgI(ic)}</span><span class="ob-t"><b>${n}</b><span>${sub}</span></span><span class="ob-check">${svgI("check")}</span></button>`).join("")}</div>
       ${st.acc.has("neo")?`<p class="ob-k" style="margin-top:20px">Welcher Anbieter?</p><div class="ob-chips">${NEOS.map(n=>`<button class="chip" data-neo="${n}" aria-pressed="${st.neo===n}">${n}</button>`).join("")}</div>`:""}
@@ -2338,14 +2342,14 @@ function openOnboarding(fresh){
       ${fresh?"":`<p class="ob-note">Bestehende Konten bleiben erhalten.</p>`}`,
     bal: () => { const L = plan(); return `<p class="ob-k">${q("bal")}</p><h2 class="ob-h">Was ist gerade drauf?</h2><p class="ob-lead">Schau kurz in deine Banking-App. Leer lassen geht auch.</p>
       <div class="ob-bals">${L.map(p=>`<label class="ob-bal"><span>${p.of?`${esc(p.of)} <small>Depot</small>`:esc(p.name)}</span><span class="ob-eur">${amtIn("data-bal", p.k, st.bal[p.k], "Kontostand "+p.name, "8.5em")} €</span></label>`).join("")}</div>${centTip()}`; },
-    pay: () => { const K = payKonten(), d = payDay(); return `<p class="ob-k">${q("pay")}</p><h2 class="ob-h">Wann kommt dein Gehalt?</h2><p class="ob-lead">Spent rechnet von Gehalt zu Gehalt und zeigt dir, was bis zum nächsten noch übrig ist.</p>
+    pay: () => { const K = payKonten(), d = payDay(); return `<p class="ob-k">${q("pay")}</p><h2 class="ob-h">Wann kommt dein Gehalt?</h2><p class="ob-lead">Zip’s rechnet von Gehalt zu Gehalt und zeigt dir, was bis zum nächsten noch übrig ist.</p>
       <div class="ob-chips" style="margin-top:22px">${PAYDAYS.map(n=>`<button class="chip" data-pay="${n}" aria-pressed="${st.pay===n}">Am ${n}.</button>`).join("")}<button class="chip" data-pay="other" aria-pressed="${st.pay==="other"}">Anderer Tag</button><button class="chip" data-pay="none" aria-pressed="${st.pay==="none"}">Unregelmäßig</button></div>
       ${st.pay==="other"?`<label class="ob-row"><span>Tag im Monat</span>${dayIn("data-payday","x",st.payOther,"Tag im Monat")}</label>`:""}
       ${d?`<div class="ob-bals"><label class="ob-bal"><span>Ungefähr wie viel?</span><span class="ob-eur">${amtIn("data-payamt","x",st.payAmt,"Gehalt")} €</span></label></div>
         ${K.length>1?`<p class="ob-k" style="margin-top:20px">Kommt auf</p><div class="ob-chips">${K.map(p=>`<button class="chip" data-payacc="${esc(p.k)}" aria-pressed="${(st.payAcc||K[0].k)===p.k}">${esc(p.name)}</button>`).join("")}</div>`:""}
-        <p class="ob-note">Am ${d}. fragt Spent: „Ist das Gehalt da?“ Erst dann wird gebucht.</p>`:""}
-      ${st.pay==="none"?`<p class="ob-note">Kein Problem. Spent rechnet dann im Kalendermonat. Einnahmen trägst du ein, wenn sie kommen.</p>`:""}`; },
-    fix: () => `<p class="ob-k">${q("fix")}</p><h2 class="ob-h">Was geht jeden Monat fest ab?</h2><p class="ob-lead">Spent zieht es vorher ab, damit du nicht zweimal mit demselben Geld planst. Optional.</p>
+        <p class="ob-note">Am ${d}. fragt Zip’s: „Ist das Gehalt da?“ Erst dann wird gebucht.</p>`:""}
+      ${st.pay==="none"?`<p class="ob-note">Kein Problem. Zip’s rechnet dann im Kalendermonat. Einnahmen trägst du ein, wenn sie kommen.</p>`:""}`; },
+    fix: () => `<p class="ob-k">${q("fix")}</p><h2 class="ob-h">Was geht jeden Monat fest ab?</h2><p class="ob-lead">Zip’s zieht es vorher ab, damit du nicht zweimal mit demselben Geld planst. Optional.</p>
       <div class="ob-list">${FIX.map(([k,n,ic])=>{ const f = st.fix[k]; return `<div class="ob-fx${f?" on":""}"><button class="ob-opt" data-fix="${k}" aria-pressed="${!!f}"><span class="ob-ic">${svgI(ic)}</span><span class="ob-t"><b>${n}</b></span><span class="ob-check">${svgI("check")}</span></button>
         ${f?`<div class="ob-fxin"><label>${amtIn("data-fxa", k, f.amt, n+" Betrag")} €</label><label>am ${dayIn("data-fxd", k, f.day, n+" Tag im Monat")}.</label></div>`:""}</div>`; }).join("")}</div>
       <p class="ob-note">Weitere legst du später unter Übersicht → Daueraufträge an.</p>`,
@@ -2360,13 +2364,13 @@ function openOnboarding(fresh){
       ${st.inv && fresh ? `${neo?`<p class="ob-k" style="margin-top:22px">Round-up bei ${esc(st.neo)}</p><div class="ob-chips">${[0,1,2,3,5,10].map(m=>`<button class="chip" data-ru="${m}" aria-pressed="${st.ru===m}">${m?m+"×":"Aus"}</button>`).join("")}</div>${st.ru?`<p class="ob-note">Jeder Kauf wird auf volle Euro aufgerundet, die Differenz mal ${st.ru} geht ins Depot.</p>`:""}`:""}
         <p class="ob-k" style="margin-top:22px">Sparplan (optional)</p><div class="ob-bals" style="margin-top:0"><label class="ob-bal"><span>Pro Monat</span><span class="ob-eur">${amtIn("data-spa","x",st.spAmt,"Sparplan pro Monat")} €</span></label>${st.spAmt?`<label class="ob-bal"><span>Am Tag</span><span class="ob-eur">${dayIn("data-spd","x",st.spDay,"Tag des Sparplans")}.</span></label>`:""}</div>` : ""}`; },
     safe: () => `<p class="ob-k">${q("safe")}</p><h2 class="ob-h">Deine Zahlen gehören dir.</h2>
-      <ul class="ob-prom"><li>${svgI("lock")}<span>Gespeichert nur auf diesem Gerät. Niemand sonst sieht sie, auch wir nicht.</span></li><li>${svgI("cloud")}<span>Alle 14 Tage erinnert dich Spent an eine Sicherung, z. B. in iCloud Drive.</span></li></ul>
+      <ul class="ob-prom"><li>${svgI("lock")}<span>Gespeichert nur auf diesem Gerät. Niemand sonst sieht sie, auch wir nicht.</span></li><li>${svgI("cloud")}<span>Alle 14 Tage erinnert dich Zip’s an eine Sicherung, z. B. in iCloud Drive.</span></li></ul>
       <div class="ob-list"><button class="ob-opt" data-lock aria-pressed="${st.lock}"><span class="ob-ic">${svgI("lock")}</span><span class="ob-t"><b>Mit Code schützen</b><span>Danach auf Wunsch mit Face ID</span></span><span class="ob-check">${svgI("check")}</span></button></div>`,
     theme: () => `<p class="ob-k">${q("theme")}</p><h2 class="ob-h">Wie soll die App aussehen?</h2><p class="ob-lead">Tipp an, um es gleich zu sehen.</p>
       <div class="ob-themes">${Object.entries(THEMES).map(([k,v])=>`<button data-obtheme="${k}" aria-pressed="${st.theme===k}"><i style="background:${v.sw}"></i><span>${v.n}</span></button>`).join("")}</div>`,
     done: () => { const L = plan(), d = payDay(), nf = Object.values(st.fix).filter(f=>f.amt>0).length, nz = st.zips ? st.zipSel.size : 0;
       const items = [[L.filter(p=>p.kind!=="depot").length+" "+(L.filter(p=>p.kind!=="depot").length===1?"Konto":"Konten"), "bank"], ...(nz?[[nz+" Zips","zip"]]:[]), ...(d?[["Gehalt am "+d+".","gehalt"]]:[]), ...(nf?[[nf+" feste Kosten","receipt"]]:[]), ...(st.inv?[[st.ru?"Depot mit Round-up "+st.ru+"×":"Depot","invest"]]:[])];
-      return `<h2 class="ob-h">Alles bereit.</h2><p class="ob-lead">Ab jetzt reicht ein Tipp auf <b>+</b>, wenn du etwas ausgibst. Spent rechnet den Rest.</p>
+      return `<h2 class="ob-h">Alles bereit.</h2><p class="ob-lead">Ab jetzt reicht ein Tipp auf <b>+</b>, wenn du etwas ausgibst. Zip’s rechnet den Rest.</p>
       <div class="ob-sum">${items.map(([t,ic])=>`<div>${svgI(ic)}<span>${esc(t)}</span></div>`).join("")}</div>
       <p class="ob-k" style="margin-top:26px">Aussehen</p><div class="ob-themes sm">${Object.entries(THEMES).map(([k,v])=>`<button data-obtheme="${k}" aria-pressed="${st.theme===k}" aria-label="${esc(v.n)}"><i style="background:${v.sw}"></i><span>${v.n}</span></button>`).join("")}</div>`; },
   };
@@ -3127,7 +3131,7 @@ function entrySheet(entry, preset){
     const code = fxTCode(), eurV = parseAmount($("#fAmount").value), fa = fxTAmt();
     $("#fxCode").textContent = /^[A-Z]{3}$/.test(code||"") ? code : "";
     $("#fxBH").textContent = d.fxOn ? "Oben: was dein Konto in Euro abgebucht hat. Hier: was du in die Hand bekommen hast." : "Im Ausland abgehoben? Dann trag ein, wie viel du in Landeswährung bekommen hast.";
-    $("#fxRate").innerHTML = !d.fxOn ? "" : !code ? "Wähl die Währung des Landes." : code==="EUR" ? `<span class="neg">Euro ist schon die Hauptwährung.</span>` : !/^[A-Z]{3}$/.test(code) ? "Drei Buchstaben, z. B. MAD." : eurV && fa ? `Dein echter Kurs: <b class="num">${esc(fxRateTxt(fa/eurV, code))}</b><br><span>Ausgaben in ${esc(code)} rechnet Spent damit in Euro um.</span>` : `Tipp oben die Euro und hier die ${esc(code)} ein.`;
+    $("#fxRate").innerHTML = !d.fxOn ? "" : !code ? "Wähl die Währung des Landes." : code==="EUR" ? `<span class="neg">Euro ist schon die Hauptwährung.</span>` : !/^[A-Z]{3}$/.test(code) ? "Drei Buchstaben, z. B. MAD." : eurV && fa ? `Dein echter Kurs: <b class="num">${esc(fxRateTxt(fa/eurV, code))}</b><br><span>Ausgaben in ${esc(code)} rechnet Zip’s damit in Euro um.</span>` : `Tipp oben die Euro und hier die ${esc(code)} ein.`;
   }
   $("#fxSeg").onclick = e => { const b = e.target.closest("[data-fxc]"); if(!b) return; d.fxCur = b.dataset.fxc || null; d.fxUser = true; if(d.parts) d.parts.forEach(p=>p.amount=0), drawCp(); sync(); };
   $("#fFx").onclick = () => { d.fxOn = !d.fxOn; sync(); if(d.fxOn) setTimeout(()=>{ ($("#fxCur").value ? $("#fxAmt") : $("#fxCur")).focus(); }, 40); };
@@ -3236,8 +3240,8 @@ function entrySheet(entry, preset){
     $("#owHint").innerHTML = ({
       lend: d.owPart ? (amt && part ? `Nur <b class="num">${money(Math.max(0,amt-part))}</b> zählen als deine Ausgabe. ` : "Tipp ein, wie viel davon für andere war. ") : "Zählt nicht als deine Ausgabe. ",
       owe: "Zählt als deine Ausgabe, geht aber von keinem Konto ab. ",
-      repay: now + "Zählt nicht noch mal als Ausgabe. " + (amt && pre ? `<b class="num">${money(pre)}</b> hattest du dir schon vor Spent geliehen. ` : ""),
-      back: now + "Zählt nicht als Einnahme. " + (amt && pre ? `<b class="num">${money(pre)}</b> hattest du schon vor Spent ausgelegt, das ist damit erledigt. ` : ""),
+      repay: now + "Zählt nicht noch mal als Ausgabe. " + (amt && pre ? `<b class="num">${money(pre)}</b> hattest du dir schon vor Zip’s geliehen. ` : ""),
+      back: now + "Zählt nicht als Einnahme. " + (amt && pre ? `<b class="num">${money(pre)}</b> hattest du schon vor Zip’s ausgelegt, das ist damit erledigt. ` : ""),
       borrow: "Zählt nicht als Einnahme. "})[m] + (amt && name ? after : "");
     $("#owAmt").closest("#owAmtBox").hidden = !(m==="lend" && d.owPart);
   }
@@ -3548,7 +3552,7 @@ function owSheet(key){
     <div class="row" style="margin:4px 0 18px">${b ? `<button class="primary" id="owPay">${b>0?"Zurückbekommen":"Zurückzahlen"}</button>` : ""}<button class="${b?"danger":"primary"}" ${b?'style="color:var(--ink)"':""} id="owNew">Neu ausgelegt</button></div>
     <div class="label" style="margin-bottom:6px">Verlauf</div>
     <ul class="entries owlist">${items.map(it => `<li><button class="entry" data-owedit="${esc(it.e.id)}">${catBadge({c:"--c3", ico: it.v>0 ? "lend" : it.e.ow.k==="owe" ? (catById(it.e.cat).ico||it.e.cat) : "giveback"})}
-      <span class="mid"><div class="t">${esc(it.e.note || it.e.place || owTxt(it.e))}</div><div class="s">${esc(fmtShort(it.e.date))}${(it.e.ow.k==="lend"||it.e.ow.k==="owe"||it.e.ow.k==="borrow") ? ` · ${it.open ? `<b>offen ${money(it.open)}</b>` : "beglichen ✓"}` : ""}${it.pre ? ` · ${money(it.pre)} ${it.e.ow.k==="back"?"vor Spent ausgelegt":"vor Spent geliehen"}` : ""}</div></span>
+      <span class="mid"><div class="t">${esc(it.e.note || it.e.place || owTxt(it.e))}</div><div class="s">${esc(fmtShort(it.e.date))}${(it.e.ow.k==="lend"||it.e.ow.k==="owe"||it.e.ow.k==="borrow") ? ` · ${it.open ? `<b>offen ${money(it.open)}</b>` : "beglichen ✓"}` : ""}${it.pre ? ` · ${money(it.pre)} ${it.e.ow.k==="back"?"vor Zip’s ausgelegt":"vor Zip’s geliehen"}` : ""}</div></span>
       <span class="a num ${it.v>0?"":"pos"}">${money(Math.abs(it.v)+(it.pre||0))}</span></button></li>`).join("")}</ul>
     <p class="hint" style="margin-top:10px">Rückzahlungen gleichen immer zuerst den ältesten offenen Betrag aus, auch in Teilen. Ausgelegtes zählt nicht als deine Ausgabe, Rückzahlungen nicht als Einnahme.</p>`);
   $("#cancel").onclick = closeSheet;
@@ -3961,7 +3965,7 @@ function pkMoveSheet(z, acc){
   const sync = () => { const v = parseAmount($("#pmAmt").value), tn = accName(to);
     document.querySelectorAll("[data-pmto]").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.pmto===to)));
     document.querySelectorAll("[data-pmm]").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.pmm===mode)));
-    $("#pmHint").textContent = mode==="real" ? `${acc.name} bekommt ${money(v)} weniger, ${tn} ${money(v)} mehr. Richtig, wenn Spent das Geld bisher beim falschen Konto gezählt hat.` : `Die Kontostände bleiben, nur die Zuordnung zum Zip wechselt.`;
+    $("#pmHint").textContent = mode==="real" ? `${acc.name} bekommt ${money(v)} weniger, ${tn} ${money(v)} mehr. Richtig, wenn Zip’s das Geld bisher beim falschen Konto gezählt hat.` : `Die Kontostände bleiben, nur die Zuordnung zum Zip wechselt.`;
     $("#ok").disabled = !(v>0 && v<=max && to); };
   $("#pmAmt").oninput = sync;
   $("#pmTo").onclick = e => { const b = e.target.closest("[data-pmto]"); if(b){ to = b.dataset.pmto; sync(); } };
@@ -4279,7 +4283,7 @@ function accountSheet(acc, kind, presetName, tab){
       <div class="chips" id="aMult">${[0,1,2,3,5,10].map(m=>`<button class="chip" data-mult="${m}">${m?m+"×":"Aus"}</button>`).join("")}</div>
       <div id="ruTo" style="margin-top:10px"></div>
       <div id="ruWdBox" style="margin-top:12px"><div class="label" style="margin-bottom:6px">Ausgeführt meist am</div><div class="chips" id="aRuWd">${[1,2,3,4,5,6,0].map(w=>`<button class="chip" data-ruwd="${w}">${WD[w]}</button>`).join("")}</div>
-        <p class="sublabel" style="margin:8px 0 0">An diesem Tag fragt Spent jede Woche, ob der Round-up investiert wurde. Bis dahin ist er schon vom Konto weg, aber noch nicht im Depot.</p></div></div>`}
+        <p class="sublabel" style="margin:8px 0 0">An diesem Tag fragt Zip’s jede Woche, ob der Round-up investiert wurde. Bis dahin ist er schon vom Konto weg, aber noch nicht im Depot.</p></div></div>`}
     <p class="warnmsg" id="aWarn" hidden></p>
     ${acc && isEnv && !acc.closed ? `<button class="zend" id="aClose"><span>${svgI("check")}Zip schließen</span><small>Restgeld aufs Konto, Ausgaben bleiben in der Übersicht.</small></button>` : ""}
     <div class="row">${acc?`<button class="danger" id="del">Löschen</button>`:""}<button class="primary" id="ok">${acc?"Speichern":"Anlegen"}</button></div></div>
@@ -4480,7 +4484,7 @@ async function runRecurring(){
       const ok = r.type==="transfer" ? accById(r.from) && accById(r.to) : accById(r.account);
       // v2.91: Einnahme mit Nachfrage schon per Hand eingetragen (z. B. Gehalt kam früher)? Dann zählt der Termin als erledigt, die Karte fragt nicht mehr.
       if(ok && r.confirm && r.type==="in" && r.amount && r.start){ const due = r.next||r.start;
-        if(due <= addDays(today, 2)){ const m = recManual(r);
+        if(due <= addDays(today, 4)){ const m = recManual(r);
           if(m){ const {id:mid, ...md} = m; await store.set("entries", mid, {...md, recGot:r.id}); const {id, ...d} = r;
             await store.set("recurring", id, {...d, hist:(r.hist||[]).concat({due, d:m.date, a:m.amount}).slice(-6), next:addInterval(due, r.interval, Number(r.start.slice(8,10)))}); unsnooze(r.id); } } }
       if(!ok || !r.amount || !r.start || r.confirm) continue;
@@ -4491,6 +4495,8 @@ async function runRecurring(){
           const base = {amount:r.amount, date:next, note:r.name||"", createdAt:Date.now(), rec:r.id};
           const data = r.type==="transfer" ? {...base, type:"transfer", from:r.from, to:r.to} : {...base, type:r.type, cat:r.cat, account:r.account, ...(r.sub?{sub:r.sub}:{})};
           await store.set("entries", eid, data); n++;
+          // v3.06: Dauerauftrag über PayPal & Co.: fehlendes Guthaben kommt vom verknüpften Konto (wie bei einer normalen Zahlung)
+          if(data.type==="out"){ const pa = accById(data.account); if(pa && pa.payFrom && pa.useBal) await syncRoundup(eid, data); }
         }
         next = addInterval(next, r.interval, day);
       }
@@ -4580,7 +4586,7 @@ function recSheet(rec){
     $("#rConf").setAttribute("aria-checked", String(!!d.confirm));
     $("#rConfT").textContent = d.type==="in" ? "Datum schwankt (z. B. Gehalt)" : "Erst nachfragen, dann buchen";
     $("#rConfH").textContent = d.type==="in" ? "Nicht automatisch buchen. Ab 2 Tage vorher fragt die App „Ist es da?“ und du bestätigst mit echtem Betrag und Tag."
-      : "Nicht automatisch abziehen. Am Ausführungstag fragt die App „Ausgeführt?“ und du bestätigst Betrag und Tag. Gut für Sparpläne und Zahlungen, die sich verschieben. Kommt es 3× pünktlich, schlägt Spent automatisches Buchen vor.";
+      : "Nicht automatisch abziehen. Am Ausführungstag fragt die App „Ausgeführt?“ und du bestätigst Betrag und Tag. Gut für Sparpläne und Zahlungen, die sich verschieben. Kommt es 3× pünktlich, schlägt Zip’s automatisches Buchen vor.";
     const sd = $("#rStart").value ? new Date($("#rStart").value+"T12:00") : null;
     document.querySelectorAll("#rWd [data-wd]").forEach(b=>b.setAttribute("aria-pressed", String(!!sd && +b.dataset.wd===sd.getDay())));
     if(sd && document.activeElement!==$("#rDay")) $("#rDay").value = sd.getDate();
@@ -4818,7 +4824,7 @@ function budgetSheet(){
     </div>
     <p class="shint">Alles liegt nur auf diesem Gerät. Speichert ab und zu eine Sicherung, z. B. in iCloud Drive.${lastBackupText()} Die Tabelle hat kein Passwort.</p>
     <div class="sgroup" style="margin-top:8px"><button class="srow red" id="resetAll">Alle Daten zurücksetzen</button></div>
-    <p class="hint" style="text-align:center;margin-top:6px">Spent · Ausgaben im Überblick<br>Version ${APP_VERSION}</p>
+    <p class="hint" style="text-align:center;margin-top:6px">Zip’s · Ausgaben im Überblick<br>Version ${APP_VERSION}</p>
   `);
   $("#cancel").onclick = closeSheet;
   $("#exp").onclick = exportBackup;
@@ -4864,7 +4870,8 @@ function budgetSheet(){
 }
 
 // ---- backup reminder (every 14 days) ----
-const APP_VERSION = "3.05 (06.12.2026)";
+const APP_NAME = "Zip’s";
+const APP_VERSION = "3.07 (06.12.2026)";
 const REMIND_DAYS = 14, DAY = 864e5;
 function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
 function checkHtml(){
@@ -4881,7 +4888,7 @@ function recSnooze(){ try { return JSON.parse(lsGet("hhb.recSnooze")||"{}") || {
 function recManual(r){ if(r.type!=="in") return null; const due = r.next||r.start, lo = addDays(due, -6), hi = addDays(due, 6), t = dayOffset(0);
   return state.entries.find(e => e.type==="in" && !e.rec && !e.recGot && !e.auto && e.cat===r.cat && e.account===r.account && e.date>=lo && e.date<=hi && e.date<=t && Math.abs(e.amount-r.amount) <= r.amount/2) || null; }
 function payDue(){ const sn = recSnooze(), t = dayOffset(0);
-  return state.recurring.filter(r => !recManual(r) && r.confirm && r.amount && r.start && recOk(r) && (r.next||r.start) <= (r.type==="in" ? dayOffset(2) : t) && !(sn[r.id] > t))
+  return state.recurring.filter(r => !recManual(r) && r.confirm && r.amount && r.start && recOk(r) && (r.next||r.start) <= (r.type==="in" ? dayOffset(4) : t) && !(sn[r.id] > t))
     .sort((a,b)=>(a.next||a.start).localeCompare(b.next||b.start)); }
 function payHtml(){
   return payDue().map(r => { const due = r.next||r.start, t = dayOffset(0);
@@ -4910,7 +4917,7 @@ function payGotSheet(r){
   $("#pgDay").onclick = e => { const b = e.target.closest("[data-pgd]"); if(b){ $("#pgDate").value = b.dataset.pgd; sync(); } };
   $("#pgKeep").onclick = () => { keep = !keep; sync(); };
   $("#cancel").onclick = closeSheet;
-  // v2.76: Jede Antwort merken (geplant, echter Tag, Betrag), damit Spent nach 3 pünktlichen Malen automatisches Buchen vorschlagen kann
+  // v2.76: Jede Antwort merken (geplant, echter Tag, Betrag), damit Zip’s nach 3 pünktlichen Malen automatisches Buchen vorschlagen kann
   const advance = async (extra, h) => { const {id, ...d} = r; await store.set("recurring", id, {...d, ...extra, hist: (r.hist||[]).concat(h||{due, skip:1}).slice(-6), next: addInterval(due, r.interval, day)}); };
   $("#ok").onclick = async () => {
     const amount = parseAmount($("#pgAmt").value), d = $("#pgDate").value;
@@ -4926,7 +4933,7 @@ function payGotSheet(r){
 // v2.76: 3× hintereinander am geplanten Tag und mit gleichem Betrag bestätigt → vorschlagen, ab jetzt automatisch zu buchen
 const recSteady = r => { const h = (r.hist||[]).slice(-3); return r.confirm && !r.keepAsk && h.length===3 && h.every(x => !x.skip && x.d===x.due && x.a===r.amount); };
 function steadyHtml(){
-  return state.recurring.filter(recSteady).map(r => `<div class="fixcard paycard"><div><b>${esc(recLabel(r))} kam 3× pünktlich</b><p>Jedes Mal am geplanten Tag und mit ${money(r.amount)}. Soll Spent das ab jetzt automatisch buchen?</p></div><button class="later" data-steadyask="${esc(r.id)}">Weiter fragen</button><button data-steadyauto="${esc(r.id)}">Automatisch</button></div>`).join("");
+  return state.recurring.filter(recSteady).map(r => `<div class="fixcard paycard"><div><b>${esc(recLabel(r))} kam 3× pünktlich</b><p>Jedes Mal am geplanten Tag und mit ${money(r.amount)}. Soll Zip’s das ab jetzt automatisch buchen?</p></div><button class="later" data-steadyask="${esc(r.id)}">Weiter fragen</button><button data-steadyauto="${esc(r.id)}">Automatisch</button></div>`).join("");
 }
 // „Noch nicht“: gleich fragen, wann es ausgeführt wird, und erst dann wieder nachfragen
 function laterSheet(title, hint, onPick){
@@ -4940,12 +4947,12 @@ function laterSheet(title, hint, onPick){
   sync(); $("#ltDate").onchange = sync; $("#ltDate").oninput = sync;
   $("#ltDay").onclick = e => { const b = e.target.closest("[data-ltd]"); if(b){ $("#ltDate").value = b.dataset.ltd; sync(); } };
   $("#cancel").onclick = closeSheet;
-  $("#ok").onclick = () => { closeSheet(); onPick(d); render(); toast("Spent fragt am "+fmtShort(d)+" nochmal"); };
+  $("#ok").onclick = () => { closeSheet(); onPick(d); render(); toast("Zip’s fragt am "+fmtShort(d)+" nochmal"); };
 }
 function unsnooze(id){ const sn = recSnooze(); if(!(id in sn)) return; delete sn[id]; try { localStorage.setItem("hhb.recSnooze", JSON.stringify(sn)); } catch(_){} }
 function reminderHtml(){ return firstStepsHtml() + payHtml() + steadyHtml() + ruHtml() + resetUndoHtml() + checkHtml() + backupHtml(); }
 // Round-up offen: Trade Republic führt den Round-up gesammelt aus (etwa wöchentlich).
-// v2.74: Spent fragt am eingestellten Ausführungstag (Konto → Round-up → „Ausgeführt meist am“, Standard Sonntag). „Noch nicht“ fragt am nächsten Tag wieder.
+// v2.74: Zip’s fragt am eingestellten Ausführungstag (Konto → Round-up → „Ausgeführt meist am“, Standard Sonntag). „Noch nicht“ fragt am nächsten Tag wieder.
 const ruWd = () => { const a = konten().find(x=>x.kind==="konto" && x.roundup && x.roundupTo && ruOpen(x.id)) || konten().find(x=>x.kind==="konto" && x.roundup); return a && Number.isInteger(a.ruWd) ? a.ruWd : 0; };
 function ruDue(){ const t = new Date(); return dayOffset(-((t.getDay() - ruWd() + 7) % 7)); }
 function ruHtml(){ const open = ruOpen(); if(!open) return "";
@@ -4959,7 +4966,7 @@ function ruSheet(back){
     <p class="hint" style="text-align:center;margin:0">Offen sind <b class="num">${money(ruOpen())}</b></p>
     <div><div class="label" style="margin-bottom:6px">Wann wurde investiert?</div><div class="chips" id="ruDay"><button class="chip" data-rud="${dayOffset(0)}">Heute</button><button class="chip" data-rud="${dayOffset(-1)}">Gestern</button>
       <label class="chip datechip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14" rx="3"/><path d="M8 3.5v4M16 3.5v4M4 10h16"/></svg><span id="ruTxt">Anderes Datum</span><input type="date" id="ruIn" value="${d}" max="${d}" aria-label="Datum wählen"></label></div></div>
-    <div><div class="label" style="margin-bottom:6px">So viel wurde investiert</div><input class="input num" id="ruAmt" inputmode="decimal" autocomplete="off" aria-label="Investierter Betrag"><p class="hint" style="margin-top:6px">Steht bei Trade Republic unter Round up → Transaktionen. Spent zählt die ältesten offenen Round-ups bis zu diesem Betrag als investiert.</p></div>
+    <div><div class="label" style="margin-bottom:6px">So viel wurde investiert</div><input class="input num" id="ruAmt" inputmode="decimal" autocomplete="off" aria-label="Investierter Betrag"><p class="hint" style="margin-top:6px">Steht bei Trade Republic unter Round up → Transaktionen. Zip’s zählt die ältesten offenen Round-ups bis zu diesem Betrag als investiert.</p></div>
     <p class="hint" id="ruSum"></p>
     <button class="primary" id="ok">Als investiert eintragen</button>`);
   const pick = () => open.filter(e => (e.date||"") <= d).sort((a,b)=>(a.date||"").localeCompare(b.date||"") || (a.createdAt||0)-(b.createdAt||0));
@@ -4969,7 +4976,7 @@ function ruSheet(back){
     const p = pick(), sum = p.reduce((s,e)=>s+e.amount,0), rest = ruOpen() - sum;
     if(!amtTouched) $("#ruAmt").value = sum ? toInput(sum) : "";
     const a = amtTouched ? amt() : sum, diff = a - sum;
-    $("#ruSum").innerHTML = `<b class="num">${money(a)}</b> zählen ab diesem Tag zum Depot.${diff>0?` Spent kannte nur ${money(sum)}, die fehlenden ${money(diff)} gehen zusätzlich vom Konto ab.`:diff<0?` ${money(-diff)} bleiben offen für die nächste Ausführung.`:" Vom Konto sind sie schon abgezogen."}${rest>0?` Neuere ${money(rest)} bleiben offen.`:""}`; $("#ok").disabled = !sum || !a; };
+    $("#ruSum").innerHTML = `<b class="num">${money(a)}</b> zählen ab diesem Tag zum Depot.${diff>0?` Zip’s kannte nur ${money(sum)}, die fehlenden ${money(diff)} gehen zusätzlich vom Konto ab.`:diff<0?` ${money(-diff)} bleiben offen für die nächste Ausführung.`:" Vom Konto sind sie schon abgezogen."}${rest>0?` Neuere ${money(rest)} bleiben offen.`:""}`; $("#ok").disabled = !sum || !a; };
   sync();
   $("#ruAmt").oninput = () => { amtTouched = true; sync(); };
   $("#ruDay").onclick = e => { const b = e.target.closest("[data-rud]"); if(b){ d = b.dataset.rud; $("#ruIn").value = d; sync(); } };
@@ -4991,13 +4998,13 @@ function ruSheet(back){
 function ruFixSheet(accId, back){
   const acc = accById(accId); if(!acc) return; const open = ruOpen(accId), to = acc.roundupTo || acc.depot;
   openSheet(`<div class="sheet-head"><span style="width:36px;flex:none"></span><h3 id="sheetTitle">Offenen Round-up anpassen</h3><button class="xbtn" id="cancel" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <p class="hint" style="text-align:center;margin:0">In Spent offen: <b class="num">${money(open)}</b></p>
+    <p class="hint" style="text-align:center;margin:0">In Zip’s offen: <b class="num">${money(open)}</b></p>
     <div><div class="label" style="margin-bottom:6px">Bei Trade Republic ausstehend</div><input class="input num" id="rfAmt" inputmode="decimal" autocomplete="off" value="${esc(toInput(open))}" aria-label="Ausstehender Round-up"><p class="hint" style="margin-top:6px">Steht bei Trade Republic unter Round up beim Eintrag „Ausstehend“.</p></div>
     <p class="hint" id="rfSum"></p>
     <button class="primary" id="ok">Übernehmen</button>`);
   const val = () => parseAmount($("#rfAmt").value);
   const sync = () => { const v = val(), diff = v - open;
-    $("#rfSum").innerHTML = !diff ? "Passt schon." : diff>0 ? `Spent bucht <b class="num">${money(diff)}</b> Round-up zusätzlich vom ${esc(acc.name)}-Kontostand ab. Er bleibt offen, bis er investiert ist.` : `<b class="num">${money(-diff)}</b> Round-up kommen auf den ${esc(acc.name)}-Kontostand zurück.`;
+    $("#rfSum").innerHTML = !diff ? "Passt schon." : diff>0 ? `Zip’s bucht <b class="num">${money(diff)}</b> Round-up zusätzlich vom ${esc(acc.name)}-Kontostand ab. Er bleibt offen, bis er investiert ist.` : `<b class="num">${money(-diff)}</b> Round-up kommen auf den ${esc(acc.name)}-Kontostand zurück.`;
     $("#ok").disabled = !diff || !to; };
   sync(); $("#rfAmt").oninput = sync;
   $("#cancel").onclick = () => back ? back() : closeSheet();
@@ -5008,14 +5015,14 @@ function ruFixSheet(accId, back){
     render(); toast(`Offener Round-up jetzt ${money(v)}`); if(back) back(); };
 }
 // v2.90: Mit der Bank abgleichen. Verfügbar (und bei Round-up „Ausstehend“) aus der Bank-App eintragen, danach stimmt beides genau.
-// Weniger ausstehend als in Spent heißt: die Bank hat schon investiert. Das Geld bleibt vom Guthaben weg (früher kam es fälschlich zurück).
+// Weniger ausstehend als in Zip’s heißt: die Bank hat schon investiert. Das Geld bleibt vom Guthaben weg (früher kam es fälschlich zurück).
 function bankSheet(accId, back){
   const acc = accById(accId); if(!acc) return; const to = acc.roundupTo || acc.depot, ru = !!(acc.roundup && to && accById(to));
   const open = ruOpen(accId), bal = balance(acc);
   openSheet(`<div class="sheet-head"><span style="width:36px;flex:none"></span><h3 id="sheetTitle">Mit ${esc(acc.name)} abgleichen</h3><button class="xbtn" id="cancel" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <p class="hint" style="margin:0">Öffne die ${esc(acc.name)}-App und schreib die Zahlen ab. Danach zeigt Spent genau dasselbe.</p>
-    <div><div class="label" style="margin-bottom:6px">Verfügbar laut ${esc(acc.name)}</div><input class="input num" id="bkBal" inputmode="decimal" autocomplete="off" placeholder="${esc(toSigned(bal)||"0")}" aria-label="Verfügbar laut Bank"><p class="hint" style="margin-top:6px">In Spent: <b class="num">${money(bal)}</b></p></div>
-    ${ru ? `<div><div class="label" style="margin-bottom:6px">Round-up ausstehend</div><input class="input num" id="bkRu" inputmode="decimal" autocomplete="off" placeholder="${esc(toInput(open)||"0")}" aria-label="Round-up ausstehend"><p class="hint" style="margin-top:6px">In Spent: <b class="num">${money(open)}</b>. Steht bei Round up → Transaktionen beim Eintrag „Ausstehend“. Steht dort nichts, trag 0 ein.</p></div>` : ""}
+    <p class="hint" style="margin:0">Öffne die ${esc(acc.name)}-App und schreib die Zahlen ab. Danach zeigt Zip’s genau dasselbe.</p>
+    <div><div class="label" style="margin-bottom:6px">Verfügbar laut ${esc(acc.name)}</div><input class="input num" id="bkBal" inputmode="decimal" autocomplete="off" placeholder="${esc(toSigned(bal)||"0")}" aria-label="Verfügbar laut Bank"><p class="hint" style="margin-top:6px">In Zip’s: <b class="num">${money(bal)}</b></p></div>
+    ${ru ? `<div><div class="label" style="margin-bottom:6px">Round-up ausstehend</div><input class="input num" id="bkRu" inputmode="decimal" autocomplete="off" placeholder="${esc(toInput(open)||"0")}" aria-label="Round-up ausstehend"><p class="hint" style="margin-top:6px">In Zip’s: <b class="num">${money(open)}</b>. Steht bei Round up → Transaktionen beim Eintrag „Ausstehend“. Steht dort nichts, trag 0 ein.</p></div>` : ""}
     <p class="hint" id="bkSum"></p>
     <button class="primary" id="ok">Übernehmen</button>`);
   const num = id => { const el = $(id); if(!el) return NaN; const v = el.value.trim(); return v ? parseSigned(v) : NaN; };
@@ -5027,7 +5034,7 @@ function bankSheet(accId, back){
   const sync = () => { const p = plan(), t = [];
     if(p.ruD>0) t.push(`Round-up: <b class="num">${money(p.ruD)}</b> kommen zusätzlich als offen dazu und gehen vom Guthaben weg.`);
     if(p.ruD<0) t.push(`Round-up: <b class="num">${money(-p.ruD)}</b> hat ${esc(acc.name)} schon investiert. Sie zählen jetzt zum Depot und bleiben vom Guthaben weg.`);
-    if(p.korr) t.push(`Guthaben: Spent lag <b class="num">${money(Math.abs(p.korr))}</b> ${p.korr<0?"zu hoch":"zu niedrig"}. Das wird als Korrektur gebucht und bleibt im Verlauf sichtbar.`);
+    if(p.korr) t.push(`Guthaben: Zip’s lag <b class="num">${money(Math.abs(p.korr))}</b> ${p.korr<0?"zu hoch":"zu niedrig"}. Das wird als Korrektur gebucht und bleibt im Verlauf sichtbar.`);
     $("#bkSum").innerHTML = p.bad ? "Bitte eine Zahl eingeben." : t.length ? t.join("<br>") : "Trag die Zahlen ein. Leere Felder heißen „stimmt“.";
     $("#ok").textContent = t.length ? "Übernehmen" : "Alles stimmt";
     $("#ok").disabled = !!p.bad; };
@@ -5073,7 +5080,7 @@ function exportBackup(){
   const head = t => `<div class="sheet-head"><span style="width:36px;flex:none"></span><h3 id="sheetTitle">${t}</h3><button class="xbtn" id="cancel" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`;
   openSheet(`${head("Sicherung speichern")}
     <p class="hint">Mit Passwort kann niemand die Datei öffnen, auch wenn sie in iCloud, in einer Mail oder auf einem anderen Gerät landet.</p>
-    <input class="input pwin" type="password" id="bpw" placeholder="Passwort (mindestens 6 Zeichen)" autocomplete="new-password">
+    <input class="input pwin" type="password" id="bpw" placeholder="Passwort (mindestens 8 Zeichen)" autocomplete="new-password">
     <input class="input pwin" type="password" id="bpw2" placeholder="Passwort wiederholen" autocomplete="new-password">
     <p class="sublabel" style="margin:0">Merk dir das Passwort gut. Ohne es lässt sich die Sicherung nicht mehr laden.</p>
     <p class="warnmsg" id="bpwErr" hidden></p>
@@ -5083,7 +5090,8 @@ function exportBackup(){
   $("#bPlain").onclick = () => { closeSheet(); doExport(null); };
   $("#bEnc").onclick = async () => {
     const pw = $("#bpw").value, err = $("#bpwErr");
-    if(pw.length < 6){ err.textContent = "Das Passwort braucht mindestens 6 Zeichen."; err.hidden = false; return; }
+    if(pw.length < 8){ err.textContent = "Das Passwort braucht mindestens 8 Zeichen."; err.hidden = false; return; }
+    if(/^(.)\1+$/.test(pw) || /^(12345678|123456789|1234567890|passwort|password|qwertz12|qwertzui)$/i.test(pw)){ err.textContent = "Dieses Passwort ist zu leicht zu erraten."; err.hidden = false; return; }
     if(pw !== $("#bpw2").value){ err.textContent = "Die beiden Passwörter sind nicht gleich."; err.hidden = false; return; }
     $("#bEnc").disabled = true; $("#bEnc").textContent = "Wird verschlüsselt …";
     const text = await encryptText(backupText(), pw);
@@ -5096,7 +5104,7 @@ function exportBackup(){
 const backupText = () => JSON.stringify({app:"haushaltsbuch", version:1, exportedAt:new Date().toISOString(), entries: local.read("entries"), accounts: local.read("accounts"), settings: local.read("settings"), recurring: local.read("recurring"), places: placePrefs()}, null, 1);
 async function doExport(encText){
   const data = {app:"haushaltsbuch", version:1, exportedAt:new Date().toISOString(), entries: local.read("entries"), accounts: local.read("accounts"), settings: local.read("settings"), recurring: local.read("recurring"), places: placePrefs()};
-  if(await saveFile("spent-sicherung-"+iso(new Date())+(encText?"-geschuetzt":"")+".json", encText || JSON.stringify(data,null,1), "application/json")){
+  if(await saveFile("zips-sicherung-"+iso(new Date())+(encText?"-geschuetzt":"")+".json", encText || JSON.stringify(data,null,1), "application/json")){
     try { localStorage.setItem("hhb.lastBackup", String(Date.now())); } catch(e){}
     toast(encText ? "Geschützte Sicherung erstellt" : "Sicherung erstellt"); render();
   }
@@ -5108,7 +5116,7 @@ async function exportCsv(){
       ? [e.date, "Umbuchung", "", "", accName(e.from), accName(e.to), eurStr(e.amount), e.note||""]
       : [e.date, e.type==="in"?"Einnahme":"Ausgabe", catById(e.cat).name+(e.sub?" / "+e.sub:""), e.place||"", accName(accOf(e)), "", eurStr((e.type==="in"?1:-1)*e.amount), e.note||""]));
   const csv = "\ufeff"+rows.map(r => r.map(v => '"'+String(v).replace(/"/g,'""')+'"').join(";")).join("\r\n");
-  if(await saveFile("spent-ausgaben-"+iso(new Date())+".csv", csv, "text/csv")) toast("Tabelle exportiert");
+  if(await saveFile("zips-ausgaben-"+iso(new Date())+".csv", csv, "text/csv")) toast("Tabelle exportiert");
 }
 const DEFAULT_ACCS = () => ({giro:{name:"Girokonto", kind:"konto", start:0, order:0}, bargeld:{name:"Bargeld", kind:"bar", start:0, order:1}});
 const asMap = x => Array.isArray(x) ? Object.fromEntries(x.filter(e=>e&&e.id).map(({id,...r})=>[id,r])) : (x && typeof x==="object" ? x : {});
@@ -5202,7 +5210,7 @@ function importBackup(file){
   const r = new FileReader();
   r.onload = () => { let j = null; try { j = JSON.parse(r.result); } catch(e){} if(j && j.enc) askBackupPw(j, go); else go(r.result); };
   const go = text => {
-    let b; try { b = parseBackup(text); } catch(e){ toast("Diese Datei ist keine Spent-Sicherung."); return; }
+    let b; try { b = parseBackup(text); } catch(e){ toast("Diese Datei ist keine Zip’s-Sicherung."); return; }
     const cur = local.read("entries");
     const nE = Object.keys(b.entries).length, nNew = Object.keys(b.entries).filter(k=>!cur[k]).length, nA = Object.keys(b.accounts).length;
     const when = b.at ? new Date(b.at).toLocaleDateString("de-DE") + ", " + new Date(b.at).toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"}) + " Uhr" : "unbekannt";
@@ -5281,18 +5289,19 @@ async function aesKey(pw, salt, iter){
   return crypto.subtle.deriveKey({name:"PBKDF2", hash:"SHA-256", salt, iterations:iter}, k, {name:"AES-GCM", length:256}, false, ["encrypt","decrypt"]);
 }
 async function encryptText(text, pw){
-  const salt = rnd(16), iv = rnd(12), iter = 310000;
+  const salt = rnd(16), iv = rnd(12), iter = 600000;
   const ct = await crypto.subtle.encrypt({name:"AES-GCM", iv}, await aesKey(pw, salt, iter), new TextEncoder().encode(text));
   return JSON.stringify({app:"haushaltsbuch", enc:1, alg:"AES-256-GCM", kdf:"PBKDF2-SHA256", iter, salt:b64(salt), iv:b64(iv), data:b64(ct)});
 }
 async function decryptText(j, pw){
-  const pt = await crypto.subtle.decrypt({name:"AES-GCM", iv:unb64(j.iv)}, await aesKey(pw, unb64(j.salt), j.iter||310000), unb64(j.data));
+  const it = +j.iter || 310000; if(it < 1000 || it > 5000000) throw new Error("iter");
+  const pt = await crypto.subtle.decrypt({name:"AES-GCM", iv:unb64(j.iv)}, await aesKey(pw, unb64(j.salt), it), unb64(j.data));
   return new TextDecoder().decode(pt);
 }
 // Face ID / Touch ID über die Geräte-Entsperrung (WebAuthn, Schlüssel bleibt im iPhone)
 const bioAvail = async () => { try { return !!(window.PublicKeyCredential && await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()); } catch(e){ return false; } };
 async function bioRegister(){
-  const c = await navigator.credentials.create({publicKey:{rp:{name:"Spent"}, user:{id:rnd(16), name:"Spent", displayName:"Spent"}, challenge:rnd(32),
+  const c = await navigator.credentials.create({publicKey:{rp:{name:"Zip’s"}, user:{id:rnd(16), name:"Zip’s", displayName:"Zip’s"}, challenge:rnd(32),
     pubKeyCredParams:[{type:"public-key", alg:-7},{type:"public-key", alg:-257}], authenticatorSelection:{authenticatorAttachment:"platform", userVerification:"required", residentKey:"discouraged"}, timeout:60000, attestation:"none"}});
   return b64(c.rawId);
 }
@@ -5306,8 +5315,8 @@ const BIO = (() => {
   const cap = window.Capacitor, nat = cap && cap.isNativePlatform && cap.isNativePlatform() && cap.Plugins && cap.Plugins.NativeBiometric;
   if(nat) return { native:true,
     avail: async () => { try { return !!(await nat.isAvailable()).isAvailable; } catch(e){ return false; } },
-    register: async () => { await nat.verifyIdentity({reason:"Face ID für Spent einschalten", title:"Spent"}); return "native"; },
-    check: async () => { await nat.verifyIdentity({reason:"Spent entsperren", title:"Spent"}); return true; } };
+    register: async () => { await nat.verifyIdentity({reason:"Face ID für Zip’s einschalten", title:"Zip’s"}); return "native"; },
+    check: async () => { await nat.verifyIdentity({reason:"Zip’s entsperren", title:"Zip’s"}); return true; } };
   return { native:false, avail:bioAvail, register:bioRegister, check:bioCheck };
 })();
 
@@ -5357,9 +5366,9 @@ let lockApi = null, hiddenAt = 0, wasOpen = false;
 function unlockNow(){ if(!lockApi) return; lockApi.close(); lockApi = null; document.documentElement.classList.remove("locked"); }
 function showLock(){
   const cfg = lockCfg(); if(!cfg || lockApi) return;
-  document.documentElement.classList.add("locked");
+  document.documentElement.classList.add("locked"); document.documentElement.classList.remove("covered");
   const bio = cfg.bio ? async (api, auto) => { try { if(await BIO.check(cfg.bio)){ setFail({n:0, until:0}); unlockNow(); } } catch(e){ if(!auto) api.err("Face ID hat nicht geklappt. Gib deinen Code ein."); } } : null;
-  lockApi = pinPad({title:"Spent", sub:"Code eingeben", len:cfg.len||4, bio,
+  lockApi = pinPad({title:"Zip’s", sub:"Code eingeben", len:cfg.len||4, bio,
     foot:`${bio?`<button class="linkbtn lock-bio" data-bio>${ICON.face}<span>Mit Face ID entsperren</span></button>`:""}<button class="linkbtn" data-forgot>Code vergessen?</button>`,
     onFoot:(b, api) => { if(b.hasAttribute("data-forgot")) forgotPin(api); },
     onDone: async (pin, api) => { if(await checkPin(pin, api)) unlockNow(); } });
@@ -5367,10 +5376,21 @@ function showLock(){
 }
 function forgotPin(api){
   const f = api.el.querySelector(".lock-foot"), old = f.innerHTML;
-  f.innerHTML = `<p class="hint">Den Code kann niemand zurückholen. Du kannst nur alle Daten auf diesem Gerät löschen und danach deine Sicherung wieder laden.</p><button class="linkbtn wipe" data-wipe>Alles löschen und neu starten</button><button class="linkbtn" data-back>Doch nicht</button>`;
+  f.innerHTML = `<p class="hint">Den Code kann niemand zurückholen. Du kannst nur alle Daten auf diesem Gerät löschen, auch die automatischen Kopien, und danach deine gespeicherte Sicherungsdatei laden.</p><button class="linkbtn wipe" data-wipe>Alles löschen und neu starten</button><button class="linkbtn" data-back>Doch nicht</button>`;
   f.querySelector("[data-back]").onclick = () => { f.innerHTML = old; };
   f.querySelector("[data-wipe]").onclick = e => { const b = e.currentTarget; if(!b.dataset.sure){ b.dataset.sure = "1"; b.textContent = "Wirklich alles löschen? Nochmal tippen"; return; }
-    SAFE.save("vor-loeschen", true).finally(() => { try { Object.keys(localStorage).filter(k=>k.startsWith("hhb.")).forEach(k=>localStorage.removeItem(k)); sessionStorage.setItem("hhb.importMsg", "Alles gelöscht. Deine letzte Kopie findest du beim Start."); } catch(_){} location.reload(); }); };
+    // v3.07: Auch die automatischen Kopien löschen, sonst käme man ohne Code an die Daten
+    SAFE.clear().finally(() => { try { Object.keys(localStorage).filter(k=>k.startsWith("hhb.")).forEach(k=>localStorage.removeItem(k)); sessionStorage.setItem("hhb.importMsg", "Alles gelöscht. Lade jetzt deine Sicherungsdatei, falls du eine hast."); } catch(_){} location.reload(); }); };
+}
+// v3.07: Codes, die jeder zuerst probiert (1111, 1234, 4321, 1212, Geburtsjahre wie 1990 …)
+function weakPin(p){
+  if(/^(\d)\1+$/.test(p)) return true;
+  const up = "01234567890", dn = "09876543210";
+  if(up.includes(p) || dn.includes(p)) return true;
+  if(p.length===4 && p.slice(0,2)===p.slice(2)) return true;
+  if(p.length===6 && (p.slice(0,3)===p.slice(3) || (p.slice(0,2)===p.slice(2,4) && p.slice(2,4)===p.slice(4)))) return true;
+  if(p.length===4 && /^(19[4-9]\d|20[0-2]\d)$/.test(p)) return true;
+  return ["2580","0852","1004","6969","1122","1313","2468","1357","696969","112233","147258","159753","121314"].includes(p);
 }
 function setupPin(done){
   let first = null, len = 4;
@@ -5382,7 +5402,7 @@ function setupPin(done){
       if(b.hasAttribute("data-len")){ len = len===4 ? 6 : 4; first = null; api.setLen(len); api.set("Code festlegen", sub()); api.err(""); b.textContent = `${len===4?6:4}-stelligen Code verwenden`; }
     },
     onDone: async (pin, api) => {
-      if(first===null){ first = pin; api.reset(); api.set("Code wiederholen", "Gib den Code zur Sicherheit noch einmal ein"); return; }
+      if(first===null){ if(weakPin(pin)){ api.reset(); api.err("Zu leicht zu erraten. Nimm einen anderen Code."); return; } first = pin; api.reset(); api.set("Code wiederholen", "Gib den Code zur Sicherheit noch einmal ein"); return; }
       if(pin!==first){ first = null; api.reset(); api.set("Code festlegen", sub()); api.err("Die Codes waren nicht gleich. Nochmal von vorn."); return; }
       const salt = rnd(16), iter = 210000, hash = await pinHash(pin, salt, iter);
       api.close(); done({hash, salt:b64(salt), iter, len});
@@ -5404,8 +5424,31 @@ document.addEventListener("visibilitychange", () => {
   }
 });
 
+// v3.07: Sperren, wenn die App offen, aber unbenutzt liegt (Standard 5 Min.)
+let lastAct = Date.now();
+["pointerdown","keydown","touchstart","wheel"].forEach(t => document.addEventListener(t, () => { lastAct = Date.now(); }, {passive:true, capture:true}));
+setInterval(() => {
+  const cfg = lockCfg(); if(!cfg || lockApi || document.hidden) return;
+  const idle = cfg.idle ?? 300; if(!idle) return;
+  if(Date.now() - lastAct > idle*1000){ wasOpen = false; showLock(); }
+}, 10000);
+// v3.07: Sichtschutz. Im App-Umschalter und beim kurzen Wechsel sieht man keine Beträge.
+const coverOn = () => { try { return localStorage.getItem("hhb.cover")!=="0"; } catch(e){ return true; } };
+function setCover(v){
+  const el = document.documentElement;
+  if(v && coverOn() && !lockApi){
+    if(!$("#pcover")){ const c = document.createElement("div"); c.id = "pcover"; c.className = "pcover"; c.setAttribute("aria-hidden","true"); c.innerHTML = `<div class="lock-ic">${ICON.lock}</div><p class="lock-t">${APP_NAME}</p>`; c.addEventListener("pointerdown", () => setCover(false)); document.body.appendChild(c); }
+    el.classList.add("covered");
+  } else el.classList.remove("covered");
+}
+window.addEventListener("blur", () => setCover(true));
+window.addEventListener("pagehide", () => setCover(true));
+window.addEventListener("focus", () => setCover(false));
+window.addEventListener("pageshow", () => setCover(false));
+document.addEventListener("visibilitychange", () => setCover(document.hidden));
+
 function securityHtml(){
-  const cfg = lockCfg(), after = cfg ? (cfg.after ?? 60) : 60;
+  const cfg = lockCfg(), after = cfg ? (cfg.after ?? 60) : 60, idle = cfg ? (cfg.idle ?? 300) : 300;
   return `<div class="sgl label">Sicherheit & Privatsphäre</div>
     <div class="sgroup">
       <div class="optrow"><div><b>App-Sperre</b><p class="hint">Beim Öffnen nach Face ID oder deinem Code fragen.</p></div>
@@ -5413,7 +5456,10 @@ function securityHtml(){
       ${cfg ? `<div class="optrow" id="bioRow" hidden><div><b>Face ID / Touch ID</b><p class="hint">Statt Code mit dem Gesicht oder Finger entsperren.</p></div>
         <button class="switch" id="tBio" role="switch" aria-checked="${!!cfg.bio}" aria-label="Face ID verwenden"><i></i></button></div>
       <div><p class="sublabel" style="margin:0 0 8px">Sperren, wenn die App so lange im Hintergrund war</p><div class="chips" id="lockAfter">${[[0,"Sofort"],[60,"1 Min."],[300,"5 Min."],[900,"15 Min."]].map(([v,n])=>`<button class="chip" data-after="${v}" aria-pressed="${after===v}">${n}</button>`).join("")}</div></div>
+      <div><p class="sublabel" style="margin:0 0 8px">Auch sperren, wenn die App offen, aber unbenutzt liegt</p><div class="chips" id="lockIdle">${[[0,"Nie"],[120,"2 Min."],[300,"5 Min."],[900,"15 Min."]].map(([v,n])=>`<button class="chip" data-idle="${v}" aria-pressed="${idle===v}">${n}</button>`).join("")}</div></div>
       <button class="srow" id="pinChange"><span>Code ändern</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>` : ""}
+      <div class="optrow"><div><b>Im App-Umschalter verdecken</b><p class="hint">Wenn du zu einer anderen App wechselst, sieht man keine Beträge.</p></div>
+        <button class="switch" id="tCover" role="switch" aria-checked="${coverOn()}" aria-label="Im App-Umschalter verdecken"><i></i></button></div>
       <div class="optrow"><div><b>Beträge verbergen</b><p class="hint">•••• statt Beträgen. Geht auch über das Auge oben.</p></div>
         <button class="switch" id="tHide" role="switch" aria-checked="${HIDE}" aria-label="Beträge verbergen"><i></i></button></div>
     </div>
@@ -5425,7 +5471,7 @@ function offerBio(after){
     if(!ok || !lockCfg()) return;
     const el = document.createElement("div"); el.className = "lock"; el.setAttribute("role","dialog"); el.setAttribute("aria-modal","true"); el.setAttribute("aria-label","Face ID verwenden?");
     el.innerHTML = `<div class="lock-in"><div class="lock-ic lock-ic-bio">${ICON.face}</div><h2 class="lock-t">Face ID verwenden?</h2>
-      <p class="lock-s">Dann öffnest du Spent mit einem Blick. Dein Code bleibt als Ersatz, falls Face ID mal nicht klappt.</p>
+      <p class="lock-s">Dann öffnest du Zip’s mit einem Blick. Dein Code bleibt als Ersatz, falls Face ID mal nicht klappt.</p>
       <div class="lock-foot lock-ask"><button class="primary" data-yes>Face ID einschalten</button><button class="linkbtn" data-no>Später</button></div><p class="lock-err" role="alert"></p></div>`;
     const close = () => { el.classList.add("out"); setTimeout(()=>el.remove(), 220); after && after(); };
     el.querySelector("[data-no]").onclick = close;
@@ -5443,6 +5489,7 @@ function bindSecurity(){
     else setupPin(c => { if(c){ setLockCfg({...c, after:60}); toast("App-Sperre ist an"); reopen(); offerBio(reopen); } });
   };
   $("#tHide").onclick = () => { setHide(!HIDE); reopen(); };
+  $("#tCover").onclick = () => { try { coverOn() ? localStorage.setItem("hhb.cover","0") : localStorage.removeItem("hhb.cover"); } catch(e){} reopen(); };
   if(!lockCfg()) return;
   BIO.avail().then(ok => { const r = $("#bioRow"); if(ok && r) r.hidden = false; });
   $("#tBio").onclick = async () => {
@@ -5452,6 +5499,7 @@ function bindSecurity(){
     reopen();
   };
   $("#lockAfter").onclick = e => { const b = e.target.closest("[data-after]"); if(!b) return; setLockCfg({...lockCfg(), after:+b.dataset.after}); document.querySelectorAll("#lockAfter [data-after]").forEach(x=>x.setAttribute("aria-pressed", String(x===b))); };
+  $("#lockIdle").onclick = e => { const b = e.target.closest("[data-idle]"); if(!b) return; setLockCfg({...lockCfg(), idle:+b.dataset.idle}); document.querySelectorAll("#lockIdle [data-idle]").forEach(x=>x.setAttribute("aria-pressed", String(x===b))); };
   $("#pinChange").onclick = () => verifyPin("Code ändern", ok => ok && setupPin(c => { if(c){ setLockCfg({...lockCfg(), ...c}); toast("Neuer Code gespeichert"); } }));
 }
 
@@ -5483,7 +5531,7 @@ document.addEventListener("click", async e => {
   const ti = e.target.closest("[data-tgint]"); if(ti){ entrySheet(null, {type:"in", cat:"zinsen", account:ti.dataset.tgint, note:"Zinsen"}); return; }
   if(e.target.closest("#addTg")){ accountSheet(null, "konto", "Tagesgeld"); return; }
   const pl = e.target.closest("[data-paylater]"); if(pl){ const r = state.recurring.find(x=>x.id===pl.dataset.paylater); if(r) laterSheet(recLabel(r)+" noch nicht ausgeführt", r.to && (accById(r.to)||{}).kind==="depot" ? "Bei Trade Republic steht der Termin unter „Demnächst“. Bis dahin bleibt der Betrag bei „Noch verfügbar“ eingeplant." : "Bis dahin bleibt der Betrag bei „Noch verfügbar“ eingeplant.", d => { const sn = recSnooze(); sn[r.id] = d; try { localStorage.setItem("hhb.recSnooze", JSON.stringify(sn)); } catch(_){} }); return; }
-  const sa = e.target.closest("[data-steadyask]"); if(sa){ const r = state.recurring.find(x=>x.id===sa.dataset.steadyask); if(r){ const {id, ...d} = r; await store.set("recurring", id, {...d, keepAsk:true}); toast("Spent fragt weiter nach"); } return; }
+  const sa = e.target.closest("[data-steadyask]"); if(sa){ const r = state.recurring.find(x=>x.id===sa.dataset.steadyask); if(r){ const {id, ...d} = r; await store.set("recurring", id, {...d, keepAsk:true}); toast("Zip’s fragt weiter nach"); } return; }
   const sau = e.target.closest("[data-steadyauto]"); if(sau){ const r = state.recurring.find(x=>x.id===sau.dataset.steadyauto); if(r){ const {id, confirm, hist, ...d} = r; await store.set("recurring", id, d); toast(recLabel(r)+" wird ab jetzt automatisch gebucht"); await runRecurring(); } return; }
   const pg = e.target.closest("[data-paygot]"); if(pg){ const r = state.recurring.find(x=>x.id===pg.dataset.paygot); if(r) payGotSheet(r); return; }
   if(e.target.closest("#undoReset")){ try { const u = JSON.parse(localStorage.getItem("hhb.resetUndo")); Object.entries(u.data).forEach(([k,v]) => { if(v===null) localStorage.removeItem("hhb."+k); else localStorage.setItem("hhb."+k, v); }); localStorage.removeItem("hhb.resetUndo"); sessionStorage.setItem("hhb.importMsg", "Daten wiederhergestellt"); } catch(_){} location.reload(); return; }
@@ -5536,8 +5584,9 @@ document.addEventListener("click", async e => {
   if(e.target.closest("#withdraw")){ const bar = konten().find(a=>a.kind==="bar"); const src = konten().find(a=>a.kind==="konto"); entrySheet(null, {type:"transfer", to:bar&&bar.id, from:src&&src.id}); return; }
   if(e.target.closest("#snooze")){ try { localStorage.setItem("hhb.snooze", String(Date.now()+2*DAY)); } catch(_){} render(); return; }
 });
-$("#prev").onclick = () => { state.accF = null; state.navMoved = true; state.month = shiftMonth(state.month,-1); state.cat=null; render(); };
-$("#next").onclick = () => { if(state.month<shiftMonth(curPeriod(),12)){ state.accF = null; state.navMoved = true; state.month = shiftMonth(state.month,1); state.cat=null; render(); } };
+// v3.06: Wer zurück im aktuellen Monat ist, folgt wieder dem Gehaltsmonat (sonst bekamen neue Einträge nach dem Gehalt das Datum des alten Monats)
+$("#prev").onclick = () => { state.accF = null; state.month = shiftMonth(state.month,-1); state.navMoved = state.month!==curPeriod(); state.cat=null; render(); };
+$("#next").onclick = () => { if(state.month<shiftMonth(curPeriod(),12)){ state.accF = null; state.month = shiftMonth(state.month,1); state.navMoved = state.month!==curPeriod(); state.cat=null; render(); } };
 $("#settings").onclick = budgetSheet;
 $("#eye").onclick = () => { setHide(!HIDE); toast(HIDE ? "Beträge verborgen" : "Beträge sichtbar"); };
 drawEye();
@@ -5573,7 +5622,8 @@ document.addEventListener("click", e => { const t = e.target.closest && e.target
   else if(t.matches("#fab,.tabbar button,.switch,.seg button,.mini button,.qacts button,[data-zact],.acts button,.xbtn,.chip,.ob-opt,[data-obtheme],[data-theme-pick],.lk")) HAPTIC.fire("light");
 }, true);
 document.addEventListener("keydown", e => { if(e.key==="Escape" && !$("#sheet").hidden) closeSheet(); });
-document.addEventListener("visibilitychange", () => { if(!document.hidden){ runCards(); if(!state.navMoved) state.month = curPeriod(); runRecurring(); render(); } });
+let visHiddenAt = 0;
+document.addEventListener("visibilitychange", () => { if(document.hidden){ visHiddenAt = Date.now(); return; } if(!document.hidden){ runCards(); if(visHiddenAt && Date.now()-visHiddenAt > 30*60000) state.navMoved = false; if(!state.navMoved) state.month = curPeriod(); runRecurring(); render(); } });
 
 boot();
 try { const m = sessionStorage.getItem("hhb.importMsg"); if(m){ sessionStorage.removeItem("hhb.importMsg"); toast(m); } } catch(e){}
