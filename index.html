@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-7C4gMnbij2BH97vClGV5hr571kdK0ov7xRLlkdG3heo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-R4mwe5HqiHHwK43nLsiAvMdKa8z5xTxqwi9GjIGTtk8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Spent – Ausgaben im Überblick</title>
@@ -1368,6 +1368,7 @@ section > h2,.sheet-head h3{font-family:var(--f-om)!important;font-weight:500!im
 .accs.wallet li+li{margin-top:-74px}
 .accs.wallet .acc{display:grid!important;grid-template-columns:1fr auto;grid-template-areas:"t r" "a a" "s s";align-content:start;gap:4px 10px;min-height:150px;padding:18px 20px!important;border-radius:16px;color:#efe6d2!important;background:linear-gradient(150deg,var(--cc),color-mix(in srgb,var(--cc) 72%,#000))!important;box-shadow:0 -8px 20px -12px rgba(0,0,0,.5)!important;border:0!important;text-align:left;width:100%}
 .accs.wallet li:nth-child(5n+1) .acc{--cc:#1f3d30}.accs.wallet li:nth-child(5n+2) .acc{--cc:#2f5a46}.accs.wallet li:nth-child(5n+3) .acc{--cc:#8a6a40}.accs.wallet li:nth-child(5n+4) .acc{--cc:#2b2b2b}.accs.wallet li:nth-child(5n+5) .acc{--cc:#6e2a2a}
+:root[data-theme="pink"] .accs.wallet li:nth-child(8n+1) .acc{--cc:var(--c1)}:root[data-theme="pink"] .accs.wallet li:nth-child(8n+2) .acc{--cc:var(--c2)}:root[data-theme="pink"] .accs.wallet li:nth-child(8n+3) .acc{--cc:var(--c3)}:root[data-theme="pink"] .accs.wallet li:nth-child(8n+4) .acc{--cc:var(--c4)}:root[data-theme="pink"] .accs.wallet li:nth-child(8n+5) .acc{--cc:var(--c5)}:root[data-theme="pink"] .accs.wallet li:nth-child(8n+6) .acc{--cc:var(--c6)}:root[data-theme="pink"] .accs.wallet li:nth-child(8n+7) .acc{--cc:var(--c7)}:root[data-theme="pink"] .accs.wallet li:nth-child(8n+8) .acc{--cc:var(--c8)}
 .accs.wallet .badge{display:none!important}
 .accs.wallet .mid{display:contents}
 .accs.wallet .mid .t{grid-area:t;font-family:var(--f-sys,system-ui)!important;text-transform:uppercase;letter-spacing:.2em;font-size:.7rem!important;font-weight:500!important;opacity:.85;color:inherit}
@@ -4828,7 +4829,7 @@ function budgetSheet(){
 }
 
 // ---- backup reminder (every 14 days) ----
-const APP_VERSION = "3.02 (06.12.2026)";
+const APP_VERSION = "3.03 (06.12.2026)";
 const REMIND_DAYS = 14, DAY = 864e5;
 function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
 function checkHtml(){
