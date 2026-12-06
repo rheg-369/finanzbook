@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-hWkUk4nNYdR4BMDAcvUvUS/Dzet1Qet+sMNJNXX/ojc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-Log/MOjJ/0vTTD1lXNYetDkHwytuV08A3jD8sgQxBAI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Spent – Ausgaben im Überblick</title>
@@ -1402,6 +1402,12 @@ section > h2,.sheet-head h3{font-family:var(--f-om)!important;font-weight:500!im
 .hero .trio .label{font-size:.56rem!important;letter-spacing:.14em!important;margin:0 0 2px}
 .hero .trio .v{font-family:var(--f-om)!important;font-weight:600!important;font-size:1.3rem!important;letter-spacing:0!important;white-space:nowrap}
 .zgrid .zcard[data-zid]:active,.accs.wallet .acc:active{transform:none!important;filter:brightness(.93)}
+/* Zip-Beschreibung */
+.zdesc{font-family:var(--f-omt);font-style:italic;font-size:.95rem;color:var(--muted);line-height:1.3}
+.zgrid .zcard .zdesc{grid-column:1/-1;grid-row:2;color:rgba(247,241,228,.78);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;visibility:visible!important}
+.zgrid .zcard[data-zid]:nth-last-child(2) .zdesc{white-space:normal}
+.zgrid .zcard[data-zid]:nth-last-child(2) .open{align-content:start!important}
+.zgrid .zcard[data-zid]:nth-last-child(2) .open:has(.zdesc)::after{top:104px}
 /* Woraus zahlst du? */
 .payq{font-family:var(--f-om);font-weight:500;font-size:1.9rem;margin:4px 0 2px}
 .payqs{font-family:var(--f-omt);font-style:italic;color:var(--muted);margin:0 0 6px}
@@ -3582,7 +3588,7 @@ function renderSips(){
     const b = zipTotal(a), tg = tgShare(a.id), t = a.target||0, pct = t ? Math.max(0,Math.min(1,b/t)) : 0, x = zipMonth(a.id, m);
     return `<div class="zcard" data-zid="${esc(a.id)}" style="--zc:var(${zipColor(a)})">
       <button class="open" data-zip="${esc(a.id)}" aria-label="${esc(a.name)} öffnen">
-        <span class="ztop"><span class="ic" aria-hidden="true">${zipSvg(a)}</span><span class="zn">${esc(a.name)}</span></span>
+        <span class="ztop"><span class="ic" aria-hidden="true">${zipSvg(a)}</span><span class="zn">${esc(a.name)}</span></span>${a.desc?`<span class="zdesc">${esc(a.desc)}</span>`:""}
         <span class="zb num ${b<0?"neg":""}">${money(b)}</span>${tg?`<span class="ztg"><i aria-hidden="true">${svgI("bank")}</i>${money(tg)} auf Tagesgeld</span>`:""}${parkAccs(a.id).filter(x=>x.v>0).map(x=>`<span class="ztg"><i aria-hidden="true">${svgI("bank")}</i>${money(x.v)} auf ${esc(x.a.name)}</span>`).join("")}${balance(a)<0 && !fxCurs(a.id).length ? `<span class="ztg" style="color:var(--danger)"><i aria-hidden="true">${svgI("zip")}</i>Bar ${money(balance(a))}</span>` : ""}${fxHeld(a.id).map(x=>`<span class="ztg zfx"><i aria-hidden="true">${svgI("atm")}</i>${esc(fxFmt(x.have, x.cur))} bar</span>`).join("")}
         ${t?`<span class="zbar" role="img" aria-label="${Math.round(pct*100)} Prozent von ${money(t)}"><i style="width:${(pct*100).toFixed(1)}%"></i></span><span class="zt">${b>=t?"Ziel erreicht":`${Math.round(pct*100)} % von ${money(t)}`}</span>`:""}
         <span class="zm">${x.out ? `${zmWhen(m)} ausgegeben ${money(x.out)}` : x.inn ? `${zmWhen(m)} befüllt ${money(x.inn)}` : ""}</span>
@@ -3785,7 +3791,7 @@ function zipSheet(a){
   const tgFix = cash<0 && !fxCurs(a.id).length && !pkFix ? tgs.map(t=>({a:t, v:tgShare(a.id, t.id)})).filter(x=>x.v>0).sort((x,y)=>y.v-x.v)[0] : null, tgFixV = tgFix ? Math.min(-cash, tgFix.v) : 0;
   openSheet(`
     <div class="sheet-head"><button class="xbtn" id="zEdit" aria-label="Zip bearbeiten">${svgI("edit")}</button><h3 id="sheetTitle">Zip</h3><button class="xbtn" id="cancel" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <div class="zhead" style="--zc:var(${zipColor(a)})"><span class="ic" aria-hidden="true">${zipSvg(a)}</span><div style="min-width:0"><div style="font-weight:600">${esc(a.name)}</div><div class="zb num ${b<0?"neg":""}">${money(b)}</div></div></div>
+    <div class="zhead" style="--zc:var(${zipColor(a)})"><span class="ic" aria-hidden="true">${zipSvg(a)}</span><div style="min-width:0"><div style="font-weight:600">${esc(a.name)}</div>${a.desc?`<div class="zdesc">${esc(a.desc)}</div>`:""}<div class="zb num ${b<0?"neg":""}">${money(b)}</div></div></div>
     ${a.closed ? `<div class="zclosed"><p class="hint" style="margin:0">Dieser Zip ist geschlossen. Die Ausgaben bleiben in deiner Übersicht.</p><button class="linkbtn" id="zReopen">Wieder öffnen</button></div>` : ""}
     ${fxLineHtml(a.id)}${(()=>{ if(fixAmt<=0) return ""; const cs = fxCurs(a.id), since = cs.length ? state.entries.filter(e=>e.fx && e.type==="transfer" && e.to===a.id).map(e=>e.date).sort()[0] : "";
       const eu = cs.length ? state.entries.filter(e=>e.type==="out" && accOf(e)===a.id && !e.fx && !isKorr(e) && (e.date||"")>=since) : [];
@@ -4207,6 +4213,7 @@ function accountSheet(acc, kind, presetName, tab){
     <div class="sheet-head"><span style="width:36px;flex:none"></span><h3 id="sheetTitle">${acc?esc(acc.name):(isEnv?"Neuer ":"Neues ")+word}</h3><button class="xbtn" id="cancel" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     ${acc && !isEnv ? `<div class="aseg" role="tablist"><button data-aseg="v" role="tab">Verlauf</button><button data-aseg="e" role="tab">Einstellungen</button></div><div id="aHist">${accHistHtml(acc)}</div><div id="aEdit" class="aedit">` : `<div>`}
     <input class="input" id="aName" placeholder="${isEnv?"Name, z. B. Auto oder Geschenke":isZiel?"Name, z. B. Urlaub":"Name, z. B. Trade Republic oder Tagesgeld"}" value="${esc(acc?acc.name:(presetName||""))}" autocomplete="off">
+    ${isEnv?`<input class="input" id="aDesc" maxlength="80" placeholder="Kurze Beschreibung (optional), z. B. Für den Sommer in Bali" value="${esc(acc&&acc.desc||"")}" autocomplete="off">`:""}
     ${isEnv?`<div><div class="label" style="margin-bottom:6px">Symbol</div><div class="chips" id="aIcon">${ZIP_PICK.filter((i,k,arr)=>arr.findIndex(x=>(ZIP_SVG[x]||"zip")===(ZIP_SVG[i]||"zip"))===k).map(i=>`<button class="chip zpick" data-icon="${i}" aria-label="Symbol">${svgI(ZIP_SVG[i]||"zip")}</button>`).join("")}</div></div>`:""}
     ${isZiel?`<div><div class="label" style="margin-bottom:6px">${isEnv?"Zielbetrag (optional)":"Zielbetrag"}</div><input class="input num" id="aTarget" inputmode="decimal" placeholder="z. B. 1.500" value="${esc(toInput(acc&&acc.target||0))}" autocomplete="off"></div>`:""}
     <div><div class="label" style="margin-bottom:6px">${isEnv?"Anfangsbestand":isZiel?"Schon angespart":acc?"Aktueller Kontostand":"Anfangsbestand (heutiger Kontostand)"}</div><input class="input num" id="aBal" inputmode="decimal" placeholder="0" value="${esc(toSigned(cur))}" autocomplete="off"></div>
@@ -4315,6 +4322,7 @@ function accountSheet(acc, kind, presetName, tab){
       data.saveback = isFinite(pct) && pct>0 ? pct : 1; data.savebackCap = parseAmount($("#aSbCap").value); data.savebackTo = r.roundupTo;
     }
     if(isZiel) data.target = parseAmount($("#aTarget").value);
+    if(isEnv && $("#aDesc")){ const ds = $("#aDesc").value.trim().slice(0,80); if(ds) data.desc = ds; }
     if(r.kind==="konto" && r.cc && r.ccFrom && !r.pair){ const old = acc && acc.cc || {}; data.cc = {day:r.ccDay, from:r.ccFrom, since: old.since || iso(new Date()), ...(old.last?{last:old.last}:{})}; }
     if(r.kind==="konto" && (r.tg || (acc && acc.tg && !$("#aTg")))) data.tg = true;
     if((r.kind==="konto" || r.kind==="bar") && r.avail!==null && r.avail !== !(data.tg)) data.avail = r.avail;
@@ -4815,7 +4823,7 @@ function budgetSheet(){
 }
 
 // ---- backup reminder (every 14 days) ----
-const APP_VERSION = "3.0 (06.12.2026)";
+const APP_VERSION = "3.01 (06.12.2026)";
 const REMIND_DAYS = 14, DAY = 864e5;
 function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
 function checkHtml(){
