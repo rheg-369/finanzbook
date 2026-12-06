@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-fbEff4sg7M2koTF0JxD2a5dqWSCa3kd8ji6Ghm0+ezQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-N/65ckLDnqiNztcYvPVdPmUg+OsCKT7tDMzBRsSEvU4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Spent – Ausgaben im Überblick</title>
@@ -1355,7 +1355,8 @@ function shiftMonth(m, k){ const [y,mo] = m.split("-").map(Number); const d = ne
 // ---- Gehaltsmonat: Monat läuft von Gehalt zu Gehalt (settings.payday = Tag, 0 = Kalendermonat) ----
 const PD = () => { const p = Number((state.settings||{}).payday)||0; return p>=2 && p<=28 ? p : 0; };
 const addDays = (d, n) => { const x = new Date(d+"T12:00"); x.setDate(x.getDate()+n); return iso(x); };
-const isPay = e => e.type==="in" && !isKorr(e) && (e.cat==="gehalt" || e.pay);
+// v2.91: Nur echtes Gehalt startet den Gehaltsmonat. Andere bestätigte Einnahmen (z. B. Nebenjob) tragen zwar pay:1, verschieben den Monat aber nicht mehr.
+const isPay = e => e.type==="in" && !isKorr(e) && e.cat==="gehalt";
 let perCache = {e:null, p:0, t:"", map:new Map()};
 function payStart(sm){
   // Erwarteter Gehaltstag im Monat sm; tatsächlich gebuchtes Gehalt (5 Tage vorher bis 6 Tage später) verschiebt den Start
@@ -1472,6 +1473,8 @@ const zipTotal = a => balance(a) + tgShare(a.id) + parkShare(a.id);
 // amount bleibt immer Euro. Kurs = alle Abhebungen in dieser Währung auf diesem Bargeld/Zip (Landeswährung pro Euro).
 const FX_LIST = [["MAD","Marokkanischer Dirham"],["USD","US-Dollar"],["GBP","Britisches Pfund"],["CHF","Schweizer Franken"],["TRY","Türkische Lira"],["EGP","Ägyptisches Pfund"],["TND","Tunesischer Dinar"],["AED","VAE-Dirham"],["THB","Thailändischer Baht"],["IDR","Indonesische Rupiah"],["VND","Vietnamesischer Dong"],["JPY","Japanischer Yen"],["CNY","Chinesischer Yuan"],["INR","Indische Rupie"],["CZK","Tschechische Krone"],["HUF","Ungarischer Forint"],["PLN","Polnischer Złoty"],["RON","Rumänischer Leu"],["DKK","Dänische Krone"],["SEK","Schwedische Krone"],["NOK","Norwegische Krone"],["ISK","Isländische Krone"],["CAD","Kanadischer Dollar"],["AUD","Australischer Dollar"],["MXN","Mexikanischer Peso"],["BRL","Brasilianischer Real"],["ZAR","Südafrikanischer Rand"]];
 const isCashAcc = id => { const a = accById(id); return !!(a && (a.kind==="bar" || a.kind==="umschlag")); };
+// v2.91: Letztes echtes Abheben in Landeswährung (vom Konto, nicht Umzug aus einem Zip). Nur danach (30 Tage) schlägt Spent die Landeswährung von selbst vor.
+const fxRecent = (toId, days=30) => { const lim = dayOffset(-days); return state.entries.some(e => e.fx && e.type==="transfer" && !isCashAcc(e.from) && (!toId || e.to===toId) && (e.date||"") >= lim && (e.date||"") <= dayOffset(0)); };
 const fxNum = (v, dig) => new Intl.NumberFormat("de-DE",{minimumFractionDigits:dig, maximumFractionDigits:dig}).format(v);
 const fxFmt = (minor, cur) => HIDE ? "•••• "+cur : fxNum((minor||0)/100, (minor||0)%100 ? 2 : 0)+" "+cur;
 const fxRateTxt = (r, cur) => "1 € = "+fxNum(r, r>=100 ? 0 : 2)+" "+cur;
@@ -2510,8 +2513,9 @@ function entrySheet(entry, preset){
     if(entry.type==="out"){ d.fxCur = entry.fx.cur; d.amount = entry.fx.amt; d.parts = d.parts ? d.parts.map(p=>({...p, amount: Math.round(p.amount*entry.fx.amt/entry.amount)})) : d.parts; }
     else if(entry.type==="transfer"){ d.fxOn = true; d.fxTCur = entry.fx.cur; d.fxTAmt = entry.fx.amt; } }
   const fxLast = () => ((state.settings||{}).fxLast) || "";
-  if(!entry && d.type==="transfer" && d.fxOn===undefined){ const lastFx = state.entries.filter(e=>e.fx && e.type==="transfer").map(e=>e.date).sort().pop();
-    d.fxOn = !!(isCashAcc(d.to) && (fxCurs(d.to).length || (lastFx && lastFx >= dayOffset(-30)))); d.fxTCur = fxCurs(d.to)[0] || fxLast(); }
+  if(!entry && d.type==="transfer" && d.fxOn===undefined){
+    // v2.91: Nur vorschlagen, wenn in den letzten 30 Tagen wirklich in Landeswährung abgehoben wurde (nicht nur, weil noch ein Rest im Bargeld liegt)
+    d.fxOn = !!(isCashAcc(d.to) && !isCashAcc(d.from) && (fxRecent(d.to) || ((accById(d.to)||{}).kind==="umschlag" && fxHeld(d.to).length))); d.fxTCur = fxCurs(d.to)[0] || fxLast(); }
   if(d.fxUser===undefined) d.fxUser = !!entry;
   let cpPickOpen = false;
   const dateChips = [["Heute",dayOffset(0)],["Gestern",dayOffset(-1)]];
@@ -2630,7 +2634,7 @@ function entrySheet(entry, preset){
     if(d.biz && !d.zip){ box.hidden = true; return; }
     if(d.biz && !entry){ d.zip = null; box.hidden = true; return; }
     const opts = zipOpts();
-    if(!entry && !d.zipTouched) d.zip = opts.length ? opts[0].z.id : null;
+    if(!entry && !d.zipTouched) d.zip = null; // v2.91: Standard „Nein“. Wer aus dem Zip bezahlt, tippt dort „Bezahlen“ oder hier den Zip an.
     if(d.zip && !opts.some(x=>x.z.id===d.zip)) d.zip = null;
     box.hidden = !opts.length; if(!opts.length) return;
     $("#fZip").innerHTML = `<button class="chip" data-zipsel="" aria-pressed="${!d.zip}">Nein</button>` + opts.map(x=>`<button class="chip" data-zipsel="${esc(x.z.id)}" aria-pressed="${x.z.id===d.zip}"><i class="zi">${zipSvg(x.z)}</i>${esc(x.z.name)} <small class="num" style="opacity:.7">${money(x.v)}</small></button>`).join(""); }
@@ -2715,7 +2719,7 @@ function entrySheet(entry, preset){
   };
   function drawFx(){
     const opts = fxPayOpts(), pay = $("#fxPay"), box = $("#fxBox"), unit = $("#fAmount").nextElementSibling;
-    if(!d.fxUser && !entry && opts.length && d.fxCur===undefined){ const h = opts.find(c=>fxPool(effAcc(), c).have>0); d.fxCur = h || null; }
+    if(!d.fxUser && !entry && opts.length && d.fxCur===undefined){ const h = opts.find(c=>fxPool(effAcc(), c).have>0), ea = accById(effAcc()); d.fxCur = h && (ea.kind==="umschlag" || fxRecent(ea.id)) ? h : null; } // v2.91: normales Bargeld startet in Euro, außer man war gerade im Ausland
     pay.hidden = !opts.length;
     const on = fxActive(), raw = parseAmount($("#fAmount").value)||0;
     unit.textContent = on ? d.fxCur : "€"; unit.classList.toggle("fxunit", on);
@@ -3081,12 +3085,12 @@ function wealthBar(parts){
 function renderKonten(){
   const ks = konten(), zs = ziele(), us = umschlaege();
   const onAcc = ks.reduce((s,a)=>s+accVal(a),0), inDep = ks.filter(a=>a.kind==="depot").reduce((s,a)=>s+accVal(a),0), inGoals = zs.reduce((s,a)=>s+balance(a),0), inEnv = us.reduce((s,a)=>s+balance(a),0);
-  const total = onAcc + inGoals + inEnv;
+  const ruo = ruOpen(), total = onAcc + inGoals + inEnv + ruo; // v2.91: offener Round-up zählt wie im Vermögens-Blatt mit
   const [whole, cents] = money(Math.abs(total)).replace(/\s?€/,"").split(",");
   let html = reminderHtml() + `<div class="hero">
     <button class="wbtn" id="wealthBtn" aria-label="Gesamtvermögen ansehen"><div><div class="label">Gesamtvermögen</div><div class="big num ${total<0?"neg":""}">${total<0?"−":""}${esc(whole)}<span class="cents">,${esc(cents)} €</span></div></div><span class="achev" aria-hidden="true">›</span></button>
     <div class="hrows">
-      ${wealthBar([[onAcc-inDep,"Auf Konten","--w1"],[inDep,"In Depots","--w2"],[inEnv,"In Zips","--w3"],[inGoals,"In Sparzielen","--w4"]].filter((x,i)=>i===0||x[0]||(i===1&&ks.some(a=>a.kind==="depot"))||(i===2&&us.length)||(i===3&&zs.length)))}
+      ${wealthBar([[onAcc-inDep,"Auf Konten","--w1"],[inDep+ruo,"In Depots","--w2"],[inEnv,"In Zips","--w3"],[inGoals,"In Sparzielen","--w4"]].filter((x,i)=>i===0||x[0]||(i===1&&ks.some(a=>a.kind==="depot"))||(i===2&&us.length)||(i===3&&zs.length)))}
     </div></div>
     <div class="qacts">
       <button id="addTransfer">${svgI("transfer")}Umbuchen</button>
@@ -3734,7 +3738,9 @@ function fillAllSheet(){
     closeSheet();
     for(const {a,v} of vs){
       if(src==="__start"){ const {id, ...d} = a; await store.set("accounts", id, {...d, start:(d.start||0)+v}); continue; }
-      await store.set("entries", newId(), {type:"transfer", from:src, to:a.id, amount:v, date:today, note:"", createdAt:now});
+      // v2.91: Wie beim einzelnen Befüllen auch Round-up buchen (z. B. von Trade Republic abgehoben)
+      const eid = newId(), ed = {type:"transfer", from:src, to:a.id, amount:v, date:today, note:"", createdAt:now};
+      await save("entries", eid, ed); await syncRoundup(eid, ed);
       const {id, ...d} = a; await store.set("accounts", id, {...d, lastFill:v});
     }
     toast(`${vs.length} Zip${vs.length>1?"s":""} befüllt`);
@@ -4035,13 +4041,19 @@ async function runCards(){
     const t = iso(new Date());
     for(const a of state.accounts.filter(x=>x.kind==="konto" && x.cc && x.cc.from)){
       if(!accById(a.cc.from)) continue;
-      let m = (a.cc.last || a.cc.since || t).slice(0,7), last = a.cc.last, g = 0;
+      let m = (a.cc.last || a.cc.since || t).slice(0,7), last = a.cc.last, g = 0, made = false;
       while(g++ < 24){ const d = ccDate(m, a.cc.day); if(d > t) break;
         if(d > (a.cc.last || a.cc.since || "")){ const open = -balAt(a, d), eid = "cc-"+a.id+"-"+d;
-          if(open > 0 && !state.entries.some(e=>e.id===eid)){ await store.set("entries", eid, {type:"transfer", from:a.cc.from, to:a.id, amount:open, date:d, note:"Kreditkartenabrechnung", ccBill:true, createdAt:Date.now()}); toast(`${a.name} abgerechnet: ${money(open)} von ${accName(a.cc.from)}`); }
+          if(open > 0 && !state.entries.some(e=>e.id===eid)){ await store.set("entries", eid, {type:"transfer", from:a.cc.from, to:a.id, amount:open, date:d, note:"Kreditkartenabrechnung", ccBill:true, createdAt:Date.now()}); made = true; toast(`${a.name} abgerechnet: ${money(open)} von ${accName(a.cc.from)}`); }
           last = d; }
         m = shiftMonth(m,1); }
       if(last !== a.cc.last){ const {id, ...d} = accById(a.id); await store.set("accounts", id, {...d, cc:{...d.cc, last}}); }
+      // v2.91: Kauf nachgetragen, der vor der letzten Abrechnung lag (oder dort gelöscht/geändert): letzte Abrechnung anpassen, damit das Konto zur Bank passt
+      if(last && !made && last===a.cc.last){ const bid = "cc-"+a.id+"-"+last, bill = state.entries.find(e=>e.id===bid), gap = balAt(a, last);
+        if(gap && (bill || gap < 0)){ const amt = Math.max(0, (bill ? bill.amount : 0) - gap);
+          if(bill && amt===0) await store.del("entries", bid);
+          else if(!bill || amt !== bill.amount){ const {id:_i, ...bd} = bill || {type:"transfer", from:a.cc.from, to:a.id, date:last, note:"Kreditkartenabrechnung", ccBill:true, createdAt:Date.now()}; await store.set("entries", bid, {...bd, amount:amt}); }
+          toast(`Abrechnung vom ${fmtShort(last)} angepasst: ${money(amt)}`); } }
     }
   } finally { ccRunning = false; }
 }
@@ -4051,6 +4063,11 @@ async function runRecurring(){
     const today = iso(new Date()); let n = 0;
     for(const r of state.recurring){
       const ok = r.type==="transfer" ? accById(r.from) && accById(r.to) : accById(r.account);
+      // v2.91: Einnahme mit Nachfrage schon per Hand eingetragen (z. B. Gehalt kam früher)? Dann zählt der Termin als erledigt, die Karte fragt nicht mehr.
+      if(ok && r.confirm && r.type==="in" && r.amount && r.start){ const due = r.next||r.start;
+        if(due <= addDays(today, 2)){ const m = recManual(r);
+          if(m){ const {id:mid, ...md} = m; await store.set("entries", mid, {...md, recGot:r.id}); const {id, ...d} = r;
+            await store.set("recurring", id, {...d, hist:(r.hist||[]).concat({due, d:m.date, a:m.amount}).slice(-6), next:addInterval(due, r.interval, Number(r.start.slice(8,10)))}); unsnooze(r.id); } } }
       if(!ok || !r.amount || !r.start || r.confirm) continue;
       const first = r.next || r.start, day = Number(r.start.slice(8,10)); let next = first, guard = 0;
       while(next <= today && guard++ < 500){
@@ -4430,7 +4447,7 @@ function budgetSheet(){
 }
 
 // ---- backup reminder (every 14 days) ----
-const APP_VERSION = "2.90 (04.12.2026)";
+const APP_VERSION = "2.91 (06.12.2026)";
 const REMIND_DAYS = 14, DAY = 864e5;
 function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
 function checkHtml(){
@@ -4443,8 +4460,11 @@ function checkHtml(){
 const recOk = r => r.type==="transfer" ? accById(r.from) && accById(r.to) : accById(r.account);
 const recLabel = r => r.name || (r.type==="transfer" ? ((accById(r.to)||{}).kind==="depot" ? "Sparplan" : "Umbuchung") : (catById(r.cat)||{}).name || (r.type==="in" ? "Einnahme" : "Dauerauftrag"));
 function recSnooze(){ try { return JSON.parse(lsGet("hhb.recSnooze")||"{}") || {}; } catch(_){ return {}; } }
+// v2.91: per Hand eingetragene Einnahme, die zum fälligen Termin passt (±6 Tage, Betrag ±50 %)
+function recManual(r){ if(r.type!=="in") return null; const due = r.next||r.start, lo = addDays(due, -6), hi = addDays(due, 6), t = dayOffset(0);
+  return state.entries.find(e => e.type==="in" && !e.rec && !e.recGot && !e.auto && e.cat===r.cat && e.account===r.account && e.date>=lo && e.date<=hi && e.date<=t && Math.abs(e.amount-r.amount) <= r.amount/2) || null; }
 function payDue(){ const sn = recSnooze(), t = dayOffset(0);
-  return state.recurring.filter(r => r.confirm && r.amount && r.start && recOk(r) && (r.next||r.start) <= (r.type==="in" ? dayOffset(2) : t) && !(sn[r.id] > t))
+  return state.recurring.filter(r => !recManual(r) && r.confirm && r.amount && r.start && recOk(r) && (r.next||r.start) <= (r.type==="in" ? dayOffset(2) : t) && !(sn[r.id] > t))
     .sort((a,b)=>(a.next||a.start).localeCompare(b.next||b.start)); }
 function payHtml(){
   return payDue().map(r => { const due = r.next||r.start, t = dayOffset(0);
@@ -4456,7 +4476,7 @@ function payHtml(){
 function payGotSheet(r){
   const due = r.next||r.start, day = Number(r.start.slice(8,10));
   const date = dayOffset(0), isIn = r.type==="in", dep = r.type==="transfer" && (accById(r.to)||{}).kind==="depot";
-  const where = isIn ? `Wird auf ${esc(accName(r.account))} gebucht. ${PD()?"Ab diesem Tag beginnt dein neuer Gehaltsmonat.":""}`
+  const where = isIn ? `Wird auf ${esc(accName(r.account))} gebucht. ${PD() && r.cat==="gehalt"?"Ab diesem Tag beginnt dein neuer Gehaltsmonat.":""}`
     : r.type==="transfer" ? `Geht ab diesem Tag von ${esc(accName(r.from))} ab${dep?" und zählt zum Depot":" nach "+esc(accName(r.to))}.` : `Wird ab diesem Tag von ${esc(accName(r.account))} abgezogen.`;
   openSheet(`<div class="sheet-head"><span style="width:36px;flex:none"></span><h3 id="sheetTitle">${isIn ? esc(r.name || "Gehalt")+" ist da" : esc(recLabel(r))+" ausgeführt"}</h3><button class="xbtn" id="cancel" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <label class="amount"><input id="pgAmt" inputmode="decimal" value="${esc(toInput(r.amount))}" aria-label="Betrag in Euro" autocomplete="off"><span>€</span></label>
