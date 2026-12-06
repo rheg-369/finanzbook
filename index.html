@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-RUVgX/WK2uWtE5mAJAnVR3ppCwQXL5o/gj/RpbI+emM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-BDLg0wCf3a7prjQCeLXB6YpX0AK7Vh2eiFB1RBrGDFc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Spent – Ausgaben im Überblick</title>
@@ -1409,6 +1409,10 @@ section > h2,.sheet-head h3{font-family:var(--f-om)!important;font-weight:500!im
 .zgrid .zcard[data-zid]:nth-last-child(2) .zdesc{white-space:normal}
 .zgrid .zcard[data-zid]:nth-last-child(2) .open{align-content:start!important}
 .zgrid .zcard[data-zid]:nth-last-child(2) .open:has(.zdesc)::after{top:104px}
+/* Ganzen Zip verschieben */
+.zall{display:flex;align-items:center;gap:10px;width:100%;border:0;border-radius:14px;background:var(--surface);box-shadow:0 0 0 1px var(--line);color:var(--ink);padding:13px 16px;font:500 .98rem/1.2 var(--f-body,inherit);text-align:left}
+.zall svg{width:20px;height:20px;color:var(--accent);flex:none}.zall span{flex:1}.zall b{font-family:var(--f-om);font-weight:600;font-size:1.15rem}
+.zall:active{transform:scale(.985)}
 /* Woraus zahlst du? */
 .payq{font-family:var(--f-om);font-weight:500;font-size:1.9rem;margin:4px 0 2px}
 .payqs{font-family:var(--f-omt);font-style:italic;color:var(--muted);margin:0 0 6px}
@@ -3750,6 +3754,30 @@ function tgAssignSheet(t){
 }
 
 // Bargeld aller Zips mit einem Tipp aufs Tagesgeld (abgewählte Zips merkt sich die App in settings.tgSkip)
+// v3.05: das ganze Bargeld eines Zips mit einem Tipp aufs Tagesgeld oder ein Konto
+function zipAllSheet(a){
+  const v = balance(a); if(v<=0){ toast("Im Zip ist kein Bargeld"); return; }
+  const tg = zipTgOn() ? tgAccs() : [], ks = konten().filter(x=>isParkAcc(x.id) && x.kind!=="bar" && !(x.cc && x.cc.from));
+  const [w,c] = money(v).replace(/\s?€/,"").split(","); let keep = true;
+  const tile = (x, tag) => `<button class="paytile acc" data-zall="${esc(x.id)}"><span>${tag?tag+" · ":""}${esc(x.name)}</span><b class="num">${money(accVal(x))}</b></button>`;
+  openSheet(`
+    <div class="sheet-head"><span style="width:36px;flex:none"></span><h3 id="sheetTitle">Ganzen Zip verschieben</h3><button class="xbtn" id="cancel" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="owhead"><div class="label">${esc(a.name)} · Bargeld im Zip</div><div class="owbig num">${esc(w)}<span class="cents">,${esc(c)} €</span></div></div>
+    <div class="label">Wohin? Ein Tipp genügt</div>
+    <div class="paytiles">${tg.map(t=>tile(t,"Tagesgeld")).join("")}${ks.map(k=>tile(k)).join("")}</div>
+    ${ks.length?`<div class="optrow"><div><b>Gehört weiter zum Zip</b><p class="hint" id="zaH"></p></div><button class="switch" id="zaKeep" role="switch" aria-checked="true" aria-label="Gehört weiter zum Zip"><i></i></button></div>`:""}
+    ${tg.length?`<p class="hint">Aufs Tagesgeld gehört das Geld immer weiter zum Zip.</p>`:""}`);
+  $("#cancel").onclick = closeSheet;
+  const hint = () => { if($("#zaH")) $("#zaH").textContent = keep ? "Liegt dann auf dem Konto, zählt aber weiter zum Zip." : "Das Geld verlässt den Zip und gehört dann dem Konto."; };
+  if($("#zaKeep")) $("#zaKeep").onclick = e => { keep = !keep; e.currentTarget.setAttribute("aria-checked", String(keep)); hint(); }; hint();
+  $("#sheet").querySelectorAll("[data-zall]").forEach(b => b.onclick = async () => {
+    const to = accById(b.dataset.zall); if(!to) return; const id = newId(), isT = isTg(to.id);
+    const data = {type:"transfer", from:a.id, to:to.id, amount:v, date:iso(new Date()), note: isT ? "Aufs Tagesgeld" : keep ? "Zip-Geld aufs Konto" : "Aus Zip genommen", createdAt:Date.now()};
+    if(!isT && keep) data.park = true;
+    closeSheetNow(); await save("entries", id, data); zipSheet(accById(a.id));
+    toast(`${money(v)} aus ${a.name} → ${to.name}`, async () => { await store.del("entries", id); });
+  });
+}
 function tgAllSheet(t){
   const list = umschlaege().map(a=>({a, v:balance(a)})).filter(x=>x.v>0);
   const skip = new Set(((state.settings||{}).tgSkip)||[]);
@@ -3816,6 +3844,7 @@ function zipSheet(a){
       ${pks.filter(x=>x.v>0).map(x=>`<button class="linkbtn" style="justify-self:start" data-zfree="${esc(x.a.id)}">Rest soll nicht mehr zum Zip gehören</button>`).join("")}</div>` : ""}
     ${zipSpendHtml(a)}
     <div class="zacts"${a.closed?" hidden":""}><button data-zact="pay">${svgI("pay")}Bezahlen</button><button data-zact="fill">${svgI("plus")}Befüllen</button>${pkTo?`<button data-zact="park">${svgI("bank")}Aufs Konto</button>`:""}<button data-zact="take">${svgI("out")}Rausnehmen</button></div>
+    ${!a.closed && cash>0 ? `<button class="zall" id="zAll">${svgI("bank")}<span>Ganzen Zip verschieben</span><b class="num">${money(cash)}</b></button>` : ""}
     <div><div class="label" style="margin-bottom:8px">Letzte 6 Monate</div>
       <div class="hist" role="img" aria-label="Befüllt und ausgegeben pro Monat">${months.map(x=>`<div class="col"><i class="in" style="height:${x.inn?Math.max(3,x.inn/mx*100):0}%" title="${x.l}: +${money(x.inn)}"></i><i class="out" style="height:${x.out?Math.max(3,x.out/mx*100):0}%" title="${x.l}: −${money(x.out)}"></i></div>`).join("")}</div>
       <div class="hlab">${months.map(x=>`<span>${x.l}</span>`).join("")}</div>
@@ -3848,6 +3877,7 @@ function zipSheet(a){
   document.querySelectorAll("[data-zmove]").forEach(btn => btn.onclick = () => pkMoveSheet(a, accById(btn.dataset.zmove)));
   document.querySelectorAll("[data-ztg]").forEach(btn => btn.onclick = () => pkToTgSheet(a, accById(btn.dataset.ztg)));
   if($("#zEnd")) $("#zEnd").onclick = () => zipEndSheet(a);
+  if($("#zAll")) $("#zAll").onclick = () => zipAllSheet(a);
   if($("#zReopen")) $("#zReopen").onclick = async () => { const {id, closed, ...d} = a; await store.set("accounts", id, d); closeSheet(); toast(`${a.name} ist wieder da`); };
   // Rest vom Konto zurück in den Zip (nur Zuordnung) oder freigeben (gehört dann dem Konto)
   document.querySelectorAll("[data-zback],[data-zfree]").forEach(btn => btn.onclick = async () => {
@@ -4834,7 +4864,7 @@ function budgetSheet(){
 }
 
 // ---- backup reminder (every 14 days) ----
-const APP_VERSION = "3.04 (06.12.2026)";
+const APP_VERSION = "3.05 (06.12.2026)";
 const REMIND_DAYS = 14, DAY = 864e5;
 function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
 function checkHtml(){
