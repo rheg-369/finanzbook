@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-N/65ckLDnqiNztcYvPVdPmUg+OsCKT7tDMzBRsSEvU4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-05/qbQNoWlODg7YgzXRdmT1pYoJ+YI9uCQuHZXng+Sc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Spent – Ausgaben im Überblick</title>
@@ -1174,6 +1174,109 @@ section > h2{font-weight:700;letter-spacing:-.02em}
 .pairseg button[aria-pressed="true"]{border-color:color-mix(in srgb,var(--accent) 60%,transparent);background:var(--accent-soft)}
 .pairseg button[aria-pressed="true"] svg{color:var(--accent)}
 .pairhint{display:flex;align-items:center;gap:6px;margin:8px 2px 0;font-size:.82rem;color:var(--muted)}.pairhint svg{width:15px;height:15px;color:var(--accent)}
+/* v2.92 Schlicht: keine Kopfkarten mehr, Zahlen stehen frei auf dem Hintergrund, Symbole einfarbig, Aktionen als ruhige Zeile, Farbe nur für Plus/Minus */
+:root{--hero:transparent;--glow:transparent}
+.hero,:root[data-theme="pink"] .hero,.hero.fc{background:none!important;box-shadow:none!important;color:var(--ink);padding:10px 4px 4px;border-radius:0;overflow:visible}
+.hero .label,.ahero .label{color:var(--muted)!important;font-weight:500}
+.hero .big .cents,.avail .abig .cents,.hero.fc .abig .cents,.ahero .big .cents{color:var(--muted)!important}
+.hero .big,.avail .abig,.hero.fc .abig,.ahero .big{color:var(--ink)}
+.hero .pos,:root[data-theme="pink"] .hero .pos{color:var(--pos-c)} .hero .neg{color:var(--danger)}
+.hero .bline,.hero .hint,.avail .asub,.hero.fc .asub{color:var(--muted);opacity:1} .hero .bline b{color:var(--ink)}
+.hero .bar{background:var(--track)} .hero .bar i{background:var(--ink)}
+.hero .linkbtn{color:var(--accent)}
+.hero .trio,.hero .hrows,.hero .avail{border-top-color:var(--line)}
+.hero .hrows span,.hrows span{color:var(--muted)}
+.avail .achev{color:var(--muted)}
+.avail .abrk,.hero.fc .abrk{background:var(--surface);border:0}
+.avail .atot,.hero.fc .atot{border-top-color:var(--line)}
+.hero .acts button{background:var(--chip);color:var(--ink);border:0}
+.hero .acts button.main{background:var(--ink);color:var(--bg)}
+/* Konto-Blatt */
+.ahero{background:none;color:var(--ink);padding:8px 4px 4px}
+.ahero .asub{color:var(--muted)}.ahero .asub b{color:var(--ink)}
+.ahero .linkbtn{color:var(--accent);background:var(--chip)}
+.aspark{margin:12px 0 0;color:var(--ink)}
+.aspark svg path:first-of-type{opacity:.08}
+.asplab{padding:4px 0 6px;color:var(--muted)}
+.asplab .up,.asplab .dn{color:var(--ink)}
+.apsw{background:var(--chip)}
+.apsw button{color:var(--muted)}
+.apsw button[aria-pressed="true"]{background:var(--surface);color:var(--ink)}
+.dvline{color:var(--muted)}
+.aru{background:var(--surface)}
+.aru-t b{color:var(--ink)}.aru-t small{color:var(--muted)}
+.aru-ic{background:var(--chip);color:var(--ink)}
+.aru-a button{background:var(--chip);color:var(--ink)}
+.aru-a button:first-child{background:var(--ink);color:var(--bg)}
+/* Symbole: einfarbig, ohne getönte Kacheln */
+.badge,.zcard .ic,.zhead .ic{background:var(--chip);color:var(--ink);border-radius:50%}
+.zcard .zbar i{background:var(--ink)}
+.qacts{gap:8px}
+.qacts button{background:none;padding:8px 2px}
+.qacts button svg{color:var(--ink);background:var(--surface);width:46px;height:46px;padding:12px;border-radius:50%;box-sizing:border-box}
+.dbars i.hi{background:var(--ink)}
+.wr-teaser .wr-tl{color:var(--muted)}.wr-teaser svg{color:var(--muted)}.wr-teaser .wr-tk{color:var(--muted)}
+.dbars i{background:color-mix(in srgb,var(--muted) 30%,transparent)}
+.fab,:root[data-theme="pink"] .fab{background:var(--ink);color:var(--bg);box-shadow:0 6px 18px -10px rgba(0,0,0,.4)}
+.wr-teaser{background:var(--surface)!important;color:var(--ink)!important;box-shadow:none!important}
+/* v2.92 Willkommens-Strecke schlicht */
+.ob{background:var(--bg)}
+.ob-k{color:var(--muted);letter-spacing:.02em;text-transform:none;font-size:.82rem;font-weight:500}
+.ob-h{font-family:var(--f-sys,inherit);font-weight:700;letter-spacing:-.03em}
+.ob-h.big{font-size:3.6rem;letter-spacing:-.045em}
+.ob-next,.ob-safe .ob-next{background:var(--ink);color:var(--bg);box-shadow:none}
+.ob-next:disabled{opacity:.3}
+.ob-later{display:block;width:100%;margin-top:6px;border:0;background:none;color:var(--muted);font-weight:500;font-size:.95rem;padding:12px}
+.ob-opt,.ob-bals,.ob-xrow,.ob-themes button,.ob-safe{box-shadow:none;border:0}
+.ob-opt[aria-pressed="true"]{box-shadow:0 0 0 1.5px var(--ink)}
+.ob-ic{background:var(--chip);color:var(--ink);border-radius:50%}
+[aria-pressed="true"] .ob-check{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+[aria-pressed="true"] .ob-radio{border-color:var(--ink)}
+.ob-dots i.on{background:var(--ink)} .ob-dots i.done{background:color-mix(in srgb,var(--ink) 35%,var(--line))}
+.ob-back{border:0;background:var(--chip)}
+.ob-themes [aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 1.5px var(--ink)}
+.ob .chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ob-prom{list-style:none;margin:28px 0 0;padding:0;display:flex;flex-direction:column;gap:14px}
+.ob-prom li{display:flex;align-items:flex-start;gap:12px;font-size:1rem;line-height:1.4}
+.ob-prom svg{width:22px;height:22px;flex:none;color:var(--ink);margin-top:-1px}
+.ob-steps{list-style:none;margin:26px 0 0;padding:0;display:flex;flex-direction:column;background:var(--surface);border-radius:20px}
+.ob-steps li{display:flex;align-items:center;gap:14px;padding:15px 16px;font-size:1rem}
+.ob-steps li+li{border-top:1px solid var(--line)}
+.ob-steps li>span{width:28px;height:28px;flex:none;border-radius:50%;background:var(--chip);display:grid;place-items:center;font-weight:600;font-size:.9rem}
+.ob-steps svg{width:20px;height:20px;vertical-align:-4px;color:var(--accent);margin-left:2px}
+.ob-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;background:var(--surface);border-radius:20px;padding:10px 14px 10px 18px;font-weight:500}
+.ob-day{width:3.6em;text-align:center}
+.ob-fx{display:flex;flex-direction:column;border-radius:20px}
+.ob-fx.on{background:var(--surface);box-shadow:0 0 0 1.5px var(--ink)}
+.ob-fx.on .ob-opt{box-shadow:none;background:none}
+.ob-fxin{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 16px 14px 72px;color:var(--muted)}
+.ob-fxin label{display:flex;align-items:center;gap:6px}
+.ob-fxin .input{background:var(--bg)}
+.ob-bal small{color:var(--muted);font-weight:400;margin-left:4px}
+.ob-bal span:first-child{white-space:normal;line-height:1.25}
+.ob-body{align-items:flex-start}
+.ob-page{padding-top:4vh}
+.ob-page[data-p="w"],.ob-page[data-p="done"]{margin:auto;padding-top:0}
+.ob-fxin{padding:0 16px 14px 16px;justify-content:flex-end;gap:16px}
+.ob-skip{min-width:0;white-space:nowrap}
+.ob-themes i{border-color:color-mix(in srgb,var(--muted) 40%,transparent)}
+.ob-sum{margin-top:24px;display:flex;flex-direction:column;background:var(--surface);border-radius:20px}
+.ob-sum div{display:flex;align-items:center;gap:12px;padding:14px 16px;font-weight:500}
+.ob-sum div+div{border-top:1px solid var(--line)}
+.ob-sum svg{width:22px;height:22px;color:var(--ink)}
+.ob-themes.sm{grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.ob-themes.sm button{padding:12px 4px 10px;gap:8px;font-size:.8rem}
+.ob-themes.sm i{width:34px;height:34px}
+/* Erste Schritte */
+.fsteps{background:var(--surface);border-radius:var(--r-card,20px);padding:6px 0;margin:4px 0 14px}
+.fs-h{display:flex;align-items:center;gap:8px;padding:10px 12px 6px 16px}
+.fs-h b{font-weight:700;font-size:1.02rem}.fs-h span{color:var(--muted);font-size:.85rem;flex:1}
+.fs-x{width:30px;height:30px;border:0;border-radius:50%;background:var(--chip);color:var(--muted);display:grid;place-items:center;padding:0}.fs-x svg{width:13px;height:13px}
+.fs-r{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;text-align:left;padding:11px 16px;font-size:.98rem;color:var(--ink)}
+.fs-r span{flex:1}.fs-r>svg{width:16px;height:16px;color:var(--muted)}
+.fs-r i{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;color:transparent;flex:none}.fs-r i svg{width:13px;height:13px}
+.fs-r i.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.fs-r:disabled span{color:var(--muted);text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--muted) 50%,transparent)}
 </style>
 </head>
 <body>
@@ -1952,6 +2055,13 @@ const ICO = {
   edit:'<path d="M4 20h4L19 9a2.1 2.1 0 0 0-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>',  people:'<circle cx="9" cy="8.5" r="3"/><circle cx="16.8" cy="9.6" r="2.4"/><path d="M3.5 19.5a5.5 5.5 0 0 1 11 0M14.6 14.7a4.4 4.4 0 0 1 6 4.8"/>',
   giveback:'<path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-2"/>',
   lend:'<path d="M15 10 20 15l-5 5"/><path d="M20 15H9a5 5 0 0 1 0-10h2"/>',
+  lock:'<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/>',
+  share:'<path d="M12 3.5v11M8 7.5l4-4 4 4"/><path d="M7 11H6a1.5 1.5 0 0 0-1.5 1.5v6A1.5 1.5 0 0 0 6 20h12a1.5 1.5 0 0 0 1.5-1.5v-6A1.5 1.5 0 0 0 18 11h-1"/>',
+  dots:'<circle cx="12" cy="5.5" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="12" cy="18.5" r="1.2"/>',
+  cloud:'<path d="M7 18.5h10a4 4 0 0 0 .6-7.95A5.5 5.5 0 0 0 7 9.5a4.5 4.5 0 0 0 0 9z"/>',
+  bolt:'<path d="M13 3 5.5 13.5h6L10.5 21 18.5 10.5h-6z"/>',
+  wifi:'<path d="M3.5 9.5a12 12 0 0 1 17 0M6.5 12.7a7.5 7.5 0 0 1 11 0M9.5 15.8a3.2 3.2 0 0 1 5 0"/><circle cx="12" cy="18.8" r=".9"/>',
+  chev:'<path d="m9 6 6 6-6 6"/>',
 };
 const svgI = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[k]||ICO.sonstiges}</svg>`;
 const CAT_SHORT = {wohnen:"Wohnen", restaurant:"Essen & Café", abos:"Abos", versicherung:"Versicherung", taschengeld:"Taschengeld"};
@@ -2008,36 +2118,60 @@ function subBreak(list){
 }
 
 // ---- Willkommens-Strecke ----
+// v2.92: erzählt den Start als Geschichte: Home-Bildschirm → Konten → Kontostände → Gehalt → Fixkosten → Zips → Investieren → Sicherheit → Fertig (mit Aussehen und erster Ausgabe)
+const isStandalone = () => { try { return !!(navigator.standalone || matchMedia("(display-mode: standalone)").matches); } catch(_){ return false; } };
+const isIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent||"") || (navigator.platform==="MacIntel" && navigator.maxTouchPoints>1);
+const nextDayOf = n => { const t = new Date(); let y = t.getFullYear(), m = t.getMonth(); const cl = (yy,mm) => Math.min(n, new Date(yy,mm+1,0).getDate()); if(cl(y,m) < t.getDate()){ m++; if(m>11){ m=0; y++; } } return iso(new Date(y, m, cl(y,m))); };
 function openOnboarding(fresh){
   try { localStorage.removeItem("hhb.needSetup"); } catch(e){}
   const has = re => state.accounts.some(a=>re.test(a.name||""));
   const ACC = [["giro","bank","Girokonto","Für Gehalt, Miete und Karte"],["bargeld","atm","Bargeld","Das Portemonnaie"],["paypal","pay","PayPal","Online bezahlen"],["tagesgeld","piggy","Tagesgeld","Rücklagen mit Zinsen"],["neo","invest","Konto + Depot","Trade Republic, Revolut, N26, Scalable …"]];
   const NEOS = ["Trade Republic","Revolut","N26","Scalable Capital","Bitpanda"];
   const ZIPS = [["Lebensmittel","🛒"],["Urlaub","✈️"],["Geschenke","🎁"],["Auto","🚗"],["Notgroschen","🛟"],["Freizeit","🎉"]];
+  const FIX = [["miete","Miete","wohnen","wohnen","Miete"],["strom","Strom","bolt","wohnen","Strom"],["internet","Internet","wifi","wohnen","Internet"],["handy","Handy","phone","abos","Handy"],["streaming","Streaming","abos","abos","Streaming"],["versicherung","Versicherungen","versicherung","versicherung",null],["fitness","Fitnessstudio","ball","abos","Fitnessstudio"]];
+  const PAYDAYS = [1,15,25];
+  const startTheme = lsGet("hhb.theme") || "auto";
   const st = {
     acc: new Set(fresh ? ["giro","bargeld"] : ACC.filter(([k,,n])=> k==="neo" ? state.accounts.some(a=>a.kind==="konto" && a.depot) : k==="giro" ? state.accounts.some(a=>a.kind==="konto") : k==="bargeld" ? state.accounts.some(a=>a.kind==="bar") : has(new RegExp(n,"i"))).map(x=>x[0])),
     neo: "Trade Republic", bank: "", zips: fresh ? null : zipsOn(), zipSel: new Set(fresh ? ["Lebensmittel","Urlaub","Geschenke"] : []),
-    inv: fresh ? null : hasDepot(), depot: "", theme: lsGet("hhb.theme") || "auto", extra: [], bal: {}
+    inv: fresh ? null : hasDepot(), depot: "", theme: startTheme, extra: [], bal: {},
+    pay: null, payOther: "", payAmt: 0, payAcc: null, fix: {}, zipBal: {}, ru: 0, spAmt: 0, spDay: "", lock: false
   };
   const XK = [["konto","Konto"],["bar","Bargeld"],["depot","Depot"]];
   // Geplante Konten (für Kontostände-Seite und Anlegen)
   const plan = () => { const L = []; let o = 0;
     ACC.forEach(([k,,n])=>{ if(!st.acc.has(k) || k==="neo") return; L.push({k, name: k==="giro" && st.bank.trim() ? st.bank.trim() : n, kind: k==="bargeld"?"bar":"konto", o:o++}); });
-    if(st.acc.has("neo")){ L.push({k:"neo", name:st.neo, kind:"konto", o:o++, depot:"neodepot"}); L.push({k:"neodepot", name:depName(st.neo), kind:"depot", o:o++}); }
+    if(st.acc.has("neo")){ L.push({k:"neo", name:st.neo, kind:"konto", o:o++, depot:"neodepot"}); L.push({k:"neodepot", name:depName(st.neo), kind:"depot", o:o++, of:st.neo}); }
     st.extra.forEach(x=>{ if(x.name.trim()) L.push({k:x.id, name:x.name.trim().slice(0,30), kind:x.kind, o:o++}); });
     return L; };
-  const PG = fresh ? ["w","acc","bal","zips","inv","theme"] : ["w","acc","zips","inv","theme"];
-  const N = PG.length-1, q = id => `Frage ${PG.indexOf(id)} von ${N}`;
-  let i = 0; let safeSnap = null;
+  const payKonten = () => plan().filter(p=>p.kind==="konto");
+  const payDay = () => st.pay==="other" ? (parseInt(st.payOther,10)||0) : (typeof st.pay==="number" ? st.pay : 0);
+  const showHome = fresh && !isStandalone() && location.protocol.startsWith("http");
+  // Ablauf hängt von den Antworten ab (z. B. Zip-Beträge nur mit Zips)
+  const flow = () => fresh
+    ? ["w", ...(showHome?["home"]:[]), "acc", "bal", "pay", "fix", "zips", ...(st.zips && st.zipSel.size ? ["zbal"] : []), "inv", "safe", "done"]
+    : ["w","acc","zips","inv","theme"];
+  const QS = () => flow().filter(p=>!["w","home","done"].includes(p));
+  const q = id => `Schritt ${QS().indexOf(id)+1} von ${QS().length}`;
+  let pid = "w"; let safeSnap = null;
   const safeHtml = () => `<div class="ob-safe"><b>Deine Daten sind noch da</b><span>Automatische Kopie vom ${esc(snapWhen(safeSnap))} mit ${safeSnap.n} Einträgen.</span><button class="ob-next" data-obsafe>Wiederherstellen</button></div>`;
   if(fresh) SAFE.best().then(x => { if(x && x.n>0){ safeSnap = x; const sf = el.querySelector("#obSafe"); if(sf) sf.innerHTML = safeHtml(); } });
   const el = document.createElement("div"); el.className = "ob"; el.setAttribute("role","dialog"); el.setAttribute("aria-modal","true"); el.setAttribute("aria-label","Einrichtung");
   document.body.appendChild(el); document.body.style.overflow = "hidden";
   const opt = (key, val, icon, title, sub) => `<button class="ob-opt" data-ob="${key}" data-v="${val}" aria-pressed="${st[key]===val}"><span class="ob-ic">${svgI(icon)}</span><span class="ob-t"><b>${title}</b><span>${sub}</span></span><span class="ob-radio"></span></button>`;
-  const pages = [
-    () => `<div class="ob-hero"><p class="ob-k">Spent · Ausgaben im Überblick</p><h1 class="ob-h big">Willkommen.</h1><p class="ob-lead">Ein paar kurze Fragen, dann ist die App so eingerichtet, wie du sie brauchst. Alles lässt sich später ändern.</p>
+  const amtIn = (attr, key, val, label, w) => `<input class="input num" style="width:${w||"7.5em"}" inputmode="decimal" ${attr}="${esc(key)}" value="${val?esc(toInput(val)):""}" placeholder="0,00" autocomplete="off" aria-label="${esc(label)}">`;
+  const dayIn = (attr, key, val, label) => `<input class="input num ob-day" inputmode="numeric" maxlength="2" ${attr}="${esc(key)}" value="${esc(String(val||""))}" placeholder="–" autocomplete="off" aria-label="${esc(label)}">`;
+  const centTip = () => centMode() ? `<p class="ob-note">Ohne Komma tippen: 125000 wird 1.250,00 €.</p>` : "";
+  const P = {
+    w: () => `<div class="ob-hero"><h1 class="ob-h big">Spent</h1><p class="ob-lead">Weißt du, was bis zum nächsten Gehalt noch übrig ist? Spent zeigt es dir mit einer Zahl.</p>
+      <ul class="ob-prom"><li>${svgI("check")}<span>In zwei Minuten eingerichtet</span></li><li>${svgI("check")}<span>Konten, Bargeld und Depots an einem Ort</span></li><li>${svgI("lock")}<span>Alles bleibt auf deinem Gerät. Kein Konto, keine Cloud.</span></li></ul>
       ${fresh?`<div id="obSafe"></div><button class="ob-restore" data-obimp>Ich habe schon eine Sicherung</button>`:""}</div>`,
-    () => `<p class="ob-k">${q("acc")}</p><h2 class="ob-h">Welche Konten nutzt du?</h2><p class="ob-lead">Mehrere möglich.</p>
+    home: () => `<p class="ob-k">Bevor es losgeht</p><h2 class="ob-h">Leg Spent auf deinen Home&#8209;Bildschirm.</h2>
+      <p class="ob-lead">Dann startet Spent wie eine echte App und funktioniert auch ohne Internet. Wichtig: Was du hier im Browser einträgst, sieht die App auf dem Home-Bildschirm nicht.</p>
+      <ol class="ob-steps">${isIOS()
+        ? `<li><span>1</span><div>Tippe unten in Safari auf <b>Teilen</b> ${svgI("share")}</div></li><li><span>2</span><div>Wähle <b>Zum Home-Bildschirm</b></div></li><li><span>3</span><div>Öffne Spent über das neue Symbol</div></li>`
+        : `<li><span>1</span><div>Öffne das Menü des Browsers ${svgI("dots")}</div></li><li><span>2</span><div>Wähle <b>App installieren</b> oder <b>Zum Startbildschirm</b></div></li><li><span>3</span><div>Öffne Spent über das neue Symbol</div></li>`}</ol>`,
+    acc: () => `<p class="ob-k">${q("acc")}</p><h2 class="ob-h">Wo liegt dein Geld?</h2><p class="ob-lead">Wähle alles, was du nutzt.</p>
       <div class="ob-list">${ACC.map(([k,ic,n,sub])=>`<button class="ob-opt" data-acc="${k}" aria-pressed="${st.acc.has(k)}"><span class="ob-ic">${svgI(ic)}</span><span class="ob-t"><b>${n}</b><span>${sub}</span></span><span class="ob-check">${svgI("check")}</span></button>`).join("")}</div>
       ${st.acc.has("neo")?`<p class="ob-k" style="margin-top:20px">Welcher Anbieter?</p><div class="ob-chips">${NEOS.map(n=>`<button class="chip" data-neo="${n}" aria-pressed="${st.neo===n}">${n}</button>`).join("")}</div>`:""}
       ${fresh?`<input class="input ob-in" id="obBank" placeholder="Name deiner Bank (optional), z. B. Sparkasse" value="${esc(st.bank)}" autocomplete="off" ${st.acc.has("giro")?"":"hidden"}>`:""}
@@ -2046,42 +2180,91 @@ function openOnboarding(fresh){
         <div class="ob-chips">${XK.map(([k,l])=>`<button class="chip" data-xk="${j}:${k}" aria-pressed="${x.kind===k}">${l}</button>`).join("")}</div></div>`).join("")}</div>
       <button class="ob-add" data-xadd>+ Weiteres Konto</button>
       ${fresh?"":`<p class="ob-note">Bestehende Konten bleiben erhalten.</p>`}`,
-    ...(fresh ? [() => { const L = plan(); return `<p class="ob-k">${q("bal")}</p><h2 class="ob-h">Was ist gerade drauf?</h2><p class="ob-lead">Trag ein, was jetzt auf den Konten liegt. Leer lassen geht auch, das kannst du später unter Konten nachtragen.</p>
-      <div class="ob-bals">${L.map(p=>`<label class="ob-bal"><span>${esc(p.name)}</span><span class="ob-eur"><input class="input num" style="width:8.5em" inputmode="decimal" data-bal="${esc(p.k)}" value="${esc(toInput(st.bal[p.k]||0))}" placeholder="0,00" autocomplete="off" aria-label="Kontostand ${esc(p.name)}"> €</span></label>`).join("")}</div>`; }] : []),
-    () => `<p class="ob-k">${q("zips")}</p><h2 class="ob-h">Nutzt du Bargeld&#8209;Zips?</h2><p class="ob-lead">Umschläge, in die du Bargeld für einen Zweck steckst, zum Beispiel Lebensmittel oder Urlaub.</p>
+    bal: () => { const L = plan(); return `<p class="ob-k">${q("bal")}</p><h2 class="ob-h">Was ist gerade drauf?</h2><p class="ob-lead">Schau kurz in deine Banking-App. Leer lassen geht auch.</p>
+      <div class="ob-bals">${L.map(p=>`<label class="ob-bal"><span>${p.of?`${esc(p.of)} <small>Depot</small>`:esc(p.name)}</span><span class="ob-eur">${amtIn("data-bal", p.k, st.bal[p.k], "Kontostand "+p.name, "8.5em")} €</span></label>`).join("")}</div>${centTip()}`; },
+    pay: () => { const K = payKonten(), d = payDay(); return `<p class="ob-k">${q("pay")}</p><h2 class="ob-h">Wann kommt dein Gehalt?</h2><p class="ob-lead">Spent rechnet von Gehalt zu Gehalt und zeigt dir, was bis zum nächsten noch übrig ist.</p>
+      <div class="ob-chips" style="margin-top:22px">${PAYDAYS.map(n=>`<button class="chip" data-pay="${n}" aria-pressed="${st.pay===n}">Am ${n}.</button>`).join("")}<button class="chip" data-pay="other" aria-pressed="${st.pay==="other"}">Anderer Tag</button><button class="chip" data-pay="none" aria-pressed="${st.pay==="none"}">Unregelmäßig</button></div>
+      ${st.pay==="other"?`<label class="ob-row"><span>Tag im Monat</span>${dayIn("data-payday","x",st.payOther,"Tag im Monat")}</label>`:""}
+      ${d?`<div class="ob-bals"><label class="ob-bal"><span>Ungefähr wie viel?</span><span class="ob-eur">${amtIn("data-payamt","x",st.payAmt,"Gehalt")} €</span></label></div>
+        ${K.length>1?`<p class="ob-k" style="margin-top:20px">Kommt auf</p><div class="ob-chips">${K.map(p=>`<button class="chip" data-payacc="${esc(p.k)}" aria-pressed="${(st.payAcc||K[0].k)===p.k}">${esc(p.name)}</button>`).join("")}</div>`:""}
+        <p class="ob-note">Am ${d}. fragt Spent: „Ist das Gehalt da?“ Erst dann wird gebucht.</p>`:""}
+      ${st.pay==="none"?`<p class="ob-note">Kein Problem. Spent rechnet dann im Kalendermonat. Einnahmen trägst du ein, wenn sie kommen.</p>`:""}`; },
+    fix: () => `<p class="ob-k">${q("fix")}</p><h2 class="ob-h">Was geht jeden Monat fest ab?</h2><p class="ob-lead">Spent zieht es vorher ab, damit du nicht zweimal mit demselben Geld planst. Optional.</p>
+      <div class="ob-list">${FIX.map(([k,n,ic])=>{ const f = st.fix[k]; return `<div class="ob-fx${f?" on":""}"><button class="ob-opt" data-fix="${k}" aria-pressed="${!!f}"><span class="ob-ic">${svgI(ic)}</span><span class="ob-t"><b>${n}</b></span><span class="ob-check">${svgI("check")}</span></button>
+        ${f?`<div class="ob-fxin"><label>${amtIn("data-fxa", k, f.amt, n+" Betrag")} €</label><label>am ${dayIn("data-fxd", k, f.day, n+" Tag im Monat")}.</label></div>`:""}</div>`; }).join("")}</div>
+      <p class="ob-note">Weitere legst du später unter Übersicht → Daueraufträge an.</p>`,
+    zips: () => `<p class="ob-k">${q("zips")}</p><h2 class="ob-h">Nutzt du Bargeld&#8209;Zips?</h2><p class="ob-lead">Umschläge, in die du Bargeld für einen Zweck steckst, zum Beispiel Lebensmittel oder Urlaub.</p>
       <div class="ob-list">${opt("zips",true,"zip","Ja, mit Zips","Bekommen einen eigenen Reiter")}${opt("zips",false,"sonstiges","Nein, ohne Zips","Lässt sich jederzeit einschalten")}</div>
       ${st.zips && fresh ? `<p class="ob-k" style="margin-top:22px">Gleich anlegen</p><div class="ob-chips">${ZIPS.map(([n,e])=>`<button class="chip" data-zs="${n}" aria-pressed="${st.zipSel.has(n)}"><i class="zi">${svgI(ZIP_SVG[e])}</i>${n}</button>`).join("")}</div>` : ""}`,
-    () => `<p class="ob-k">${q("inv")}</p><h2 class="ob-h">Investierst du?</h2><p class="ob-lead">Dann siehst du, wie viel du pro Monat und Jahr investierst, auch mit Round-up.</p>
+    zbal: () => `<p class="ob-k">${q("zbal")}</p><h2 class="ob-h">Wie viel steckt in deinen Zips?</h2><p class="ob-lead">Zähl kurz nach. Leere Zips befüllst du später mit einem Tipp.</p>
+      <div class="ob-bals">${[...st.zipSel].map(n=>`<label class="ob-bal"><span>${esc(n)}</span><span class="ob-eur">${amtIn("data-zbal", n, st.zipBal[n], "Betrag im Zip "+n, "8.5em")} €</span></label>`).join("")}</div>${centTip()}`,
+    inv: () => { const neo = st.acc.has("neo"); return `<p class="ob-k">${q("inv")}</p><h2 class="ob-h">Investierst du?</h2><p class="ob-lead">Dann siehst du, wie viel du pro Monat und Jahr investierst.</p>
       <div class="ob-list">${opt("inv",true,"invest","Ja, ich habe ein Depot","Sparpläne und Einzahlungen erfassen")}${opt("inv",false,"sonstiges","Nein, erstmal nicht","Kann später dazukommen")}</div>
-      ${st.inv && st.acc.has("neo") ? `<p class="ob-note">Dein Depot bei ${esc(st.neo)} ist schon dabei.</p>` : st.inv && st.extra.some(x=>x.kind==="depot" && x.name.trim()) ? `<p class="ob-note">Dein Depot ist schon dabei.</p>` : st.inv && !hasDepot() ? `<input class="input ob-in" id="obDepot" placeholder="Name des Depots, z. B. Trade Republic" value="${esc(st.depot)}" autocomplete="off">` : ""}`,
-    () => `<p class="ob-k">${q("theme")}</p><h2 class="ob-h">Wie soll die App aussehen?</h2><p class="ob-lead">Tipp an, um es gleich zu sehen.</p>
+      ${st.inv && neo ? `<p class="ob-note">Dein Depot bei ${esc(st.neo)} ist schon dabei.</p>` : st.inv && st.extra.some(x=>x.kind==="depot" && x.name.trim()) ? `<p class="ob-note">Dein Depot ist schon dabei.</p>` : st.inv && !hasDepot() ? `<input class="input ob-in" id="obDepot" placeholder="Name des Depots, z. B. Sparkasse Depot" value="${esc(st.depot)}" autocomplete="off">` : ""}
+      ${st.inv && fresh ? `${neo?`<p class="ob-k" style="margin-top:22px">Round-up bei ${esc(st.neo)}</p><div class="ob-chips">${[0,1,2,3,5,10].map(m=>`<button class="chip" data-ru="${m}" aria-pressed="${st.ru===m}">${m?m+"×":"Aus"}</button>`).join("")}</div>${st.ru?`<p class="ob-note">Jeder Kauf wird auf volle Euro aufgerundet, die Differenz mal ${st.ru} geht ins Depot.</p>`:""}`:""}
+        <p class="ob-k" style="margin-top:22px">Sparplan (optional)</p><div class="ob-bals" style="margin-top:0"><label class="ob-bal"><span>Pro Monat</span><span class="ob-eur">${amtIn("data-spa","x",st.spAmt,"Sparplan pro Monat")} €</span></label>${st.spAmt?`<label class="ob-bal"><span>Am Tag</span><span class="ob-eur">${dayIn("data-spd","x",st.spDay,"Tag des Sparplans")}.</span></label>`:""}</div>` : ""}`; },
+    safe: () => `<p class="ob-k">${q("safe")}</p><h2 class="ob-h">Deine Zahlen gehören dir.</h2>
+      <ul class="ob-prom"><li>${svgI("lock")}<span>Gespeichert nur auf diesem Gerät. Niemand sonst sieht sie, auch wir nicht.</span></li><li>${svgI("cloud")}<span>Alle 14 Tage erinnert dich Spent an eine Sicherung, z. B. in iCloud Drive.</span></li></ul>
+      <div class="ob-list"><button class="ob-opt" data-lock aria-pressed="${st.lock}"><span class="ob-ic">${svgI("lock")}</span><span class="ob-t"><b>Mit Code schützen</b><span>Danach auf Wunsch mit Face ID</span></span><span class="ob-check">${svgI("check")}</span></button></div>`,
+    theme: () => `<p class="ob-k">${q("theme")}</p><h2 class="ob-h">Wie soll die App aussehen?</h2><p class="ob-lead">Tipp an, um es gleich zu sehen.</p>
       <div class="ob-themes">${Object.entries(THEMES).map(([k,v])=>`<button data-obtheme="${k}" aria-pressed="${st.theme===k}"><i style="background:${v.sw}"></i><span>${v.n}</span></button>`).join("")}</div>`,
-  ];
+    done: () => { const L = plan(), d = payDay(), nf = Object.values(st.fix).filter(f=>f.amt>0).length, nz = st.zips ? st.zipSel.size : 0;
+      const items = [[L.filter(p=>p.kind!=="depot").length+" "+(L.filter(p=>p.kind!=="depot").length===1?"Konto":"Konten"), "bank"], ...(nz?[[nz+" Zips","zip"]]:[]), ...(d?[["Gehalt am "+d+".","gehalt"]]:[]), ...(nf?[[nf+" feste Kosten","receipt"]]:[]), ...(st.inv?[[st.ru?"Depot mit Round-up "+st.ru+"×":"Depot","invest"]]:[])];
+      return `<h2 class="ob-h">Alles bereit.</h2><p class="ob-lead">Ab jetzt reicht ein Tipp auf <b>+</b>, wenn du etwas ausgibst. Spent rechnet den Rest.</p>
+      <div class="ob-sum">${items.map(([t,ic])=>`<div>${svgI(ic)}<span>${esc(t)}</span></div>`).join("")}</div>
+      <p class="ob-k" style="margin-top:26px">Aussehen</p><div class="ob-themes sm">${Object.entries(THEMES).map(([k,v])=>`<button data-obtheme="${k}" aria-pressed="${st.theme===k}" aria-label="${esc(v.n)}"><i style="background:${v.sw}"></i><span>${v.n}</span></button>`).join("")}</div>`; },
+  };
   const draw = () => {
-    const last = i===pages.length-1;
-    const pid = PG[i], ok = pid!=="zips" || st.zips!==null, ok2 = pid!=="inv" || st.inv!==null, ok1 = pid!=="acc" || st.acc.size>0 || st.extra.some(x=>x.name.trim()) || !fresh;
-    el.innerHTML = `<div class="ob-top">${i>0?`<button class="ob-back" data-obback aria-label="Zurück">${svgI("out")}</button>`:"<span></span>"}<div class="ob-dots">${pages.map((_,k)=>`<i class="${k===i?"on":k<i?"done":""}"></i>`).join("")}</div><button class="ob-skip" data-obskip>${fresh?"Überspringen":"Abbrechen"}</button></div>
-      <div class="ob-body"><div class="ob-page">${pages[i]()}</div></div>
-      <div class="ob-foot"><button class="ob-next" data-obnext ${ok&&ok1&&ok2?"":"disabled"}>${i===0?"Los geht's":last?"Fertig":"Weiter"}</button></div>`;
+    const F = flow(); if(!F.includes(pid)) pid = F[Math.min(F.length-1, Math.max(0, F.indexOf(pid)))] || F[0];
+    const i = F.indexOf(pid), last = i===F.length-1;
+    const ok = (pid!=="zips" || st.zips!==null) && (pid!=="inv" || st.inv!==null) && (pid!=="acc" || st.acc.size>0 || st.extra.some(x=>x.name.trim()) || !fresh) && (pid!=="pay" || st.pay!==null) && (st.pay!=="other" || pid!=="pay" || payDay()>=1 && payDay()<=31);
+    const label = pid==="w" ? "Los geht's" : pid==="home" ? "Trotzdem im Browser weiter" : pid==="done" ? "Erste Ausgabe eintragen" : last ? "Fertig" : pid==="fix" && !Object.keys(st.fix).length ? "Überspringen" : "Weiter";
+    el.innerHTML = `<div class="ob-top">${i>0?`<button class="ob-back" data-obback aria-label="Zurück">${svgI("out")}</button>`:"<span></span>"}<div class="ob-dots">${F.map((_,k)=>`<i class="${k===i?"on":k<i?"done":""}"></i>`).join("")}</div>${pid==="done"?"<span></span>":`<button class="ob-skip" data-obskip>${!fresh?"Abbrechen":["w","home","acc"].includes(pid)?"Überspringen":"Rest überspringen"}</button>`}</div>
+      <div class="ob-body"><div class="ob-page" data-p="${pid}">${P[pid]()}</div></div>
+      <div class="ob-foot"><button class="ob-next" data-obnext ${ok?"":"disabled"}>${label}</button>${pid==="done"?`<button class="ob-later" data-obdone>Erstmal umsehen</button>`:""}</div>`;
     const sf = el.querySelector("#obSafe"); if(sf && safeSnap) sf.innerHTML = safeHtml();
     const b = el.querySelector("#obBank"); if(b) b.oninput = e => { st.bank = e.target.value; };
     const d = el.querySelector("#obDepot"); if(d) d.oninput = e => { st.depot = e.target.value; };
-    el.querySelectorAll("[data-xn]").forEach(x => x.oninput = e => { st.extra[+e.target.dataset.xn].name = e.target.value; const nx = el.querySelector("[data-obnext]"); if(nx && fresh) nx.disabled = !(st.acc.size>0 || st.extra.some(y=>y.name.trim())); });
+    const nx = () => el.querySelector("[data-obnext]");
+    el.querySelectorAll("[data-xn]").forEach(x => x.oninput = e => { st.extra[+e.target.dataset.xn].name = e.target.value; if(nx() && fresh) nx().disabled = !(st.acc.size>0 || st.extra.some(y=>y.name.trim())); });
     prepAmountInputs(el);
-    el.querySelectorAll("[data-bal]").forEach(x => x.oninput = e => { const v = parseAmount(e.target.value); st.bal[e.target.dataset.bal] = isNaN(v) ? 0 : v; });
+    const amt = v => { const n = parseAmount(v); return isNaN(n) ? 0 : n; };
+    el.querySelectorAll("[data-bal]").forEach(x => x.oninput = e => { st.bal[e.target.dataset.bal] = amt(e.target.value); });
+    el.querySelectorAll("[data-zbal]").forEach(x => x.oninput = e => { st.zipBal[e.target.dataset.zbal] = amt(e.target.value); });
+    el.querySelectorAll("[data-fxa]").forEach(x => x.oninput = e => { st.fix[e.target.dataset.fxa].amt = amt(e.target.value); });
+    const dd = v => { const n = parseInt(String(v).replace(/\D/g,""),10); return n>=1 && n<=31 ? n : ""; };
+    el.querySelectorAll("[data-fxd]").forEach(x => x.oninput = e => { st.fix[e.target.dataset.fxd].day = dd(e.target.value); });
+    const pa = el.querySelector("[data-payamt]"); if(pa) pa.oninput = e => { st.payAmt = amt(e.target.value); };
+    const pd = el.querySelector("[data-payday]"); if(pd) pd.oninput = e => { const had = !!payDay(); st.payOther = String(dd(e.target.value)); if(had !== !!payDay()){ draw(); const n = el.querySelector("[data-payday]"); if(n){ n.focus(); n.setSelectionRange(n.value.length, n.value.length); } } };
+    const sa = el.querySelector("[data-spa]"); if(sa) sa.oninput = e => { const had = !!st.spAmt; st.spAmt = amt(e.target.value); if(had !== !!st.spAmt){ draw(); const n = el.querySelector("[data-spa]"); if(n){ n.focus(); n.setSelectionRange(n.value.length, n.value.length); } } };
+    const sd = el.querySelector("[data-spd]"); if(sd) sd.oninput = e => { st.spDay = dd(e.target.value); };
   };
   const close = () => { el.classList.add("out"); document.body.style.overflow = ""; setTimeout(()=>el.remove(), 260); };
-  const finish = async () => {
+  const finish = async (then) => {
     const accs = local.read("accounts"); const ents = Object.keys(local.read("entries")).length;
     const make = (k,n,kind,o) => ({name:n, kind, start:0, order:o});
+    const set = {...settingsData(), ...(st.zips===null ? {} : {zips: !!st.zips})};
     if(fresh && !ents){
       const nw = {}; const L = plan();
       L.forEach(p => { nw[p.k] = {...make(p.k, p.name, p.kind, p.o), start: st.bal[p.k]||0, ...(p.depot?{depot:p.depot}:{})}; });
       if(!Object.keys(nw).length) nw.giro = make("giro","Girokonto","konto",0);
       if(nw.paypal && nw.giro) nw.paypal.payFrom = "giro";
       if(st.inv && !L.some(p=>p.kind==="depot")) nw.depot = make("depot", st.depot.trim() || "Depot", "depot", 10);
-      if(st.zips) [...st.zipSel].forEach((n,k)=>{ const e = (ZIPS.find(z=>z[0]===n)||[])[1]; nw["z"+k+newId()] = {name:n, kind:"umschlag", start:0, order:20+k, ...(e?{icon:e}:{})}; });
+      if(st.zips) [...st.zipSel].forEach((n,k)=>{ const e = (ZIPS.find(z=>z[0]===n)||[])[1]; nw["z"+k+newId()] = {name:n, kind:"umschlag", start:st.zipBal[n]||0, order:20+k, ...(e?{icon:e}:{})}; });
+      if(st.inv && st.ru && nw.neo && nw.neodepot){ nw.neo.roundup = st.ru; nw.neo.roundupTo = "neodepot"; nw.neo.ruWd = 0; }
       local.write("accounts", nw);
+      // Gehalt, Fixkosten und Sparplan als Daueraufträge mit Nachfrage
+      const kontoIds = Object.keys(nw).filter(id=>nw[id].kind==="konto");
+      const main = nw.giro ? "giro" : kontoIds[0] || Object.keys(nw).find(id=>nw[id].kind==="bar");
+      const d = payDay(); if(d>=2 && d<=28) set.payday = d; else delete set.payday;
+      const recs = {};
+      if(d && st.payAmt>0 && main){ const s = nextDayOf(d); recs["r"+newId()] = {type:"in", amount:st.payAmt, name:"Gehalt", interval:"monthly", start:s, next:s, cat:"gehalt", account: nw[st.payAcc] ? st.payAcc : main, confirm:true, icon:"💼"}; }
+      for(const [k,n,,cat,sub] of FIX){ const f = st.fix[k]; if(!f || !(f.amt>0) || !main) continue; const s = nextDayOf(f.day||1);
+        recs["r"+newId()] = {type:"out", amount:f.amt, name:n, interval:"monthly", start:s, next:s, cat, ...(sub?{sub}:{}), account:main, confirm:true}; }
+      const dep = nw.neodepot ? "neodepot" : Object.keys(nw).find(id=>nw[id].kind==="depot");
+      if(st.inv && st.spAmt>0 && dep && main){ const s = nextDayOf(st.spDay||1); recs["r"+newId()] = {type:"transfer", amount:st.spAmt, name:"Sparplan", interval:"monthly", start:s, next:s, from: nw.neo ? "neo" : main, to:dep, confirm:true, icon:"📈"}; }
+      if(Object.keys(recs).length) local.write("recurring", {...local.read("recurring"), ...recs});
+      try { localStorage.setItem("hhb.firstSteps","1"); if(st.pay==="none") localStorage.setItem("hhb.fsNoPay","1"); } catch(_){}
     } else {
       if(st.acc.has("neo") && !Object.values(accs).some(a=>a.kind==="konto" && (a.name||"").toLowerCase()===st.neo.toLowerCase())){ const did = "depot"+newId(); accs[did] = make("", depName(st.neo), "depot", 9.5); accs["neo"+newId()] = {...make("", st.neo, "konto", 9), depot:did}; }
       ACC.forEach(([k,,n],o)=>{ if(!st.acc.has(k) || k==="neo") return; const exists = k==="giro" ? Object.values(accs).some(a=>a.kind==="konto") : k==="bargeld" ? Object.values(accs).some(a=>a.kind==="bar") : Object.values(accs).some(a=>new RegExp(n,"i").test(a.name||"")); if(!exists) accs[k+newId()] = make(k,n,k==="bargeld"?"bar":"konto",o); });
@@ -2090,18 +2273,24 @@ function openOnboarding(fresh){
       local.write("accounts", accs);
     }
     try { localStorage.setItem("hhb.theme", st.theme); } catch(_){} applyTheme(st.theme);
-    await save("settings","main",{...settingsData(), zips: !!st.zips});
+    await save("settings","main",set);
     { const all = local.read("accounts"), k0 = Object.keys(all)[0]; if(k0) await store.set("accounts", k0, all[k0]); }
-    state.tab = st.zips ? "sips" : "monat"; close(); render();
-    toast(fresh ? (Object.values(st.bal).some(Boolean) ? "Fertig eingerichtet" : "Fertig eingerichtet. Kontostände trägst du unter Konten ein.") : "Einstellungen übernommen");
+    { const all = local.read("recurring"), k0 = Object.keys(all)[0]; if(k0) await store.set("recurring", k0, all[k0]); }
+    state.tab = st.zips===false ? "monat" : "sips"; close(); render();
+    const go = () => { if(then==="first") setTimeout(() => entrySheet(null), 320); };
+    if(fresh && st.lock) setTimeout(() => setupPin(c => { if(c){ setLockCfg({...c, after:60}); toast("App-Sperre ist an"); offerBio(go); } else go(); }), 300);
+    else { go(); if(then!=="first") toast(then==="skip" ? "Gespeichert. Den Rest kannst du später einstellen." : fresh ? "Fertig eingerichtet" : "Einstellungen übernommen"); }
   };
+  const move = dir => { const F = flow(); pid = F[Math.max(0, Math.min(F.length-1, F.indexOf(pid)+dir))]; draw(); el.querySelector(".ob-body").scrollTop = 0; };
   el.addEventListener("click", e => {
     const t = e.target;
-    if(t.closest("[data-obskip]")){ close(); return; }
+    if(t.closest("[data-obskip]") && fresh && !["w","home","acc"].includes(pid)){ finish("skip"); return; }
+    if(t.closest("[data-obskip]")){ if(st.theme!==startTheme) applyTheme(startTheme); if(fresh) try { localStorage.setItem("hhb.firstSteps","1"); } catch(_){} close(); render(); return; }
     if(t.closest("[data-obimp]")){ close(); pickBackup(); return; }
     if(t.closest("[data-obsafe]")){ if(safeSnap) SAFE.restore(safeSnap); return; }
-    if(t.closest("[data-obback]")){ i = Math.max(0,i-1); draw(); return; }
-    if(t.closest("[data-obnext]")){ if(i===pages.length-1) finish(); else { i++; draw(); } return; }
+    if(t.closest("[data-obback]")){ move(-1); return; }
+    if(t.closest("[data-obdone]")){ finish(); return; }
+    if(t.closest("[data-obnext]")){ const F = flow(); if(F.indexOf(pid)===F.length-1) finish(pid==="done" ? "first" : undefined); else move(1); return; }
     if(t.closest("[data-xadd]")){ st.extra.push({id:"a"+newId(), name:"", kind:"konto"}); draw(); const ins = el.querySelectorAll("[data-xn]"); if(ins.length) ins[ins.length-1].focus(); return; }
     const xd = t.closest("[data-xd]"); if(xd){ st.extra.splice(+xd.dataset.xd,1); draw(); return; }
     const xk = t.closest("[data-xk]"); if(xk){ const [j,k] = xk.dataset.xk.split(":"); st.extra[+j].kind = k; if(k==="depot") st.inv = true; draw(); return; }
@@ -2110,8 +2299,28 @@ function openOnboarding(fresh){
     const nb = t.closest("[data-neo]"); if(nb){ st.neo = nb.dataset.neo; st.inv = true; draw(); return; }
     const z = t.closest("[data-zs]"); if(z){ const n = z.dataset.zs; st.zipSel.has(n) ? st.zipSel.delete(n) : st.zipSel.add(n); draw(); return; }
     const th = t.closest("[data-obtheme]"); if(th){ st.theme = th.dataset.obtheme; applyTheme(st.theme); draw(); return; }
+    const py = t.closest("[data-pay]"); if(py){ const v = py.dataset.pay; st.pay = v==="other" || v==="none" ? v : +v; draw(); if(v==="other"){ const n = el.querySelector("[data-payday]"); if(n) n.focus(); } return; }
+    const pac = t.closest("[data-payacc]"); if(pac){ st.payAcc = pac.dataset.payacc; draw(); return; }
+    const fx = t.closest("[data-fix]"); if(fx){ const k = fx.dataset.fix; if(st.fix[k]) delete st.fix[k]; else { st.fix[k] = {amt:0, day: k==="miete" ? 1 : ""}; } draw(); if(st.fix[k]){ const n = el.querySelector(`[data-fxa="${k}"]`); if(n) n.focus(); } return; }
+    const ru = t.closest("[data-ru]"); if(ru){ st.ru = +ru.dataset.ru; draw(); return; }
+    if(t.closest("[data-lock]")){ st.lock = !st.lock; draw(); return; }
   });
   draw();
+}
+
+// ---- Erste Schritte (nach der Einrichtung, bis alles erledigt oder weggeklickt ist) ----
+function firstStepsHtml(){
+  if(lsGet("hhb.firstSteps")!=="1" || state.tab !== (zipsOn() ? "sips" : "monat")) return "";
+  const S = [
+    ["bal", "Kontostände eintragen", state.accounts.some(a=>a.start) || state.entries.length>0],
+    ...(lsGet("hhb.fsNoPay")==="1" ? [] : [["pay", "Gehalt hinterlegen", state.recurring.some(r=>r.type==="in")]]),
+    ["out", "Erste Ausgabe eintragen", state.entries.some(e=>e.type==="out")],
+    ["bak", "Erste Sicherung speichern", !!lsGet("hhb.lastBackup")],
+  ];
+  const n = S.filter(s=>s[2]).length;
+  if(n===S.length){ try { localStorage.removeItem("hhb.firstSteps"); } catch(_){} return ""; }
+  return `<div class="fsteps"><div class="fs-h"><b>Erste Schritte</b><span>${n} von ${S.length}</span><button class="fs-x" id="fsClose" aria-label="Ausblenden"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    ${S.map(([k,t,done])=>`<button class="fs-r" data-fs="${k}" ${done?"disabled":""}><i class="${done?"on":""}">${svgI("check")}</i><span>${t}</span>${done?"":svgI("chev")}</button>`).join("")}</div>`;
 }
 
 // ---- Prognose für kommende Monate ----
@@ -4447,7 +4656,7 @@ function budgetSheet(){
 }
 
 // ---- backup reminder (every 14 days) ----
-const APP_VERSION = "2.91 (06.12.2026)";
+const APP_VERSION = "2.92 (06.12.2026)";
 const REMIND_DAYS = 14, DAY = 864e5;
 function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
 function checkHtml(){
@@ -4526,7 +4735,7 @@ function laterSheet(title, hint, onPick){
   $("#ok").onclick = () => { closeSheet(); onPick(d); render(); toast("Spent fragt am "+fmtShort(d)+" nochmal"); };
 }
 function unsnooze(id){ const sn = recSnooze(); if(!(id in sn)) return; delete sn[id]; try { localStorage.setItem("hhb.recSnooze", JSON.stringify(sn)); } catch(_){} }
-function reminderHtml(){ return payHtml() + steadyHtml() + ruHtml() + resetUndoHtml() + checkHtml() + backupHtml(); }
+function reminderHtml(){ return firstStepsHtml() + payHtml() + steadyHtml() + ruHtml() + resetUndoHtml() + checkHtml() + backupHtml(); }
 // Round-up offen: Trade Republic führt den Round-up gesammelt aus (etwa wöchentlich).
 // v2.74: Spent fragt am eingestellten Ausführungstag (Konto → Round-up → „Ausgeführt meist am“, Standard Sonntag). „Noch nicht“ fragt am nächsten Tag wieder.
 const ruWd = () => { const a = konten().find(x=>x.kind==="konto" && x.roundup && x.roundupTo && ruOpen(x.id)) || konten().find(x=>x.kind==="konto" && x.roundup); return a && Number.isInteger(a.ruWd) ? a.ruWd : 0; };
@@ -5054,6 +5263,13 @@ document.addEventListener("click", async e => {
   const rc = e.target.closest("[data-rec]");
   if(rc){ const r = state.recurring.find(x=>x.id===rc.dataset.rec); if(r) recSheet(r); return; }
   if(e.target.closest("#addRec")){ recSheet(null); return; }
+  if(e.target.closest("#fsClose")){ try { localStorage.removeItem("hhb.firstSteps"); } catch(_){} render(); return; }
+  const fs = e.target.closest("[data-fs]"); if(fs){ const k = fs.dataset.fs;
+    if(k==="bal"){ state.tab = "konten"; render(); window.scrollTo(0,0); }
+    else if(k==="pay"){ recSheet(null); const t = document.querySelector('#rTpl [data-tpl="7"]'); if(t) t.click(); }
+    else if(k==="out") entrySheet(null);
+    else if(k==="bak") exportBackup();
+    return; }
   const ta = e.target.closest("[data-tgasg]"); if(ta){ const t = accById(ta.dataset.tgasg); if(t) tgAssignSheet(t); return; }
   const tga = e.target.closest("[data-tgall]"); if(tga){ const t = accById(tga.dataset.tgall); if(t) tgAllSheet(t); return; }
   const ti = e.target.closest("[data-tgint]"); if(ti){ entrySheet(null, {type:"in", cat:"zinsen", account:ti.dataset.tgint, note:"Zinsen"}); return; }
