@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-CTOAeu/nFObgL1w+qPmHcZaNqCem5PrbdtHUKamYtL8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-CAFxNvKSrbuYrtyRpcrke7SQNeTLayvzL8DIjC4GBHE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Zip’s – Ausgaben im Überblick</title>
@@ -5077,7 +5077,7 @@ function budgetSheet(){
 
 // ---- backup reminder (every 14 days) ----
 const APP_NAME = "Zip’s";
-const APP_VERSION = "3.11 (07.12.2026)";
+const APP_VERSION = "3.12 (07.12.2026)";
 const REMIND_DAYS = 14, DAY = 864e5;
 function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
 function checkHtml(){
@@ -5166,6 +5166,10 @@ function ruHtml(){ const open = ruOpen(); if(!open) return "";
   // Nur fragen, wenn seit dem letzten Ausführungstag schon Round-up offen war
   if(!ruPending().some(e => (e.ruDate||e.date||"") < due)) return "";
   return `<div class="fixcard paycard"><div><b>Round-up ausgeführt?</b><p>${money(open)} offen · ${["Sonntag","Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Samstag"][ruWd()]} ist Round-up-Tag. Schon ins Depot investiert?</p></div><button class="later" id="ruLater">Noch nicht</button><button id="ruDone">Ja</button></div>`; }
+// v3.11: Offenen Round-up nachtragen, den die Bank schon vom Verfügbar abgezogen hat: Anfangsbestand gleicht aus, Verfügbar bleibt gleich
+async function ruAddOpen(accId, amount, to, d){ const a = accById(accId); if(!a || !(amount>0)) return; const now = Date.now();
+  await save("entries", "ru-fix-"+now, {type:"transfer", auto:true, from:accId, to, amount, date:d, pending:true, note:"Round-up offen", createdAt:now});
+  const {id, ...rest} = accById(accId); await save("accounts", accId, {...rest, start:(rest.start||0) + amount}); }
 // v3.08: Älteste offene Round-ups bis zum Betrag als investiert zählen (Rest bleibt offen)
 async function ruInvestOldest(accId, amount, d){ let left = amount; const now = Date.now();
   for(const e of ruPending().filter(e=>e.from===accId).sort((a,b)=>(a.date||"").localeCompare(b.date||"") || (a.createdAt||0)-(b.createdAt||0))){ if(left<=0.004) break;
@@ -5185,13 +5189,13 @@ function ruWeekSheet(accId, back){
     ${open ? `<button class="linkbtn" id="rwDone" style="align-self:center">Alles ist ins Depot gegangen</button>` : ""}`);
   const val = () => { const t = $("#rwAmt").value.trim(); if(!t) return 0; const v = parseAmount(t); return isFinite(v) && v>=0 ? v : NaN; };
   const sync = () => { const v = val(), diff = v - open;
-    $("#rwSum").innerHTML = isNaN(v) ? "Bitte eine Zahl eingeben." : diff>0.004 ? `<b class="num">${money(diff)}</b> kommen dazu und gehen vom Verfügbar weg.` : diff<-0.004 ? `<b class="num">${money(-diff)}</b> sind schon ins Depot gegangen und zählen als investiert.` : "";
+    $("#rwSum").innerHTML = isNaN(v) ? "Bitte eine Zahl eingeben." : diff>0.004 ? `<b class="num">${money(diff)}</b> werden als offen eingetragen. Verfügbar bleibt gleich, ${esc(acc.name)} hat sie schon abgezogen.` : diff<-0.004 ? `<b class="num">${money(-diff)}</b> sind schon ins Depot gegangen und zählen als investiert.` : "";
     $("#ok").disabled = isNaN(v) || !to; };
   sync(); $("#rwAmt").oninput = sync;
   $("#cancel").onclick = () => back ? back() : closeSheet();
   const done = async (msg) => { render(); toast(msg); if(back) back(); else closeSheet(); };
   $("#ok").onclick = async () => { const v = val(); if(isNaN(v)) return; const diff = v - open, today = dayOffset(0);
-    if(diff>0.004) await save("entries", "ru-fix-"+Date.now(), {type:"transfer", auto:true, from:accId, to, amount:diff, date:today, pending:true, note:"Round-up-Ausgleich", createdAt:Date.now()});
+    if(diff>0.004) await ruAddOpen(accId, diff, to, today);
     if(diff<-0.004) await ruInvestOldest(accId, -diff, today);
     done(`Round-up jetzt ${money(v)}`); };
   if($("#rwDone")) $("#rwDone").onclick = async () => { await ruInvestOldest(accId, open, dayOffset(0)); done(`${money(open)} Round-up investiert`); };
@@ -5265,12 +5269,12 @@ function bankSheet(accId, back){
   const num = id => { const el = $(id); if(!el) return NaN; const v = el.value.trim(); return v ? parseSigned(v) : NaN; };
   const plan = () => { const rv = num("#bkRu"), bv = num("#bkBal");
     const ruD = ru && !isNaN(rv) && rv>=0 ? rv - open : 0;           // + mehr ausstehend (zusätzlich vom Guthaben weg), − schon investiert
-    const after = bal - (ruD>0 ? ruD : 0);
+    const after = bal;
     const korr = isNaN(bv) ? 0 : bv - after;
     const dv = num("#bkDep"), dp = pairOf(acc), depD = dp && !isNaN(dv) && dv>=0 && Math.abs(dv - depNow(dp))>=0.005 ? dv : null;
     return {ruD, korr, depD, bad: ($("#bkRu") && $("#bkRu").value.trim() && (isNaN(rv)||rv<0)) || ($("#bkBal").value.trim() && isNaN(bv)) || ($("#bkDep") && $("#bkDep").value.trim() && (isNaN(dv)||dv<0))}; };
   const sync = () => { const p = plan(), t = [];
-    if(p.ruD>0) t.push(`Round-up: <b class="num">${money(p.ruD)}</b> kommen zusätzlich als offen dazu und gehen vom Guthaben weg.`);
+    if(p.ruD>0) t.push(`Round-up: <b class="num">${money(p.ruD)}</b> werden als offen eingetragen. Verfügbar ändert sich dadurch nicht.`);
     if(p.ruD<0) t.push(`Round-up: <b class="num">${money(-p.ruD)}</b> hat ${esc(acc.name)} schon investiert. Sie zählen jetzt zum Depot und bleiben vom Guthaben weg.`);
     if(p.depD!==null) t.push(`Depot: Wert <b class="num">${money(p.depD)}</b> wird für heute eingetragen.`);
     if(p.korr) t.push(`Guthaben: Zip’s lag <b class="num">${money(Math.abs(p.korr))}</b> ${p.korr<0?"zu hoch":"zu niedrig"}. Das wird als Korrektur gebucht und bleibt im Verlauf sichtbar.`);
@@ -5281,7 +5285,7 @@ function bankSheet(accId, back){
   $("#cancel").onclick = () => back ? back() : closeSheet();
   $("#ok").onclick = async () => { const p = plan(); if(p.bad) return; closeSheet(); const today = dayOffset(0), now = Date.now();
     try {
-      if(p.ruD>0) await save("entries", "ru-fix-"+now, {type:"transfer", auto:true, from:accId, to, amount:p.ruD, date:today, pending:true, note:"Round-up-Ausgleich", createdAt:now});
+      if(p.ruD>0) await ruAddOpen(accId, p.ruD, to, today);
       if(p.ruD<0){ let left = -p.ruD;
         for(const e of ruPending().filter(e=>e.from===accId).sort((a,b)=>(a.date||"").localeCompare(b.date||"") || (a.createdAt||0)-(b.createdAt||0))){ if(left<=0) break;
           const {id, pending, ...x} = e, a = Math.min(left, x.amount); left -= a;
