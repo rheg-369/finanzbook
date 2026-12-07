@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-5Q6hDOQkGNhg8dF4LigU6U5ExNd+2KbrTB3LQ/5TV4o='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-YtaWGjJPoE5+A/TNwKaa72VmbMV7HJNhuRPhR2rtG3A='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Zip’s – Ausgaben im Überblick</title>
@@ -1494,6 +1494,19 @@ section > h2 .h2acts{display:flex;gap:16px;align-items:center}
 
 /* v3.15 Kräftiger: Systemschrift eine Spur dicker */
 body{font-weight:500;-webkit-font-smoothing:antialiased}
+
+/* v3.17: RetroMuc-Reiter in den Farben des RetroMuc-Webshops (Weinrot, Gold, Creme), in Hell und Dunkel gleich */
+:root:root body[data-tab="biz"]{--rm-wein:#5a1f26;--rm-tief:#3c151b;--rm-gold:#cdb36a;--rm-creme:#f2e8d5;
+  --bg:#3c151b;--surface:#4d1b22;--ink:#f2e8d5;--muted:#c4a69c;--line:rgba(205,179,106,.2);--accent:#cdb36a;--accent-soft:#5a2129;--danger:#f0a090;--warn:#e2bf73;--chip:#55202a;--track:#55202a;--pos-c:#d9c27f;
+  --brass:#cdb36a;--fabbg:#cdb36a;--glow:#cdb36a;--hero:transparent;--hero1:#6b2530;--hero2:#3c151b;
+  --om-dock:rgba(34,10,14,.94);--om-dockt:#d6bfa6;--om-dockon:#cdb36a;--om-dockont:#3c151b;
+  --w1:#cdb36a;--w2:#f2e8d5;--w3:#d9737c;--w4:#cdb36a;
+  --c1:#6b2530;--c2:#a0803f;--c3:#8c3a44;--c4:#cdb36a;--c5:#7a4a3a;--c6:#b8975a;--c7:#5a1f26;--c8:#9a5a5f;--c9:#a89480;--c10:#7d5d34;--c11:#d0b8a0;
+  background:radial-gradient(120% 60% at 50% -10%,#5a1f26 0%,#3c151b 60%) fixed,#3c151b}
+:root:root body[data-tab="biz"] .fab{background:linear-gradient(160deg,#e0c987,#b8975a);color:#3c151b;box-shadow:0 12px 26px -10px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.35)}
+:root:root body[data-tab="biz"] .accs.wallet.biz li:nth-child(4n+1) .acc{--cc:#6b2530}:root:root body[data-tab="biz"] .accs.wallet.biz li:nth-child(4n+2) .acc{--cc:#8a6a3a}:root:root body[data-tab="biz"] .accs.wallet.biz li:nth-child(4n+3) .acc{--cc:#2a0e12}:root:root body[data-tab="biz"] .accs.wallet.biz li:nth-child(4n+4) .acc{--cc:#7a3a2c}
+:root:root body[data-tab="biz"] .accs.wallet.biz .acc{box-shadow:0 -8px 20px -12px rgba(0,0,0,.6),inset 0 0 0 1px rgba(205,179,106,.22)!important}
+:root:root body[data-tab="biz"] .fixcard.bizcard>button{background:var(--rm-gold);color:var(--rm-tief)}
 </style>
 </head>
 <body>
@@ -5093,7 +5106,7 @@ function budgetSheet(){
 
 // ---- backup reminder (every 14 days) ----
 const APP_NAME = "Zip’s";
-const APP_VERSION = "3.16 (07.12.2026)";
+const APP_VERSION = "3.17 (07.12.2026)";
 const REMIND_DAYS = 14, DAY = 864e5;
 function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
 function checkHtml(){
