@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-8d44DaqK9metI+Sgt81fOx/9z9WYpQgDKALt5yJewss='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-DYSYidwj5+sdmiXZaGBF6FXhdX6VRO2RlEiHENMLS5o='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Zip’s – Ausgaben im Überblick</title>
@@ -1281,9 +1281,11 @@ section > h2{font-weight:700;letter-spacing:-.02em}
 .fs-r i.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .fs-r:disabled span{color:var(--muted);text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--muted) 50%,transparent)}
 /* v3.0 Etui (Old Money): Elfenbein + Waldgrün, Cormorant/EB Garamond, Zips als Umschläge, Monat als Zifferblatt, Konten als Kartenstapel, Pillen-Leiste unten */
-@font-face{font-family:"Cormorant Garamond";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/cormorant-500.woff2) format("woff2")}
-@font-face{font-family:"Cormorant Garamond";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/cormorant-600.woff2) format("woff2")}
-@font-face{font-family:"EB Garamond";font-style:normal;font-weight:400 500;font-display:swap;src:url(fonts/ebgaramond.woff2) format("woff2")}
+/* v3.15 Kräftiger: jede Schriftstufe zeigt die nächst dickere Datei (500→600, 600→700; EB Garamond 400→500, 500→600) */
+@font-face{font-family:"Cormorant Garamond";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/cormorant-600.woff2) format("woff2")}
+@font-face{font-family:"Cormorant Garamond";font-style:normal;font-weight:600 700;font-display:swap;src:url(fonts/cormorant-700.woff2) format("woff2")}
+@font-face{font-family:"EB Garamond";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/ebgaramond-500.woff2) format("woff2")}
+@font-face{font-family:"EB Garamond";font-style:normal;font-weight:500 700;font-display:swap;src:url(fonts/ebgaramond-600.woff2) format("woff2")}
 @font-face{font-family:"EB Garamond";font-style:italic;font-weight:400;font-display:swap;src:url(fonts/ebgaramond-i.woff2) format("woff2")}
 :root{--f-om:"Cormorant Garamond","Iowan Old Style",Georgia,serif;--f-omt:"EB Garamond","Iowan Old Style",Georgia,serif;
   --bg:#f1ece1;--surface:#faf7ef;--ink:#1c2620;--muted:#857e6e;--line:#ddd3bf;--accent:#1f3d30;--accent-soft:#e3e6da;--danger:#8a3324;--warn:#9a6a1c;--chip:#e9e2d2;--track:#e3dac8;--pos-c:#2f5a46;
@@ -1489,6 +1491,9 @@ section > h2 .h2acts{display:flex;gap:16px;align-items:center}
 .fixcard.bizcard .linkbtn{font-size:.8rem;margin-top:8px;padding:0;background:none!important;border-radius:0;color:var(--brass)!important;font-weight:500}
 .fixcard.bizcard>button{background:var(--accent);color:var(--surface)}
 .bizflow{margin:14px 4px 0}
+
+/* v3.15 Kräftiger: Systemschrift eine Spur dicker */
+body{font-weight:500;-webkit-font-smoothing:antialiased}
 </style>
 </head>
 <body>
@@ -5089,7 +5094,7 @@ function budgetSheet(){
 
 // ---- backup reminder (every 14 days) ----
 const APP_NAME = "Zip’s";
-const APP_VERSION = "3.14 (07.12.2026)";
+const APP_VERSION = "3.15 (07.12.2026)";
 const REMIND_DAYS = 14, DAY = 864e5;
 function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
 function checkHtml(){
