@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-CAFxNvKSrbuYrtyRpcrke7SQNeTLayvzL8DIjC4GBHE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-N/VyMx6e4KK2MoHac5bmq0ZDPYqEKREaAMF345dPuwQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Zip’s – Ausgaben im Überblick</title>
@@ -1325,14 +1325,17 @@ section > h2,.sheet-head h3{font-family:var(--f-om)!important;font-weight:500!im
 .icon{background:transparent!important;color:var(--ink)}
 .ob-next,.ob-safe .ob-next{background:var(--accent)!important;color:var(--surface)!important}
 .ob-h{font-family:var(--f-om)!important;font-weight:500!important;letter-spacing:0!important}
-/* Leiste unten: Pille + runder Plus-Knopf */
-.dock{position:fixed;left:0;right:0;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:8;display:flex;justify-content:center;align-items:center;gap:12px;pointer-events:none}
+/* Leiste unten: Pille + runder Plus-Knopf (v3.13: passt immer in die Breite, sanfter Übergang zum Inhalt) */
+.dock{position:fixed;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:8;display:flex;justify-content:center;align-items:center;gap:10px;padding:0 calc(14px + env(safe-area-inset-right,0px)) 0 calc(14px + env(safe-area-inset-left,0px));pointer-events:none}
+.dock::before{content:"";position:absolute;left:0;right:0;bottom:calc(-14px - env(safe-area-inset-bottom,0px));height:calc(104px + env(safe-area-inset-bottom,0px));background:linear-gradient(to top,var(--bg) 38%,color-mix(in srgb,var(--bg) 70%,transparent) 62%,transparent);pointer-events:none;z-index:-1}
 .dock>*{pointer-events:auto}
-.dock .tabbar{position:static;display:flex;gap:2px;width:auto;padding:5px;border-radius:999px;background:var(--om-dock)!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:0!important;box-shadow:0 12px 30px -14px rgba(0,0,0,.45)!important}
-.dock .tabbar button{flex:none;max-width:none;flex-direction:row;padding:11px 17px!important;border-radius:999px;color:var(--om-dockt)!important;font-size:.84rem!important;font-weight:500!important;letter-spacing:.01em!important;text-transform:none;background:transparent}
+.dock .tabbar{position:static;display:flex;flex:1 1 auto;min-width:0;max-width:440px;gap:0;width:auto;padding:4px;border-radius:999px;background:var(--om-dock)!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:0!important;box-shadow:0 10px 26px -14px rgba(0,0,0,.45)!important}
+.dock .tabbar button{flex:1 1 auto;min-width:0;max-width:none;flex-direction:row;justify-content:center;padding:12px 8px!important;border-radius:999px;color:var(--om-dockt)!important;font-size:.8rem!important;font-weight:500!important;letter-spacing:.01em!important;text-transform:none;background:transparent;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dock .tabbar button span{overflow:hidden;text-overflow:ellipsis}
 .dock .tabbar button svg{display:none!important}
 .dock .tabbar button[aria-pressed="true"]{background:var(--om-dockon)!important;color:var(--om-dockont,#1f3d30)!important}
-.dock .fab{position:static!important;width:56px!important;height:56px!important;background:var(--fabbg)!important;color:var(--bg)!important;box-shadow:0 12px 26px -12px rgba(31,61,48,.75)!important;flex:none}
+.dock .fab{position:static!important;width:50px!important;height:50px!important;background:var(--fabbg)!important;color:var(--bg)!important;box-shadow:0 10px 22px -12px rgba(31,61,48,.75)!important;flex:none}
+.dock .fab svg{width:22px;height:22px}
 .dock .fab[hidden]{display:none}
 .wrap{padding-block:0 130px}
 /* Zips: Umschläge im Stapel */
@@ -5077,7 +5080,7 @@ function budgetSheet(){
 
 // ---- backup reminder (every 14 days) ----
 const APP_NAME = "Zip’s";
-const APP_VERSION = "3.12 (07.12.2026)";
+const APP_VERSION = "3.13 (07.12.2026)";
 const REMIND_DAYS = 14, DAY = 864e5;
 function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
 function checkHtml(){
