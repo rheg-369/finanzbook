@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-YtaWGjJPoE5+A/TNwKaa72VmbMV7HJNhuRPhR2rtG3A='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-QEt0PzET0qiazyr5FivsrQ/CDbZbrA0vov2bNW3p0K4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Zip’s – Ausgaben im Überblick</title>
@@ -837,6 +837,8 @@ html.covered .pcover{display:flex}
 html.covered body > :not(.pcover):not(.lock){visibility:hidden}
 .srow{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;border:0;background:none;text-align:left;font-size:.97rem;color:var(--ink);min-height:48px}
 .srow svg{width:16px;height:16px;color:var(--muted);flex:none}
+.srow.two>span{display:flex;flex-direction:column;gap:2px}
+.srow.two small{color:var(--muted);font-size:.78rem;line-height:1.3}
 .srow.red{color:var(--danger);justify-content:center;font-weight:600}
 .sbud{display:flex;align-items:baseline;gap:4px;color:var(--muted)}
 .sbud input{border:0;background:none;text-align:right;width:7.5em;font-size:1rem;font-weight:600;padding:0;color:var(--ink)}
@@ -2604,7 +2606,7 @@ function firstStepsHtml(){
     ["bal", "Kontostände eintragen", state.accounts.some(a=>a.start) || state.entries.length>0],
     ...(lsGet("hhb.fsNoPay")==="1" ? [] : [["pay", "Gehalt hinterlegen", state.recurring.some(r=>r.type==="in")]]),
     ["out", "Erste Ausgabe eintragen", state.entries.some(e=>e.type==="out")],
-    ["bak", "Erste Sicherung speichern", !!lsGet("hhb.lastBackup")],
+    ["bak", "Daten zum ersten Mal sichern", !!lsGet("hhb.lastBackup")],
   ];
   const n = S.filter(s=>s[2]).length;
   if(n===S.length){ try { localStorage.removeItem("hhb.firstSteps"); } catch(_){} return ""; }
@@ -4955,8 +4957,8 @@ function resetSheet(){
   openSheet(`
     <div class="sheet-head"><span style="width:36px;flex:none"></span><h3 id="sheetTitle">Zurücksetzen</h3><button class="xbtn" id="cancel" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <p class="warnmsg" style="font-size:.95rem;font-weight:600">Damit löschst du alles auf diesem iPhone: ${nE} ${nE===1?"Eintrag":"Einträge"}, alle Konten, Zips und Sparziele, ${nR} ${nR===1?"Dauerauftrag":"Daueraufträge"} und dein Budget.</p>
-    <p class="hint">Tipp: Speichere vorher eine Sicherung, dann kannst du alles später über „Sicherung laden“ zurückholen.</p>
-    <button class="danger" style="color:var(--ink)" id="rsBackup">Erst Sicherung speichern</button>
+    <p class="hint">Tipp: Speichere vorher eine Sicherung, dann kannst du alles später über „Daten wiederherstellen“ zurückholen.</p>
+    <button class="danger" style="color:var(--ink)" id="rsBackup">Erst Daten sichern</button>
     <div><div class="label" style="margin-bottom:6px">Zum Bestätigen „${RESET_WORD}“ eintippen</div>
       <input class="input" id="rsWord" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="${RESET_WORD}" aria-label="Bestätigungswort eintippen"></div>
     <button class="primary" id="rsGo" style="background:var(--danger)" disabled>Endgültig zurücksetzen</button>
@@ -5052,13 +5054,13 @@ function budgetSheet(){
     <div class="sgl label">Aussehen</div>
     <div class="sgroup"><div class="theme" id="themePick">${Object.entries(THEMES).map(([k,v])=>`<button data-theme-pick="${k}" aria-pressed="${(lsGet("hhb.theme")||"auto")===k}"><i style="background:${v.sw}"></i>${v.n}</button>`).join("")}</div></div>
     ${securityHtml()}
-    <div class="sgl label">Datensicherung</div>
+    <div class="sgl label">Sicherung</div>
     <div class="sgroup">
-      <button class="srow" id="exp"><span>Sicherung speichern</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
-      <button class="srow" id="imp"><span>Sicherung laden</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
-      <button class="srow" id="snaps"><span>Automatische Kopien auf diesem iPhone</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+      <button class="srow two" id="exp"><span>Daten sichern<small>Als Datei speichern, z. B. in iCloud Drive</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+      <button class="srow two" id="imp"><span>Daten wiederherstellen<small>Aus einer gesicherten Datei zurückholen</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+      <button class="srow two" id="snaps"><span>Automatische Sicherungen<small>Täglich von selbst, nur auf diesem iPhone</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
     </div>
-    <p class="shint">Alles liegt nur auf diesem Gerät. Speichert ab und zu eine Sicherung, z. B. in iCloud Drive.${lastBackupText()} Beim Speichern kannst du wählen, was hinein soll.</p>
+    <p class="shint">Deine Daten liegen nur auf diesem iPhone.${lastBackupText()}</p>
     <div class="sgroup" style="margin-top:8px"><button class="srow red" id="resetAll">Alle Daten zurücksetzen</button></div>
     <p class="hint" style="text-align:center;margin-top:6px">Zip’s · Ausgaben im Überblick<br>Version ${APP_VERSION}</p>
   `);
@@ -5106,7 +5108,7 @@ function budgetSheet(){
 
 // ---- backup reminder (every 14 days) ----
 const APP_NAME = "Zip’s";
-const APP_VERSION = "3.17 (07.12.2026)";
+const APP_VERSION = "3.18 (07.12.2026)";
 const REMIND_DAYS = 14, DAY = 864e5;
 function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
 function checkHtml(){
@@ -5379,7 +5381,7 @@ function exportBackup(){
   const hasZ = Object.values(local.read("accounts")).some(a=>a.kind==="umschlag");
   const avail = BK_ALL.filter(p => p!=="zips" || hasZ);
   let sel = BK_ALL.slice(), csv = false, pw = hasCrypto();
-  openSheet(`${head("Sicherung speichern")}
+  openSheet(`${head("Daten sichern")}
     <div><div class="label" style="margin-bottom:6px">Was soll hinein?</div><div class="chips" id="bkParts"></div></div>
     <div><div class="label" style="margin-bottom:6px">Speichern als</div><div class="chips" id="bkFmt">
       <button class="chip" data-bkf="0">Sicherung zum Laden</button><button class="chip" data-bkf="1">Tabelle (Excel, Numbers)</button></div></div>
@@ -5528,8 +5530,8 @@ function catSheet(back){
 async function snapSheet(){
   const l = (await SAFE.list()).filter(x=>x.n>0);
   openSheet(`
-    <div class="sheet-head"><span style="width:36px;flex:none"></span><h3 id="sheetTitle">Automatische Kopien</h3><button class="xbtn" id="cancel" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <p class="sublabel" style="margin:0">Die App legt jeden Tag und vor jedem Update selbst eine Kopie an (7 Tage). Sie liegt nur auf diesem iPhone und ersetzt keine Sicherungsdatei in iCloud.</p>
+    <div class="sheet-head"><span style="width:36px;flex:none"></span><h3 id="sheetTitle">Automatische Sicherungen</h3><button class="xbtn" id="cancel" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <p class="sublabel" style="margin:0">Die App sichert jeden Tag und vor jedem Update selbst (die letzten 7 Tage). Diese Sicherungen liegen nur auf diesem iPhone. Ist das iPhone weg, sind sie auch weg, deshalb ab und zu „Daten sichern“ in iCloud Drive.</p>
     ${l.length ? `<ul class="snaps">${l.map((x,k)=>`<li><span><b>${esc(snapWhen(x))}</b><small>${x.n} Einträge${x.key==="vor-update"?" · vor dem letzten Update":""}</small></span><button class="linkbtn" data-snap="${k}">Laden</button></li>`).join("")}</ul>` : `<p class="hint">Noch keine Kopie vorhanden.</p>`}
   `);
   $("#cancel").onclick = closeSheet;
@@ -5549,7 +5551,7 @@ function importBackup(file){
     const nE = Object.keys(b.entries).length, nNew = Object.keys(b.entries).filter(k=>!cur[k]).length, nA = Object.keys(b.accounts).length;
     const when = b.at ? new Date(b.at).toLocaleDateString("de-DE") + ", " + new Date(b.at).toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"}) + " Uhr" : "unbekannt";
     openSheet(`
-      <div class="sheet-head"><span style="width:36px;flex:none"></span><h3 id="sheetTitle">Sicherung laden</h3><button class="xbtn" id="cancel" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <div class="sheet-head"><span style="width:36px;flex:none"></span><h3 id="sheetTitle">Daten wiederherstellen</h3><button class="xbtn" id="cancel" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
       <p class="hint">${b.part ? `Sicherung vom <b>${esc(when)}</b>, nur <b>${esc(bkList(b.parts))}</b>` : `Sicherung vom <b>${esc(when)}</b>`}${nE||!b.part?` mit ${nE} Einträgen`:""}${nA?` und ${nA} ${b.part&&!b.parts.includes("konten")?"Zips":"Konten (inkl. Zips und Sparziele)"}`:""}.</p>
       <button class="primary" id="impReplace">Wiederherstellen</button>
       <p class="sublabel" style="margin:0">${b.part ? `Nur ${esc(bkList(b.parts))} auf diesem iPhone werden durch die Sicherung ersetzt, alles andere bleibt, wie es ist.` : "Alles auf diesem iPhone wird durch die Sicherung ersetzt. Gut für ein neues Handy oder wenn etwas schiefgelaufen ist."}</p>
