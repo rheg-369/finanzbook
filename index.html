@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-N/VyMx6e4KK2MoHac5bmq0ZDPYqEKREaAMF345dPuwQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-8d44DaqK9metI+Sgt81fOx/9z9WYpQgDKALt5yJewss='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Zip’s – Ausgaben im Überblick</title>
@@ -1429,8 +1429,17 @@ section > h2,.sheet-head h3{font-family:var(--f-om)!important;font-weight:500!im
 .paytile.acc{background:var(--surface);color:var(--ink);box-shadow:0 0 0 1px var(--line)}
 .paytile.acc b{color:var(--ink)}
 .paytile:active{transform:scale(.97)}
-.payother{display:flex;gap:10px;justify-content:center;margin-top:4px}
-.payother button{border:0;background:none;color:var(--brass);font-family:var(--f-omt);font-style:italic;font-size:1.05rem;padding:10px}
+/* v3.14 Plus-Menü: erst Einnahme / Ausgabe / Umbuchung */
+.ptype{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0 6px}
+.ptype button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;height:96px;border:0;border-radius:14px;background:var(--surface);box-shadow:0 0 0 1px var(--line);color:var(--ink);font-family:var(--f-om);font-weight:500;font-size:1.12rem;padding:10px 4px;transition:background .2s,color .2s,box-shadow .2s,transform .12s}
+.ptype button svg{width:24px;height:24px;color:var(--accent);transition:color .2s}
+.ptype button:active{transform:scale(.97)}
+.ptype button[aria-expanded=true]{background:var(--accent);color:var(--surface);box-shadow:none}
+.ptype button[aria-expanded=true] svg{color:var(--surface)}
+.paymore{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .32s cubic-bezier(.2,.8,.2,1),opacity .25s}
+.paymore>div{overflow:hidden;min-height:0}
+.paymore.open{grid-template-rows:1fr;opacity:1}
+.paymore .payq{font-size:1.55rem;margin-top:18px}
 
 /* v3.08 Bank mit Depot als ein Konto */
 .ptiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:10px;margin-top:12px}
@@ -5080,7 +5089,7 @@ function budgetSheet(){
 
 // ---- backup reminder (every 14 days) ----
 const APP_NAME = "Zip’s";
-const APP_VERSION = "3.13 (07.12.2026)";
+const APP_VERSION = "3.14 (07.12.2026)";
 const REMIND_DAYS = 14, DAY = 864e5;
 function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
 function checkHtml(){
@@ -5841,17 +5850,33 @@ $("#eye").onclick = () => { setHide(!HIDE); toast(HIDE ? "Beträge verborgen" : 
 drawEye();
 $("#fab").onclick = () => state.tab==="biz" && bizOn() ? entrySheet(null, bizPreset()) : paySheet();
 // v3.0: Woraus zahlst du? Erst Zip oder Konto wählen, dann nur noch Betrag
+// v3.14: Ganz oben zuerst Einnahme / Ausgabe / Umbuchung; „Woraus zahlst du?“ klappt erst nach „Ausgabe“ auf
 function paySheet(){
   const zs = zipsOn() ? zipsSorted().filter(a=>!a.closed) : [], ks = konten().filter(a=>a.kind!=="depot" && !a.cc);
-  if(!zs.length && ks.length<=1){ entrySheet(null); return; }
+  const direct = !zs.length && ks.length<=1;
   const tile = (a, zip) => `<button class="paytile${zip?"":" acc"}" data-payfrom="${esc(a.id)}" ${zip?`style="--tc:var(${zipColor(a)})"`:""}><span>${esc(a.name)}</span><b class="num">${money(zip?zipTotal(a):accVal(a))}</b></button>`;
   const cards = konten().filter(a=>a.cc);
+  const ic = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
   openSheet(`<div class="sheet-head"><span style="width:36px;flex:none"></span><h3 id="sheetTitle" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Neuer Eintrag</h3><button class="xbtn" id="cancel" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <div class="payq">Woraus zahlst du?</div><p class="payqs">Erst wählen, dann Betrag und Kategorie.</p>
-    ${zs.length?`<div class="label">Zips</div><div class="paytiles">${zs.map(a=>tile(a,true)).join("")}</div>`:""}
-    <div class="label">Konten</div><div class="paytiles">${ks.concat(cards).map(a=>tile(a,false)).join("")}</div>
-    <div class="payother"><button data-paytype="in">Einnahme</button><button data-paytype="transfer">Umbuchung</button></div>`);
+    <div class="payq">Was trägst du ein?</div>
+    <div class="ptype">
+      <button data-paytype="in">${ic('<path d="M12 4v13M6 11l6 6 6-6"/><path d="M5 20h14"/>')}Einnahme</button>
+      <button id="payOut" aria-expanded="false" aria-controls="payMore">${ic('<path d="M12 20V7M6 13l6-6 6 6"/><path d="M5 4h14"/>')}Ausgabe</button>
+      <button data-paytype="transfer">${ic('<path d="M4 8h14M14 4l4 4-4 4"/><path d="M20 16H6M10 12l-4 4 4 4"/>')}Umbuchung</button>
+    </div>
+    ${direct?"":`<div class="paymore" id="payMore"><div>
+      <div class="payq">Woraus zahlst du?</div><p class="payqs">Erst wählen, dann Betrag und Kategorie.</p>
+      ${zs.length?`<div class="label">Zips</div><div class="paytiles">${zs.map(a=>tile(a,true)).join("")}</div>`:""}
+      <div class="label">Konten</div><div class="paytiles">${ks.concat(cards).map(a=>tile(a,false)).join("")}</div>
+    </div></div>`}`);
   $("#cancel").onclick = closeSheet;
+  $("#payOut").onclick = () => {
+    if(direct){ closeSheetNow(); entrySheet(null, {type:"out"}); return; }
+    const m = $("#payMore"), b = $("#payOut"), on = !m.classList.contains("open");
+    m.classList.toggle("open", on); b.setAttribute("aria-expanded", on);
+    m.querySelectorAll("button").forEach(x => x.tabIndex = on ? 0 : -1);
+  };
+  $("#sheet").querySelectorAll("#payMore button").forEach(x => x.tabIndex = -1);
   $("#sheet").querySelectorAll("[data-payfrom]").forEach(b => b.onclick = () => { closeSheetNow(); entrySheet(null, {type:"out", account:b.dataset.payfrom}); });
   $("#sheet").querySelectorAll("[data-paytype]").forEach(b => b.onclick = () => { closeSheetNow(); entrySheet(null, {type:b.dataset.paytype}); });
 }
