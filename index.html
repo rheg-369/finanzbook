@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-DYSYidwj5+sdmiXZaGBF6FXhdX6VRO2RlEiHENMLS5o='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-5Q6hDOQkGNhg8dF4LigU6U5ExNd+2KbrTB3LQ/5TV4o='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Zip’s – Ausgaben im Überblick</title>
@@ -2862,15 +2862,16 @@ function render(){
   html += recSection();
 
   // entries
-  let list = inMonth.filter(e => !e.auto);
+  // v3.15: Die Liste in der Übersicht zeigt wirklich nur Ausgaben (keine Umbuchungen, Einnahmen, Korrekturen). Alles andere steht im Verlauf des Kontos.
+  let list = inMonth.filter(e => !e.auto && (e.type==="out"||!e.type) && !isKorr(e));
   if(state.cat) list = list.filter(e=>splitE(e).some(p=>p.cat===state.cat));
   if(state.accF) list = list.filter(e => accMatch(e, state.accF));
   list.sort((a,b)=> a.date===b.date ? (b.createdAt||0)-(a.createdAt||0) : (a.date<b.date?1:-1));
-  html += `<section><h2><span>Einträge</span><span class="num">${list.length}</span></h2>`;
+  html += `<section><h2><span>Ausgaben</span><span class="num">${list.length}</span></h2>`;
   if(state.cat) html += `<div class="filter">Nur ${esc(catById(state.cat).name)} <button id="clearCat">Alle zeigen</button></div>`;
   if(state.accF) html += `<div class="filter">Nur ${esc(state.accF==="__zips" ? "Zips" : accName(state.accF))} <button id="clearAcc">Alle zeigen</button></div>`;
   if(!list.length){
-    html += `<div class="empty"><strong>${inMonth.length? "Keine Einträge in dieser Kategorie" : "Noch keine Einträge im "+esc(monthName(m))}</strong>Tippe auf das Plus unten rechts, um eine Ausgabe einzutragen.</div>`;
+    html += `<div class="empty"><strong>${state.cat||state.accF? "Keine Ausgaben in dieser Auswahl" : "Noch keine Ausgaben im "+esc(monthName(m))}</strong>Tippe auf das Plus unten rechts, um eine Ausgabe einzutragen.</div>`;
   } else {
     const days = {};
     list.forEach(e => (days[e.date] ||= []).push(e));
@@ -3931,7 +3932,7 @@ function bizWire(Y, years, ents){
       if(k) return [e.date, BIZ_TR[k], "", e.note||"", "", accName(e.from)+" → "+accName(e.to), (k==="einlage"?"":"-")+(e.amount/100).toFixed(2).replace(".",",")];
       return [e.date, isKorr(e)?"Korrektur":e.type==="in"?"Einnahme":"Ausgabe", catById(e.cat).name, e.note||"", e.place||"", accName(e.via||accOf(e)), (e.type==="in"?"":"-")+(e.amount/100).toFixed(2).replace(".",",")]; }));
     const blob = new Blob(["﻿"+rows.map(r=>r.map(q).join(";")).join("\n")], {type:"text/csv;charset=utf-8"});
-    const name = `${bizName().replace(/[^\wäöüÄÖÜß-]+/g,"-")}-${Y}.csv`;
+    const name = `Zips-Tabelle-${Y}-${bizName().replace(/[^\wäöüÄÖÜß-]+/g,"-")}.csv`;
     try { const f = new File([blob], name, {type:"text/csv"}); if(navigator.canShare && navigator.canShare({files:[f]})){ navigator.share({files:[f], title:name}).catch(()=>{}); return; } } catch(_){}
     const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 500); });
 }
@@ -5043,15 +5044,13 @@ function budgetSheet(){
       <button class="srow" id="exp"><span>Sicherung speichern</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
       <button class="srow" id="imp"><span>Sicherung laden</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
       <button class="srow" id="snaps"><span>Automatische Kopien auf diesem iPhone</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
-      <button class="srow" id="csv"><span>Als Tabelle (CSV) exportieren</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
     </div>
-    <p class="shint">Alles liegt nur auf diesem Gerät. Speichert ab und zu eine Sicherung, z. B. in iCloud Drive.${lastBackupText()} Die Tabelle hat kein Passwort.</p>
+    <p class="shint">Alles liegt nur auf diesem Gerät. Speichert ab und zu eine Sicherung, z. B. in iCloud Drive.${lastBackupText()} Beim Speichern kannst du wählen, was hinein soll.</p>
     <div class="sgroup" style="margin-top:8px"><button class="srow red" id="resetAll">Alle Daten zurücksetzen</button></div>
     <p class="hint" style="text-align:center;margin-top:6px">Zip’s · Ausgaben im Überblick<br>Version ${APP_VERSION}</p>
   `);
   $("#cancel").onclick = closeSheet;
   $("#exp").onclick = exportBackup;
-  $("#csv").onclick = exportCsv;
   $("#resetAll").onclick = resetSheet;
   bindSecurity();
   $("#wrBtn").onclick = () => { closeSheet(); openWrapped(); };
@@ -5094,7 +5093,7 @@ function budgetSheet(){
 
 // ---- backup reminder (every 14 days) ----
 const APP_NAME = "Zip’s";
-const APP_VERSION = "3.15 (07.12.2026)";
+const APP_VERSION = "3.16 (07.12.2026)";
 const REMIND_DAYS = 14, DAY = 864e5;
 function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
 function checkHtml(){
@@ -5337,47 +5336,106 @@ async function saveFile(name, text, type){
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(()=>URL.revokeObjectURL(a.href), 5000); return true;
 }
+// v3.15: Ein Blatt für alles: Teile wählen (Alles, Zips, Konten, Daueraufträge, Einstellungen), als Sicherung oder Tabelle,
+// immer genau eine Datei mit einheitlichem Namen: Zips-Sicherung-2026-12-07.json, Zips-Sicherung-2026-12-07-Konten.json, Zips-Tabelle-2026-12-07.csv
+const BK_ALL = ["zips","konten","dauer","einst"];
+const BK_LBL = {zips:"Zips", konten:"Konten", dauer:"Daueraufträge", einst:"Einstellungen"};
+const BK_FILE = {zips:"Zips", konten:"Konten", dauer:"Dauerauftraege", einst:"Einstellungen"};
+const bkAll = parts => BK_ALL.every(p => parts.includes(p));
+const bkList = parts => { const l = BK_ALL.filter(p=>parts.includes(p)).map(p=>BK_LBL[p]); return l.length>1 ? l.slice(0,-1).join(", ")+" und "+l[l.length-1] : (l[0]||""); };
+const entAccIds = e => (e.type==="transfer" ? [e.from, e.to] : [accOf(e)]).concat(e.zip ? [e.zip] : []).concat(e.via ? [e.via] : []).filter(Boolean);
+const accPart = a => a && a.kind==="umschlag" ? "zips" : "konten";
+const entParts = (e, A) => [...new Set(entAccIds(e).map(id => accPart(A[id])))];
+const bkName = (parts, csv) => "Zips-"+(csv?"Tabelle":"Sicherung")+"-"+iso(new Date())+(bkAll(parts) ? "" : "-"+BK_ALL.filter(p=>parts.includes(p)).map(p=>BK_FILE[p]).join("-"))+(csv?".csv":".json");
+function backupData(parts){
+  const base = {app:"haushaltsbuch", version:1, exportedAt:new Date().toISOString()};
+  const E = local.read("entries"), A = local.read("accounts");
+  if(bkAll(parts)) return {...base, entries:E, accounts:A, settings:local.read("settings"), recurring:local.read("recurring"), places:placePrefs()};
+  const want = new Set(parts), ents = {}, accs = {}, refs = {}, R = want.has("dauer") ? local.read("recurring") : null;
+  for(const [id,e] of Object.entries(E)) if(entParts(e, A).some(p=>want.has(p))) ents[id] = e;
+  for(const [id,x] of Object.entries(A)) if(want.has(accPart(x))) accs[id] = x;
+  // Konten, auf die Einträge/Daueraufträge zeigen, kommen als Verweis mit (werden beim Laden nur ergänzt, falls sie fehlen)
+  const refIds = Object.values(ents).flatMap(entAccIds).concat(R ? Object.values(R).flatMap(r=>[r.account,r.from,r.to]) : []);
+  for(const id of refIds) if(id && A[id] && !accs[id]) refs[id] = A[id];
+  return {...base, parts:BK_ALL.filter(p=>want.has(p)), entries:ents, accounts:accs, refAccounts:refs,
+    ...(R ? {recurring:R} : {}), ...(want.has("einst") ? {settings:local.read("settings"), places:placePrefs()} : {})};
+}
+const backupText = (parts) => JSON.stringify(backupData(parts||BK_ALL), null, 1);
 function exportBackup(){
   const head = t => `<div class="sheet-head"><span style="width:36px;flex:none"></span><h3 id="sheetTitle">${t}</h3><button class="xbtn" id="cancel" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`;
+  const hasZ = Object.values(local.read("accounts")).some(a=>a.kind==="umschlag");
+  const avail = BK_ALL.filter(p => p!=="zips" || hasZ);
+  let sel = BK_ALL.slice(), csv = false, pw = hasCrypto();
   openSheet(`${head("Sicherung speichern")}
-    <p class="hint">Mit Passwort kann niemand die Datei öffnen, auch wenn sie in iCloud, in einer Mail oder auf einem anderen Gerät landet.</p>
-    <input class="input pwin" type="password" id="bpw" placeholder="Passwort (mindestens 8 Zeichen)" autocomplete="new-password">
-    <input class="input pwin" type="password" id="bpw2" placeholder="Passwort wiederholen" autocomplete="new-password">
-    <p class="sublabel" style="margin:0">Merk dir das Passwort gut. Ohne es lässt sich die Sicherung nicht mehr laden.</p>
+    <div><div class="label" style="margin-bottom:6px">Was soll hinein?</div><div class="chips" id="bkParts"></div></div>
+    <div><div class="label" style="margin-bottom:6px">Speichern als</div><div class="chips" id="bkFmt">
+      <button class="chip" data-bkf="0">Sicherung zum Laden</button><button class="chip" data-bkf="1">Tabelle (Excel, Numbers)</button></div></div>
+    <div class="optrow" id="bkPwRow"><div><b>Mit Passwort schützen</b><p class="hint">Niemand kann die Datei öffnen, auch wenn sie in iCloud oder einer Mail landet.</p></div><button class="switch" id="bkPw" role="switch" aria-checked="false" aria-label="Mit Passwort schützen"${hasCrypto()?"":" disabled"}><i></i></button></div>
+    <div id="bkPwBox" style="display:flex;flex-direction:column;gap:10px">
+      <input class="input pwin" type="password" id="bpw" placeholder="Passwort (mindestens 8 Zeichen)" autocomplete="new-password">
+      <input class="input pwin" type="password" id="bpw2" placeholder="Passwort wiederholen" autocomplete="new-password">
+      <p class="sublabel" style="margin:0">Merk dir das Passwort gut. Ohne es lässt sich die Sicherung nicht mehr laden.</p></div>
     <p class="warnmsg" id="bpwErr" hidden></p>
-    <button class="primary" id="bEnc"${hasCrypto()?"":" disabled"}>Mit Passwort speichern</button>
-    <button class="danger" style="color:var(--ink)" id="bPlain">Ohne Passwort speichern</button>`);
+    <button class="primary" id="bkGo">Speichern</button>
+    <p class="sublabel" id="bkInfo" style="margin:0;text-align:center"></p>`);
+  const draw = () => {
+    const shown = csv ? avail.filter(p=>p==="zips"||p==="konten") : avail;
+    if(csv) sel = sel.filter(p=>p==="zips"||p==="konten"||bkAll(sel)), sel.length || (sel = BK_ALL.slice());
+    const all = bkAll(sel) || shown.every(p=>sel.includes(p));
+    $("#bkParts").innerHTML = `<button class="chip" data-bkp="all" aria-pressed="${all}">Alles</button>` +
+      (shown.length>1 ? shown.map(p=>`<button class="chip" data-bkp="${p}" aria-pressed="${!all && sel.includes(p)}">${BK_LBL[p]}</button>`).join("") : "");
+    document.querySelectorAll("[data-bkf]").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.bkf===+csv)));
+    $("#bkPwRow").hidden = csv; $("#bkPw").setAttribute("aria-checked", String(pw && !csv));
+    $("#bkPwBox").style.display = pw && !csv ? "flex" : "none";
+    const parts = all ? BK_ALL : sel;
+    $("#bkInfo").textContent = "Datei: " + bkName(parts, csv) + (csv ? " · ohne Passwort" : "");
+    $("#bkGo").textContent = pw && !csv ? "Mit Passwort speichern" : "Speichern";
+    $("#bpwErr").hidden = true;
+  };
+  const cur = () => { const shown = csv ? avail.filter(p=>p==="zips"||p==="konten") : avail; return bkAll(sel) || shown.every(p=>sel.includes(p)) ? BK_ALL.slice() : sel.slice(); };
+  draw();
   $("#cancel").onclick = closeSheet;
-  $("#bPlain").onclick = () => { closeSheet(); doExport(null); };
-  $("#bEnc").onclick = async () => {
-    const pw = $("#bpw").value, err = $("#bpwErr");
-    if(pw.length < 8){ err.textContent = "Das Passwort braucht mindestens 8 Zeichen."; err.hidden = false; return; }
-    if(/^(.)\1+$/.test(pw) || /^(12345678|123456789|1234567890|passwort|password|qwertz12|qwertzui)$/i.test(pw)){ err.textContent = "Dieses Passwort ist zu leicht zu erraten."; err.hidden = false; return; }
-    if(pw !== $("#bpw2").value){ err.textContent = "Die beiden Passwörter sind nicht gleich."; err.hidden = false; return; }
-    $("#bEnc").disabled = true; $("#bEnc").textContent = "Wird verschlüsselt …";
-    const text = await encryptText(backupText(), pw);
+  $("#bkParts").onclick = e => { const b = e.target.closest("[data-bkp]"); if(!b) return; const p = b.dataset.bkp;
+    if(p==="all") sel = BK_ALL.slice();
+    else if(bkAll(cur())) sel = [p];                       // aus „Alles“ heraus: ein Tipp = nur dieser Teil
+    else { sel = sel.includes(p) ? sel.filter(x=>x!==p) : sel.concat(p); if(!sel.length) sel = BK_ALL.slice(); }
+    draw(); };
+  $("#bkFmt").onclick = e => { const b = e.target.closest("[data-bkf]"); if(!b) return; csv = b.dataset.bkf==="1"; draw(); };
+  $("#bkPw").onclick = () => { if(!hasCrypto()) return; pw = !pw; draw(); };
+  $("#bkGo").onclick = async () => {
+    const parts = cur();
+    if(csv){ closeSheet(); exportCsv(parts); return; }
+    if(!pw){ closeSheet(); doExport(null, parts); return; }
+    const p1 = $("#bpw").value, err = $("#bpwErr");
+    if(p1.length < 8){ err.textContent = "Das Passwort braucht mindestens 8 Zeichen."; err.hidden = false; return; }
+    if(/^(.)\1+$/.test(p1) || /^(12345678|123456789|1234567890|passwort|password|qwertz12|qwertzui)$/i.test(p1)){ err.textContent = "Dieses Passwort ist zu leicht zu erraten."; err.hidden = false; return; }
+    if(p1 !== $("#bpw2").value){ err.textContent = "Die beiden Passwörter sind nicht gleich."; err.hidden = false; return; }
+    $("#bkGo").disabled = true; $("#bkGo").textContent = "Wird verschlüsselt …";
+    const text = await encryptText(backupText(parts), p1);
     // Zweiter Tipp, damit iOS das Teilen-Menü sicher öffnet
-    openSheet(`${head("Sicherung ist bereit")}<p class="hint">Die Datei ist jetzt mit deinem Passwort verschlüsselt. Tippe auf Speichern und leg sie z. B. in iCloud Drive ab.</p><button class="primary" id="bSave">Speichern</button>`);
+    openSheet(`${head("Sicherung ist bereit")}<p class="hint">Die Datei ist jetzt mit deinem Passwort verschlüsselt. Tippe auf Speichern und leg sie z. B. in iCloud Drive ab.</p><p class="sublabel" style="margin:0">${esc(bkName(parts,false))}</p><button class="primary" id="bSave">Speichern</button>`);
     $("#cancel").onclick = closeSheet;
-    $("#bSave").onclick = () => { closeSheet(); doExport(text); };
+    $("#bSave").onclick = () => { closeSheet(); doExport(text, parts); };
   };
 }
-const backupText = () => JSON.stringify({app:"haushaltsbuch", version:1, exportedAt:new Date().toISOString(), entries: local.read("entries"), accounts: local.read("accounts"), settings: local.read("settings"), recurring: local.read("recurring"), places: placePrefs()}, null, 1);
-async function doExport(encText){
-  const data = {app:"haushaltsbuch", version:1, exportedAt:new Date().toISOString(), entries: local.read("entries"), accounts: local.read("accounts"), settings: local.read("settings"), recurring: local.read("recurring"), places: placePrefs()};
-  if(await saveFile("zips-sicherung-"+iso(new Date())+(encText?"-geschuetzt":"")+".json", encText || JSON.stringify(data,null,1), "application/json")){
-    try { localStorage.setItem("hhb.lastBackup", String(Date.now())); } catch(e){}
-    toast(encText ? "Geschützte Sicherung erstellt" : "Sicherung erstellt"); render();
+async function doExport(encText, parts){
+  parts = parts || BK_ALL;
+  if(await saveFile(bkName(parts, false), encText || backupText(parts), "application/json")){
+    if(bkAll(parts)) try { localStorage.setItem("hhb.lastBackup", String(Date.now())); } catch(e){}
+    toast(bkAll(parts) ? "Sicherung gespeichert" : "Sicherung gespeichert: " + bkList(parts)); render();
   }
 }
-async function exportCsv(){
+async function exportCsv(parts){
+  parts = parts || BK_ALL;
+  const A = local.read("accounts"), want = new Set(parts);
   const eurStr = c => (c/100).toFixed(2).replace(".",",");
+  const ents = state.entries.filter(e => bkAll(parts) || entParts(e, A).some(p=>want.has(p)));
   const rows = [["Datum","Art","Kategorie","Ort","Konto","Nach Konto","Betrag","Notiz"]].concat(
-    catParts(state.entries.slice().sort((a,b)=>a.date<b.date?-1:1)).map(e => e.type==="transfer"
+    catParts(ents.slice().sort((a,b)=>a.date<b.date?-1:1)).map(e => e.type==="transfer"
       ? [e.date, "Umbuchung", "", "", accName(e.from), accName(e.to), eurStr(e.amount), e.note||""]
       : [e.date, e.type==="in"?"Einnahme":"Ausgabe", catById(e.cat).name+(e.sub?" / "+e.sub:""), e.place||"", accName(accOf(e)), "", eurStr((e.type==="in"?1:-1)*e.amount), e.note||""]));
-  const csv = "\ufeff"+rows.map(r => r.map(v => '"'+String(v).replace(/"/g,'""')+'"').join(";")).join("\r\n");
-  if(await saveFile("zips-ausgaben-"+iso(new Date())+".csv", csv, "text/csv")) toast("Tabelle exportiert");
+  const csv = "﻿"+rows.map(r => r.map(v => '"'+String(v).replace(/"/g,'""')+'"').join(";")).join("\r\n");
+  if(await saveFile(bkName(parts, true), csv, "text/csv")) toast("Tabelle gespeichert");
 }
 const DEFAULT_ACCS = () => ({giro:{name:"Girokonto", kind:"konto", start:0, order:0}, bargeld:{name:"Bargeld", kind:"bar", start:0, order:1}});
 const asMap = x => Array.isArray(x) ? Object.fromEntries(x.filter(e=>e&&e.id).map(({id,...r})=>[id,r])) : (x && typeof x==="object" ? x : {});
@@ -5388,7 +5446,9 @@ function parseBackup(text){
   const entries = asMap(d.entries), accounts = asMap(d.accounts);
   let settings = d.settings && typeof d.settings==="object" ? d.settings : null;
   if(settings && !settings.main && "budget" in settings) settings = {main: settings};
-  return {entries, accounts, settings, recurring: asMap(d.recurring), places: d.places && typeof d.places==="object" ? d.places : null, at: d.exportedAt};
+  const parts = Array.isArray(d.parts) && d.parts.length ? BK_ALL.filter(p=>d.parts.includes(p)) : BK_ALL.slice();
+  return {entries, accounts, settings, recurring: asMap(d.recurring), places: d.places && typeof d.places==="object" ? d.places : null, at: d.exportedAt,
+    parts, part: !bkAll(parts), refAccounts: asMap(d.refAccounts), hasRec: d.recurring!=null};
 }
 function fixAccounts(accs, entries){
   if(!Object.keys(accs).length) accs = DEFAULT_ACCS();
@@ -5477,13 +5537,13 @@ function importBackup(file){
     const when = b.at ? new Date(b.at).toLocaleDateString("de-DE") + ", " + new Date(b.at).toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"}) + " Uhr" : "unbekannt";
     openSheet(`
       <div class="sheet-head"><span style="width:36px;flex:none"></span><h3 id="sheetTitle">Sicherung laden</h3><button class="xbtn" id="cancel" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-      <p class="hint">Sicherung vom <b>${esc(when)}</b> mit ${nE} Einträgen${nA?` und ${nA} Konten (inkl. Zips und Sparziele)`:""}.</p>
+      <p class="hint">${b.part ? `Sicherung vom <b>${esc(when)}</b>, nur <b>${esc(bkList(b.parts))}</b>` : `Sicherung vom <b>${esc(when)}</b>`}${nE||!b.part?` mit ${nE} Einträgen`:""}${nA?` und ${nA} ${b.part&&!b.parts.includes("konten")?"Zips":"Konten (inkl. Zips und Sparziele)"}`:""}.</p>
       <button class="primary" id="impReplace">Wiederherstellen</button>
-      <p class="sublabel" style="margin:0">Alles auf diesem iPhone wird durch die Sicherung ersetzt. Gut für ein neues Handy oder wenn etwas schiefgelaufen ist.</p>
+      <p class="sublabel" style="margin:0">${b.part ? `Nur ${esc(bkList(b.parts))} auf diesem iPhone werden durch die Sicherung ersetzt, alles andere bleibt, wie es ist.` : "Alles auf diesem iPhone wird durch die Sicherung ersetzt. Gut für ein neues Handy oder wenn etwas schiefgelaufen ist."}</p>
       <button class="danger" style="color:var(--ink)" id="impMerge">Nur Fehlendes ergänzen</button>
-      <p class="sublabel" style="margin:0">Deine jetzigen Einträge bleiben, nur was in der Sicherung zusätzlich ist, kommt dazu (${nNew} Einträge).</p>
+      <p class="sublabel" style="margin:0">Deine jetzigen Einträge bleiben, nur was in der Sicherung zusätzlich ist, kommt dazu (${nNew} ${nNew===1?"Eintrag":"Einträge"}).</p>
       <div id="impConfirm" hidden style="display:flex;flex-direction:column;gap:10px">
-        <p class="warnmsg">Sicher? Einträge, die du seit dieser Sicherung gemacht hast, gehen verloren.</p>
+        <p class="warnmsg">Sicher? ${b.part ? `Was du seit dieser Sicherung bei ${esc(bkList(b.parts))} geändert hast, geht verloren.` : "Einträge, die du seit dieser Sicherung gemacht hast, gehen verloren."}</p>
         <div class="row"><button class="danger" id="impNo" style="flex:1;color:var(--ink)">Nein</button><button class="primary" id="impYes" style="background:var(--danger)">Ja, ersetzen</button></div>
       </div>
     `);
@@ -5493,6 +5553,17 @@ function importBackup(file){
     $("#impReplace").onclick = () => { $("#impConfirm").hidden = false; $("#impConfirm").style.display = "flex"; };
     $("#impNo").onclick = () => { $("#impConfirm").hidden = true; $("#impConfirm").style.display = "none"; };
     $("#impYes").onclick = () => {
+      if(b.part){ // v3.15: Teil-Sicherung ersetzt nur ihre Teile
+        const P = new Set(b.parts), A0 = local.read("accounts"), E0 = local.read("entries");
+        const E = {}; for(const [id,e] of Object.entries(E0)) if(!(P.has("zips")||P.has("konten")) || !entParts(e, A0).some(p=>P.has(p))) E[id] = e;
+        Object.assign(E, b.entries);
+        const A = {}; for(const [id,x] of Object.entries(A0)) if(!P.has(accPart(x))) A[id] = x;
+        Object.assign(A, b.accounts); for(const [id,x] of Object.entries(b.refAccounts)) if(!A[id]) A[id] = x;
+        local.write("entries", E); local.write("accounts", fixAccounts(A, E));
+        if(P.has("dauer") && b.hasRec) local.write("recurring", b.recurring);
+        if(P.has("einst")){ if(b.settings) local.write("settings", b.settings); if(b.places) savePlacePrefs(b.places); }
+        done(bkList(b.parts) + " wiederhergestellt"); return;
+      }
       local.write("entries", b.entries);
       local.write("accounts", fixAccounts(b.accounts, b.entries));
       if(b.settings) local.write("settings", b.settings);
@@ -5503,9 +5574,9 @@ function importBackup(file){
     $("#impMerge").onclick = () => {
       const all = Object.assign({}, b.entries, cur);
       local.write("entries", all);
-      local.write("accounts", fixAccounts(Object.assign({}, b.accounts, local.read("accounts")), all));
+      local.write("accounts", fixAccounts(Object.assign({}, b.refAccounts||{}, b.accounts, local.read("accounts")), all));
       if(b.settings && !local.read("settings").main) local.write("settings", b.settings);
-      local.write("recurring", Object.assign({}, b.recurring, local.read("recurring")));
+      if(b.hasRec) local.write("recurring", Object.assign({}, b.recurring, local.read("recurring")));
       done(nNew + " Einträge ergänzt");
     };
   };
