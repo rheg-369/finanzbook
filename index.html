@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-QEt0PzET0qiazyr5FivsrQ/CDbZbrA0vov2bNW3p0K4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-Pe1Ouu4gLxIRawbO35CzVknhocOP+5p88cUi0YYU9hk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Zip’s – Ausgaben im Überblick</title>
@@ -1706,11 +1706,12 @@ const dayOffset = n => { const d=new Date(); d.setHours(12,0,0,0); d.setDate(d.g
 const curMonth = () => iso(new Date()).slice(0,7);
 function shiftMonth(m, k){ const [y,mo] = m.split("-").map(Number); const d = new Date(y, mo-1+k, 1); return d.getFullYear()+"-"+pad(d.getMonth()+1); }
 // ---- Gehaltsmonat: Monat läuft von Gehalt zu Gehalt (settings.payday = Tag, 0 = Kalendermonat) ----
-const PD = () => { const p = Number((state.settings||{}).payday)||0; return p>=2 && p<=28 ? p : 0; };
+// v3.19: Jeder Tag 1–31 (Gehalt am Monatsende oder am 1. gehört zum neuen Gehaltsmonat; 29.–31. in kurzen Monaten = letzter Tag)
+const PD = () => { const p = Number((state.settings||{}).payday)||0; return p>=1 && p<=31 ? p : 0; };
 const addDays = (d, n) => { const x = new Date(d+"T12:00"); x.setDate(x.getDate()+n); return iso(x); };
 // v2.91: Nur echtes Gehalt startet den Gehaltsmonat. Andere bestätigte Einnahmen (z. B. Nebenjob) tragen zwar pay:1, verschieben den Monat aber nicht mehr.
 const isPay = e => e.type==="in" && !isKorr(e) && e.cat==="gehalt";
-let perCache = {e:null, p:0, t:"", map:new Map()};
+let perCache = {e:null, r:null, p:0, t:"", map:new Map()};
 function payStart(sm){
   // Erwarteter Gehaltstag im Monat sm; tatsächlich gebuchtes Gehalt (5 Tage vorher bis 6 Tage später) verschiebt den Start
   const P = PD(), [y,mo] = sm.split("-").map(Number), exp = sm+"-"+pad(Math.min(P, new Date(y,mo,0).getDate()));
@@ -1718,12 +1719,14 @@ function payStart(sm){
   const got = state.entries.filter(e => isPay(e) && e.date>=lo && e.date<=hi).map(e=>e.date).sort()[0];
   if(got) return got;
   const today = iso(new Date());
-  if(today>=exp && today<=addDays(exp,5)) return addDays(today,1); // Gehalt noch nicht da: alter Monat läuft weiter
+  // Gehalt noch nicht da: alter Monat läuft weiter. v3.19: nur wenn das Gehalt auch wirklich noch erwartet wird (nicht direkt nach der Einrichtung oder nach „überspringen“)
+  const gr = state.recurring.filter(r=>r.type==="in" && r.cat==="gehalt" && r.start);
+  if(today>=exp && today<=addDays(exp,5) && (!gr.length || gr.some(r=>(r.next||r.start) <= addDays(exp,6)))) return addDays(today,1);
   return exp;
 }
 function periodRange(m){
   const P = PD(), today = iso(new Date());
-  if(perCache.e!==state.entries || perCache.p!==P || perCache.t!==today) perCache = {e:state.entries, p:P, t:today, map:new Map()};
+  if(perCache.e!==state.entries || perCache.r!==state.recurring || perCache.p!==P || perCache.t!==today) perCache = {e:state.entries, r:state.recurring, p:P, t:today, map:new Map()};
   let r = perCache.map.get(m); if(r) return r;
   if(!P){ const [y,mo] = m.split("-").map(Number); r = {from:m+"-01", to:m+"-"+pad(new Date(y,mo,0).getDate())}; }
   else { const sm = P>=16 ? shiftMonth(m,-1) : m; r = {from:payStart(sm), to:addDays(payStart(shiftMonth(sm,1)),-1)}; }
@@ -1769,10 +1772,12 @@ function pairSubHtml(sel, attr){ const k = accById(pairMain(sel)), dp = pairOf(k
 const trWhere = (f, t) => { const pk = pairKonto(t); return pk && pk.id===f ? accName(f)+" → ins Depot" : accName(f)+" → "+accName(t); };
 // v3.08: Depot ist kein eigenes Konto mehr in Listen. Nach-Liste zeigt bei Von = Bank mit Depot einen Chip „Ins Depot“.
 function pairPick(d, side, id){ const o = side==="from" ? "to" : "from"; d[side] = id; if(d[o]===id) d[o] = null;
-  if(side==="from"){ const pk = pairKonto(d.to); if(pk && pk.id!==d.from) d.to = null; } }
+  if(side==="from"){ const pk = pairKonto(d.to); if(pk && pk.id!==d.from) d.to = null;
+    // v3.19: Aus dem Depot (z. B. ETF verkauft) landet das Geld meist auf dem eigenen Konto
+    const own = (accById(id)||{}).kind==="depot" && pairKonto(id); if(own && !d.to) d.to = own.id; } }
 function depChips(d, attr, side){ const sel = d[side], out = [];
   state.accounts.filter(a=>a.kind==="depot" && pairKonto(a.id)).forEach(dp => { const k = pairKonto(dp.id);
-    if(side==="to" ? (k.id===d.from || dp.id===sel) : dp.id===sel) out.push(`<button class="chip depchip" data-${attr}="${esc(dp.id)}" aria-pressed="${dp.id===sel}">${svgI("invest")}${k.id===d.from && side==="to" ? "Ins Depot" : esc(k.name)+" · Depot"}</button>`); });
+    if(side==="to" ? (k.id===d.from || dp.id===sel) : true) out.push(`<button class="chip depchip" data-${attr}="${esc(dp.id)}" aria-pressed="${dp.id===sel}">${svgI("invest")}${k.id===d.from && side==="to" ? "Ins Depot" : k.id===d.to && side==="from" ? "Aus dem Depot" : esc(k.name)+" · Depot"}</button>`); });
   return out.join(""); }
 const umschlaege = () => !zipsOn() ? [] : state.accounts.filter(a=>a.kind==="umschlag" && !a.closed).sort((a,b)=>(a.order||0)-(b.order||0));
 const konten = () => state.accounts.filter(a=>a.kind!=="ziel" && a.kind!=="umschlag" && !a.biz).sort((a,b)=>(a.order||0)-(b.order||0));
@@ -2156,10 +2161,12 @@ function boot(){
     for(const r of Object.values(recs)) if(isGift(r)){ r.cat = "geschenke"; if(/^geschenk/i.test(r.sub||"")) delete r.sub; local.write("recurring", recs); }
     try { const st = local.read("settings"), m = st.main; if(m && m.subsList && m.subsList.shopping){ m.subsList.shopping = m.subsList.shopping.filter(x=>!/^geschenk/i.test(x)); local.write("settings", st); } } catch(_){}
     if(ch) local.write("entries", ents); localStorage.setItem("hhb.mig.gift255","1"); } } catch(e){}
+  // v3.19: Tagesgeld aus der Einrichtung zählte bei „Noch frei“ mit (kein tg-Merkmal). Nur dieses Konto, nur wenn nie umgestellt.
+  try { if(!localStorage.getItem("hhb.mig.tg319")){ const accs = local.read("accounts"), t = accs.tagesgeld; if(t && t.kind==="konto" && !t.tg && typeof t.avail!=="boolean"){ t.avail = false; local.write("accounts", accs); } localStorage.setItem("hhb.mig.tg319","1"); } } catch(e){}
   try { if(!localStorage.getItem("hhb.mig.nosb")){ const accs = local.read("accounts"); for(const a of Object.values(accs)){ delete a.saveback; delete a.savebackCap; delete a.savebackTo; } local.write("accounts", accs); localStorage.setItem("hhb.mig.nosb","1"); } } catch(e){}
   store.sub("accounts", rows => { state.accounts=rows; render(); });
   store.sub("entries", rows => { setTimeout(runCards, 0); setTimeout(fxSettle, 0); const was = state.ready ? curPeriod() : null; state.entries=rows; state.ready=true; if(!state.navMoved && was!==null && state.month===was) state.month = curPeriod(); render(); });
-  store.sub("recurring", rows => { state.recurring=rows; render(); });
+  store.sub("recurring", rows => { const was = state.ready ? curPeriod() : null; state.recurring=rows; if(!state.navMoved && was!==null && state.month===was) state.month = curPeriod(); render(); }); // v3.19: Gehalt-Dauerauftrag kann den Gehaltsmonat verschieben
   runRecurring();
   if(localStorage.getItem("hhb.needSetup")) setTimeout(()=>openOnboarding(true), 300);
   store.sub("settings", rows => { const m = rows.find(r=>r.id==="main"); state.settings = m ? m : {budget:0}; applyCats(); if(!state.navMoved) state.month = curPeriod(); render(); });
@@ -2412,7 +2419,7 @@ function subBreak(list){
 // v2.92: erzählt den Start als Geschichte: Home-Bildschirm → Konten → Kontostände → Gehalt → Fixkosten → Zips → Investieren → Sicherheit → Fertig (mit Aussehen und erster Ausgabe)
 const isStandalone = () => { try { return !!(navigator.standalone || matchMedia("(display-mode: standalone)").matches); } catch(_){ return false; } };
 const isIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent||"") || (navigator.platform==="MacIntel" && navigator.maxTouchPoints>1);
-const nextDayOf = n => { const t = new Date(); let y = t.getFullYear(), m = t.getMonth(); const cl = (yy,mm) => Math.min(n, new Date(yy,mm+1,0).getDate()); if(cl(y,m) < t.getDate()){ m++; if(m>11){ m=0; y++; } } return iso(new Date(y, m, cl(y,m))); };
+const nextDayOf = n => { const t = new Date(); let y = t.getFullYear(), m = t.getMonth(); const cl = (yy,mm) => Math.min(n, new Date(yy,mm+1,0).getDate()); if(cl(y,m) <= t.getDate()){ m++; if(m>11){ m=0; y++; } } return iso(new Date(y, m, cl(y,m))); };
 function openOnboarding(fresh){
   try { localStorage.removeItem("hhb.needSetup"); } catch(e){}
   const has = re => state.accounts.some(a=>re.test(a.name||""));
@@ -2472,18 +2479,18 @@ function openOnboarding(fresh){
       <button class="ob-add" data-xadd>+ Weiteres Konto</button>
       ${fresh?"":`<p class="ob-note">Bestehende Konten bleiben erhalten.</p>`}`,
     bal: () => { const L = plan(); return `<p class="ob-k">${q("bal")}</p><h2 class="ob-h">Was ist gerade drauf?</h2><p class="ob-lead">Schau kurz in deine Banking-App. Leer lassen geht auch.</p>
-      <div class="ob-bals">${L.map(p=>`<label class="ob-bal"><span>${p.of?`${esc(p.of)} <small>Depot</small>`:esc(p.name)}</span><span class="ob-eur">${amtIn("data-bal", p.k, st.bal[p.k], "Kontostand "+p.name, "8.5em")} €</span></label>`).join("")}</div>${centTip()}`; },
+      <div class="ob-bals">${L.filter(p=>p.k!=="paypal").map(p=>`<label class="ob-bal"><span>${p.of?`${esc(p.of)} <small>Depot</small>`:esc(p.name)}</span><span class="ob-eur">${amtIn("data-bal", p.k, st.bal[p.k], "Kontostand "+p.name, "8.5em")} €</span></label>`).join("")}</div>${centTip()}`; },
     pay: () => { const K = payKonten(), d = payDay(); return `<p class="ob-k">${q("pay")}</p><h2 class="ob-h">Wann kommt dein Gehalt?</h2><p class="ob-lead">Zip’s rechnet von Gehalt zu Gehalt und zeigt dir, was bis zum nächsten noch übrig ist.</p>
       <div class="ob-chips" style="margin-top:22px">${PAYDAYS.map(n=>`<button class="chip" data-pay="${n}" aria-pressed="${st.pay===n}">Am ${n}.</button>`).join("")}<button class="chip" data-pay="other" aria-pressed="${st.pay==="other"}">Anderer Tag</button><button class="chip" data-pay="none" aria-pressed="${st.pay==="none"}">Unregelmäßig</button></div>
       ${st.pay==="other"?`<label class="ob-row"><span>Tag im Monat</span>${dayIn("data-payday","x",st.payOther,"Tag im Monat")}</label>`:""}
       ${d?`<div class="ob-bals"><label class="ob-bal"><span>Ungefähr wie viel?</span><span class="ob-eur">${amtIn("data-payamt","x",st.payAmt,"Gehalt")} €</span></label></div>
         ${K.length>1?`<p class="ob-k" style="margin-top:20px">Kommt auf</p><div class="ob-chips">${K.map(p=>`<button class="chip" data-payacc="${esc(p.k)}" aria-pressed="${(st.payAcc||K[0].k)===p.k}">${esc(p.name)}</button>`).join("")}</div>`:""}
-        <p class="ob-note">Am ${d}. fragt Zip’s: „Ist das Gehalt da?“ Erst dann wird gebucht.</p>`:""}
+        <p class="ob-note" id="obPayNote">Am ${d}. fragt Zip’s: „Ist das Gehalt da?“ Erst dann wird gebucht.</p>${centTip()}`:""}
       ${st.pay==="none"?`<p class="ob-note">Kein Problem. Zip’s rechnet dann im Kalendermonat. Einnahmen trägst du ein, wenn sie kommen.</p>`:""}`; },
     fix: () => `<p class="ob-k">${q("fix")}</p><h2 class="ob-h">Was geht jeden Monat fest ab?</h2><p class="ob-lead">Zip’s zieht es vorher ab, damit du nicht zweimal mit demselben Geld planst. Optional.</p>
       <div class="ob-list">${FIX.map(([k,n,ic])=>{ const f = st.fix[k]; return `<div class="ob-fx${f?" on":""}"><button class="ob-opt" data-fix="${k}" aria-pressed="${!!f}"><span class="ob-ic">${svgI(ic)}</span><span class="ob-t"><b>${n}</b></span><span class="ob-check">${svgI("check")}</span></button>
         ${f?`<div class="ob-fxin"><label>${amtIn("data-fxa", k, f.amt, n+" Betrag")} €</label><label>am ${dayIn("data-fxd", k, f.day, n+" Tag im Monat")}.</label></div>`:""}</div>`; }).join("")}</div>
-      <p class="ob-note">Weitere legst du später unter Übersicht → Daueraufträge an.</p>`,
+      <p class="ob-note">Weitere legst du später unter Übersicht → Daueraufträge an.</p>${centTip()}`,
     zips: () => `<p class="ob-k">${q("zips")}</p><h2 class="ob-h">Nutzt du Bargeld&#8209;Zips?</h2><p class="ob-lead">Umschläge, in die du Bargeld für einen Zweck steckst, zum Beispiel Lebensmittel oder Urlaub.</p>
       <div class="ob-list">${opt("zips",true,"zip","Ja, mit Zips","Bekommen einen eigenen Reiter")}${opt("zips",false,"sonstiges","Nein, ohne Zips","Lässt sich jederzeit einschalten")}</div>
       ${st.zips && fresh ? `<p class="ob-k" style="margin-top:22px">Gleich anlegen</p><div class="ob-chips">${ZIPS.map(([n,e])=>`<button class="chip" data-zs="${n}" aria-pressed="${st.zipSel.has(n)}"><i class="zi">${svgI(ZIP_SVG[e])}</i>${n}</button>`).join("")}</div>` : ""}`,
@@ -2493,7 +2500,7 @@ function openOnboarding(fresh){
       <div class="ob-list">${opt("inv",true,"invest","Ja, ich habe ein Depot","Sparpläne und Einzahlungen erfassen")}${opt("inv",false,"sonstiges","Nein, erstmal nicht","Kann später dazukommen")}</div>
       ${st.inv && neo ? `<p class="ob-note">Dein Depot bei ${esc(st.neo)} ist schon dabei.</p>` : st.inv && st.extra.some(x=>x.kind==="depot" && x.name.trim()) ? `<p class="ob-note">Dein Depot ist schon dabei.</p>` : st.inv && !hasDepot() ? `<input class="input ob-in" id="obDepot" placeholder="Name des Depots, z. B. Sparkasse Depot" value="${esc(st.depot)}" autocomplete="off">` : ""}
       ${st.inv && fresh ? `${neo?`<p class="ob-k" style="margin-top:22px">Round-up bei ${esc(st.neo)}</p><div class="ob-chips">${[0,1,2,3,5,10].map(m=>`<button class="chip" data-ru="${m}" aria-pressed="${st.ru===m}">${m?m+"×":"Aus"}</button>`).join("")}</div>${st.ru?`<p class="ob-note">Jeder Kauf wird auf volle Euro aufgerundet, die Differenz mal ${st.ru} geht ins Depot.</p>`:""}`:""}
-        <p class="ob-k" style="margin-top:22px">Sparplan (optional)</p><div class="ob-bals" style="margin-top:0"><label class="ob-bal"><span>Pro Monat</span><span class="ob-eur">${amtIn("data-spa","x",st.spAmt,"Sparplan pro Monat")} €</span></label>${st.spAmt?`<label class="ob-bal"><span>Am Tag</span><span class="ob-eur">${dayIn("data-spd","x",st.spDay,"Tag des Sparplans")}.</span></label>`:""}</div>` : ""}`; },
+        <p class="ob-k" style="margin-top:22px">Sparplan (optional)</p><div class="ob-bals" style="margin-top:0"><label class="ob-bal"><span>Pro Monat</span><span class="ob-eur">${amtIn("data-spa","x",st.spAmt,"Sparplan pro Monat")} €</span></label>${st.spAmt?`<label class="ob-bal"><span>Am Tag</span><span class="ob-eur">${dayIn("data-spd","x",st.spDay,"Tag des Sparplans")}.</span></label>`:""}</div>${centTip()}` : ""}`; },
     safe: () => `<p class="ob-k">${q("safe")}</p><h2 class="ob-h">Deine Zahlen gehören dir.</h2>
       <ul class="ob-prom"><li>${svgI("lock")}<span>Gespeichert nur auf diesem Gerät. Niemand sonst sieht sie, auch wir nicht.</span></li><li>${svgI("cloud")}<span>Alle 14 Tage erinnert dich Zip’s an eine Sicherung, z. B. in iCloud Drive.</span></li></ul>
       <div class="ob-list"><button class="ob-opt" data-lock aria-pressed="${st.lock}"><span class="ob-ic">${svgI("lock")}</span><span class="ob-t"><b>Mit Code schützen</b><span>Danach auf Wunsch mit Face ID</span></span><span class="ob-check">${svgI("check")}</span></button></div>`,
@@ -2526,7 +2533,7 @@ function openOnboarding(fresh){
     const dd = v => { const n = parseInt(String(v).replace(/\D/g,""),10); return n>=1 && n<=31 ? n : ""; };
     el.querySelectorAll("[data-fxd]").forEach(x => x.oninput = e => { st.fix[e.target.dataset.fxd].day = dd(e.target.value); });
     const pa = el.querySelector("[data-payamt]"); if(pa) pa.oninput = e => { st.payAmt = amt(e.target.value); };
-    const pd = el.querySelector("[data-payday]"); if(pd) pd.oninput = e => { const had = !!payDay(); st.payOther = String(dd(e.target.value)); if(had !== !!payDay()){ draw(); const n = el.querySelector("[data-payday]"); if(n){ n.focus(); n.setSelectionRange(n.value.length, n.value.length); } } };
+    const pd = el.querySelector("[data-payday]"); if(pd) pd.oninput = e => { const had = !!payDay(); st.payOther = String(dd(e.target.value)); { const nt = el.querySelector("#obPayNote"); if(nt && payDay()) nt.textContent = `Am ${payDay()}. fragt Zip’s: „Ist das Gehalt da?“ Erst dann wird gebucht.`; } if(had !== !!payDay()){ draw(); const n = el.querySelector("[data-payday]"); if(n){ n.focus(); n.setSelectionRange(n.value.length, n.value.length); } } };
     const sa = el.querySelector("[data-spa]"); if(sa) sa.oninput = e => { const had = !!st.spAmt; st.spAmt = amt(e.target.value); if(had !== !!st.spAmt){ draw(); const n = el.querySelector("[data-spa]"); if(n){ n.focus(); n.setSelectionRange(n.value.length, n.value.length); } } };
     const sd = el.querySelector("[data-spd]"); if(sd) sd.oninput = e => { st.spDay = dd(e.target.value); };
   };
@@ -2540,6 +2547,7 @@ function openOnboarding(fresh){
       L.forEach(p => { nw[p.k] = {...make(p.k, p.name, p.kind, p.o), start: st.bal[p.k]||0, ...(p.depot?{depot:p.depot}:{})}; });
       if(!Object.keys(nw).length) nw.giro = make("giro","Girokonto","konto",0);
       if(nw.paypal && nw.giro) nw.paypal.payFrom = "giro";
+      if(nw.tagesgeld) nw.tagesgeld.avail = false; // v3.19: Rücklagen zählen nicht bei „Noch frei“
       if(st.inv && !L.some(p=>p.kind==="depot")) nw.depot = make("depot", st.depot.trim() || "Depot", "depot", 10);
       if(st.zips) [...st.zipSel].forEach((n,k)=>{ const e = (ZIPS.find(z=>z[0]===n)||[])[1]; nw["z"+k+newId()] = {name:n, kind:"umschlag", start:st.zipBal[n]||0, order:20+k, ...(e?{icon:e}:{})}; });
       if(st.inv && st.ru && nw.neo && nw.neodepot){ nw.neo.roundup = st.ru; nw.neo.roundupTo = "neodepot"; nw.neo.ruWd = 0; }
@@ -2547,7 +2555,7 @@ function openOnboarding(fresh){
       // Gehalt, Fixkosten und Sparplan als Daueraufträge mit Nachfrage
       const kontoIds = Object.keys(nw).filter(id=>nw[id].kind==="konto");
       const main = nw.giro ? "giro" : kontoIds[0] || Object.keys(nw).find(id=>nw[id].kind==="bar");
-      const d = payDay(); if(d>=2 && d<=28) set.payday = d; else delete set.payday;
+      const d = payDay(); if(d>=1 && d<=31) set.payday = d; else delete set.payday;
       const recs = {};
       if(d && st.payAmt>0 && main){ const s = nextDayOf(d); recs["r"+newId()] = {type:"in", amount:st.payAmt, name:"Gehalt", interval:"monthly", start:s, next:s, cat:"gehalt", account: nw[st.payAcc] ? st.payAcc : main, confirm:true, icon:"💼"}; }
       for(const [k,n,,cat,sub] of FIX){ const f = st.fix[k]; if(!f || !(f.amt>0) || !main) continue; const s = nextDayOf(f.day||1);
@@ -2602,6 +2610,8 @@ function openOnboarding(fresh){
 // ---- Erste Schritte (nach der Einrichtung, bis alles erledigt oder weggeklickt ist) ----
 function firstStepsHtml(){
   if(lsGet("hhb.firstSteps")!=="1" || state.tab !== (zipsOn() ? "sips" : "monat")) return "";
+  // v3.19: Nach 30 Tagen verschwindet die Karte von selbst
+  { const t0 = Math.min(...state.entries.map(e=>e.createdAt||Date.now()), Date.now()); if(Date.now() - t0 > 30*DAY){ try { localStorage.removeItem("hhb.firstSteps"); } catch(_){} return ""; } }
   const S = [
     ["bal", "Kontostände eintragen", state.accounts.some(a=>a.start) || state.entries.length>0],
     ...(lsGet("hhb.fsNoPay")==="1" ? [] : [["pay", "Gehalt hinterlegen", state.recurring.some(r=>r.type==="in")]]),
@@ -3136,7 +3146,7 @@ function entrySheet(entry, preset){
     $("#fTo").innerHTML = (editAcc ? "" : depChips(d, "to", "to")) + accChips(d.to, "to");
     $("#fAccSub").innerHTML = "";
     $("#fFromSub").innerHTML = "";
-    $("#fToSub").innerHTML = editAcc ? "" : ((()=>{ const f = accById(d.from); return !entry && f && pairOf(f) && d.amount > balance(f) + 0.004 ? `<p class="warnmsg" style="margin-top:8px">Auf ${esc(f.name)} sind gerade nur ${money(balance(f))} verfügbar.</p>` : ""; })()) + ((accById(d.to)||{}).kind==="depot" && (accById(d.from)||{}).kind!=="depot" ? `<p class="pairhint">${svgI("invest")}Zählt als investiert.</p>` : "");
+    $("#fToSub").innerHTML = editAcc ? "" : ((()=>{ const f = accById(d.from); return !entry && f && pairOf(f) && d.amount > balance(f) + 0.004 ? `<p class="warnmsg" style="margin-top:8px">Auf ${esc(f.name)} sind gerade nur ${money(balance(f))} verfügbar.</p>` : ""; })()) + ((accById(d.to)||{}).kind==="depot" && (accById(d.from)||{}).kind!=="depot" ? `<p class="pairhint">${svgI("invest")}Zählt als investiert.</p>` : (accById(d.from)||{}).kind==="depot" && (accById(d.to)||{}).kind!=="depot" ? `<p class="pairhint">${svgI("invest")}Aus dem Depot entnommen, z. B. ETF verkauft. Zählt nicht als Einnahme.</p>` : "");
     $("#catBox").hidden = d.type==="transfer";
     $("#placeBox").hidden = d.type!=="out";
     $("#accBox").hidden = d.type==="transfer" || state.accounts.length<2 || owMode()==="owe";
@@ -5042,7 +5052,7 @@ function budgetSheet(){
         <button class="switch" id="tZipTg" role="switch" aria-checked="${zipTgOn()}" aria-label="Zips mit Tagesgeld"><i></i></button></div>`:""}
       <div class="optrow"><div><b>Monat beginnt am Gehaltstag</b><p class="hint">Von Gehalt zu Gehalt statt vom 1. bis 31.</p></div>
         <button class="switch" id="tPay" role="switch" aria-checked="${!!PD()}" aria-label="Monat beginnt am Gehaltstag"><i></i></button></div>
-      ${PD()?`<label class="srow"><span>Gehalt kommt um den</span><select class="input" id="payDay" style="width:5.5em" aria-label="Gehaltstag">${Array.from({length:27},(_,i)=>i+2).map(n=>`<option value="${n}" ${n===PD()?"selected":""}>${n}.</option>`).join("")}</select></label>`:""}
+      ${PD()?`<label class="srow"><span>Gehalt kommt um den</span><select class="input" id="payDay" style="width:5.5em" aria-label="Gehaltstag">${Array.from({length:31},(_,i)=>i+1).map(n=>`<option value="${n}" ${n===PD()?"selected":""}>${n}.</option>`).join("")}</select></label>`:""}
     </div>
     <div class="sgl label">Anpassen</div>
     <div class="sgroup">
@@ -5081,7 +5091,7 @@ function budgetSheet(){
   };
   $("#tPay").onclick = async () => {
     const on = !PD(), gr = state.recurring.filter(r=>r.type==="in" && r.cat==="gehalt");
-    const day = on ? (gr[0] ? Math.min(28, Math.max(2, Number(gr[0].start.slice(8,10)))) : 25) : 0;
+    const day = on ? (gr[0] ? Math.min(31, Math.max(1, Number(gr[0].start.slice(8,10)))) : 25) : 0;
     await save("settings","main",{...settingsData(), payday:day});
     if(on) for(const r of gr.filter(r=>!r.confirm)){ const {id, ...d} = r; await store.set("recurring", id, {...d, confirm:true}); }
     if(!state.navMoved) state.month = curPeriod();
@@ -5108,11 +5118,16 @@ function budgetSheet(){
 
 // ---- backup reminder (every 14 days) ----
 const APP_NAME = "Zip’s";
-const APP_VERSION = "3.18 (07.12.2026)";
+const APP_VERSION = "3.19 (07.12.2026)";
 const REMIND_DAYS = 14, DAY = 864e5;
 function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
+function lockHintHtml(){
+  if(lsGet("hhb.lockHint")!=="1" || lockCfg() || !hasCrypto()) return "";
+  return `<div class="remind" role="status"><span>Die App-Sperre ist auf diesem iPhone noch aus. Der Code wird aus Sicherheitsgründen nie mitgesichert.</span><button class="later" id="lockHintNo">Später</button><button class="go" id="lockHintGo">Einschalten</button></div>`;
+}
 function checkHtml(){
   if(!state.entries.length || lsGet("hhb.lastCheck")===curMonth()) return "";
+  if(new Date().getDate() > 7) return ""; // v3.19: nur in der ersten Woche des Monats
   if(+(lsGet("hhb.checkSnooze")||0) > Date.now()) return "";
   return `<div class="remind" role="status"><span>Neuer Monat: Stimmen deine Kontostände und dein Bargeld noch?</span><button class="later" id="checkLater">Später</button><button class="go" id="checkNow">Jetzt prüfen</button></div>`;
 }
@@ -5187,7 +5202,7 @@ function laterSheet(title, hint, onPick){
   $("#ok").onclick = () => { closeSheet(); onPick(d); render(); toast("Zip’s fragt am "+fmtShort(d)+" nochmal"); };
 }
 function unsnooze(id){ const sn = recSnooze(); if(!(id in sn)) return; delete sn[id]; try { localStorage.setItem("hhb.recSnooze", JSON.stringify(sn)); } catch(_){} }
-function reminderHtml(){ return firstStepsHtml() + payHtml() + steadyHtml() + ruHtml() + resetUndoHtml() + checkHtml() + backupHtml(); }
+function reminderHtml(){ return lockHintHtml() + firstStepsHtml() + payHtml() + steadyHtml() + ruHtml() + resetUndoHtml() + checkHtml() + backupHtml(); }
 // Round-up offen: Trade Republic führt den Round-up gesammelt aus (etwa wöchentlich).
 // v2.74: Zip’s fragt am eingestellten Ausführungstag (Konto → Round-up → „Ausgeführt meist am“, Standard Sonntag). „Noch nicht“ fragt am nächsten Tag wieder.
 const ruWd = () => { const a = konten().find(x=>x.kind==="konto" && x.roundup && x.roundupTo && ruOpen(x.id)) || konten().find(x=>x.kind==="konto" && x.roundup); return a && Number.isInteger(a.ruWd) ? a.ruWd : 0; };
@@ -5562,7 +5577,10 @@ function importBackup(file){
         <div class="row"><button class="danger" id="impNo" style="flex:1;color:var(--ink)">Nein</button><button class="primary" id="impYes" style="background:var(--danger)">Ja, ersetzen</button></div>
       </div>
     `);
-    const done = msg => { closeSheet(); try { sessionStorage.setItem("hhb.importMsg", msg); } catch(e){} location.reload(); };
+    const done = msg => { closeSheet(); try { sessionStorage.setItem("hhb.importMsg", msg);
+      // v3.19: Gerade aus einer Sicherung geladen → nicht gleich wieder „nie gesichert“ / „Neuer Monat“ fragen; Code-Sperre wird nie mitgesichert
+      localStorage.setItem("hhb.lastBackup", String(Math.min(Date.now(), Date.parse(b.at) || Date.now()))); localStorage.setItem("hhb.lastCheck", curMonth());
+      if(!lockCfg()) localStorage.setItem("hhb.lockHint", "1"); } catch(e){} location.reload(); };
     $("#cancel").onclick = closeSheet;
     $("#impConfirm").hidden = true;
     $("#impReplace").onclick = () => { $("#impConfirm").hidden = false; $("#impConfirm").style.display = "flex"; };
@@ -5815,7 +5833,7 @@ function securityHtml(){
 // Nach dem Code gleich fragen, ob Face ID dazu soll (der Tipp auf den Knopf startet Face ID, das verlangt das iPhone so)
 function offerBio(after){
   BIO.avail().then(ok => {
-    if(!ok || !lockCfg()) return;
+    if(!ok || !lockCfg()){ after && after(); return; }
     const el = document.createElement("div"); el.className = "lock"; el.setAttribute("role","dialog"); el.setAttribute("aria-modal","true"); el.setAttribute("aria-label","Face ID verwenden?");
     el.innerHTML = `<div class="lock-in"><div class="lock-ic lock-ic-bio">${ICON.face}</div><h2 class="lock-t">Face ID verwenden?</h2>
       <p class="lock-s">Dann öffnest du Zip’s mit einem Blick. Dein Code bleibt als Ersatz, falls Face ID mal nicht klappt.</p>
@@ -5931,6 +5949,8 @@ document.addEventListener("click", async e => {
   if(iy){ state.invYear = Number(iy.dataset.invyear); render(); return; }
   if(e.target.closest("#invest")){ const dep = konten().filter(a=>a.kind==="depot"); const ks2 = konten().filter(a=>a.kind==="konto"); const src = ks2.find(a=>a.depot) || ks2.find(a=>a.roundupTo||a.savebackTo) || ks2[0]; const to = (src && accById(src.depot||src.roundupTo||src.savebackTo)) || dep[0]; entrySheet(null, {type:"transfer", from:src&&src.id, to:to&&to.id}); return; }
   if(e.target.closest("#withdraw")){ const bar = konten().find(a=>a.kind==="bar"); const src = konten().find(a=>a.kind==="konto"); entrySheet(null, {type:"transfer", to:bar&&bar.id, from:src&&src.id}); return; }
+  if(e.target.closest("#lockHintNo")){ try { localStorage.removeItem("hhb.lockHint"); } catch(_){} render(); return; }
+  if(e.target.closest("#lockHintGo")){ setupPin(c => { if(c){ setLockCfg({...c, after:60}); try { localStorage.removeItem("hhb.lockHint"); } catch(_){} toast("App-Sperre ist an"); offerBio(); render(); } }); return; }
   if(e.target.closest("#snooze")){ try { localStorage.setItem("hhb.snooze", String(Date.now()+2*DAY)); } catch(_){} render(); return; }
 });
 // v3.06: Wer zurück im aktuellen Monat ist, folgt wieder dem Gehaltsmonat (sonst bekamen neue Einträge nach dem Gehalt das Datum des alten Monats)
