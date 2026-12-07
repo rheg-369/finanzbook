@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-cj1UBy8dZaaGLiaz4L5LaUldaOqBG8iIQY6CRNfgC5k='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-emtohi4d/94rO0lBiSFfxoZwwHulk0nq2BHg9jaVcoY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Zip’s – Ausgaben im Überblick</title>
@@ -1573,6 +1573,19 @@ body{font-weight:500;-webkit-font-smoothing:antialiased}
 .tr-bel figure{margin:0 0 18px;break-inside:avoid;page-break-inside:avoid;background:#fff;border:1px solid #ddd;border-radius:10px;padding:10px}.tr-bel figcaption{font-size:12px;color:#555;margin-bottom:8px}.tr-bel img{max-width:100%;max-height:900px;display:block;margin:0 auto}
 @media print{body.taxprint>*:not(#taxrep){display:none!important}body.taxprint #taxrep{position:static;background:#fff}body.taxprint .tr-bar{display:none}body.taxprint .tr-doc{overflow:visible;padding:0}}
 /*/TAXREP*/
+
+/* ===== v3.21 Feinschliff ===== */
+.month{gap:0;min-width:0}.month .icon{width:30px}.month h1{min-width:7.4ch!important}
+.hbtns{gap:2px}
+.eurin > input{padding-right:2.1em!important}.eurin > input[data-unit]{padding-right:3.6em!important}.ksin .eurin i{right:12px}
+.sbud input:placeholder-shown + span{display:none}
+.empty strong{font-family:var(--f-om)!important;font-weight:500!important;font-size:1.4rem!important;letter-spacing:0}
+.zhero{position:relative;text-align:center;padding-top:2px}
+.zhero .zdot{display:grid;place-items:center;width:40px;height:40px;margin:0 auto 8px;border-radius:50%;color:var(--zc);background:color-mix(in srgb,var(--zc) 14%,transparent)}
+.zhero .zdot svg{width:20px;height:20px}
+.zhero .zdesc{margin-bottom:4px}
+.zs-sum{font-family:var(--f-om)!important;font-weight:500!important;font-size:1.9rem!important;letter-spacing:0!important}
+.sempty p{margin:0}
 </style>
 </head>
 <body>
@@ -3025,7 +3038,7 @@ function entryRow(e, ctx){
     ${ctx && ru ? `<span class="mid"><div class="t">${esc(title)}</div><div class="s">${money(e.amount)} + ${money(ru.amount)} Round-up</div></span>
     <span class="a num">−${money(e.amount+ru.amount)}</span>
   </button></li>` : ""}${ctx && ru ? "" : `
-    <span class="mid"><div class="t">${esc(title)}${e.photo?`<i class="bonclip" aria-label="mit Beleg">${svgI("receipt")}</i>`:""}</div>${(e.note||e.place||e.sub||multi||ru||sbk||e.fx)?`<div class="s">${esc([(e.note||e.place)?cName:(e.sub?c.name:""), e.note&&e.place?e.place:"", multi && ctx!==accOf(e) && ctx!==e.via?(e.via&&accById(e.via)?accName(e.via)+" ("+accName(accOf(e))+")":accName(accOf(e))):"", e.zip&&accById(e.zip)?"aus "+accName(e.zip):"", e.fx?fxFmt(e.fx.amt, e.fx.cur):"", ru?"Round-up "+money(ru.amount):"", sbk?"Saveback +"+money(sbk.amount):"", e.rec?"Dauerauftrag":""].filter(Boolean).join(" · "))}</div>`:""}${(()=>{ const tp = e.type==="out" && topOf(e.id); if(!tp) return ""; const own = e.amount - tp.amount;
+    <span class="mid"><div class="t">${esc(title)}${e.photo?`<i class="bonclip" aria-label="mit Beleg">${svgI("receipt")}</i>`:""}</div>${(e.note||e.place||e.sub||multi||ru||sbk||e.fx)?`<div class="s">${esc([(e.note||e.place)?cName:(e.sub?c.name:""), e.note&&e.place?e.place:"", multi && ctx!==accOf(e) && ctx!==e.via?(e.via&&accById(e.via)?accName(e.via)+" ("+accName(accOf(e))+")":accName(accOf(e))):"", e.zip&&accById(e.zip)?"aus "+accName(e.zip):"", e.fx?fxFmt(e.fx.amt, e.fx.cur):"", ru?"Round-up "+money(ru.amount):"", sbk?"Saveback +"+money(sbk.amount):"", e.rec?"Dauerauftrag":""].filter((x,i,l)=>x && l.indexOf(x)===i).join(" · "))}</div>`:""}${(()=>{ const tp = e.type==="out" && topOf(e.id); if(!tp) return ""; const own = e.amount - tp.amount;
       return `<div class="s">${own>0 ? `${money(own)} aus Guthaben · ${money(tp.amount)} von ${esc(accName(tp.from))}` : `komplett von ${esc(accName(tp.from))}`}</div>`; })()}</span>
     <span class="a num ${isIn?"pos":""}">${isIn?"+":"−"}${money(e.amount)}</span>
   </button></li>`}`;
@@ -3367,7 +3380,7 @@ function entrySheet(entry, preset){
   $("#fxAmt").oninput = sync;
   // Eigene Orts-Auswahl: Suche, Favoriten, zuletzt genutzt, eigene Orte, Standard-Orte
   let ppEdit = false;
-  const ppLabel = () => { $("#fPlaceTxt").textContent = d.place || "– kein Ort –"; $("#fPlaceTxt").style.color = d.place ? "" : "var(--muted)"; };
+  const ppLabel = () => { $("#fPlaceTxt").textContent = d.place || "Ort wählen"; $("#fPlaceTxt").style.color = d.place ? "" : "var(--muted)"; };
   let edItem = null;
   const pRow = (x, pr) => `<div class="prow"><button class="pname" ${ppEdit?`data-ed="${esc(x)}"`:`data-pick="${esc(x)}"`} aria-pressed="${!ppEdit && x===d.place}">${esc(x)}${ppEdit?` <span style="color:var(--muted);font-size:.8rem">✎</span>`:""}</button>${ppEdit
       ? `<button class="pbtn pdel" data-pdel="${esc(x)}" aria-label="${esc(x)} löschen">${svgI("trash")}</button>`
@@ -3993,7 +4006,7 @@ function renderBiz(){
   let html = `<div class="hero bizhero"><div>
     <div class="bizyr"><button class="xbtn" id="bizPrev" aria-label="Jahr davor" ${Y<=years[0]?"disabled":""}>‹</button><div class="label">Gewinn ${Y}</div><button class="xbtn" id="bizNext" aria-label="Jahr danach" ${Y>=nowY?"disabled":""}>›</button></div>
     <div class="big num ${res<0?"neg":""}">${res<0?"−":""}${esc(w)}<span class="cents">,${esc(c)} €</span></div>
-    <div class="asub">${D.inn||D.out ? (res<0 ? "Bisher mehr ausgegeben als eingenommen." : "Einnahmen minus Ausgaben.") : bks.length ? "Noch keine Buchungen in diesem Jahr." : "Privat bezahlt, zählt nicht bei deinen privaten Ausgaben."}</div></div>
+    <div class="asub">${D.inn||D.out ? (res<0 ? "Bisher mehr ausgegeben als eingenommen." : "Einnahmen minus Ausgaben.") : bks.length ? "Noch keine Buchungen in diesem Jahr." : "Getrennt von deinen privaten Ausgaben."}</div></div>
     <div class="hrows">
       ${wealthBar([[D.inn,"Einnahmen","--w1"],[D.out,"Ausgaben","--w3"]])}
       ${tax && (D.inn||D.out) ? `<div class="taxrow"><span><i class="wdot" style="background:var(--w2)"></i>Für Steuern zurücklegen · ${tax} %</span><b class="num">${money(Math.round(Math.max(0,res)*tax/100))}</b></div>` : ""}
@@ -4009,7 +4022,7 @@ function renderBiz(){
   html += `<section><h2><span>${bks.length>1?"Geschäftskonten":"Geschäftskonto"}</span><span class="h2acts">${bks.length?`<button class="linkbtn" id="bizCheck">Prüfen</button>`:""}<button class="linkbtn" id="addBizKonto">+ Neu</button></span></h2>`;
   html += bks.length ? `<ul class="accs wallet biz">${bks.map(a=>{ const b = balance(a);
       return `<li><button class="acc" data-account="${esc(a.id)}"><span class="badge" aria-hidden="true">${svgI(a.kind==="bar"?"atm":"bank")}</span><span class="mid"><div class="t">${esc(a.name)}</div><div class="s">${a.kind==="bar"?"Bargeld fürs Geschäft":"Nur für "+esc(bizName())+", getrennt von privat"}</div></span><span class="a num ${b<0?"neg":""}">${money(b)}</span></button></li>`; }).join("")}</ul>`
-    : `<button class="bizadd" id="addBizKonto3"><b>Eigenes Geschäftskonto anlegen</b><span>Dann bleibt das Geld von ${esc(bizName())} sauber getrennt. Bis dahin zählt alles als privat bezahlt.</span></button>`;
+    : `<button class="bizadd" id="addBizKonto3"><b>Eigenes Geschäftskonto anlegen</b><span>Hält das Geld von ${esc(bizName())} sauber getrennt.</span></button>`;
   html += `</section>`;
   if(adv) html += `<div class="fixcard bizcard"><div><b>Privat vorgestreckt: <span class="num">${money(adv)}</span></b><p>Geschäftsausgaben, die du privat bezahlt hast. Lass sie dir vom Geschäftskonto erstatten.</p><button class="linkbtn" id="bizAdvDone">Nicht erstatten</button></div><button id="bizErst">Erstatten</button></div>`;
   // Daueraufträge fürs Geschäft
@@ -4017,13 +4030,13 @@ function renderBiz(){
     html += `<section><h2><span>Daueraufträge</span><button class="linkbtn" id="addBizRec">+ Neu</button></h2>`;
     html += recs.length ? `<button class="recsum" id="bizRecOpen"><span class="rl"><b>${recs.length} aktiv</b><span>Nächster: ${esc(recs[0].name || (recs[0].type==="transfer"?"Umbuchung":catById(recs[0].cat).name))} am ${esc(fmtShort(recs[0].next||recs[0].start))}</span></span>
       <span class="rr"><b class="num">${money(fixOut)}</b><span>${fixIn?`+${money(fixIn)} rein`:"pro Monat"}</span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>`
-      : `<p class="hint" style="margin:0 4px">Software, Telefon, Raummiete oder Kontogebühr einmal anlegen. Die App bucht sie dann am richtigen Tag fürs Geschäft.</p>`;
+      : `<p class="hint" style="margin:0 4px">Software, Telefon, Raummiete: einmal anlegen, Zip’s bucht sie von selbst.</p>`;
     html += `</section>`; }
   const byCat = BIZ_OUT.map(c=>({c, v: catParts(D.outs).filter(e=>e.cat===c.id).reduce((s,e)=>s+e.amount,0)})).filter(x=>x.v).sort((a,b)=>b.v-a.v);
   if(byCat.length) html += `<section><h2><span>Wofür ${Y}</span></h2><div class="sgroup">${byCat.map(x=>`<div class="srow bizrow">${catBadge(x.c)}<span>${esc(x.c.name)}</span><b class="num">${money(x.v)}</b></div>`).join("")}</div></section>`;
   if(D.ein || D.ent) html += `<p class="hint bizflow">${D.ein?`Eingelegt ${Y}: <b class="num">${money(D.ein)}</b>`:""}${D.ein&&D.ent?" · ":""}${D.ent?`Entnommen: <b class="num">${money(D.ent)}</b>`:""}</p>`;
   html += sorted.length ? `<section><h2><span>Buchungen</span><button class="linkbtn" id="bizCsv">Für die Steuer</button></h2><ul class="entries">${sorted.slice(0,100).map(e=>entryRow(e)).join("")}</ul></section>`
-    : `<div class="empty" style="padding:22px 16px"><strong>Noch nichts für ${esc(bizName())} ${Y}</strong>Tippe auf +, dann landet die Buchung hier und nicht bei deinen privaten.</div>`;
+    : `<div class="empty" style="padding:22px 16px"><strong>Noch nichts für ${esc(bizName())} ${Y}</strong>Tippe auf +, um etwas einzutragen.</div>`;
   html += `<p class="quietlink"><button class="linkbtn" id="bizTax">${tax?`Steuer-Rücklage: ${tax} %`:"Steuer-Rücklage einstellen"}</button></p>`;
   $("#main").innerHTML = html; bizWire(Y, years, sorted);
 }
@@ -4169,8 +4182,8 @@ function zipSheet(a){
   const pkFix = cash<0 && !fxCurs(a.id).length ? parkAccs(a.id).filter(x=>x.v>0).sort((x,y)=>y.v-x.v)[0] : null, pkFixV = pkFix ? Math.min(-cash, pkFix.v) : 0;
   const tgFix = cash<0 && !fxCurs(a.id).length && !pkFix ? tgs.map(t=>({a:t, v:tgShare(a.id, t.id)})).filter(x=>x.v>0).sort((x,y)=>y.v-x.v)[0] : null, tgFixV = tgFix ? Math.min(-cash, tgFix.v) : 0;
   openSheet(`
-    <div class="sheet-head"><button class="xbtn" id="zEdit" aria-label="Zip bearbeiten">${svgI("edit")}</button><h3 id="sheetTitle">Zip</h3><button class="xbtn" id="cancel" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <div class="zhead" style="--zc:var(${zipColor(a)})"><span class="ic" aria-hidden="true">${zipSvg(a)}</span><div style="min-width:0"><div style="font-weight:600">${esc(a.name)}</div>${a.desc?`<div class="zdesc">${esc(a.desc)}</div>`:""}<div class="zb num ${b<0?"neg":""}">${money(b)}</div></div></div>
+    <div class="sheet-head"><button class="xbtn" id="zEdit" aria-label="Zip bearbeiten">${svgI("edit")}</button><h3 id="sheetTitle">${esc(a.name)}</h3><button class="xbtn" id="cancel" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    ${(()=>{ const [w,c] = money(Math.abs(b)).replace(/\s?€/,"").split(","); return `<div class="ahero zhero" style="--zc:var(${zipColor(a)})"><span class="zdot" aria-hidden="true">${zipSvg(a)}</span>${a.desc?`<div class="zdesc">${esc(a.desc)}</div>`:""}<div class="big num ${b<0?"neg":""}">${b<0?"−":""}${esc(w)}<span class="cents">,${esc(c)} €</span></div></div>`; })()}
     ${a.closed ? `<div class="zclosed"><p class="hint" style="margin:0">Dieser Zip ist geschlossen. Die Ausgaben bleiben in deiner Übersicht.</p><button class="linkbtn" id="zReopen">Wieder öffnen</button></div>` : ""}
     ${fxLineHtml(a.id)}${(()=>{ if(fixAmt<=0) return ""; const cs = fxCurs(a.id), since = cs.length ? state.entries.filter(e=>e.fx && e.type==="transfer" && e.to===a.id).map(e=>e.date).sort()[0] : "";
       const eu = cs.length ? state.entries.filter(e=>e.type==="out" && accOf(e)===a.id && !e.fx && !isKorr(e) && (e.date||"")>=since) : [];
@@ -4186,7 +4199,6 @@ function zipSheet(a){
       ${pks.filter(x=>x.v>0).map(x=>`<button class="linkbtn" style="justify-self:start" data-zfree="${esc(x.a.id)}">Rest soll nicht mehr zum Zip gehören</button>`).join("")}</div>` : ""}
     ${zipSpendHtml(a)}
     <div class="zacts"${a.closed?" hidden":""}><button data-zact="pay">${svgI("pay")}Bezahlen</button><button data-zact="fill">${svgI("plus")}Befüllen</button>${pkTo?`<button data-zact="park">${svgI("bank")}Aufs Konto</button>`:""}<button data-zact="take">${svgI("out")}Rausnehmen</button></div>
-    ${!a.closed && !fxCurs(a.id).length ? `<button class="linkbtn" id="zKs" style="justify-self:center">Bargeld zählen (Kassensturz)</button>` : ""}
     ${!a.closed && cash>0 ? `<button class="zall" id="zAll">${svgI("bank")}<span>Ganzen Zip verschieben</span><b class="num">${money(cash)}</b></button>` : ""}
     <div><div class="label" style="margin-bottom:8px">Letzte 6 Monate</div>
       <div class="hist" role="img" aria-label="Befüllt und ausgegeben pro Monat">${months.map(x=>`<div class="col"><i class="in" style="height:${x.inn?Math.max(3,x.inn/mx*100):0}%" title="${x.l}: +${money(x.inn)}"></i><i class="out" style="height:${x.out?Math.max(3,x.out/mx*100):0}%" title="${x.l}: −${money(x.out)}"></i></div>`).join("")}</div>
@@ -4194,6 +4206,7 @@ function zipSheet(a){
       <div class="legend" style="margin-top:8px"><span><i style="background:var(--accent)"></i>Befüllt</span><span><i style="background:var(--danger)"></i>Raus</span></div>
     </div>
     <div><div class="label" style="margin-bottom:6px">Bewegungen</div>${moves.length?`<ul class="entries">${moves.map(e=>entryRow(e, a.id)).join("")}</ul>`:`<p class="hint">Noch keine.</p>`}</div>
+    ${!a.closed && !fxCurs(a.id).length ? `<button class="linkbtn" id="zKs" style="justify-self:center">Bargeld zählen</button>` : ""}
     ${a.closed ? "" : `<button class="zend" id="zEnd"><span>${svgI("check")}Zip schließen</span><small>Nicht mehr gebraucht? Restgeld geht aufs Konto, die Übersicht bleibt.</small></button>`}
   `);
   $("#cancel").onclick = closeSheet;
@@ -4559,7 +4572,7 @@ function accHistHtml(acc){
     if(dI.length){ const v = dI.reduce((t,i)=>t+parts[i][1],0), at = dI[0]; for(const i of dI.slice().reverse()) parts.splice(i,1); parts.splice(at, 0, ["Investiert", v, "−"]); } }
   let html = `<div class="ahero"><div class="label">${dp?"Verfügbar":svc?"Guthaben":"Kontostand"}</div><div class="big num ${b<0?"neg":""}">${b<0?"−":""}${esc(w)}<span class="cents">,${esc(c)} €</span></div>
     ${fxLineHtml(acc.id)}
-    ${acc.kind==="konto" && !acc.payFrom && !acc.cc ? `<div class="asub"><button class="linkbtn" data-bankchk>Stimmt nicht? Mit ${esc(acc.name)} abgleichen</button></div>` : ""}
+    ${acc.kind==="konto" && !acc.payFrom && !acc.cc ? `<div class="asub"><button class="linkbtn" data-bankchk>Mit ${esc(acc.name)} abgleichen</button></div>` : ""}
     ${(()=>{ const o = ccOpen(acc.id), sm = o.reduce((s,x)=>s+x.open,0); return sm ? `<div class="asub">Nach Kreditkarten-Abbuchung am <b>${esc(fmtShort(o[0].d))}</b>: <b class="num">${money(b - sm)}</b><br><small>${o.map(x=>`${esc(x.a.name)} offen ${money(x.open)}`).join(" · ")}</small></div>` : ""; })()}
     ${acc.cc && acc.cc.from ? `<div class="asub">${b<0?`Offen <b class="num">${money(-b)}</b> · wird am <b>${esc(fmtShort(ccNext(acc)))}</b> von ${esc(accName(acc.cc.from))} abgebucht`:`Nichts offen · nächste Abrechnung am ${esc(fmtShort(ccNext(acc)))}`}</div>` : ""}
     ${svc?`<div class="asub">Was fehlt, kommt von <b>${esc(accName(acc.payFrom))}</b></div>`:""}
@@ -4861,7 +4874,7 @@ function recParts(biz){
 function recSection(){
   const {recs, fixOut, fixInv} = recParts();
   let h = `<section><h2><span>Daueraufträge</span><button class="linkbtn" id="addRec">+ Neu</button></h2>`;
-  if(!recs.length) return h + `<p class="hint" style="margin:0 4px">Handy, Abos, Miete, Strom oder Sparpläne einmal anlegen. Die App bucht sie dann am richtigen Tag automatisch.</p></section>`;
+  if(!recs.length) return h + `<p class="hint" style="margin:0 4px">Miete, Handy, Sparpläne: einmal anlegen, Zip’s bucht sie von selbst.</p></section>`;
   const n = recs[0];
   return h + `<button class="recsum" id="recOpen">
       <span class="rl"><b>${recs.length} aktiv</b><span>Nächster: ${esc(n.name || (n.type==="transfer"?"Umbuchung":catById(n.cat).name))} am ${esc(fmtShort(n.next||n.start))}</span></span>
@@ -4873,8 +4886,8 @@ function recListSheet(biz){
   const {recs, fixOut, fixInv, fixIn, fixEin, fixEnt} = recParts(biz);
   openSheet(`
     <div class="sheet-head"><span style="width:36px;flex:none"></span><h3 id="sheetTitle">Daueraufträge</h3><button class="xbtn" id="cancel" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <div class="inv"><div class="parts">
-      <div><span>Fixkosten pro Monat</span><b class="num">${money(fixOut)}</b></div>
+    <div class="inv"${recs.length?"":" hidden"}><div class="parts">
+      ${fixOut?`<div><span>Fixkosten pro Monat</span><b class="num">${money(fixOut)}</b></div>`:""}
       ${fixInv?`<div><span>Sparpläne pro Monat</span><b class="num">${money(fixInv)}</b></div>`:""}
       ${fixIn?`<div><span>Feste Einnahmen pro Monat</span><b class="num pos">${money(fixIn)}</b></div>`:""}
       ${fixEin?`<div><span>Einlagen pro Monat</span><b class="num">${money(fixEin)}</b></div>`:""}${fixEnt?`<div><span>Entnahmen pro Monat</span><b class="num">${money(fixEnt)}</b></div>`:""}
@@ -5134,19 +5147,19 @@ function budgetSheet(){
     <div class="sgroup">
       <label class="srow"><span>Monatsbudget</span><span class="sbud"><input id="fBudget" class="num" style="width:7.5em" inputmode="decimal" placeholder="Keins" value="${esc(toInput(state.settings.budget||0))}" aria-label="Monatsbudget in Euro" autocomplete="off" enterkeyhint="done"><span>€</span></span></label>
     </div>
-    <p class="shint">Wie viel ihr höchstens ausgeben wollt. Leer lassen für kein Budget.</p>
+    <p class="shint">Leer lassen für kein Budget.</p>
     <div class="sgl label">Funktionen</div>
     <div class="sgroup">
       <div class="optrow"><div><b>Beträge in Cent tippen</b><p class="hint">1800 wird zu 18,00 €.</p></div>
         <button class="switch" id="tCent" role="switch" aria-checked="${centMode()}" aria-label="Beträge in Cent tippen"><i></i></button></div>
-      <div class="optrow"><div><b>Haptisches Feedback</b><p class="hint">Leichtes Klicken beim Tippen. iPhone ab iOS 18.</p></div>
+      <div class="optrow"><div><b>Haptisches Feedback</b><p class="hint">Leichtes Klicken beim Tippen.</p></div>
         <button class="switch" id="tHap" role="switch" aria-checked="${HAPTIC.on()}" aria-label="Haptisches Feedback"><i></i></button></div>
-      <div class="optrow"><div><b>Zips</b><p class="hint">Bargeld-Umschläge. Aus blendet sie nur aus.</p></div>
+      <div class="optrow"><div><b>Zips</b><p class="hint">Bargeld-Umschläge.</p></div>
         <button class="switch" id="tZips" role="switch" aria-checked="${zipsOn()}" aria-label="Zips verwenden"><i></i></button></div>
       ${zipsOn()?`<label class="srow"><span>Zips sortieren</span><select class="input" id="zipSortSel" style="width:auto;max-width:12em" aria-label="Zips sortieren">${[["betrag","Nach Betrag"],["az","Von A bis Z"],["eigen","Eigene Reihenfolge"]].map(([k,n])=>`<option value="${k}" ${zipSort()===k?"selected":""}>${n}</option>`).join("")}</select></label>`:""}
-      <div class="optrow"><div><b>Ausgelegt &amp; zurückgezahlt</b><p class="hint">Für andere bezahlen, Geld leihen, zurückzahlen. Zählt nicht als Ausgabe oder Einnahme.</p></div>
+      <div class="optrow"><div><b>Ausgelegt &amp; zurückgezahlt</b><p class="hint">Für andere zahlen und Geld leihen.</p></div>
         <button class="switch" id="tOw" role="switch" aria-checked="${owOn()}" aria-label="Ausgelegt und zurückgezahlt"><i></i></button></div>
-      <div class="optrow"><div><b>Selbstständigkeit</b><p class="hint">Eigener Bereich unten für Geschäftsausgaben, auch wenn du sie privat bezahlst. Zählt nicht bei deinen privaten Ausgaben.</p></div>
+      <div class="optrow"><div><b>Selbstständigkeit</b><p class="hint">Eigener Bereich für dein Geschäft.</p></div>
         <button class="switch" id="tBiz" role="switch" aria-checked="${bizOn()}" aria-label="Selbstständigkeit"><i></i></button></div>
       ${bizOn()?`<label class="srow"><span>Name</span><input class="input" id="bizNameIn" value="${esc(bizName())}" maxlength="30" style="width:11em;text-align:right" autocomplete="off" aria-label="Name der Selbstständigkeit"></label>`:""}
       ${zipsOn()?`<div class="optrow"><div><b>Zips mit Tagesgeld</b><p class="hint">Ein Teil der Zips darf auf Tagesgeld liegen.</p></div>
@@ -5219,7 +5232,7 @@ function budgetSheet(){
 
 // ---- backup reminder (every 14 days) ----
 const APP_NAME = "Zip’s";
-const APP_VERSION = "3.20 (07.12.2026)";
+const APP_VERSION = "3.21 (07.12.2026)";
 const REMIND_DAYS = 14, DAY = 864e5;
 function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
 function lockHintHtml(){
@@ -5615,7 +5628,7 @@ function catSheet(back){
   };
   openSheet(`
     <div class="sheet-head"><span style="width:36px;flex:none"></span><h3 id="sheetTitle">Kategorien</h3><button class="xbtn" id="cancel" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <p class="sublabel" style="margin:0">Namen antippen zum Ändern. Mit dem Schalter blendest du eine Kategorie in der Auswahl aus, alte Einträge bleiben erhalten.</p>
+    <p class="sublabel" style="margin:0">Namen antippen zum Ändern. Ausgeschaltete Kategorien verschwinden nur aus der Auswahl.</p>
     <div id="csList" class="cslist"></div>
     <button class="chip ghost" id="csNew" style="align-self:flex-start">+ Neue Kategorie</button>
     <div class="row"><button class="danger" id="csReset" style="flex:none;color:var(--ink)">Standard</button><button class="primary" id="ok">Speichern</button></div>
@@ -5933,9 +5946,9 @@ function securityHtml(){
       <div><p class="sublabel" style="margin:0 0 8px">Sperren, wenn die App so lange im Hintergrund war</p><div class="chips" id="lockAfter">${[[0,"Sofort"],[60,"1 Min."],[300,"5 Min."],[900,"15 Min."]].map(([v,n])=>`<button class="chip" data-after="${v}" aria-pressed="${after===v}">${n}</button>`).join("")}</div></div>
       <div><p class="sublabel" style="margin:0 0 8px">Auch sperren, wenn die App offen, aber unbenutzt liegt</p><div class="chips" id="lockIdle">${[[0,"Nie"],[120,"2 Min."],[300,"5 Min."],[900,"15 Min."]].map(([v,n])=>`<button class="chip" data-idle="${v}" aria-pressed="${idle===v}">${n}</button>`).join("")}</div></div>
       <button class="srow" id="pinChange"><span>Code ändern</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>` : ""}
-      <div class="optrow"><div><b>Im App-Umschalter verdecken</b><p class="hint">Wenn du zu einer anderen App wechselst, sieht man keine Beträge.</p></div>
+      <div class="optrow"><div><b>Im App-Umschalter verdecken</b><p class="hint">Beim App-Wechsel keine Beträge zeigen.</p></div>
         <button class="switch" id="tCover" role="switch" aria-checked="${coverOn()}" aria-label="Im App-Umschalter verdecken"><i></i></button></div>
-      <div class="optrow"><div><b>Beträge verbergen</b><p class="hint">•••• statt Beträgen. Geht auch über das Auge oben.</p></div>
+      <div class="optrow"><div><b>Beträge verbergen</b><p class="hint">Auch über das Auge oben.</p></div>
         <button class="switch" id="tHide" role="switch" aria-checked="${HIDE}" aria-label="Beträge verbergen"><i></i></button></div>
     </div>
     <p class="shint">Die App schickt nichts ins Internet: kein Konto, keine Werbung, kein Tracking.</p>`;
@@ -6148,9 +6161,9 @@ function aboSheet(){
       <span class="abo-y"><b class="num">${money(x.perYear)}</b><small>im Jahr</small></span></div></li>`;
   openSheet(`<div class="sheet-head"><span style="width:36px;flex:none"></span><h3 id="sheetTitle">Abo-Radar</h3><button class="xbtn" id="cancel" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     ${R.items.length ? `<div class="abohero"><div class="label">Abos &amp; Verträge kosten dich</div><div class="big num">${esc(w)}<span class="cents">,${esc(c)} €</span></div><p class="hint">im Jahr, also etwa <b class="num">${money(Math.round(R.perYear/12))}</b> im Monat. Was brauchst du davon wirklich?</p></div>
-      <ul class="abolist">${R.items.map(row).join("")}</ul>` : `<div class="sempty"><p>Noch keine Abos gefunden. Zip’s erkennt sie, sobald eine Zahlung mit gleichem Händler oder gleicher Notiz ein paar Monate hintereinander kommt. Oder leg sie als Dauerauftrag an.</p></div>`}
+      <ul class="abolist">${R.items.map(row).join("")}</ul>` : `<div class="sempty"><p>Noch keine Abos gefunden.</p></div>`}
     ${R.other.length ? `<div class="label" style="margin:6px 2px 0">Weitere feste Zahlungen · ${money(R.otherYear)} im Jahr</div><ul class="abolist">${R.other.map(row).join("")}</ul>` : ""}
-    <p class="hint" style="text-align:center">Zip’s sucht nach Zahlungen, die jeden Monat, jedes Quartal oder jedes Jahr ähnlich wiederkommen.</p>`);
+    <p class="hint" style="text-align:center">Zip’s erkennt Zahlungen, die jeden Monat, jedes Quartal oder jedes Jahr wiederkommen.</p>`);
   $("#cancel").onclick = closeSheet;
   $("#sheet").querySelectorAll("[data-abored]").forEach(b => b.onclick = () => { const r = state.recurring.find(x=>x.id===b.dataset.abored); if(r) recSheet(r); });
   $("#sheet").querySelectorAll("[data-abomk]").forEach(b => b.onclick = () => { const x = R.items.find(i=>i.id===b.dataset.abomk); if(!x) return;
@@ -6244,7 +6257,7 @@ function ksHtml(){
 function ksSheet(only){
   const list = only ? [only] : ksAccs(), cnt = {};
   openSheet(`<div class="sheet-head"><span style="width:36px;flex:none"></span><h3 id="sheetTitle">Kassensturz</h3><button class="xbtn" id="cancel" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <p class="hint">Zähl das Bargeld und tipp ein, was wirklich drin ist. Was stimmt, hakst du ab. Leere Felder bleiben, wie sie sind.</p>
+    <p class="hint">Zähl nach und tipp ein, was drin ist. Stimmt es, hak es ab.</p>
     <div class="ksrows">${list.map(a => { const z = a.kind==="umschlag", v = balance(a);
       return `<div class="ksrow" style="${z?`--zc:var(${zipColor(a)})`:""}"><span class="ksn"><i class="zi" aria-hidden="true">${z ? zipSvg(a) : svgI("atm")}</i><span><b>${esc(a.name)}</b><small>${z?"Bar im Zip":"Bargeld ohne Zip"} laut App <span class="num">${money(v)}</span></small><small class="ksd" id="ksd-${esc(a.id)}"></small></span></span>
         <span class="ksin"><input class="input num" inputmode="decimal" placeholder="0,00" data-ks="${esc(a.id)}" autocomplete="off" aria-label="Gezählt in ${esc(a.name)}"><button class="ksok" data-ksok="${esc(a.id)}" aria-label="${esc(a.name)} stimmt">${svgI("check")}</button></span></div>`; }).join("")}</div>
@@ -6329,7 +6342,7 @@ function searchSheet(){
     <div id="sres" aria-live="polite"></div>`);
   const draw = () => {
     const hits = searchHits(st.q, st.f), box = $("#sres");
-    if(!st.q.trim() && st.f==="all"){ box.innerHTML = `<div class="sempty"><p>Such nach einem Händler wie <b>Rewe</b>, einem Betrag wie <b>12,50</b>, einer Notiz oder Kategorie. Mehrere Wörter grenzen weiter ein, z. B. <b>Rewe 2026</b>.</p>${(()=>{ const pl = recentPlaces().slice(0,6); return pl.length ? `<div class="chips">${pl.map(p=>`<button class="chip" data-sq="${esc(p)}">${esc(p)}</button>`).join("")}</div>` : ""; })()}</div>`; return; }
+    if(!st.q.trim() && st.f==="all"){ box.innerHTML = `<div class="sempty"><p>Händler, Betrag oder Notiz, z. B. <b>Rewe</b> oder <b>12,50</b>.</p>${(()=>{ const pl = recentPlaces().slice(0,6); return pl.length ? `<div class="chips">${pl.map(p=>`<button class="chip" data-sq="${esc(p)}">${esc(p)}</button>`).join("")}</div>` : ""; })()}</div>`; return; }
     if(!hits.length){ box.innerHTML = `<div class="sempty"><p>Nichts gefunden${st.q.trim()?` für „${esc(st.q.trim())}“`:""}.</p></div>`; return; }
     const outSum = hits.filter(e=>e.type==="out" && !isKorr(e)).reduce((s,e)=>s+e.amount,0), inSum = hits.filter(e=>e.type==="in" && !isKorr(e)).reduce((s,e)=>s+e.amount,0);
     const shown = hits.slice(0, 300), grp = {};
