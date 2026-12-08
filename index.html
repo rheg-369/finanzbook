@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-emtohi4d/94rO0lBiSFfxoZwwHulk0nq2BHg9jaVcoY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-notM9x7eo85WE3NyrpO3kMtM5SH4SW9fq23uExOL4gE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Zip’s – Ausgaben im Überblick</title>
@@ -1734,7 +1734,10 @@ function applyCats(){
   const st = state.settings||{}, names = st.catNames||{};
   OUT_CATS.length = 0;
   CAT_BASE.forEach(c => OUT_CATS.push({...c, ...(names[c.id] ? {name:names[c.id], renamed:true} : {})}));
-  (st.catCustom||[]).forEach(c => { const so = OUT_CATS.findIndex(x=>x.id==="sonstiges"); OUT_CATS.splice(so<0?OUT_CATS.length:so, 0, {i:"•", ...c, custom:true}); });
+  // v3.22: eigene Kategorien nur mit sauberen Werten übernehmen (Schutz vor manipulierten Sicherungsdateien)
+  (Array.isArray(st.catCustom)?st.catCustom:[]).forEach(c0 => { if(!c0 || typeof c0.id!=="string" || !/^[\w-]{1,40}$/.test(c0.id) || OUT_CATS.some(x=>x.id===c0.id)) return;
+    const c = {id:c0.id, name:String(c0.name||"Kategorie").slice(0,30), c:CAT_COLS.includes(c0.c)?c0.c:"--c1"};
+    const so = OUT_CATS.findIndex(x=>x.id==="sonstiges"); OUT_CATS.splice(so<0?OUT_CATS.length:so, 0, {i:"•", ...c, custom:true}); });
 }
 const catHidden = id => ((state.settings||{}).catHide||[]).includes(id);
 const BIZ_OUT = [
@@ -5232,7 +5235,7 @@ function budgetSheet(){
 
 // ---- backup reminder (every 14 days) ----
 const APP_NAME = "Zip’s";
-const APP_VERSION = "3.21 (07.12.2026)";
+const APP_VERSION = "3.22 (08.12.2026)";
 const REMIND_DAYS = 14, DAY = 864e5;
 function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
 function lockHintHtml(){
@@ -5584,11 +5587,19 @@ async function exportCsv(parts){
     catParts(ents.slice().sort((a,b)=>a.date<b.date?-1:1)).map(e => e.type==="transfer"
       ? [e.date, "Umbuchung", "", "", accName(e.from), accName(e.to), eurStr(e.amount), e.note||""]
       : [e.date, e.type==="in"?"Einnahme":"Ausgabe", catById(e.cat).name+(e.sub?" / "+e.sub:""), e.place||"", accName(accOf(e)), "", eurStr((e.type==="in"?1:-1)*e.amount), e.note||""]));
-  const csv = "﻿"+rows.map(r => r.map(v => '"'+String(v).replace(/"/g,'""')+'"').join(";")).join("\r\n");
+  // v3.22: Text, der mit = + - @ beginnt, würde Excel/Numbers als Formel ausführen: mit ' entschärfen (Beträge bleiben Zahlen)
+  const cell = (v, i) => { let t = String(v); if(i!==6 && /^[=+\-@\t\r]/.test(t)) t = "'"+t; return '"'+t.replace(/"/g,'""')+'"'; };
+  const csv = "﻿"+rows.map(r => r.map(cell).join(";")).join("\r\n");
   if(await saveFile(bkName(parts, true), csv, "text/csv")) toast("Tabelle gespeichert");
 }
 const DEFAULT_ACCS = () => ({giro:{name:"Girokonto", kind:"konto", start:0, order:0}, bargeld:{name:"Bargeld", kind:"bar", start:0, order:1}});
-const asMap = x => Array.isArray(x) ? Object.fromEntries(x.filter(e=>e&&e.id).map(({id,...r})=>[id,r])) : (x && typeof x==="object" ? x : {});
+// v3.22: Sicherungsdateien können von außen kommen: nur saubere IDs und echte Objekte übernehmen
+const BAD_KEYS = new Set(["__proto__","constructor","prototype"]);
+const okId = k => typeof k==="string" && /^[\w.:-]{1,80}$/.test(k) && !BAD_KEYS.has(k);
+const plainObj = v => v && typeof v==="object" && !Array.isArray(v);
+const cleanObj = o => { const r = {}; for(const [k,v] of Object.entries(o)) if(!BAD_KEYS.has(k)) r[k] = v; return r; };
+const asMap = x => { const m = Array.isArray(x) ? x.filter(e=>plainObj(e) && e.id!=null).map(({id,...r})=>[String(id),r]) : plainObj(x) ? Object.entries(x) : [];
+  const out = {}; for(const [k,v] of m) if(okId(k) && plainObj(v)) out[k] = cleanObj(v); return out; };
 // Sicherung einlesen (auch ältere Versionen: ohne Konten, Einträge ohne Konto = Girokonto)
 function parseBackup(text){
   const d = JSON.parse(text);
@@ -5596,8 +5607,9 @@ function parseBackup(text){
   const entries = asMap(d.entries), accounts = asMap(d.accounts);
   let settings = d.settings && typeof d.settings==="object" ? d.settings : null;
   if(settings && !settings.main && "budget" in settings) settings = {main: settings};
+  settings = settings && plainObj(settings.main) ? {main: cleanObj(settings.main)} : null;
   const parts = Array.isArray(d.parts) && d.parts.length ? BK_ALL.filter(p=>d.parts.includes(p)) : BK_ALL.slice();
-  return {entries, accounts, settings, recurring: asMap(d.recurring), places: d.places && typeof d.places==="object" ? d.places : null, at: d.exportedAt,
+  return {entries, accounts, settings, recurring: asMap(d.recurring), places: plainObj(d.places) ? cleanObj(d.places) : null, at: d.exportedAt,
     parts, part: !bkAll(parts), refAccounts: asMap(d.refAccounts), hasRec: d.recurring!=null,
     photos: d.photos && typeof d.photos==="object" ? Object.fromEntries(Object.entries(d.photos).filter(([k,v]) => typeof v==="string" && /^data:image\/(jpeg|png|webp);base64,/.test(v))) : null};
 }
@@ -5840,13 +5852,13 @@ function pinPad(o){
 }
 const failInfo = () => { try { return JSON.parse(localStorage.getItem("hhb.lockFail")) || {n:0, until:0}; } catch(e){ return {n:0, until:0}; } };
 const setFail = o => { try { localStorage.setItem("hhb.lockFail", JSON.stringify(o)); } catch(e){} };
-// Prüft den Code. Nach 5 Fehlversuchen wächst die Wartezeit (30 s, 1 min, 2 min … bis 15 min).
+// Prüft den Code. Nach 5 Fehlversuchen wächst die Wartezeit (30 s, 1 min, 2 min … bis 60 min).
 async function checkPin(pin, api){
   const cfg = lockCfg(); if(!cfg) return true;
   const f = failInfo();
   if(f.until > Date.now()){ api.reset(); api.err(`Zu viele Versuche. Warte noch ${Math.ceil((f.until-Date.now())/1000)} Sekunden.`); return false; }
   if(await pinHash(pin, unb64(cfg.salt), cfg.iter) === cfg.hash){ setFail({n:0, until:0}); return true; }
-  f.n++; if(f.n>=5) f.until = Date.now() + Math.min(900, 30*2**(f.n-5))*1000; setFail(f);
+  f.n++; if(f.n>=5) f.until = Date.now() + Math.min(3600, 30*2**(f.n-5))*1000; setFail(f);
   api.reset(); api.err(f.n>=5 ? `Falscher Code. Warte ${Math.round((f.until-Date.now())/1000)} Sekunden.` : `Falscher Code${f.n>=3?` (noch ${5-f.n} Versuche, dann Wartezeit)`:""}`);
   return false;
 }
