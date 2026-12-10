@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-Rs6mvKc4KtUo8e4QuwTlMdgZIp7pKM1wLbcBFMyd+xE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-/8CHV7KWPUbpOxkkJ+2dR92yxayeMwRdCe4zk6MGw/Y='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Zip’s – Ausgaben im Überblick</title>
@@ -5252,7 +5252,7 @@ function budgetSheet(){
 
 // ---- backup reminder (every 14 days) ----
 const APP_NAME = "Zip’s";
-const APP_VERSION = "3.24 (09.12.2026)";
+const APP_VERSION = "3.25 (10.12.2026)";
 const REMIND_DAYS = 14, DAY = 864e5;
 function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
 function lockHintHtml(){
@@ -6504,6 +6504,7 @@ $("#eye").onclick = () => { setHide(!HIDE); toast(HIDE ? "Beträge verborgen" : 
 drawEye();
 $("#fab").onclick = () => state.tab==="biz" && bizOn() ? entrySheet(null, bizPreset()) : paySheet();
 // v3.0: Woraus zahlst du? Erst Zip oder Konto wählen, dann nur noch Betrag
+// v3.25: Konten stehen vor den Zips (Wunsch G)
 // v3.14: Ganz oben zuerst Einnahme / Ausgabe / Umbuchung; „Woraus zahlst du?“ klappt erst nach „Ausgabe“ auf
 function paySheet(){
   const zs = zipsOn() ? zipsSorted().filter(a=>!a.closed) : [], ks = konten().filter(a=>a.kind!=="depot" && !a.cc);
@@ -6520,8 +6521,8 @@ function paySheet(){
     </div>
     ${direct?"":`<div class="paymore" id="payMore"><div>
       <div class="payq">Woraus zahlst du?</div><p class="payqs">Erst wählen, dann Betrag und Kategorie.</p>
-      ${zs.length?`<div class="label">Zips</div><div class="paytiles">${zs.map(a=>tile(a,true)).join("")}</div>`:""}
       <div class="label">Konten</div><div class="paytiles">${ks.concat(cards).map(a=>tile(a,false)).join("")}</div>
+      ${zs.length?`<div class="label">Zips</div><div class="paytiles">${zs.map(a=>tile(a,true)).join("")}</div>`:""}
     </div></div>`}`);
   $("#cancel").onclick = closeSheet;
   $("#payOut").onclick = () => {
