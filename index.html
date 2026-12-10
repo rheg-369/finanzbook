@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-notM9x7eo85WE3NyrpO3kMtM5SH4SW9fq23uExOL4gE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-Rs6mvKc4KtUo8e4QuwTlMdgZIp7pKM1wLbcBFMyd+xE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Zip’s – Ausgaben im Überblick</title>
@@ -1157,6 +1157,7 @@ section > h2{font-weight:700;letter-spacing:-.02em}
 .owbig.pos{color:var(--pos-c)}
 .owbig .cents{font-size:.5em;font-weight:600;opacity:.7;margin-left:1px}
 .owlist{margin:0;padding:0}
+.owopen{padding:2px 0}
 #owBox .optrow .hint{margin:2px 0 0}
 
 /* v2.87 Konto + Depot als ein Ding */
@@ -1421,6 +1422,10 @@ section > h2,.sheet-head h3{font-family:var(--f-om)!important;font-weight:500!im
 .zgrid .zcard[data-zid]:nth-last-child(2) .open:has(.zdesc)::after{top:104px}
 /* Ganzen Zip verschieben */
 .zall{display:flex;align-items:center;gap:10px;width:100%;border:0;border-radius:14px;background:var(--surface);box-shadow:0 0 0 1px var(--line);color:var(--ink);padding:13px 16px;font:500 .98rem/1.2 var(--f-body,inherit);text-align:left}
+/* v3.24: eine klare Hauptaktion im Zip, Seltenes erst auf Wunsch */
+.zacts.zacts2{grid-template-columns:1.4fr 1fr}.zacts2 button{flex-direction:row;justify-content:center;gap:8px;padding:14px 8px;font-size:.98rem}
+.zacts2 .zmain{background:var(--accent);color:var(--surface)}.zacts2 .zmain svg{color:currentColor}
+.zmoreb{justify-self:center;align-self:center;margin-top:-4px}.zmore{display:flex;flex-direction:column;gap:8px}
 .zall svg{width:20px;height:20px;color:var(--accent);flex:none}.zall span{flex:1}.zall b{font-family:var(--f-om);font-weight:600;font-size:1.15rem}
 .zall:active{transform:scale(.985)}
 /* Woraus zahlst du? */
@@ -1771,12 +1776,14 @@ const catById = id => OUT_CATS.concat(IN_CATS, [KORR], BIZ_OUT, BIZ_IN).find(c =
 const eur = new Intl.NumberFormat("de-DE",{style:"currency",currency:"EUR"});
 let HIDE = false; try { HIDE = localStorage.getItem("hhb.hide")==="1"; } catch(e){}
 const money = cents => HIDE ? "••••,•• €" : eur.format((cents||0)/100);
+// v3.24: Beträge streng prüfen: nur Ziffern, Punkt und Komma (kein Minus, kein 1e9, kein 0x10), höchstens 99.999.999,99 €
+const AMT_MAX = 9999999999;
 function parseAmount(s){
   s = String(s||"").trim().replace(/\s|€/g,"");
-  if(!s) return 0;
+  if(!s || !/^[\d.,]+$/.test(s)) return 0;
   if(s.includes(",") || /^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g,"").replace(",",".");
   const n = Number(s);
-  return isFinite(n) && n>0 ? Math.round(n*100) : 0;
+  return isFinite(n) && n>0 && Math.round(n*100)<=AMT_MAX ? Math.round(n*100) : 0;
 }
 const centMode = () => !(typeof state!=="undefined" && state.settings && state.settings.centInput===false);
 const toInput = cents => cents ? (cents/100).toFixed(2).replace(".",",").replace(centMode() ? /^$/ : /,00$/,"") : "";
@@ -1831,8 +1838,9 @@ function parseSigned(s){
   s = String(s||"").trim().replace(/\s|€/g,"");
   const neg = /^[-−]/.test(s); s = s.replace(/^[-−+]/,"");
   if(!s) return 0;
+  if(!/^[\d.,]+$/.test(s)) return NaN;
   if(s.includes(",") || /^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g,"").replace(",",".");
-  const n = Number(s); if(!isFinite(n)) return NaN;
+  const n = Number(s); if(!isFinite(n) || Math.round(n*100)>AMT_MAX) return NaN;
   return Math.round(n*100) * (neg?-1:1);
 }
 const toSigned = c => c ? (c<0?"-":"") + (Math.abs(c)/100).toFixed(2).replace(".",",").replace(centMode() ? /^$/ : /,00$/,"") : "";
@@ -3071,7 +3079,9 @@ function openSheet(html){ clearTimeout(sheetT); const s=$("#sheet"), sc=$("#scri
   s.classList.remove("closing"); sc.classList.remove("closing"); s.style.transform=""; s.style.transition="";
   s.innerHTML=`<div class="sheet-inner"><div class="grab"></div>${html}</div>`; s.scrollTop = 0;
   if(was && !calm()){ s.classList.remove("swap"); void s.offsetWidth; s.classList.add("swap"); }
-  s.hidden=false; sc.hidden=false; prepAmountInputs(s); }
+  s.hidden=false; sc.hidden=false; prepAmountInputs(s); capInputs(s); }
+// v3.24: Textfelder begrenzen, damit niemand aus Versehen (oder per Einfügen) riesige Texte speichert
+function capInputs(root){ root.querySelectorAll('input:not([type]),input[type="text"],input[type="search"],textarea').forEach(i => { if(!(i.maxLength>0)) i.maxLength = i.tagName==="TEXTAREA" ? 2000 : 120; }); }
 // Haptik: Android über vibrate, iPhone (iOS 18+) über den System-Schalter, der beim Umschalten ein leichtes Klicken auslöst
 const HAPTIC = (() => { let lab = null;
   const on = () => { try { return localStorage.getItem("hhb.haptic")!=="0"; } catch(_){ return true; } };
@@ -3090,13 +3100,13 @@ function fmtAmountStr(v, full){
   let t = v.replace(/[^\d,.]/g,"");
   t = t.replace(/\./g,"");
   const i = t.indexOf(","); let int = i<0 ? t : t.slice(0,i), dec = i<0 ? null : t.slice(i+1).replace(/,/g,"").slice(0,2);
-  int = int.replace(/^0+(?=\d)/,"");
+  int = int.replace(/^0+(?=\d)/,"").slice(0,8);
   if(!int && dec===null) return neg ? "-" : "";
   int = (int||"0").replace(/\B(?=(\d{3})+(?!\d))/g,".");
   if(full){ dec = (dec||"").padEnd(2,"0"); }
   return (neg?"-":"") + int + (dec!==null ? ","+dec : "");
 }
-const centFmt = v => { v = String(v||""); const neg = /^\s*[-−]/.test(v); const dg = v.replace(/\D/g,"").replace(/^0+/,"").slice(0,11); if(!dg) return neg ? "-" : "";
+const centFmt = v => { v = String(v||""); const neg = /^\s*[-−]/.test(v); const dg = v.replace(/\D/g,"").replace(/^0+/,"").slice(0,10); if(!dg) return neg ? "-" : "";
   const c = dg.padStart(3,"0"); return (neg?"-":"") + c.slice(0,-2).replace(/\B(?=(\d{3})+(?!\d))/g,".") + "," + c.slice(-2); };
 const isAmt = inp => inp instanceof HTMLInputElement && (inp.getAttribute("inputmode")==="decimal" || inp.dataset.amt==="1");
 function prepAmountInputs(root){
@@ -3104,7 +3114,7 @@ function prepAmountInputs(root){
     if(inp.dataset.fmt) return; inp.dataset.fmt = "1"; inp.dataset.amt = "1";
     if(inp.value) inp.value = fmtAmountStr(inp.value, centMode());
     if(centMode()){ inp.setAttribute("inputmode","numeric"); if(/^0(,00)?$/.test(inp.placeholder||"")) inp.placeholder = "0,00"; }
-    if(!inp.closest(".amount") && !inp.closest(".splitrow") && inp.parentElement && !inp.style.width){
+    if(!inp.closest(".amount") && !inp.closest(".splitrow") && !inp.closest(".dvin") && inp.parentElement && !inp.style.width){
       const w = document.createElement("span"); w.className = "eurin"; inp.parentElement.insertBefore(w, inp); w.appendChild(inp); w.insertAdjacentHTML("beforeend", `<i aria-hidden="true">${esc(inp.dataset.unit||"€")}</i>`);
     }
   });
@@ -3176,7 +3186,7 @@ function entrySheet(entry, preset){
       <select class="input" id="fCatSel" aria-label="Art der Einnahme" hidden></select></div>
     <div id="destBox" hidden><div class="label" style="margin-bottom:6px">Wohin?</div>
       <div class="seg" id="fDest"><button data-dest="konto">Auf ein Konto</button><button data-dest="zips">Auf Zips verteilen</button></div></div>
-    <div id="owBox" hidden><div id="owTop"><div class="label" style="margin-bottom:6px">Ausgelegt?</div><div class="chips" id="fOw"></div></div>
+    <div id="owBox" hidden><div id="owTop"><button class="linkbtn owopen" id="owOpen" hidden>Für jemanden ausgelegt?</button><div id="owPick"><div class="label" style="margin-bottom:6px">Ausgelegt?</div><div class="chips" id="fOw"></div></div></div>
       <div id="owMore" hidden><div class="label" style="margin:12px 0 6px" id="owPLabel">Für wen?</div>
         <input class="input" id="owP" placeholder="Name" value="${esc(d.owP||"")}" autocomplete="off" autocapitalize="words" enterkeyhint="done" maxlength="40">
         <div class="chips" id="owPeople" style="margin-top:8px"></div>
@@ -3495,11 +3505,14 @@ function entrySheet(entry, preset){
       borrow: "Zählt nicht als Einnahme. "})[m] + (amt && name ? after : "");
     $("#owAmt").closest("#owAmtBox").hidden = !(m==="lend" && d.owPart);
   }
+  var owShown = false;
   function drawOw(){
     const box = $("#owBox"), m = owMode();
     const show = !d.biz && ((d.type==="out" && (owOn() || d.owk)) || !!inOw());
     box.hidden = !show; if(!show) return;
     $("#owTop").hidden = d.type!=="out";
+    // v3.24: selten gebraucht, also erst auf Wunsch aufklappen
+    const owCol = d.type==="out" && !d.owk && !owShown; $("#owOpen").hidden = !owCol; $("#owPick").hidden = owCol;
     if(d.type==="out") $("#fOw").innerHTML = [["","Nein"],["lend","Ich für jemanden"],["owe","Jemand für mich"],["repay","Ich zahle zurück"]].map(([k,n])=>`<button class="chip" data-owk="${k}" aria-pressed="${(d.owk||"")===k}">${n}</button>`).join("");
     $("#owMore").hidden = !m; if(!m) return;
     $("#owPLabel").textContent = ({lend:"Für wen?", owe:"Wer hat bezahlt?", repay:"An wen?", back:"Von wem?", borrow:"Von wem?"})[m];
@@ -3509,6 +3522,7 @@ function entrySheet(entry, preset){
   const owFill = () => { const m = owMode(); if(!(m==="repay" || m==="back") || parseAmount($("#fAmount").value)) return;
     const b = owBase($("#owP").value.trim()), v = m==="repay" ? -b : b;
     if(v>0){ $("#fAmount").value = fmtAmountStr(toInput(v), true); } };
+  $("#owOpen").onclick = () => { owShown = true; drawOw(); };
   $("#fOw").onclick = e => { const b = e.target.closest("[data-owk]"); if(!b) return; const k = b.dataset.owk || null;
     if(k==="owe" && d.owk!=="owe"){ if(d.account!==OW_ACC) d.owPrev = d.account; d.account = OW_ACC; d.payZip = null; d.zip = null; }
     d.owk = k; if(k==="lend" || k==="repay") d.parts = null; drawSub(); sync(); owFill(); sync();
@@ -4201,8 +4215,10 @@ function zipSheet(a){
       <p class="hint">Zum Bezahlen tippst du unten auf „Bezahlen“ und wählst Bar oder ${esc(pks[0].a.name)}.</p>
       ${pks.filter(x=>x.v>0).map(x=>`<button class="linkbtn" style="justify-self:start" data-zfree="${esc(x.a.id)}">Rest soll nicht mehr zum Zip gehören</button>`).join("")}</div>` : ""}
     ${zipSpendHtml(a)}
-    <div class="zacts"${a.closed?" hidden":""}><button data-zact="pay">${svgI("pay")}Bezahlen</button><button data-zact="fill">${svgI("plus")}Befüllen</button>${pkTo?`<button data-zact="park">${svgI("bank")}Aufs Konto</button>`:""}<button data-zact="take">${svgI("out")}Rausnehmen</button></div>
-    ${!a.closed && cash>0 ? `<button class="zall" id="zAll">${svgI("bank")}<span>Ganzen Zip verschieben</span><b class="num">${money(cash)}</b></button>` : ""}
+    <div class="zacts zacts2"${a.closed?" hidden":""}><button class="zmain" data-zact="pay">${svgI("pay")}Bezahlen</button><button data-zact="fill">${svgI("plus")}Befüllen</button></div>
+    ${a.closed ? "" : `<button class="linkbtn zmoreb" id="zMore" aria-expanded="false">Geld rausnehmen oder verschieben</button>
+    <div class="zmore" id="zMoreBox" hidden>${pkTo?`<button class="zall" data-zact="park">${svgI("bank")}<span>Aufs Konto legen</span></button>`:""}<button class="zall" data-zact="take">${svgI("out")}<span>Rausnehmen</span></button>
+      ${cash>0 ? `<button class="zall" id="zAll">${svgI("bank")}<span>Ganzen Zip verschieben</span><b class="num">${money(cash)}</b></button>` : ""}</div>`}
     <div><div class="label" style="margin-bottom:8px">Letzte 6 Monate</div>
       <div class="hist" role="img" aria-label="Befüllt und ausgegeben pro Monat">${months.map(x=>`<div class="col"><i class="in" style="height:${x.inn?Math.max(3,x.inn/mx*100):0}%" title="${x.l}: +${money(x.inn)}"></i><i class="out" style="height:${x.out?Math.max(3,x.out/mx*100):0}%" title="${x.l}: −${money(x.out)}"></i></div>`).join("")}</div>
       <div class="hlab">${months.map(x=>`<span>${x.l}</span>`).join("")}</div>
@@ -4237,6 +4253,7 @@ function zipSheet(a){
   document.querySelectorAll("[data-ztg]").forEach(btn => btn.onclick = () => pkToTgSheet(a, accById(btn.dataset.ztg)));
   if($("#zEnd")) $("#zEnd").onclick = () => zipEndSheet(a);
   if($("#zAll")) $("#zAll").onclick = () => zipAllSheet(a);
+  if($("#zMore")) $("#zMore").onclick = () => { const o = $("#zMoreBox").hidden; $("#zMoreBox").hidden = !o; $("#zMore").setAttribute("aria-expanded", String(o)); $("#zMore").textContent = o ? "Weniger" : "Geld rausnehmen oder verschieben"; };
   if($("#zKs")) $("#zKs").onclick = () => ksSheet(a);
   if($("#zReopen")) $("#zReopen").onclick = async () => { const {id, closed, ...d} = a; await store.set("accounts", id, d); closeSheet(); toast(`${a.name} ist wieder da`); };
   // Rest vom Konto zurück in den Zip (nur Zuordnung) oder freigeben (gehört dann dem Konto)
@@ -5235,7 +5252,7 @@ function budgetSheet(){
 
 // ---- backup reminder (every 14 days) ----
 const APP_NAME = "Zip’s";
-const APP_VERSION = "3.22 (08.12.2026)";
+const APP_VERSION = "3.24 (09.12.2026)";
 const REMIND_DAYS = 14, DAY = 864e5;
 function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
 function lockHintHtml(){
@@ -5605,12 +5622,19 @@ function parseBackup(text){
   const d = JSON.parse(text);
   if(!d || d.app!=="haushaltsbuch" || typeof d.entries!=="object") throw 0;
   const entries = asMap(d.entries), accounts = asMap(d.accounts);
+  // v3.24: Einträge mit kaputtem Betrag oder Datum weglassen, Zahlen in Konten säubern
+  const okNum = v => typeof v==="number" ? isFinite(v) && Math.abs(v)<=AMT_MAX*10 : typeof v==="string" && /^-?\d+(\.\d+)?$/.test(v) && Math.abs(+v)<=AMT_MAX*10;
+  let skipped = 0;
+  for(const [k,e] of Object.entries(entries)){
+    if(!["in","out","transfer"].includes(e.type) || !okNum(e.amount) || +e.amount<0 || typeof e.date!=="string" || !/^\d{4}-\d{2}-\d{2}$/.test(e.date)){ delete entries[k]; skipped++; continue; }
+    e.amount = Math.round(+e.amount); }
+  for(const a of Object.values(accounts)) for(const key of ["start","goal"]) if(a[key]!=null) a[key] = okNum(a[key]) ? Math.round(+a[key]) : 0;
   let settings = d.settings && typeof d.settings==="object" ? d.settings : null;
   if(settings && !settings.main && "budget" in settings) settings = {main: settings};
   settings = settings && plainObj(settings.main) ? {main: cleanObj(settings.main)} : null;
   const parts = Array.isArray(d.parts) && d.parts.length ? BK_ALL.filter(p=>d.parts.includes(p)) : BK_ALL.slice();
   return {entries, accounts, settings, recurring: asMap(d.recurring), places: plainObj(d.places) ? cleanObj(d.places) : null, at: d.exportedAt,
-    parts, part: !bkAll(parts), refAccounts: asMap(d.refAccounts), hasRec: d.recurring!=null,
+    parts, part: !bkAll(parts), skipped, refAccounts: asMap(d.refAccounts), hasRec: d.recurring!=null,
     photos: d.photos && typeof d.photos==="object" ? Object.fromEntries(Object.entries(d.photos).filter(([k,v]) => typeof v==="string" && /^data:image\/(jpeg|png|webp);base64,/.test(v))) : null};
 }
 function fixAccounts(accs, entries){
@@ -5691,6 +5715,7 @@ function pickBackup(){
   document.body.appendChild(i); i.click();
 }
 function importBackup(file){
+  if(file.size > 80*1024*1024){ toast("Die Datei ist zu groß für eine Zip’s-Sicherung."); return; }
   const r = new FileReader();
   r.onload = () => { let j = null; try { j = JSON.parse(r.result); } catch(e){} if(j && j.enc) askBackupPw(j, go); else go(r.result); };
   const go = text => {
@@ -5700,7 +5725,7 @@ function importBackup(file){
     const when = b.at ? new Date(b.at).toLocaleDateString("de-DE") + ", " + new Date(b.at).toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"}) + " Uhr" : "unbekannt";
     openSheet(`
       <div class="sheet-head"><span style="width:36px;flex:none"></span><h3 id="sheetTitle">Daten wiederherstellen</h3><button class="xbtn" id="cancel" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-      <p class="hint">${b.part ? `Sicherung vom <b>${esc(when)}</b>, nur <b>${esc(bkList(b.parts))}</b>` : `Sicherung vom <b>${esc(when)}</b>`}${nE||!b.part?` mit ${nE} Einträgen`:""}${nA?` und ${nA} ${b.part&&!b.parts.includes("konten")?"Zips":"Konten (inkl. Zips und Sparziele)"}`:""}.</p>
+      <p class="hint">${b.part ? `Sicherung vom <b>${esc(when)}</b>, nur <b>${esc(bkList(b.parts))}</b>` : `Sicherung vom <b>${esc(when)}</b>`}${nE||!b.part?` mit ${nE} Einträgen`:""}${nA?` und ${nA} ${b.part&&!b.parts.includes("konten")?"Zips":"Konten (inkl. Zips und Sparziele)"}`:""}.${b.skipped ? ` ${b.skipped} ${b.skipped===1?"Eintrag ist":"Einträge sind"} beschädigt und ${b.skipped===1?"wird":"werden"} weggelassen.` : ""}</p>
       <button class="primary" id="impReplace">Wiederherstellen</button>
       <p class="sublabel" style="margin:0">${b.part ? `Nur ${esc(bkList(b.parts))} auf diesem iPhone werden durch die Sicherung ersetzt, alles andere bleibt, wie es ist.` : "Alles auf diesem iPhone wird durch die Sicherung ersetzt. Gut für ein neues Handy oder wenn etwas schiefgelaufen ist."}</p>
       <button class="danger" style="color:var(--ink)" id="impMerge">Nur Fehlendes ergänzen</button>
@@ -5850,24 +5875,32 @@ function pinPad(o){
   api.set(o.title, o.sub); draw(); document.body.appendChild(el);
   return api;
 }
-const failInfo = () => { try { return JSON.parse(localStorage.getItem("hhb.lockFail")) || {n:0, until:0}; } catch(e){ return {n:0, until:0}; } };
+// v3.23: Die Wartezeit wird als verbleibende Sekunden gespeichert und läuft nur ab, während Zip's offen ist.
+// So hilft es nichts, die Uhr am iPhone vorzustellen.
+const failInfo = () => { let o; try { o = JSON.parse(localStorage.getItem("hhb.lockFail")); } catch(e){} o = o && typeof o==="object" ? o : {};
+  const n = Math.max(0, +o.n||0); let left = Math.max(0, +o.left||0);
+  if(!("left" in o) && +o.until > 0) left = Math.min(3600, Math.max(0, Math.ceil((+o.until - Date.now())/1000)));
+  return {n, left: Math.min(3600, Math.ceil(left))}; };
+let failTimer = null;
+const failTick = () => { if(failTimer || !(failInfo().left > 0)) return;
+  failTimer = setInterval(() => { const f = failInfo(); if(f.left > 0){ f.left--; setFail(f); } if(f.left <= 0){ clearInterval(failTimer); failTimer = null; } }, 1000); };
 const setFail = o => { try { localStorage.setItem("hhb.lockFail", JSON.stringify(o)); } catch(e){} };
 // Prüft den Code. Nach 5 Fehlversuchen wächst die Wartezeit (30 s, 1 min, 2 min … bis 60 min).
 async function checkPin(pin, api){
   const cfg = lockCfg(); if(!cfg) return true;
   const f = failInfo();
-  if(f.until > Date.now()){ api.reset(); api.err(`Zu viele Versuche. Warte noch ${Math.ceil((f.until-Date.now())/1000)} Sekunden.`); return false; }
-  if(await pinHash(pin, unb64(cfg.salt), cfg.iter) === cfg.hash){ setFail({n:0, until:0}); return true; }
-  f.n++; if(f.n>=5) f.until = Date.now() + Math.min(3600, 30*2**(f.n-5))*1000; setFail(f);
-  api.reset(); api.err(f.n>=5 ? `Falscher Code. Warte ${Math.round((f.until-Date.now())/1000)} Sekunden.` : `Falscher Code${f.n>=3?` (noch ${5-f.n} Versuche, dann Wartezeit)`:""}`);
+  if(f.left > 0){ api.reset(); api.err(`Zu viele Versuche. Warte noch ${f.left} Sekunden und lass Zip’s so lange offen.`); return false; }
+  if(await pinHash(pin, unb64(cfg.salt), cfg.iter) === cfg.hash){ setFail({n:0, left:0}); return true; }
+  f.n++; if(f.n>=5) f.left = Math.min(3600, 30*2**(f.n-5)); setFail(f); failTick();
+  api.reset(); api.err(f.n>=5 ? `Falscher Code. Warte ${f.left} Sekunden.` : `Falscher Code${f.n>=3?` (noch ${5-f.n} Versuche, dann Wartezeit)`:""}`);
   return false;
 }
 let lockApi = null, hiddenAt = 0, wasOpen = false;
 function unlockNow(){ if(!lockApi) return; lockApi.close(); lockApi = null; document.documentElement.classList.remove("locked"); }
 function showLock(){
   const cfg = lockCfg(); if(!cfg || lockApi) return;
-  document.documentElement.classList.add("locked"); document.documentElement.classList.remove("covered");
-  const bio = cfg.bio ? async (api, auto) => { try { if(await BIO.check(cfg.bio)){ setFail({n:0, until:0}); unlockNow(); } } catch(e){ if(!auto) api.err("Face ID hat nicht geklappt. Gib deinen Code ein."); } } : null;
+  document.documentElement.classList.add("locked"); document.documentElement.classList.remove("covered"); failTick();
+  const bio = cfg.bio ? async (api, auto) => { try { if(await BIO.check(cfg.bio)){ setFail({n:0, left:0}); unlockNow(); } } catch(e){ if(!auto) api.err("Face ID hat nicht geklappt. Gib deinen Code ein."); } } : null;
   lockApi = pinPad({title:"Zip’s", sub:"Code eingeben", len:cfg.len||4, bio,
     foot:`${bio?`<button class="linkbtn lock-bio" data-bio>${ICON.face}<span>Mit Face ID entsperren</span></button>`:""}<button class="linkbtn" data-forgot>Code vergessen?</button>`,
     onFoot:(b, api) => { if(b.hasAttribute("data-forgot")) forgotPin(api); },
