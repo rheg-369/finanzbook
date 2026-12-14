@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-/8CHV7KWPUbpOxkkJ+2dR92yxayeMwRdCe4zk6MGw/Y='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-dsVQzhpe7qS7gK/7I7s/CHwqwHAk0zZBB/DK1CY7kzc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Zip’s – Ausgaben im Überblick</title>
@@ -818,6 +818,9 @@ html.locked body > :not(.lock){visibility:hidden}
 h2.pieh{flex-wrap:wrap;gap:12px;align-items:center}
 h2.pieh .mini{display:flex;width:100%;font-family:var(--f-body);font-size:.85rem;letter-spacing:0}
 h2.pieh .mini button{flex:1;padding:7px 4px}
+.lsec h2.pieh .num{margin-left:auto}
+.lsum{display:flex;gap:18px;margin:-2px 2px 14px;font-size:.88rem;color:var(--muted)}
+.lsum b{color:var(--ink);font-weight:600;margin-left:4px}.lsum b.pos{color:var(--accent)}
 .datechip{position:relative;overflow:hidden}.datechip svg{width:15px;height:15px;color:var(--muted)}
 .datechip input[type=date]{position:absolute;inset:0;width:100%;height:100%;opacity:0;-webkit-appearance:none;appearance:none}
 .qacts{margin-top:16px}
@@ -1832,7 +1835,7 @@ function fmtDay(s){
 }
 
 // ---- state ----
-const state = { entries:[], accounts:[], settings:{budget:0}, month:curMonth(), cat:null, ready:false, tab:"monat", recurring:[], pie:"cat", invYear:new Date().getFullYear() };
+const state = { entries:[], accounts:[], settings:{budget:0}, month:curMonth(), cat:null, ready:false, tab:"monat", recurring:[], pie:"cat", listF:(()=>{ try{ return localStorage.getItem("hhb.listF"); }catch(e){ return null; } })()||"all", invYear:new Date().getFullYear() };
 try { const accs0 = JSON.parse(localStorage.getItem("hhb.accounts")||"{}"); const st0 = (JSON.parse(localStorage.getItem("hhb.settings")||"{}").main)||{}; if(st0.zips!==false && Object.values(accs0).some(a=>a.kind==="umschlag")) state.tab = "sips"; } catch(e){}
 function parseSigned(s){
   s = String(s||"").trim().replace(/\s|€/g,"");
@@ -2986,21 +2989,27 @@ function render(){
 
   // entries
   // v3.15: Die Liste in der Übersicht zeigt wirklich nur Ausgaben (keine Umbuchungen, Einnahmen, Korrekturen). Alles andere steht im Verlauf des Kontos.
-  let list = inMonth.filter(e => !e.auto && (e.type==="out"||!e.type) && !isKorr(e));
+  // v3.26: Wunsch G: Einnahmen auch sichtbar. Umschalter Alle / Ausgaben / Einnahmen (Umbuchungen + Korrekturen bleiben im Konto-Verlauf).
+  const lf = state.cat ? "out" : (state.listF || "all");
+  const isOutE = e => (e.type==="out"||!e.type), isInE = e => e.type==="in" && !isSb(e);
+  let list = inMonth.filter(e => !e.auto && !isKorr(e) && (lf==="out" ? isOutE(e) : lf==="in" ? isInE(e) : isOutE(e)||isInE(e)));
   if(state.cat) list = list.filter(e=>splitE(e).some(p=>p.cat===state.cat));
   if(state.accF) list = list.filter(e => accMatch(e, state.accF));
   list.sort((a,b)=> a.date===b.date ? (b.createdAt||0)-(a.createdAt||0) : (a.date<b.date?1:-1));
-  html += `<section><h2><span>Ausgaben</span><span class="num">${list.length}</span></h2>`;
+  const lfT = {all:"Einträge", out:"Ausgaben", in:"Einnahmen"}[lf];
+  html += `<section class="lsec"><h2 class="pieh"><span>${lfT}</span><span class="num">${list.length}</span>${state.cat?"":`<span class="mini" role="group" aria-label="Welche Einträge?"><button data-lf="all" aria-pressed="${lf==="all"}">Alle</button><button data-lf="out" aria-pressed="${lf==="out"}">Ausgaben</button><button data-lf="in" aria-pressed="${lf==="in"}">Einnahmen</button></span>`}</h2>`;
+  if(lf==="all" && !state.cat && list.length){ const sIn = list.filter(isInE).reduce((s,e)=>s+e.amount,0), sOut = list.filter(isOutE).reduce((s,e)=>s+e.amount,0);
+    html += `<div class="lsum"><span>Rein <b class="num pos">+${money(sIn)}</b></span><span>Raus <b class="num">−${money(sOut)}</b></span></div>`; }
   if(state.cat) html += `<div class="filter">Nur ${esc(catById(state.cat).name)} <button id="clearCat">Alle zeigen</button></div>`;
   if(state.accF) html += `<div class="filter">Nur ${esc(state.accF==="__zips" ? "Zips" : accName(state.accF))} <button id="clearAcc">Alle zeigen</button></div>`;
   if(!list.length){
-    html += `<div class="empty"><strong>${state.cat||state.accF? "Keine Ausgaben in dieser Auswahl" : "Noch keine Ausgaben im "+esc(monthName(m))}</strong>Tippe auf das Plus unten rechts, um eine Ausgabe einzutragen.</div>`;
+    html += `<div class="empty"><strong>${state.cat||state.accF? "Keine "+lfT+" in dieser Auswahl" : (lf==="all" ? "Noch keine Einträge im " : "Noch keine "+lfT+" im ")+esc(monthName(m))}</strong>Tippe auf das Plus unten rechts, um ${lf==="in"?"eine Einnahme":"etwas"} einzutragen.</div>`;
   } else {
     const days = {};
     list.forEach(e => (days[e.date] ||= []).push(e));
     html += Object.keys(days).sort().reverse().map(d => {
-      const daySum = days[d].reduce((s,e)=> s + ((e.type==="out"||!e.type) && !isKorr(e) && !e.biz ? ownAmt(e) : 0),0);
-      return `<div class="day"><h3><span>${esc(fmtDay(d))}</span><span class="num">${daySum?"−"+money(daySum):""}</span></h3>
+      const daySum = days[d].reduce((s,e)=> s + (isKorr(e) || e.biz ? 0 : isOutE(e) ? -ownAmt(e) : isInE(e) ? e.amount : 0),0);
+      return `<div class="day"><h3><span>${esc(fmtDay(d))}</span><span class="num ${daySum>0?"pos":""}">${daySum?(daySum>0?"+":"−")+money(Math.abs(daySum)):""}</span></h3>
         <ul class="entries">${days[d].map(entryRow).join("")}</ul></div>`;
     }).join("");
   }
@@ -5252,7 +5261,7 @@ function budgetSheet(){
 
 // ---- backup reminder (every 14 days) ----
 const APP_NAME = "Zip’s";
-const APP_VERSION = "3.25 (10.12.2026)";
+const APP_VERSION = "3.26 (14.12.2026)";
 const REMIND_DAYS = 14, DAY = 864e5;
 function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
 function lockHintHtml(){
@@ -6411,6 +6420,8 @@ document.addEventListener("click", async e => {
   const c = e.target.closest(".cat[data-cat]");
   if(c){ state.cat = state.cat===c.dataset.cat ? null : c.dataset.cat; render(); return; }
   if(e.target.closest("#clearCat")){ state.cat=null; render(); return; }
+  const lfb = e.target.closest("[data-lf]");
+  if(lfb){ state.listF = lfb.dataset.lf; try{ localStorage.setItem("hhb.listF", state.listF); }catch(_){} render(); return; }
   if(e.target.closest("#clearAcc")){ state.accF=null; render(); return; }
   const af = e.target.closest("[data-accf]"); if(af){ state.accF = state.accF===af.dataset.accf ? null : af.dataset.accf; render(); if(state.accF) setTimeout(()=>{ const f = document.querySelector("#clearAcc"); if(f) f.closest(".filter").scrollIntoView({behavior:"smooth", block:"center"}); }, 50); return; }
   const pc = e.target.closest("[data-pcat]");
