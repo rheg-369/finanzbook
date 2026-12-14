@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-hPLUuxxvBgSfNBS1St/WshDcBF3Fcab1ocU87l1YPYY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-mYcxt54YrIdiDSqbWFkdwskImFgHbDfP9+tpUSM0/W8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Zip’s – Ausgaben im Überblick</title>
@@ -901,7 +901,7 @@ button{touch-action:manipulation}
 @keyframes fadeIn{from{opacity:0}} @keyframes fadeOut{to{opacity:0}}
 .grab{width:38px;height:5px;margin-bottom:6px;opacity:.9}
 .toast.pop{animation:toastIn .38s var(--spring)}
-.toast{white-space:nowrap;max-width:calc(100% - 32px)}.toast span{overflow:hidden;text-overflow:ellipsis}
+.toast{white-space:normal;width:max-content;max-width:calc(100% - 32px);text-align:center;pointer-events:none;border-radius:20px}.toast span{overflow:visible}.toast button{pointer-events:auto;white-space:nowrap} /* v3.30: ganz lesbar, Tipps gehen durch */
 @keyframes toastIn{from{opacity:0;transform:translate(-50%,14px) scale(.96)}}
 @media (prefers-reduced-motion:reduce){.sheet,.sheet.closing,.scrim,.scrim.closing,.toast.pop,.sheet.swap .sheet-inner{animation:none}.fab:active{transform:none}}
 /* v2.43 ruhiger: Rein/Raus/Investiert erst nach Antippen der Hauptzahl */
@@ -1712,7 +1712,8 @@ const owAmt = e => { const k = owK(e); return !k ? 0 : k==="lend" ? Math.min(e.a
 const ownAmt = e => { const k = owK(e); return !k || k==="owe" ? e.amount : k==="lend" ? e.amount - owAmt(e) : 0; };
 const mine = list => list.flatMap(e => { const a = ownAmt(e); return a===e.amount ? [e] : a>0 ? [{...e, amount:a, parts:undefined}] : []; });
 // Geldfluss, der wegen Auslagen nicht als Ausgabe/Einnahme zählt (für „Übrig“ vergangener Monate)
-const owCash = list => list.reduce((s,e)=>{ const k = owK(e); if(!k || k==="owe" || e.biz) return s; return s + (k==="back"||k==="borrow" ? e.amount : -owAmt(e)); },0);
+// v3.30: „Jemand für mich“ ist eine Ausgabe ohne Geldfluss (+), „Ich zahle zurück“ der Geldfluss dazu (−): zusammen 0, nichts doppelt
+const owCash = list => list.reduce((s,e)=>{ const k = owK(e); if(!k || e.biz) return s; return s + (k==="back"||k==="borrow"||k==="owe" ? e.amount : -owAmt(e)); },0);
 const OW_SIGN = {lend:1, repay:1, back:-1, borrow:-1, owe:-1};
 const OW_TXT = {lend:"Für {p} ausgelegt", back:"Rückzahlung von {p}", owe:"{p} hat für mich bezahlt", repay:"An {p} zurückgezahlt", borrow:"Von {p} geliehen"};
 const owTxt = e => OW_TXT[owK(e)].replace("{p}", e.ow.p);
@@ -3005,7 +3006,7 @@ function render(){
   const lfT = {all:"Einträge", out:"Ausgaben", in:"Einnahmen"}[lf];
   const anyM = inMonth.some(e => !e.auto && !isKorr(e) && (isOutE(e)||isInE(e)));
   html += `<section class="lsec"><h2 class="pieh"><span>${lfT}</span><span class="num">${list.length}</span>${state.cat||!anyM?"":`<span class="mini" role="group" aria-label="Welche Einträge?"><button data-lf="all" aria-pressed="${lf==="all"}">Alle</button><button data-lf="out" aria-pressed="${lf==="out"}">Ausgaben</button><button data-lf="in" aria-pressed="${lf==="in"}">Einnahmen</button></span>`}</h2>`;
-  if(lf==="all" && !state.cat && list.length){ const sIn = list.filter(isInE).reduce((s,e)=>s+e.amount,0), sOut = list.filter(isOutE).reduce((s,e)=>s+e.amount,0);
+  if(lf==="all" && !state.cat && list.length){ const sIn = list.filter(isInE).reduce((s,e)=>s+ownAmt(e),0), sOut = list.filter(isOutE).reduce((s,e)=>s+ownAmt(e),0); // v3.30: wie Rein/Raus oben, Auslagen zählen nicht
     html += `<div class="lsum"><span>Rein <b class="num pos">+${money(sIn)}</b></span><span>Raus <b class="num">−${money(sOut)}</b></span></div>`; }
   if(state.cat) html += `<div class="filter">Nur ${esc(catById(state.cat).name)} <button id="clearCat">Alle zeigen</button></div>`;
   if(state.accF) html += `<div class="filter">Nur ${esc(state.accF==="__zips" ? "Zips" : accName(state.accF))} <button id="clearAcc">Alle zeigen</button></div>`;
@@ -3078,7 +3079,7 @@ function toast(msg, undo){
   el.innerHTML = `<span>${esc(msg)}</span>${undo?'<button id="undo">Rückgängig</button>':""}`;
   el.hidden=false;
   if(undo) $("#undo").onclick = () => { undo(); el.hidden=true; };
-  clearTimeout(toastTimer); toastTimer=setTimeout(()=>el.hidden=true,4000);
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>el.hidden=true, Math.min(8000, 4000 + Math.max(0, String(msg).length-30)*60)); // v3.30: lange Meldungen bleiben länger
 }
 async function save(col,id,data){
   try { await store.set(col,id,data); }
@@ -3371,6 +3372,8 @@ function entrySheet(entry, preset){
       if(d.type==="out" && sa && sa.payFrom && sa.useBal && accById(sa.payFrom)){ const amt = parseAmount($("#fAmount").value)||0, short = svcShort(sa, amt, entry && entry.id), have = Math.max(0, svcHave(sa, entry && entry.id));
         ra = short>0 ? accById(sa.payFrom) : null; ruBase = short;
         box.hidden = false; box.innerHTML = !amt ? `Guthaben auf ${esc(sa.name)}: <b class="num">${money(have)}</b>` : short<=0 ? `Komplett aus dem ${esc(sa.name)}-Guthaben` : amt-short>0 ? `<b class="num">${money(amt-short)}</b> aus Guthaben, <b class="num">${money(short)}</b> von ${esc(accName(sa.payFrom))}` : `Komplett von ${esc(accName(sa.payFrom))}`; }
+      // v3.30: Einnahme auf einem Bezahldienst ohne eigenes Guthaben landet auf dem verknüpften Konto: sagen
+      else if(d.type==="in" && sa && sa.payFrom && !sa.useBal && accById(sa.payFrom)){ box.hidden = false; box.innerHTML = `Landet auf <b>${esc(accName(sa.payFrom))}</b>, weil ${esc(sa.name)} hier kein eigenes Guthaben hat. Bleibt das Geld bei ${esc(sa.name)}? Dann in den Einstellungen von ${esc(sa.name)} „Guthaben zuerst nutzen“ einschalten.`; }
       // v3.09: Geschäftsausgabe privat bezahlt → Hinweis auf „Privat vorgestreckt“
       else if(d.type==="out" && d.biz && sa && !sa.biz && bizKonten().length){ box.hidden = false; box.innerHTML = `Privat bezahlt: kommt zu „Privat vorgestreckt“, ${esc(bizName())} kann es dir später erstatten.`; } }
     const rv = ra ? roundupFor(ruBase, ra) : 0;
@@ -3696,6 +3699,9 @@ function entrySheet(entry, preset){
       for(const x of sp){ const sid = newId();
         if(isTg(data.account)){ await save("entries", sid, {type:"transfer", noRu:true, tgRel:true, amount:x.amount, from:data.account, to:x.to, date:data.date, note:"", split:id, createdAt:Date.now()});
           await save("entries", newId(), {type:"transfer", parkRel:true, relTo:sid, amount:x.amount, from:x.to, to:data.account, date:data.date, note:accName(x.to)+" aufs Tagesgeld", split:id, createdAt:Date.now()+1}); }
+        else if((accById(data.account)||{}).kind==="konto"){ // v3.30: Einnahme auf einem Konto (z. B. Giro) verteilt: Geld bleibt dort und gehört dem Zip, wird kein Bargeld
+          await save("entries", sid, {type:"transfer", noRu:true, amount:x.amount, from:data.account, to:x.to, date:data.date, note:"", split:id, createdAt:Date.now()});
+          await save("entries", newId(), {type:"transfer", parkRel:true, park:true, relTo:sid, amount:x.amount, from:x.to, to:data.account, date:data.date, note:accName(x.to)+" liegt auf "+accName(data.account), split:id, createdAt:Date.now()+1}); }
         else await save("entries", sid, {type:"transfer", amount:x.amount, from:data.account, to:x.to, date:data.date, note:"", split:id, createdAt:Date.now()}); }
       if(entry && (sp.length || splitKids.length)) toast(sp.length ? `Gespeichert, ${money(sp.reduce((s,x)=>s+x.amount,0))} auf ${sp.length} Zip${sp.length>1?"s":""} verteilt` : "Gespeichert, Aufteilung entfernt");
       if(!entry && data.ow){ toast(owTxt(data)+": "+money(data.ow.amt||amount)); if(periodOf(d.date)!==state.month){ state.month=periodOf(d.date); render(); } }
@@ -5277,7 +5283,7 @@ function budgetSheet(){
 
 // ---- backup reminder (every 14 days) ----
 const APP_NAME = "Zip’s";
-const APP_VERSION = "3.29 (14.12.2026)";
+const APP_VERSION = "3.30 (14.12.2026)";
 const REMIND_DAYS = 14, DAY = 864e5;
 function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
 function lockHintHtml(){
@@ -6301,19 +6307,22 @@ function goalPlan(a, b){
   const now = new Date(), today = new Date(now.getFullYear(), now.getMonth(), now.getDate()), end = new Date(y, m, 0);
   const left = t - b; if(left <= 0) return {done:true};
   if(end < today) return {over:true, left};
-  const months = Math.max(1, (y-now.getFullYear())*12 + (m-1-now.getMonth()) + 1);
+  let months = Math.max(1, (y-now.getFullYear())*12 + (m-1-now.getMonth()) + 1);
+  // v3.30: Ist diesen Monat schon Geld aufs Ziel gegangen, ist die Rate für diesen Monat erledigt: verteilt wird nur noch auf die kommenden Monate
+  const cm = curMonth(), paidNow = state.entries.some(e => e.type==="transfer" && e.to===a.id && e.from!==a.id && (e.date||"").slice(0,7)===cm && e.amount>0);
+  const skip = paidNow && months>1 ? 1 : 0; months -= skip;
   const per = Math.ceil(left/months/100)*100;
   // Im Plan, solange für jeden schon vergangenen Monat seit dem Festlegen der Anteil zurückgelegt wurde (der laufende Monat zählt noch nicht)
   let behind = 0; const f = a.dueFrom;
-  if(f && f.d){ const fy = +f.d.slice(0,4), fm = +f.d.slice(5,7), tot = (y-fy)*12 + (m-fm) + 1, done = (now.getFullYear()-fy)*12 + (now.getMonth()+1-fm);
+  if(f && f.d){ const fy = +f.d.slice(0,4), fm = +f.d.slice(5,7), tot = (y-fy)*12 + (m-fm) + 1, done = (now.getFullYear()-fy)*12 + (now.getMonth()+1-fm) + skip;
     if(tot>0 && done>0){ const exp = (f.b||0) + (t - (f.b||0))*Math.min(1, done/tot); behind = Math.round(exp - b); } }
-  return {per, months, behind: behind > Math.max(500, t*0.02) ? behind : 0};
+  return {per, months, next: !!skip, behind: behind > Math.max(500, t*0.02) ? behind : 0};
 }
 function goalPlanHtml(a, b, cls){
   const g = goalPlan(a, b); if(!g) return "";
   if(g.done) return `<p class="gplan ok ${cls||""}">${svgI("check")}<span>Geschafft, Ziel erreicht.</span></p>`;
   if(g.over) return `<p class="gplan warn ${cls||""}"><span>Zieldatum ${esc(dueTxt(a.due))} ist vorbei, noch ${money(g.left)} offen.</span></p>`;
-  return `<p class="gplan ${cls||""}"><span>Bis ${esc(dueTxt(a.due))}: <b class="num">${money(g.per)}</b> ${g.months===1?"diesen Monat":"pro Monat"}</span><i class="gst ${g.behind?"warn":"ok"}">${g.behind?`${money(g.behind)} hinterher`:"Im Plan"}</i></p>`;
+  return `<p class="gplan ${cls||""}"><span>Bis ${esc(dueTxt(a.due))}: <b class="num">${money(g.per)}</b> ${g.months===1?(g.next?"nächsten Monat":"diesen Monat"):"pro Monat"}</span><i class="gst ${g.behind?"warn":"ok"}">${g.behind?`${money(g.behind)} hinterher`:"Im Plan"}</i></p>`;
 }
 
 // ---- v3.20: Kassensturz – Bargeld zählen und Differenz mit einem Tipp ausgleichen ----
