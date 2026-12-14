@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-dsVQzhpe7qS7gK/7I7s/CHwqwHAk0zZBB/DK1CY7kzc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-RWRUNltXgeeHc3JGfRDVfmyLUi7FbBZ7B/WS+TbcSYQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Zip’s – Ausgaben im Überblick</title>
@@ -3244,7 +3244,10 @@ function entrySheet(entry, preset){
     $("#catEdit").hidden = isIn || !!d.biz;
     drawSub();
   };
-  let dest = "konto"; const chosen = [];
+  // v3.27: beim Bearbeiten vorhandene Aufteilung (Umbuchungen mit split = Eintrag) laden
+  const splitKids = entry ? state.entries.filter(x=>x.type==="transfer" && x.split===entry.id) : [];
+  const splitInit = {}; splitKids.forEach(x => splitInit[x.to] = toInput((parseAmount(splitInit[x.to]||"")||0) + x.amount));
+  let dest = splitKids.length ? "zips" : "konto"; const chosen = [...new Set(splitKids.map(x=>x.to))].filter(id=>accById(id));
   let editAcc = false;
   const na = {slot:null, kind:"konto"};
   const accChips = (sel, attr) => state.accounts.filter(a=>(!a.closed || a.id===sel) && (!pairKonto(a.id) || (attr==="acc" && a.id===sel)) && (attr!=="acc" || !a.biz || d.biz || a.id===sel)).sort((a,b)=>(attr==="acc" && d.biz ? (!!b.biz - !!a.biz) : 0)||(KIND_ORDER[a.kind||"konto"]-KIND_ORDER[b.kind||"konto"])||(a.order||0)-(b.order||0))
@@ -3306,11 +3309,11 @@ function entrySheet(entry, preset){
     $("#parkT").textContent = p.dir==="out" ? "Bleibt Zip-Geld" : "Ist Zip-Geld vom Konto";
     $("#parkH").textContent = p.dir==="out" ? (d.park ? `Liegt auf ${p.a.name}, gehört aber weiter zu ${p.z.name}. Ausgaben dort ordnest du dem Zip zu.` : `Das Geld verlässt den Zip und gehört dann ${p.a.name}.`)
       : (d.park ? `Abgehoben von ${p.a.name} als Bargeld in den Zip (dort noch ${money(parkShare(p.z.id, p.a.id))}).` : `Neues Geld vom Konto in den Zip.`); }
-  const canSplit = () => !entry && d.type==="in" && umschlaege().length>0;
+  const canSplit = () => d.type==="in" && umschlaege().length>0 && !(entry && entry.type==="in" && (accById(entry.account)||{}).kind==="umschlag" && !splitKids.length);
   const splitOn = () => canSplit() && dest==="zips" && (accById(d.account)||{}).kind!=="umschlag";
   const drawSplit = () => {
     const keep = {}; document.querySelectorAll("[data-split]").forEach(i => keep[i.dataset.split] = i.value);
-    $("#splitRows").innerHTML = chosen.map(id => { const z = accById(id); if(!z) return ""; return `<div class="splitrow" style="grid-template-columns:1fr 7.5em auto"><span><i class="zi" style="color:var(${zipColor(z)})">${zipSvg(z)}</i>${esc(z.name)} <small class="num" style="color:var(--muted)">(${money(balance(z))})</small></span><input class="input num" inputmode="decimal" placeholder="0" data-split="${esc(id)}" value="${esc(keep[id]||"")}" autocomplete="off" aria-label="Betrag für ${esc(z.name)}"><button class="chip" data-unsplit="${esc(id)}" aria-label="${esc(z.name)} entfernen" style="padding:6px 10px">×</button></div>`; }).join("");
+    $("#splitRows").innerHTML = chosen.map(id => { const z = accById(id); if(!z) return ""; return `<div class="splitrow" style="grid-template-columns:1fr 7.5em auto"><span><i class="zi" style="color:var(${zipColor(z)})">${zipSvg(z)}</i>${esc(z.name)} <small class="num" style="color:var(--muted)">(${money(balance(z))})</small></span><input class="input num" inputmode="decimal" placeholder="0" data-split="${esc(id)}" value="${esc(keep[id]!==undefined ? keep[id] : (splitInit[id]||""))}" autocomplete="off" aria-label="Betrag für ${esc(z.name)}"><button class="chip" data-unsplit="${esc(id)}" aria-label="${esc(z.name)} entfernen" style="padding:6px 10px">×</button></div>`; }).join("");
     const left = umschlaege().filter(z=>!chosen.includes(z.id));
     $("#splitAdd").hidden = !left.length;
     $("#splitAdd").innerHTML = `<option value="">＋ Zip hinzufügen …</option>` + (left.length>1 ? `<option value="__all">Alle Zips</option>` : "") + left.map(z=>`<option value="${esc(z.id)}">${zipIcon(z)} ${esc(z.name)}</option>`).join("");
@@ -3681,14 +3684,16 @@ function entrySheet(entry, preset){
     if(data.fx && data.type==="transfer" && fxLast()!==data.fx.cur) try { await save("settings","main",{...settingsData(), fxLast:data.fx.cur}); } catch(_){}
     try { await save("entries", id, data); await syncRoundup(id, data);
       if(tp && data.account===tp.z.id) await save("entries", newId(), {type:"transfer", noRu:true, relTo:id, from:tp.t.id, to:tp.z.id, amount:tp.v, date:data.date, note:"Vom Tagesgeld für "+(data.place||data.note||catById(data.cat).name), createdAt:Date.now()});
+      for(const k of splitKids) await store.del("entries", k.id);
       for(const x of sp) await save("entries", newId(), {type:"transfer", amount:x.amount, from:data.account, to:x.to, date:data.date, note:"", split:id, createdAt:Date.now()});
+      if(entry && (sp.length || splitKids.length)) toast(sp.length ? `Gespeichert, ${money(sp.reduce((s,x)=>s+x.amount,0))} auf ${sp.length} Zip${sp.length>1?"s":""} verteilt` : "Gespeichert, Aufteilung entfernt");
       if(!entry && data.ow){ toast(owTxt(data)+": "+money(data.ow.amt||amount)); if(periodOf(d.date)!==state.month){ state.month=periodOf(d.date); render(); } }
       else if(!entry){ toast(sp.length ? `Einnahme eingetragen, ${money(sp.reduce((s,x)=>s+x.amount,0))} auf ${sp.length} Zip${sp.length>1?"s":""} verteilt` : data.fx && d.type==="out" ? `Ausgabe eingetragen: ${fxFmt(raw, data.fx.cur)} = ${money(amount)}` : data.fx ? `Abgehoben: ${fxFmt(data.fx.amt, data.fx.cur)} für ${money(amount)}` : data.parts ? `Ausgabe eingetragen: ${money(amount)}, aufgeteilt` : ({in:"Einnahme",out:"Ausgabe",transfer:"Umbuchung"})[d.type]+" eingetragen: "+money(amount)); if(periodOf(d.date)!==state.month){ state.month=periodOf(d.date); render(); } } } catch(e){}
   };
   $("#ok").onclick = submit;
   $("#fNote").onkeydown = e => { if(e.key==="Enter"){ e.preventDefault(); submit(); } };
   if(entry) $("#del").onclick = async () => {
-    const {id, ...data} = entry; const kids = [childOf(id), sbOf(id), topOf(id), ...state.entries.filter(x=>x.relTo===id)].filter(Boolean); closeSheet();
+    const {id, ...data} = entry; const kids = [childOf(id), sbOf(id), topOf(id), ...state.entries.filter(x=>x.relTo===id || (x.type==="transfer" && x.split===id))].filter(Boolean); closeSheet();
     try {
       await store.del("entries", id); for(const k of kids) await store.del("entries", k.id);
       toast("Gelöscht", async () => { await save("entries", id, data); for(const k of kids){ const {id:cid, ...cd} = k; await save("entries", cid, cd); } });
@@ -5261,7 +5266,7 @@ function budgetSheet(){
 
 // ---- backup reminder (every 14 days) ----
 const APP_NAME = "Zip’s";
-const APP_VERSION = "3.26 (14.12.2026)";
+const APP_VERSION = "3.27 (14.12.2026)";
 const REMIND_DAYS = 14, DAY = 864e5;
 function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
 function lockHintHtml(){
