@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-mYcxt54YrIdiDSqbWFkdwskImFgHbDfP9+tpUSM0/W8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-rURtJZyodBWouSRg3H/MtEZRlV37R3owt31XfAgyQn8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Zip’s – Ausgaben im Überblick</title>
@@ -2807,7 +2807,7 @@ function pendingRecs(m){
     while(d <= end && g++ < 100){
       // v2.74: Mit Nachfrage (r.confirm) bleibt ein Termin offen, bis er bestätigt ist, auch wenn der Tag schon vorbei ist
       const open = r.confirm ? (d <= today || inPer(d, m)) : (inPer(d, m) && d > today);
-      if(open && !state.entries.some(e=>e.id==="rec-"+r.id+"-"+d)) out.push({r, d, inv:isInv, late: d <= today});
+      if(open && !state.entries.some(e=>e.id==="rec-"+r.id+"-"+d)) out.push({r, d, inv:isInv, late: recEnd(r, d) < today, win: recSpan(r) ? recWin(r, d) : ""});
       d = addInterval(d, r.interval, day);
     }
   }
@@ -2833,7 +2833,7 @@ function availHtml(m, earned, spent, invM, owNet){
   const rows = live ? fm.rows.map(x=>[esc(x.a.name)+(x.cc?` <small>nach Kreditkarte</small>`:x.a.kind==="bar"&&umschlaege().length?` <small>ohne Zips</small>`:"")+(x.pk && x.a.kind!=="bar"?` <small>ohne ${money(x.pk)} Zip-Geld</small>`:""), (x.v<0?"−":"")+money(Math.abs(x.v)), ""])
     : [["Einnahmen", "+"+money(earned), "pos"], ["Ausgaben", "−"+money(spent)]]; if(!live && (hasDepot()||invM)) rows.push(["Investiert", "−"+money(invM)]); if(!live && owNet) rows.push([owNet<0?"Ausgelegt (noch offen)":"Rückzahlungen & Geliehenes", (owNet<0?"−":"+")+money(Math.abs(owNet)), owNet>0?"pos":""]);
   if(cur){ if(pFix || !live) rows.push(["Noch fällige Fixkosten", "−"+money(pFix)]); if(pInv) rows.push(["Noch fällige Sparpläne", "−"+money(pInv)]); }
-  const list = pend.map(x=>`<div class="pl"><span>${esc(fmtShort(x.d))} · ${esc(x.r.name || (x.inv?"Sparplan":(catById(x.r.cat)||{}).name||"Dauerauftrag"))}${x.late?` <small>noch nicht ausgeführt</small>`:""}</span><span class="num">−${money(x.r.amount)}</span></div>`).join("");
+  const list = pend.map(x=>`<div class="pl"><span>${esc(x.win || fmtShort(x.d))} · ${esc(x.r.name || (x.inv?"Sparplan":(catById(x.r.cat)||{}).name||"Dauerauftrag"))}${x.late?` <small>noch nicht ausgeführt</small>`:""}</span><span class="num">−${money(x.r.amount)}</span></div>`).join("");
   if(cur){ const r = periodRange(m), tot = Math.max(1, Math.round((new Date(r.to+"T12:00") - new Date(r.from+"T12:00"))/864e5) + 1), day = Math.min(tot, Math.max(1, tot - daysLeft + 1));
     return `<details class="avail dial"><summary>
       <div class="dialw"><div class="face"></div>${dialSvg(day/tot)}
@@ -4914,7 +4914,7 @@ function recRow(r){
   const c = r.type==="transfer" ? null : catById(r.cat);
   const sign = r.type==="in" ? "+" : r.type==="out" ? "−" : "";
   const where = r.type==="transfer" ? trWhere(r.from, r.to) : accName(r.account);
-  return `<li><button class="acc" data-rec="${esc(r.id)}">${c?catBadge(c):`<span class="badge" style="--bc:var(${(accById(r.to)||{}).kind==="depot"?"--c4":"--c1"})" aria-hidden="true">${svgI((accById(r.to)||{}).kind==="depot"?"invest":"transfer")}</span>`}<span class="mid"><div class="t">${esc(r.name || (c?c.name:(accById(r.to)||{}).kind==="depot"?"Sparplan":"Umbuchung"))}</div><div class="s">${esc(IV[r.interval]||"")}${r.interval==="weekly"?" ("+WD[new Date((r.start||"")+"T12:00").getDay()]+")":r.start?" am "+Number(r.start.slice(8,10))+".":""} · ${r.confirm && (r.next||r.start) <= iso(new Date()) ? (r.type==="in" ? "wartet auf „Ist es da?“ seit" : "wartet auf „Ausgeführt?“ seit") : "nächster"} ${esc(fmtShort(r.next||r.start))}${r.confirm && r.type!=="in" && (r.next||r.start) > iso(new Date()) ? " · fragt nach" : ""}</div><div class="s">${esc(where)}</div></span><span class="a num ${r.type==="in"?"pos":""}">${sign}${money(r.amount)}</span></button></li>`;
+  return `<li><button class="acc" data-rec="${esc(r.id)}">${c?catBadge(c):`<span class="badge" style="--bc:var(${(accById(r.to)||{}).kind==="depot"?"--c4":"--c1"})" aria-hidden="true">${svgI((accById(r.to)||{}).kind==="depot"?"invest":"transfer")}</span>`}<span class="mid"><div class="t">${esc(r.name || (c?c.name:(accById(r.to)||{}).kind==="depot"?"Sparplan":"Umbuchung"))}</div><div class="s">${esc(IV[r.interval]||"")}${r.interval==="weekly"?" ("+WD[new Date((r.start||"")+"T12:00").getDay()]+")":r.start?" am "+Number(r.start.slice(8,10))+"."+(recSpan(r)?"–"+new Date(addDays(r.start, recSpan(r))+"T12:00").getDate()+".":""):""} · ${r.confirm && (r.next||r.start) <= iso(new Date()) ? (r.type==="in" ? "wartet auf „Ist es da?“" : "wartet auf „Ausgeführt?“")+(recSpan(r)?" ·":" seit") : "nächster"} ${esc(recSpan(r) ? recWin(r, r.next||r.start) : fmtShort(r.next||r.start))}${r.confirm && r.type!=="in" && (r.next||r.start) > iso(new Date()) ? " · fragt nach" : ""}</div><div class="s">${esc(where)}</div></span><span class="a num ${r.type==="in"?"pos":""}">${sign}${money(r.amount)}</span></button></li>`;
 }
 function recParts(biz){
   const recs = state.recurring.filter(r=>isBizRec(r)===!!biz).sort((a,b)=>(a.next||a.start||"").localeCompare(b.next||b.start||""));
@@ -4969,7 +4969,8 @@ function recSheet(rec, preset){
     <div id="rTrBox"><div class="label" style="margin-bottom:6px">Von</div><div class="chips" id="rFrom"></div><div id="rFromSub"></div><div class="label" style="margin:12px 0 6px">Nach</div><div class="chips" id="rTo"></div><div id="rToSub"></div></div>
     <div><div class="label" style="margin-bottom:6px">Wie oft?</div><div class="chips" id="rIv">${Object.entries(IV).map(([k,v])=>`<button class="chip" data-iv="${k}">${v}</button>`).join("")}</div></div>
     <div id="rDayBox"><div class="label" style="margin-bottom:6px">Am Tag</div>
-      <div style="display:flex;align-items:center;gap:10px"><input class="input num" id="rDay" inputmode="numeric" style="width:5.5em;text-align:center" value="${Number(d.start.slice(8,10))}" aria-label="Tag im Monat" autocomplete="off"><span class="hint" style="color:var(--ink)">. des Monats</span></div></div>
+      <div style="display:flex;align-items:center;gap:10px"><input class="input num" id="rDay" inputmode="numeric" style="width:5.5em;text-align:center" value="${Number(d.start.slice(8,10))}" aria-label="Tag im Monat" autocomplete="off"><span class="hint" style="color:var(--ink)">.</span><span id="rToWrap" style="display:flex;align-items:center;gap:10px" ${recSpan(d)?"":"hidden"}><span class="hint" style="color:var(--ink)">bis</span><input class="input num" id="rDayTo" inputmode="numeric" style="width:5.5em;text-align:center" value="${recSpan(d)?new Date(addDays(d.start, recSpan(d))+"T12:00").getDate():""}" placeholder="–" aria-label="Spätester Tag im Monat" autocomplete="off"><span class="hint" style="color:var(--ink)">.</span></span><span class="hint" style="color:var(--ink)" id="rDomTxt">des Monats</span></div>
+      <button class="linkbtn" id="rSpanBtn" style="margin-top:8px" ${recSpan(d)?"hidden":""}>Tag schwankt? Zeitraum angeben</button><p class="hint" id="rSpanHint" style="margin-top:6px"></p></div>
     <div id="rWdBox" hidden><div class="label" style="margin-bottom:6px">Am Wochentag</div><div class="chips" id="rWd">${[1,2,3,4,5,6,0].map(w=>`<button class="chip" data-wd="${w}">${WD[w]}</button>`).join("")}</div></div>
     <div class="optrow" id="rConfBox"><div><b id="rConfT"></b><p class="hint" id="rConfH"></p></div>
       <button class="switch" id="rConf" role="switch" aria-checked="false" aria-label="Eingang bestätigen statt automatisch buchen"><i></i></button></div>
@@ -4994,6 +4995,11 @@ function recSheet(rec, preset){
     $("#rFromSub").innerHTML = ""; $("#rToSub").innerHTML = (accById(d.to)||{}).kind==="depot" ? `<p class="pairhint">${svgI("invest")}Zählt als investiert.</p>` : "";
     document.querySelectorAll("#rIv [data-iv]").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.iv===d.interval)));
     const wk = d.interval==="weekly"; $("#rDayBox").hidden = wk; $("#rWdBox").hidden = !wk;
+    // v3.31: Zeitraum aus dem „bis“-Tag: nächster passender Tag nach dem ersten Tag
+    d.span = 0; { const n = parseInt($("#rDayTo").value,10), st = $("#rStart").value; if(!wk && st && n>=1 && n<=31){ const x = new Date(st+"T12:00"); let y = x.getFullYear(), mo = x.getMonth(); if(n <= x.getDate()){ mo++; if(mo>11){ mo=0; y++; } } const e = iso(new Date(y, mo, Math.min(n, new Date(y, mo+1, 0).getDate()))); const sp = Math.round((new Date(e+"T12:00") - x)/864e5); if(sp>0 && sp<=20) d.span = sp; } }
+    const spBad = !$("#rToWrap").hidden && $("#rDayTo").value.trim() && !d.span;
+    $("#rDomTxt").textContent = $("#rToWrap").hidden ? "des Monats" : "";
+    $("#rSpanHint").textContent = spBad ? "Der Zeitraum darf höchstens 20 Tage lang sein." : d.span ? (d.confirm ? (d.type==="in" ? "Ab 2 Tage vor dem ersten Tag fragt die App „Ist es da?“, bis du es bestätigst." : "Ab dem ersten Tag fragt die App jeden Tag „Ausgeführt?“, bis du es bestätigst. Bei „Noch frei“ ist der Betrag ab dem ersten Tag eingeplant.") : "Ohne „Erst nachfragen“ bucht die App automatisch am ersten Tag.") : "";
     $("#rConf").setAttribute("aria-checked", String(!!d.confirm));
     $("#rConfT").textContent = d.type==="in" ? "Datum schwankt (z. B. Gehalt)" : "Erst nachfragen, dann buchen";
     $("#rConfH").textContent = d.type==="in" ? "Nicht automatisch buchen. Ab 2 Tage vorher fragt die App „Ist es da?“ und du bestätigst mit echtem Betrag und Tag."
@@ -5003,11 +5009,12 @@ function recSheet(rec, preset){
     if(sd && document.activeElement!==$("#rDay")) $("#rDay").value = sd.getDate();
     const start = $("#rStart").value, today = iso(new Date());
     $("#rStartTxt").textContent = start ? new Date(start+"T12:00").toLocaleDateString("de-DE",{weekday:"short", day:"numeric", month:"long", year:"numeric"}) : "–";
-    $("#rHint").textContent = !start ? "" : d.confirm ? (d.type==="in" ? "Wird nicht automatisch gebucht. Um den Termin herum erscheint oben „Ist es da?“." : "Wird nicht automatisch gebucht. Am Termin erscheint oben „Ausgeführt?“.") : start <= today && (!rec || start!==rec.start) ? "Termine ab dem Startdatum bis heute werden gleich nachgetragen, danach bucht die App automatisch beim Öffnen." : "Die App bucht automatisch, sobald ein Termin erreicht ist (beim Öffnen).";
-    $("#ok").disabled = !(parseAmount($("#rAmount").value)>0) || !start || (tr ? !(d.from && d.to && d.from!==d.to) : !(d.cat && d.account));
+    $("#rHint").textContent = !start || (d.span && d.confirm) ? "" : d.confirm ? (d.type==="in" ? "Wird nicht automatisch gebucht. Um den Termin herum erscheint oben „Ist es da?“." : "Wird nicht automatisch gebucht. Am Termin erscheint oben „Ausgeführt?“.") : start <= today && (!rec || start!==rec.start) ? "Termine ab dem Startdatum bis heute werden gleich nachgetragen, danach bucht die App automatisch beim Öffnen." : "Die App bucht automatisch, sobald ein Termin erreicht ist (beim Öffnen).";
+    $("#ok").disabled = !(parseAmount($("#rAmount").value)>0) || !start || spBad || (tr ? !(d.from && d.to && d.from!==d.to) : !(d.cat && d.account));
   };
   sync();
-  $("#rAmount").oninput = sync; $("#rStart").onchange = sync; $("#rStart").oninput = sync;
+  $("#rAmount").oninput = sync; $("#rStart").onchange = sync; $("#rStart").oninput = sync; $("#rDayTo").oninput = sync;
+  $("#rSpanBtn").onclick = () => { $("#rToWrap").hidden = false; $("#rSpanBtn").hidden = true; sync(); $("#rDayTo").focus(); };
   // Tag im Monat: nächster passender Termin ab heute
   $("#rDay").oninput = () => { const n = parseInt($("#rDay").value,10); if(!(n>=1 && n<=31)) { sync(); return; }
     const t = new Date(); let y = t.getFullYear(), m = t.getMonth(); const clamp = (yy,mm) => Math.min(n, new Date(yy,mm+1,0).getDate());
@@ -5032,7 +5039,7 @@ function recSheet(rec, preset){
   $("#ok").onclick = async () => {
     const start = $("#rStart").value;
     const data = {type:d.type, amount:parseAmount($("#rAmount").value), name:$("#rName").value.trim(), interval:d.interval, start, ...(d.icon?{icon:d.icon}:{}),
-      next: rec && rec.start===start && rec.interval===d.interval ? (rec.next||start) : (rec ? (start > iso(new Date()) ? start : nextAfterToday(start, d.interval)) : start)};
+      ...(d.span?{span:d.span}:{}), next: rec && rec.start===start && rec.interval===d.interval ? (rec.next||start) : (rec ? (start > iso(new Date()) ? start : nextAfterToday(start, d.interval)) : start)};
     if(d.type==="transfer"){ data.from = d.from; data.to = d.to; } else { data.cat = d.cat; data.account = d.account; if(d.type==="out" && d.sub) data.sub = d.sub; }
     if(biz && d.type!=="transfer") data.biz = true;
     if(d.confirm){ data.confirm = true; if(rec && !rec.confirm) data.next = rec.next || start; }
@@ -5283,7 +5290,7 @@ function budgetSheet(){
 
 // ---- backup reminder (every 14 days) ----
 const APP_NAME = "Zip’s";
-const APP_VERSION = "3.30 (14.12.2026)";
+const APP_VERSION = "3.31 (14.12.2026)";
 const REMIND_DAYS = 14, DAY = 864e5;
 function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
 function lockHintHtml(){
@@ -5300,6 +5307,10 @@ function checkHtml(){
 // „Noch nicht“ fragt am nächsten Tag wieder (hhb.recSnooze = {id: Datum}).
 const recOk = r => r.type==="transfer" ? accById(r.from) && accById(r.to) : accById(r.account);
 const recLabel = r => r.name || (r.type==="transfer" ? ((accById(r.to)||{}).kind==="depot" ? "Sparplan" : "Umbuchung") : (catById(r.cat)||{}).name || (r.type==="in" ? "Einnahme" : "Dauerauftrag"));
+// v3.31: Zeitraum statt festem Tag (r.span = Tage nach dem ersten Tag, z. B. 23. bis 26. = 3). Gilt nicht für wöchentlich.
+const recSpan = r => r && r.interval!=="weekly" && r.span > 0 ? r.span : 0;
+const recEnd = (r, due) => addDays(due, recSpan(r));
+const recWin = (r, due) => recSpan(r) ? new Date(due+"T12:00").getDate()+".–"+fmtShort(recEnd(r, due)) : fmtShort(due);
 function recSnooze(){ try { return JSON.parse(lsGet("hhb.recSnooze")||"{}") || {}; } catch(_){ return {}; } }
 // v2.91: per Hand eingetragene Einnahme, die zum fälligen Termin passt (±6 Tage, Betrag ±50 %)
 function recManual(r){ if(r.type!=="in") return null; const due = r.next||r.start, lo = addDays(due, -6), hi = addDays(due, 6), t = dayOffset(0);
@@ -5309,10 +5320,11 @@ function payDue(){ const sn = recSnooze(), t = dayOffset(0);
     .sort((a,b)=>(a.next||a.start).localeCompare(b.next||b.start)); }
 function payHtml(){
   return payDue().map(r => { const due = r.next||r.start, t = dayOffset(0);
-    if(r.type==="in"){ const late = due < dayOffset(-5);
-      return `<div class="fixcard paycard"><div><b>${esc(recLabel(r))}: ist es da?</b><p>${late?"Erwartet war es um den":"Erwartet um den"} ${esc(fmtShort(due))} · ${money(r.amount)} auf ${esc(accName(r.account))}</p></div><button data-paygot="${esc(r.id)}">Ist da</button></div>`; }
+    if(r.type==="in"){ const late = recEnd(r, due) < dayOffset(-5);
+      return `<div class="fixcard paycard"><div><b>${esc(recLabel(r))}: ist es da?</b><p>${late?"Erwartet war es um den":"Erwartet um den"} ${esc(recWin(r, due))} · ${money(r.amount)} auf ${esc(accName(r.account))}</p></div><button data-paygot="${esc(r.id)}">Ist da</button></div>`; }
     const where = r.type==="transfer" ? trWhere(r.from, r.to) : "von "+accName(r.account);
-    return `<div class="fixcard paycard"><div><b>${esc(recLabel(r))}: ausgeführt?</b><p>${due<t?"Fällig seit "+esc(fmtShort(due)):"Heute fällig"} · ${money(r.amount)} ${esc(where)}</p></div><button class="later" data-paylater="${esc(r.id)}">Noch nicht</button><button data-paygot="${esc(r.id)}">Ja</button></div>`; }).join("");
+    const end = recEnd(r, due), when = recSpan(r) ? (end>=t ? "Kommt zwischen "+esc(recWin(r, due)) : "Erwartet bis "+esc(fmtShort(end))+", noch nicht da") : due<t?"Fällig seit "+esc(fmtShort(due)):"Heute fällig";
+    return `<div class="fixcard paycard"><div><b>${esc(recLabel(r))}: ausgeführt?</b><p>${when} · ${money(r.amount)} ${esc(where)}</p></div><button class="later" data-paylater="${esc(r.id)}">Noch nicht</button><button data-paygot="${esc(r.id)}">Ja</button></div>`; }).join("");
 }
 function payGotSheet(r){
   const due = r.next||r.start, day = Number(r.start.slice(8,10));
@@ -5324,7 +5336,7 @@ function payGotSheet(r){
     <div><div class="label" style="margin-bottom:6px">${isIn?"Wann kam es?":"Wann wurde es ausgeführt?"}</div><div class="chips" id="pgDay"><button class="chip" data-pgd="${dayOffset(0)}">Heute</button><button class="chip" data-pgd="${dayOffset(-1)}">Gestern</button><button class="chip" data-pgd="${dayOffset(-2)}">Vorgestern</button></div>
       <input type="date" class="input date-in" id="pgDate" value="${date}" style="margin-top:10px"></div>
     <div class="optrow" id="pgKeepRow" hidden><div><b>Betrag fürs nächste Mal merken</b><p class="hint">Sonst rechnet die Prognose weiter mit ${money(r.amount)}.</p></div><button class="switch" id="pgKeep" role="switch" aria-checked="true" aria-label="Betrag merken"><i></i></button></div>
-    <p class="hint">${where}${!isIn?` Geplant war der ${esc(fmtShort(due))}`:""}</p>
+    <p class="hint">${where}${!isIn?(recSpan(r)?` Geplant war ${esc(recWin(r, due))}`:` Geplant war der ${esc(fmtShort(due))}`):""}</p>
     <button class="primary" id="ok">Eintragen</button>
     <button class="linkbtn" id="pgSkip" style="align-self:center;color:var(--muted)">${isIn?"Kam diesmal nicht, überspringen":"Wurde diesmal nicht ausgeführt, überspringen"}</button>`);
   let keep = true;
@@ -5348,7 +5360,7 @@ function payGotSheet(r){
   $("#pgSkip").onclick = async () => { closeSheet(); await advance({}); unsnooze(r.id); toast("Übersprungen, nächster Termin "+fmtShort(addInterval(due, r.interval, day))); };
 }
 // v2.76: 3× hintereinander am geplanten Tag und mit gleichem Betrag bestätigt → vorschlagen, ab jetzt automatisch zu buchen
-const recSteady = r => { const h = (r.hist||[]).slice(-3); return r.confirm && !r.keepAsk && h.length===3 && h.every(x => !x.skip && x.d===x.due && x.a===r.amount); };
+const recSteady = r => { const h = (r.hist||[]).slice(-3); return r.confirm && !r.keepAsk && !recSpan(r) && h.length===3 && h.every(x => !x.skip && x.d===x.due && x.a===r.amount); };
 function steadyHtml(){
   return state.recurring.filter(recSteady).map(r => `<div class="fixcard paycard"><div><b>${esc(recLabel(r))} kam 3× pünktlich</b><p>Jedes Mal am geplanten Tag und mit ${money(r.amount)}. Soll Zip’s das ab jetzt automatisch buchen?</p></div><button class="later" data-steadyask="${esc(r.id)}">Weiter fragen</button><button data-steadyauto="${esc(r.id)}">Automatisch</button></div>`).join("");
 }
@@ -6471,7 +6483,9 @@ document.addEventListener("click", async e => {
   const tga = e.target.closest("[data-tgall]"); if(tga){ const t = accById(tga.dataset.tgall); if(t) tgAllSheet(t); return; }
   const ti = e.target.closest("[data-tgint]"); if(ti){ entrySheet(null, {type:"in", cat:"zinsen", account:ti.dataset.tgint, note:"Zinsen"}); return; }
   if(e.target.closest("#addTg")){ accountSheet(null, "konto", "Tagesgeld"); return; }
-  const pl = e.target.closest("[data-paylater]"); if(pl){ const r = state.recurring.find(x=>x.id===pl.dataset.paylater); if(r) laterSheet(recLabel(r)+" noch nicht ausgeführt", r.to && (accById(r.to)||{}).kind==="depot" ? "Bei Trade Republic steht der Termin unter „Demnächst“. Bis dahin bleibt der Betrag bei „Noch verfügbar“ eingeplant." : "Bis dahin bleibt der Betrag bei „Noch verfügbar“ eingeplant.", d => { const sn = recSnooze(); sn[r.id] = d; try { localStorage.setItem("hhb.recSnooze", JSON.stringify(sn)); } catch(_){} }); return; }
+  const pl = e.target.closest("[data-paylater]"); if(pl){ const r = state.recurring.find(x=>x.id===pl.dataset.paylater);
+    if(r && recSpan(r) && recEnd(r, r.next||r.start) > dayOffset(0)){ const sn = recSnooze(); sn[r.id] = dayOffset(1); try { localStorage.setItem("hhb.recSnooze", JSON.stringify(sn)); } catch(_){} render(); toast("Okay, Zip’s fragt morgen nochmal"); return; }
+    if(r) laterSheet(recLabel(r)+" noch nicht ausgeführt", r.to && (accById(r.to)||{}).kind==="depot" ? "Bei Trade Republic steht der Termin unter „Demnächst“. Bis dahin bleibt der Betrag bei „Noch verfügbar“ eingeplant." : "Bis dahin bleibt der Betrag bei „Noch verfügbar“ eingeplant.", d => { const sn = recSnooze(); sn[r.id] = d; try { localStorage.setItem("hhb.recSnooze", JSON.stringify(sn)); } catch(_){} }); return; }
   const sa = e.target.closest("[data-steadyask]"); if(sa){ const r = state.recurring.find(x=>x.id===sa.dataset.steadyask); if(r){ const {id, ...d} = r; await store.set("recurring", id, {...d, keepAsk:true}); toast("Zip’s fragt weiter nach"); } return; }
   const sau = e.target.closest("[data-steadyauto]"); if(sau){ const r = state.recurring.find(x=>x.id===sau.dataset.steadyauto); if(r){ const {id, confirm, hist, ...d} = r; await store.set("recurring", id, d); toast(recLabel(r)+" wird ab jetzt automatisch gebucht"); await runRecurring(); } return; }
   const pg = e.target.closest("[data-paygot]"); if(pg){ const r = state.recurring.find(x=>x.id===pg.dataset.paygot); if(r) payGotSheet(r); return; }
