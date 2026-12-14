@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-XzKqJww1f6zVxjmmLvvcgxz/KFVJSBvqsiiKyHG+8j4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-/HpNTVipNNdWMkYyGonGmJads7yIRQ9bI2BYoNoVqDk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Zip’s – Ausgaben im Überblick</title>
@@ -618,6 +618,23 @@ details.more summary span{margin-left:auto;color:var(--accent);font-weight:500}
 .tgfix .mid .s{color:var(--muted)}
 .tgfix .zi svg{width:16px;height:16px}.tgfix .zi{display:inline-flex;vertical-align:-3px;margin-right:6px}
 .tgint{align-self:flex-start;display:flex;align-items:center;gap:6px;border:0;background:none;padding:2px 0;color:var(--accent);font-weight:600;font-size:.86rem}.tgint svg{width:15px;height:15px}
+.gform{background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.gform>.grow{display:flex;align-items:center;gap:12px;min-height:54px;padding:0 16px;position:relative;margin:0}
+.gform>.grow+.grow{border-top:1px solid var(--line)}
+.gform .gl{flex:none;font-size:1rem;color:var(--ink)}
+.gform input{flex:1;min-width:0;border:0;background:none;font-size:17px;text-align:right;padding:15px 0;color:var(--ink);outline:none;box-shadow:none;-webkit-appearance:none;appearance:none}
+.gform .gname input{text-align:left;font-size:18px;font-weight:600}
+.gform input::placeholder{color:var(--muted);font-weight:400}
+.gform .gu{flex:none;color:var(--muted);font-size:1rem}
+.gform .gdue .gv{flex:1;text-align:right;color:var(--muted);font-size:1rem;white-space:nowrap}
+.gform .gdue .gv.set{color:var(--ink)}
+.gform .gdue .gch{flex:none;width:16px;height:16px;color:var(--muted)}
+.gform .gdue input[type=month]{position:absolute;inset:0;width:100%;height:100%;opacity:0;padding:0;margin:0;z-index:1;font-size:16px}
+.gform .gdue .gclr{position:relative;z-index:2;flex:none;width:26px;height:26px;border-radius:50%;border:0;background:color-mix(in srgb,var(--muted) 22%,transparent);color:var(--ink);display:grid;place-items:center;padding:0}
+.gform .gdue .gclr svg{width:12px;height:12px}
+.gform:focus-within{border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
+.gprev{margin:2px 4px 8px;font-size:.86rem;color:var(--muted)}.gprev:empty{display:none}
+.gprev b{color:var(--ink);font-weight:600}
 .eurin{position:relative;display:block}
 .eurin input{padding-right:2.2em}
 .eurin i{position:absolute;right:16px;top:50%;transform:translateY(-50%);font-style:normal;color:var(--muted);pointer-events:none}
@@ -4696,16 +4713,25 @@ function accountSheet(acc, kind, presetName, tab, bizNew){
   const r = {cc: !!(acc && acc.cc), ccDay: acc && acc.cc ? acc.cc.day||0 : 0, ccFrom: acc && acc.cc ? acc.cc.from : null, tg: acc ? !!acc.tg : (zipTgOn() && /tagesgeld/i.test(presetName||"")), avail: acc && typeof acc.avail==="boolean" ? acc.avail : null, pair: acc && acc.depot && state.accounts.some(x=>x.id===acc.depot) ? acc.depot : null, kind, roundup: acc&&acc.roundup||0, ruWd: acc && Number.isInteger(acc.ruWd) ? acc.ruWd : 0, roundupTo: acc&&(acc.roundupTo||acc.savebackTo)||null, saveback: 0, payFrom: acc && acc.payFrom && accById(acc.payFrom) ? acc.payFrom : null, useBal: !!(acc && acc.useBal)};
   const targets = () => state.accounts.filter(a => (a.kind==="depot"||a.kind==="ziel") && (!acc || a.id!==acc.id));
   const cur = isEnv ? (acc ? acc.start||0 : 0) : acc ? balance(acc) : 0;
+  // v3.33: Sparziel als eine aufgeräumte Gruppe (Name, Ziel, Bis wann, Schon da) mit Live-Monatsrate
+  const gf = kind==="ziel";
+  const chev = `<svg class="gch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>`;
+  const gfHtml = !gf ? "" : `<div class="gform">
+      <label class="grow gname"><input id="aName" placeholder="Name, z. B. Urlaub" value="${esc(acc?acc.name:(presetName||""))}" autocomplete="off" aria-label="Name"></label>
+      <label class="grow"><span class="gl">Ziel</span><input class="num" id="aTarget" inputmode="decimal" placeholder="1.500" style="width:auto" value="${esc(toInput(acc&&acc.target||0))}" autocomplete="off" aria-label="Zielbetrag"><span class="gu">€</span></label>
+      <label class="grow gdue"><span class="gl">Bis wann</span><span class="gv" id="aDueTxt"></span><button type="button" class="gclr" id="aDueClr" aria-label="Datum entfernen" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>${chev}<input type="month" id="aDue" value="${esc(acc&&acc.due||"")}" min="${esc(curMonth())}" aria-label="Zieldatum"></label>
+      <label class="grow"><span class="gl">${acc?"Angespart":"Schon angespart"}</span><input class="num" id="aBal" inputmode="decimal" placeholder="0" style="width:auto" value="${esc(toSigned(cur))}" autocomplete="off" aria-label="Schon angespart"><span class="gu">€</span></label>
+    </div><p class="gprev" id="aPrev"></p>`;
   openSheet(`
     <div class="sheet-head"><span style="width:36px;flex:none"></span><h3 id="sheetTitle">${acc?esc(acc.name):(isEnv?"Neuer ":"Neues ")+(biz?"Geschäftskonto":word)}${biz?`<small class="bizsub">${esc(bizName())}</small>`:""}</h3><button class="xbtn" id="cancel" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     ${acc && !isEnv ? `<div class="aseg" role="tablist"><button data-aseg="v" role="tab">Verlauf</button><button data-aseg="e" role="tab">Einstellungen</button></div><div id="aHist">${accHistHtml(acc)}</div><div id="aEdit" class="aedit">` : `<div>`}
-    <input class="input" id="aName" placeholder="${isEnv?"Name, z. B. Auto oder Geschenke":isZiel?"Name, z. B. Urlaub":biz?"Name, z. B. Geschäftskonto oder Kasse":"Name, z. B. Trade Republic oder Tagesgeld"}" value="${esc(acc?acc.name:(presetName||""))}" autocomplete="off">
+    ${gf ? gfHtml : `<input class="input" id="aName" placeholder="${isEnv?"Name, z. B. Auto oder Geschenke":isZiel?"Name, z. B. Urlaub":biz?"Name, z. B. Geschäftskonto oder Kasse":"Name, z. B. Trade Republic oder Tagesgeld"}" value="${esc(acc?acc.name:(presetName||""))}" autocomplete="off">`}
     ${isEnv?`<input class="input" id="aDesc" maxlength="80" placeholder="Kurze Beschreibung (optional), z. B. Für den Sommer in Bali" value="${esc(acc&&acc.desc||"")}" autocomplete="off">`:""}
     ${isEnv?`<div><div class="label" style="margin-bottom:6px">Symbol</div><div class="chips" id="aIcon">${ZIP_PICK.filter((i,k,arr)=>arr.findIndex(x=>(ZIP_SVG[x]||"zip")===(ZIP_SVG[i]||"zip"))===k).map(i=>`<button class="chip zpick" data-icon="${i}" aria-label="Symbol">${svgI(ZIP_SVG[i]||"zip")}</button>`).join("")}</div></div>`:""}
-    ${isZiel?`<div><div class="label" style="margin-bottom:6px">${isEnv?"Zielbetrag (optional)":"Zielbetrag"}</div><input class="input num" id="aTarget" inputmode="decimal" placeholder="z. B. 1.500" value="${esc(toInput(acc&&acc.target||0))}" autocomplete="off"></div>
+    ${isZiel && !gf?`<div><div class="label" style="margin-bottom:6px">${isEnv?"Zielbetrag (optional)":"Zielbetrag"}</div><input class="input num" id="aTarget" inputmode="decimal" placeholder="z. B. 1.500" value="${esc(toInput(acc&&acc.target||0))}" autocomplete="off"></div>
       <div><div class="label" style="margin-bottom:6px">Bis wann? (optional)</div><input class="input" type="month" id="aDue" value="${esc(acc&&acc.due||"")}" min="${esc(curMonth())}" aria-label="Zieldatum"><p class="sublabel" style="margin:6px 0 0">Dann sagt dir Zip’s, wie viel du pro Monat zurücklegen musst und ob du im Plan bist.</p></div>`:""}
-    <div><div class="label" style="margin-bottom:6px">${isEnv?"Anfangsbestand":isZiel?"Schon angespart":acc?"Aktueller Kontostand":"Anfangsbestand (heutiger Kontostand)"}</div><input class="input num" id="aBal" inputmode="decimal" placeholder="0" value="${esc(toSigned(cur))}" autocomplete="off"></div>
-    <p class="sublabel">${isEnv?`Geld, das schon im Zip steckt. Zählt nicht als Ausgabe und wird nicht vom Bargeld abgezogen.${acc?` Aktuell im Zip: <b class="num">${money(balance(acc))}</b> · danach <b class="num" id="aZipAfter">${money(balance(acc))}</b>. Vertan? Einfach den Anfangsbestand ändern, bis „danach“ stimmt. Taucht nicht in der Bilanz auf.`:" Neues Geld kommt später mit „Befüllen“ dazu."}`:isZiel?"Weiteres Geld legst du über „Zurücklegen“ dazu.":acc?`Änderst du den Stand hier, wird der Anfangsbestand angepasst. Für Abweichungen im Alltag lieber „Kontostände prüfen“ nutzen, dann bleibt die Differenz sichtbar.`:"Ab jetzt rechnet die App den Stand mit deinen Einträgen weiter. Minus für Dispo, z. B. -250."}</p>
+    ${gf ? "" : `<div><div class="label" style="margin-bottom:6px">${isEnv?"Anfangsbestand":isZiel?"Schon angespart":acc?"Aktueller Kontostand":"Anfangsbestand (heutiger Kontostand)"}</div><input class="input num" id="aBal" inputmode="decimal" placeholder="0" value="${esc(toSigned(cur))}" autocomplete="off"></div>
+    <p class="sublabel">${isEnv?`Geld, das schon im Zip steckt. Zählt nicht als Ausgabe und wird nicht vom Bargeld abgezogen.${acc?` Aktuell im Zip: <b class="num">${money(balance(acc))}</b> · danach <b class="num" id="aZipAfter">${money(balance(acc))}</b>. Vertan? Einfach den Anfangsbestand ändern, bis „danach“ stimmt. Taucht nicht in der Bilanz auf.`:" Neues Geld kommt später mit „Befüllen“ dazu."}`:isZiel?"Weiteres Geld legst du über „Zurücklegen“ dazu.":acc?`Änderst du den Stand hier, wird der Anfangsbestand angepasst. Für Abweichungen im Alltag lieber „Kontostände prüfen“ nutzen, dann bleibt die Differenz sichtbar.`:"Ab jetzt rechnet die App den Stand mit deinen Einträgen weiter. Minus für Dispo, z. B. -250."}</p>`}
     ${acc && (pairOf(acc) || acc.kind==="depot") ? (() => { const dp = pairOf(acc) || acc, lv = depLast(dp); return `<button class="depinfo" data-depval="${esc(dp.id)}"><div><b>${pairOf(acc)?"Im Depot":"Depotwert"}</b><small>${lv ? `Wert vom ${esc(fmtShort(lv.d))} · antippen zum Ändern` : "Antippen, um den Wert jetzt einzutragen"}</small></div><span class="depv"><b class="num">${money(depNow(dp))}</b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span></button>`; })() : ""}
     ${acc && !isEnv ? (() => { const x = accBreak(acc.id); const row = (l,v,k) => `<div><span>${l}</span><b class="num ${k||""}">${v}</b></div>`;
       return `<details class="abrk2"><summary><span>So setzt sich der Stand zusammen</span><span class="achev" aria-hidden="true">›</span></summary><div class="abrk">
@@ -4772,6 +4798,21 @@ function accountSheet(acc, kind, presetName, tab, bizNew){
       ? `<div class="label" style="margin-bottom:6px">Investieren auf</div><div class="chips">${ts.map(a=>`<button class="chip" data-rto="${esc(a.id)}" aria-pressed="${a.id===r.roundupTo}">${esc(a.name)}</button>`).join("")}</div>`
       : `<p class="warnmsg">Leg zuerst ein Konto der Art „Depot“ an, z. B. „Trade Republic Depot“.</p>`;
   };
+  if(gf){
+    const gSync = () => {
+      const dv = $("#aDue").value, ok = /^\d{4}-\d{2}$/.test(dv);
+      $("#aDueTxt").textContent = ok ? dueTxt(dv) : "Optional"; $("#aDueTxt").classList.toggle("set", ok); $("#aDueClr").hidden = !ok;
+      const t = parseAmount($("#aTarget").value), b = parseSigned($("#aBal").value) || 0, pv = $("#aPrev");
+      if(!t){ pv.textContent = ""; return; }
+      if(!ok){ pv.innerHTML = b>=t ? "Schon erreicht." : `Noch <b class="num">${esc(money(t-b))}</b>. Mit Datum rechnet Zip’s dir die Monatsrate aus.`; return; }
+      const g = goalPlan({id: acc ? acc.id : "__neu", target: t, due: dv}, b);
+      pv.innerHTML = !g ? "" : g.done ? "Schon erreicht." : g.over ? "Das Datum ist schon vorbei." : `Dafür <b class="num">${esc(money(g.per))}</b> ${g.months===1?(g.next?"nächsten Monat":"diesen Monat"):"pro Monat"}, bis ${esc(dueTxt(dv))}.`;
+    };
+    $("#aTarget").addEventListener("input", gSync); $("#aBal").addEventListener("input", gSync);
+    $("#aDue").addEventListener("change", gSync); $("#aDue").addEventListener("input", gSync);
+    $("#aDueClr").onclick = e => { e.preventDefault(); e.stopPropagation(); $("#aDue").value = ""; gSync(); };
+    gSync();
+  }
   let zIcon = acc && acc.icon || null;
   const drawIcon = () => { if(!isEnv) return; const cur = zIcon || zipIcon({name:$("#aName").value}); document.querySelectorAll("#aIcon [data-icon]").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.icon===cur))); };
   if(isEnv) $("#aIcon").onclick = e => { const b = e.target.closest("[data-icon]"); if(b){ zIcon = b.dataset.icon; drawIcon(); } };
@@ -5339,7 +5380,7 @@ function budgetSheet(){
 
 // ---- backup reminder (every 14 days) ----
 const APP_NAME = "Zip’s";
-const APP_VERSION = "3.32 (14.12.2026)";
+const APP_VERSION = "3.33 (14.12.2026)";
 const REMIND_DAYS = 14, DAY = 864e5;
 function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
 function lockHintHtml(){
