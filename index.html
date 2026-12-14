@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-RWRUNltXgeeHc3JGfRDVfmyLUi7FbBZ7B/WS+TbcSYQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-X57RsAp50YdaKNaFSXQpLHLGvmuAmFdCrqP/PRFFlmU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Zip’s – Ausgaben im Überblick</title>
@@ -2252,6 +2252,12 @@ function boot(){
     for(const r of Object.values(recs)) if(isGift(r)){ r.cat = "geschenke"; if(/^geschenk/i.test(r.sub||"")) delete r.sub; local.write("recurring", recs); }
     try { const st = local.read("settings"), m = st.main; if(m && m.subsList && m.subsList.shopping){ m.subsList.shopping = m.subsList.shopping.filter(x=>!/^geschenk/i.test(x)); local.write("settings", st); } } catch(_){}
     if(ch) local.write("entries", ents); localStorage.setItem("hhb.mig.gift255","1"); } } catch(e){}
+  // v3.28: Aufteilung einer Einnahme vom Tagesgeld legte das Geld als Bar in den Zip (Tagesgeld-Anteil sank). Jetzt: bleibt auf dem Tagesgeld, gehört dem Zip.
+  try { if(!localStorage.getItem("hhb.mig.split328")){ const ents = local.read("entries"), accs = local.read("accounts"); let ch = false;
+    const tg = id => !!(accs[id] && accs[id].kind==="konto" && accs[id].tg), zip = id => !!(accs[id] && accs[id].kind==="umschlag");
+    for(const [k,e] of Object.entries(ents)) if(e.type==="transfer" && e.split && !e.parkRel && !e.tgRel && tg(e.from) && zip(e.to)){
+      e.tgRel = true; e.noRu = true; ents[k+"-tg"] = {type:"transfer", parkRel:true, relTo:k, amount:e.amount, from:e.to, to:e.from, date:e.date, note:(accs[e.to].name||"Zip")+" aufs Tagesgeld", split:e.split, createdAt:(e.createdAt||Date.now())+1}; ch = true; }
+    if(ch) local.write("entries", ents); localStorage.setItem("hhb.mig.split328","1"); } } catch(e){}
   // v3.19: Tagesgeld aus der Einrichtung zählte bei „Noch frei“ mit (kein tg-Merkmal). Nur dieses Konto, nur wenn nie umgestellt.
   try { if(!localStorage.getItem("hhb.mig.tg319")){ const accs = local.read("accounts"), t = accs.tagesgeld; if(t && t.kind==="konto" && !t.tg && typeof t.avail!=="boolean"){ t.avail = false; local.write("accounts", accs); } localStorage.setItem("hhb.mig.tg319","1"); } } catch(e){}
   try { if(!localStorage.getItem("hhb.mig.nosb")){ const accs = local.read("accounts"); for(const a of Object.values(accs)){ delete a.saveback; delete a.savebackCap; delete a.savebackTo; } local.write("accounts", accs); localStorage.setItem("hhb.mig.nosb","1"); } } catch(e){}
@@ -3246,8 +3252,8 @@ function entrySheet(entry, preset){
   };
   // v3.27: beim Bearbeiten vorhandene Aufteilung (Umbuchungen mit split = Eintrag) laden
   const splitKids = entry ? state.entries.filter(x=>x.type==="transfer" && x.split===entry.id) : [];
-  const splitInit = {}; splitKids.forEach(x => splitInit[x.to] = toInput((parseAmount(splitInit[x.to]||"")||0) + x.amount));
-  let dest = splitKids.length ? "zips" : "konto"; const chosen = [...new Set(splitKids.map(x=>x.to))].filter(id=>accById(id));
+  const splitInit = {}; splitKids.filter(x=>!x.parkRel).forEach(x => splitInit[x.to] = toInput((parseAmount(splitInit[x.to]||"")||0) + x.amount));
+  let dest = splitKids.length ? "zips" : "konto"; const chosen = [...new Set(splitKids.filter(x=>!x.parkRel).map(x=>x.to))].filter(id=>accById(id));
   let editAcc = false;
   const na = {slot:null, kind:"konto"};
   const accChips = (sel, attr) => state.accounts.filter(a=>(!a.closed || a.id===sel) && (!pairKonto(a.id) || (attr==="acc" && a.id===sel)) && (attr!=="acc" || !a.biz || d.biz || a.id===sel)).sort((a,b)=>(attr==="acc" && d.biz ? (!!b.biz - !!a.biz) : 0)||(KIND_ORDER[a.kind||"konto"]-KIND_ORDER[b.kind||"konto"])||(a.order||0)-(b.order||0))
@@ -3356,6 +3362,7 @@ function entrySheet(entry, preset){
       const total = parseAmount($("#fAmount").value), used = splitSum(), rest = total - used;
       $("#splitRest").innerHTML = rest < 0 ? `<span class="neg">Du hast <b class="neg">${money(-rest)}</b> mehr verteilt, als reinkommt.</span>`
         : !chosen.length ? `Wähl oben die Zips aus, auf die du verteilen willst.` : used ? `Noch frei: <b class="num">${money(rest)}</b>, bleibt auf ${esc(accName(d.account))}` : `Was du nicht verteilst, bleibt auf ${esc(accName(d.account))}.`;
+      if(isTg(d.account) && chosen.length) $("#splitRest").innerHTML += `<br>Das Geld bleibt auf ${esc(accName(d.account))} und gehört dann den Zips.`;
     }
     drawFx();
     let ra = d.type==="out" ? accById(effAcc()) : isWd({type:d.type, from:d.from, to:d.to}) ? accById(d.from) : null, ruBase = parseAmount($("#fAmount").value);
@@ -3685,7 +3692,10 @@ function entrySheet(entry, preset){
     try { await save("entries", id, data); await syncRoundup(id, data);
       if(tp && data.account===tp.z.id) await save("entries", newId(), {type:"transfer", noRu:true, relTo:id, from:tp.t.id, to:tp.z.id, amount:tp.v, date:data.date, note:"Vom Tagesgeld für "+(data.place||data.note||catById(data.cat).name), createdAt:Date.now()});
       for(const k of splitKids) await store.del("entries", k.id);
-      for(const x of sp) await save("entries", newId(), {type:"transfer", amount:x.amount, from:data.account, to:x.to, date:data.date, note:"", split:id, createdAt:Date.now()});
+      for(const x of sp){ const sid = newId();
+        if(isTg(data.account)){ await save("entries", sid, {type:"transfer", noRu:true, tgRel:true, amount:x.amount, from:data.account, to:x.to, date:data.date, note:"", split:id, createdAt:Date.now()});
+          await save("entries", newId(), {type:"transfer", parkRel:true, relTo:sid, amount:x.amount, from:x.to, to:data.account, date:data.date, note:accName(x.to)+" aufs Tagesgeld", split:id, createdAt:Date.now()+1}); }
+        else await save("entries", sid, {type:"transfer", amount:x.amount, from:data.account, to:x.to, date:data.date, note:"", split:id, createdAt:Date.now()}); }
       if(entry && (sp.length || splitKids.length)) toast(sp.length ? `Gespeichert, ${money(sp.reduce((s,x)=>s+x.amount,0))} auf ${sp.length} Zip${sp.length>1?"s":""} verteilt` : "Gespeichert, Aufteilung entfernt");
       if(!entry && data.ow){ toast(owTxt(data)+": "+money(data.ow.amt||amount)); if(periodOf(d.date)!==state.month){ state.month=periodOf(d.date); render(); } }
       else if(!entry){ toast(sp.length ? `Einnahme eingetragen, ${money(sp.reduce((s,x)=>s+x.amount,0))} auf ${sp.length} Zip${sp.length>1?"s":""} verteilt` : data.fx && d.type==="out" ? `Ausgabe eingetragen: ${fxFmt(raw, data.fx.cur)} = ${money(amount)}` : data.fx ? `Abgehoben: ${fxFmt(data.fx.amt, data.fx.cur)} für ${money(amount)}` : data.parts ? `Ausgabe eingetragen: ${money(amount)}, aufgeteilt` : ({in:"Einnahme",out:"Ausgabe",transfer:"Umbuchung"})[d.type]+" eingetragen: "+money(amount)); if(periodOf(d.date)!==state.month){ state.month=periodOf(d.date); render(); } } } catch(e){}
@@ -5107,7 +5117,7 @@ function korrSheet(x){
 }
 
 // ---- Alles zurücksetzen (mit Sicherheitsabfrage) ----
-const RESET_KEYS = ["entries","accounts","settings","recurring","lastCheck","checkSnooze","snooze","mig.paypal","mig.union","mig.pair","mig.nosb","mig.park249","mig.rel253","mig.ru255","mig.ru267","mig.wd265","ruAsk","ruSnooze","recSnooze","mig.ask274","mig.ask276","mig.kf276","mig.gift255"];
+const RESET_KEYS = ["entries","accounts","settings","recurring","lastCheck","checkSnooze","snooze","mig.paypal","mig.union","mig.pair","mig.nosb","mig.park249","mig.rel253","mig.ru255","mig.ru267","mig.wd265","ruAsk","ruSnooze","recSnooze","mig.ask274","mig.ask276","mig.kf276","mig.gift255","mig.split328"];
 const RESET_WORD = "LÖSCHEN";
 function resetSheet(){
   const nE = state.entries.length, nA = state.accounts.length, nR = state.recurring.length;
@@ -5266,7 +5276,7 @@ function budgetSheet(){
 
 // ---- backup reminder (every 14 days) ----
 const APP_NAME = "Zip’s";
-const APP_VERSION = "3.27 (14.12.2026)";
+const APP_VERSION = "3.28 (14.12.2026)";
 const REMIND_DAYS = 14, DAY = 864e5;
 function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
 function lockHintHtml(){
