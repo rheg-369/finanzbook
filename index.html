@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-rURtJZyodBWouSRg3H/MtEZRlV37R3owt31XfAgyQn8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-XzKqJww1f6zVxjmmLvvcgxz/KFVJSBvqsiiKyHG+8j4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Zip’s – Ausgaben im Überblick</title>
@@ -1125,6 +1125,15 @@ section > h2{font-weight:700;letter-spacing:-.02em}
 .dbars i{flex:1;min-width:2px;border-radius:3px;background:var(--track)}
 .dbars i.hi{background:var(--accent)}
 .dbars i.td{outline:1.5px solid var(--ink);outline-offset:1px}
+.dbars{touch-action:pan-y;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.dbars i{transition:opacity .15s}
+.dbars.has-sel i{opacity:.35}.dbars.has-sel i.sel{opacity:1;min-height:3px}
+.dctop.sel span{color:var(--accent)}
+.dcday{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+.dcday .dcdh{display:flex;justify-content:space-between;align-items:center;font-size:.8rem;color:var(--muted);margin-bottom:4px}
+.dcday .dcdh button{background:none;border:0;color:var(--brass);font:inherit;font-size:.8rem;padding:4px 0}
+.dcday .entries{box-shadow:none!important;background:none!important;border-radius:0!important}
+.dcday .dcnone{font-size:.86rem;color:var(--muted);margin:4px 0 2px}
 .davg{position:absolute;left:0;right:0;border-top:1px dashed color-mix(in srgb,var(--muted) 60%,transparent);pointer-events:none}
 .dlab{display:flex;justify-content:space-between;font-size:.72rem;color:var(--muted);margin-top:6px}
 /* Konto-Blatt */
@@ -1325,7 +1334,7 @@ section > h2,.sheet-head h3{font-family:var(--f-om)!important;font-weight:500!im
 .entry .a,.cat .amt{font-family:var(--f-om);font-weight:600!important;font-size:1.15rem!important}
 /* Flächen: ruhig, Haarlinien */
 .dchart,.cats,.entries,.pie,.invd,.inv,.wr-teaser,.sgroup,.abrk,.ahrows,.goal,.fsteps,.remind,.tgcard{background:var(--surface)!important;border-radius:14px!important;box-shadow:0 0 0 1px var(--line)!important}
-.dbars i{background:color-mix(in srgb,var(--muted) 25%,transparent)!important;border-radius:2px!important}.dbars i.hi{background:var(--accent)!important}
+.dbars i{background:color-mix(in srgb,var(--muted) 25%,transparent)!important;border-radius:2px!important}.dbars i.hi,.dbars i.sel{background:var(--accent)!important}
 .primary,.remind .go{background:var(--accent)!important;color:var(--surface)!important}
 .linkbtn,.morebtn{color:var(--brass)!important}
 .chip[aria-pressed="true"],.ob .chip[aria-pressed="true"]{background:var(--accent)!important;color:var(--surface)!important;border-color:var(--accent)!important}
@@ -1462,7 +1471,7 @@ section > h2,.sheet-head h3{font-family:var(--f-om)!important;font-weight:500!im
 .ptile small.up,.dvwrap .up,.ahero .asub.up,.wact small.up,.dchart .up{color:var(--pos-c)!important}.ptile small.dn,.ahero .asub.dn,.wact small.dn,.dchart .dn{color:var(--danger)!important}
 .ptile:active,.dvinv:active{transform:scale(.985)}
 .depchip svg{width:16px;height:16px;margin-right:4px;vertical-align:-3px}
-.dchart{margin-top:10px;color:var(--accent)}.dchart svg{width:100%;height:110px;display:block;overflow:visible}
+.dchart{margin-top:10px;color:var(--accent)}.dchart>svg{width:100%;height:110px;display:block;overflow:visible}
 .dchart .dpaid{stroke:var(--muted);opacity:.7}
 .dchart .asplab{display:flex;justify-content:space-between;font-size:.78rem;color:var(--muted);margin-top:6px}
 .dleg{display:flex;gap:14px;justify-content:center;font-size:.75rem;color:var(--muted);margin-top:4px}.dleg i{display:inline-block;width:14px;height:0;border-top:2px solid var(--accent);vertical-align:middle;margin-right:5px}.dleg i.p{border-top:1.5px dashed var(--muted)}
@@ -2893,10 +2902,50 @@ function dayChart(m, outs){
   const sums = days.map(d => outs.filter(e=>e.date===d).reduce((s,e)=>s+(e.amount||0),0));
   const tot = sums.reduce((a,b)=>a+b,0), avg = tot/days.length, mx = Math.max(...sums, 1);
   const top = sums.indexOf(Math.max(...sums));
-  return `<section class="dchart"><div class="dchead"><div><div class="label">Pro Tag</div><b class="num">Ø ${esc(money(Math.round(avg)))}</b></div><div class="dctop"><span>Teuerster Tag</span><b class="num">${esc(fmtShort(days[top]))} · ${esc(money(sums[top]))}</b></div></div>
-    <div class="dbars" role="img" aria-label="Ausgaben pro Tag, Schnitt ${esc(money(Math.round(avg)))}">${sums.map((v,i)=>`<i class="${v>avg?"hi":""}${days[i]===today?" td":""}" style="height:${v?Math.max(4,v/mx*100).toFixed(1):0}%" title="${esc(fmtShort(days[i]))}: ${esc(money(v))}"></i>`).join("")}<span class="davg" style="bottom:${(avg/mx*100).toFixed(1)}%"></span></div>
-    <div class="dlab"><span>${esc(fmtShort(days[0]))}</span><span>${days[days.length-1]===today?"Heute":esc(fmtShort(days[days.length-1]))}</span></div></section>`;
+  DC = { days, sums, outs, top };
+  const si = days.indexOf(state.dSel); if(si < 0) state.dSel = null;
+  return `<section class="dchart"><div class="dchead"><div><div class="label">Pro Tag</div><b class="num">Ø ${esc(money(Math.round(avg)))}</b></div>${dcTop(si)}</div>
+    <div class="dbars${si>=0?" has-sel":""}" role="group" aria-label="Ausgaben pro Tag, Schnitt ${esc(money(Math.round(avg)))}. Tippe auf einen Tag für Details.">${sums.map((v,i)=>`<i class="${v>avg?"hi":""}${days[i]===today?" td":""}${i===si?" sel":""}" data-dday="${i}" style="height:${v?Math.max(4,v/mx*100).toFixed(1):0}%" title="${esc(fmtShort(days[i]))}: ${esc(money(v))}"></i>`).join("")}<span class="davg" style="bottom:${(avg/mx*100).toFixed(1)}%"></span></div>
+    <div class="dlab"><span>${esc(fmtShort(days[0]))}</span><span>${days[days.length-1]===today?"Heute":esc(fmtShort(days[days.length-1]))}</span></div><div class="dcday" id="dcDay"${si>=0?"":" hidden"}>${si>=0?dcDayHtml(si):""}</div></section>`;
 }
+// v3.32: Tages-Säulen antippbar – Tippen (oder Wischen über die Säulen) zeigt den Tag mit seinen Ausgaben
+let DC = null;
+function dcTop(i){
+  if(!DC) return "";
+  const k = i>=0 ? i : DC.top, d = DC.days[k];
+  const lab = i>=0 ? (d===iso(new Date()) ? "Heute" : new Date(d+"T12:00").toLocaleDateString("de-DE",{weekday:"long"})) : "Teuerster Tag";
+  return `<div class="dctop${i>=0?" sel":""}" id="dcTop"><span>${esc(lab)}</span><b class="num">${esc(fmtShort(d))} · ${esc(money(DC.sums[k]))}</b></div>`;
+}
+function dcDayHtml(i){
+  const d = DC.days[i], es = DC.outs.filter(e=>e.date===d).sort((a,b)=>(b.amount||0)-(a.amount||0));
+  return `<div class="dcdh"><span>${esc(fmtDay(d))}${es.length?` · ${es.length} ${es.length===1?"Ausgabe":"Ausgaben"}`:""}</span><button type="button" id="dcClose">Schließen</button></div>`
+    + (es.length ? `<ul class="entries">${es.map(e=>entryRow(e)).join("")}</ul>` : `<p class="dcnone">An diesem Tag hast du nichts ausgegeben.</p>`);
+}
+function dcSelect(i, keep){
+  if(!DC) return;
+  if(i!=null && i===DC.days.indexOf(state.dSel) && !keep) i = null;
+  if(i!=null && DC.days[i]===state.dSel) return;
+  state.dSel = i==null ? null : DC.days[i];
+  const bars = $("#main .dbars"); if(!bars) return;
+  bars.classList.toggle("has-sel", i!=null);
+  bars.querySelectorAll("i").forEach((b,k)=>b.classList.toggle("sel", k===i));
+  const t = $("#dcTop"); if(t) t.outerHTML = dcTop(i==null ? -1 : i);
+  const box = $("#dcDay"); if(box){ box.hidden = i==null; box.innerHTML = i==null ? "" : dcDayHtml(i); }
+  HAPTIC.fire();
+}
+function dcIndexAt(bars, x){
+  const r = bars.getBoundingClientRect(), n = DC ? DC.days.length : 0;
+  if(!n || !r.width) return null;
+  return Math.max(0, Math.min(n-1, Math.floor((x - r.left) / r.width * n)));
+}
+document.addEventListener("pointerdown", e => {
+  const bars = e.target.closest && e.target.closest("#main .dbars"); if(!bars || !DC) return;
+  const start = dcIndexAt(bars, e.clientX), x0 = e.clientX; let moved = false;
+  const mv = ev => { if(!moved && Math.abs(ev.clientX - x0) < 6) return; moved = true; const k = dcIndexAt(bars, ev.clientX); if(k!=null) dcSelect(k, true); };
+  const up = ev => { document.removeEventListener("pointermove", mv); document.removeEventListener("pointerup", up); document.removeEventListener("pointercancel", up);
+    if(!moved && ev.type==="pointerup" && start!=null) dcSelect(start); };
+  document.addEventListener("pointermove", mv); document.addEventListener("pointerup", up); document.addEventListener("pointercancel", up);
+});
 function render(){
   const m = state.month;
   if(!zipsOn() && state.tab==="sips") state.tab = "monat";
@@ -5290,7 +5339,7 @@ function budgetSheet(){
 
 // ---- backup reminder (every 14 days) ----
 const APP_NAME = "Zip’s";
-const APP_VERSION = "3.31 (14.12.2026)";
+const APP_VERSION = "3.32 (14.12.2026)";
 const REMIND_DAYS = 14, DAY = 864e5;
 function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
 function lockHintHtml(){
@@ -6497,6 +6546,7 @@ document.addEventListener("click", async e => {
   if(e.target.closest("#ruLater")){ laterSheet("Round-up noch nicht ausgeführt", "Bei Trade Republic steht der Termin unter Round up beim Eintrag „Ausstehend“.", d => { try { localStorage.setItem("hhb.ruSnooze", d); } catch(_){} }); return; }
   if(e.target.closest("#ruDone")){ ruSheet(); return; }
   if(e.target.closest("#checkLater")){ try { localStorage.setItem("hhb.checkSnooze", String(Date.now()+DAY)); } catch(_){} render(); return; }
+  if(e.target.closest("#dcClose")){ dcSelect(null); return; }
   const ed = e.target.closest("[data-edit]");
   if(ed){ const x = state.entries.find(y=>y.id===ed.dataset.edit); if(x) entrySheet(x); return; }
   if(e.target.closest("#setBudget")){ budgetSheet(); return; }
