@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-/HpNTVipNNdWMkYyGonGmJads7yIRQ9bI2BYoNoVqDk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-ReqzBh5FKlALqKp1ldCvzgQffWDp60g4QYRbZP+yxYo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Zip’s – Ausgaben im Überblick</title>
@@ -1326,11 +1326,11 @@ section > h2{font-weight:700;letter-spacing:-.02em}
   --w1:#1f3d30;--w2:#a3824f;--w3:#6e2a2a;--w4:#2f5a46}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]):not([data-theme="pink"]){
   --bg:#0f1913;--surface:#16231c;--ink:#ece4d2;--muted:#9a9584;--line:#25362c;--accent:#c9b27f;--accent-soft:#22332a;--danger:#e09a86;--chip:#1d2c24;--track:#25362c;--pos-c:#a9c9a0;
-  --fabbg:#c9b27f;--brass:#c9b27f;--om-dock:rgba(236,228,210,.94);--om-dockt:#5d6a60;--om-dockon:#1f3d30;--om-dockont:#efe6d2;
+  --fabbg:#c9b27f;--brass:#c9b27f;--om-dock:rgba(30,46,37,.94);--om-dockt:#a9a693;--om-dockon:#c9b27f;--om-dockont:#14201a;
   --c1:#2c5643;--c2:#9a7748;--c3:#843434;--c4:#3f6e57;--c5:#2a3b55;--c6:#b59559;--c7:#6b7052;--c8:#8a5668;--c9:#8d8a7c;--w1:#3f6e57;--w2:#c9b27f;--w3:#a9504a;--w4:#7fa08a}}
 :root[data-theme="dark"]{
   --bg:#0f1913;--surface:#16231c;--ink:#ece4d2;--muted:#9a9584;--line:#25362c;--accent:#c9b27f;--accent-soft:#22332a;--danger:#e09a86;--chip:#1d2c24;--track:#25362c;--pos-c:#a9c9a0;
-  --fabbg:#c9b27f;--brass:#c9b27f;--om-dock:rgba(236,228,210,.94);--om-dockt:#5d6a60;--om-dockon:#1f3d30;--om-dockont:#efe6d2;
+  --fabbg:#c9b27f;--brass:#c9b27f;--om-dock:rgba(30,46,37,.94);--om-dockt:#a9a693;--om-dockon:#c9b27f;--om-dockont:#14201a;
   --c1:#2c5643;--c2:#9a7748;--c3:#843434;--c4:#3f6e57;--c5:#2a3b55;--c6:#b59559;--c7:#6b7052;--c8:#8a5668;--c9:#8d8a7c;--w1:#3f6e57;--w2:#c9b27f;--w3:#a9504a;--w4:#7fa08a}
 :root[data-theme="pink"]{--om-dock:rgba(40,24,32,.94);--om-dockt:#c29aae;--om-dockon:#ff8fc0;--om-dockont:#1a1016;--brass:#ff8fc0}
 *{font-variant-numeric:lining-nums tabular-nums!important}
@@ -1620,6 +1620,31 @@ body{font-weight:500;-webkit-font-smoothing:antialiased}
 .zhero .zdesc{margin-bottom:4px}
 .zs-sum{font-family:var(--f-om)!important;font-weight:500!important;font-size:1.9rem!important;letter-spacing:0!important}
 .sempty p{margin:0}
+
+/* ===== v3.34 Verbesserungen pro Seite ===== */
+#fCat{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 4px!important;overflow:visible!important;margin-inline:0!important;padding:2px 0!important;-webkit-mask-image:none!important;mask-image:none!important}
+#fCat .ctile{width:auto}
+.ksin input::placeholder{color:var(--muted);opacity:.75}
+.dial>summary .achev{display:none}
+.dialw .dmore{display:inline-flex;align-items:center;gap:4px;margin-top:8px;font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-style:normal}
+.dialw .dmore i{font-style:normal;display:inline-block;transition:transform .2s}
+.dial[open] .dialw .dmore i{transform:rotate(90deg)}
+.entry{display:grid!important;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"b t a" "b s s";column-gap:13px;row-gap:2px;align-items:center}
+.entry>.badge{grid-area:b}
+.entry>.mid{display:contents}
+.entry>.mid>.t{grid-area:t;min-width:0}
+.entry>.mid>.s{grid-area:s;margin-top:0}
+.entry>.a{grid-area:a}
+#sf{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}#sf::-webkit-scrollbar{display:none}#sf .chip{flex:none}
+.sgroup .srow select.input{-webkit-appearance:none;appearance:none;width:auto!important;max-width:12em;background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23999' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 9l4-4 4 4M8 15l4 4 4-4'/%3E%3C/svg%3E") no-repeat right center/14px!important;border:0!important;box-shadow:none!important;padding:6px 20px 6px 6px!important;color:var(--muted)!important;text-align:right;text-align-last:right;font:inherit}
+.payrec{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px}
+.payrec .label{margin-right:2px}
+.rectpl{margin:10px 2px 0}
+.sempty .rectpl{justify-content:center}
+.ahmp{text-transform:none;letter-spacing:0;font-weight:400;opacity:.8}
+.ptile small.old{color:var(--brass)!important}
+.accs.wallet li:last-child .acc{min-height:160px}
+.zgrid .zcard[data-zid]:nth-last-child(2),.zgrid .zcard[data-zid]:nth-last-child(2) .open{min-height:150px}
 </style>
 </head>
 <body>
@@ -2014,7 +2039,7 @@ function zipSpendHtml(a){
   const fxs = o => Object.entries(o).filter(([,v])=>Math.round(v)>0).map(([c,v])=>fxFmt(Math.round(v/100)*100, c)).join(" · ");
   const since = list.map(e=>e.date).sort()[0];
   const byId = new Map(list.map(e=>[e.id, e]));
-  return `<div class="zspend"><div class="zs-top"><div><div class="label">Ausgegeben</div><div class="zs-sum num">${money(total)}</div></div>${since?`<span class="zs-since">seit ${esc(fmtShort(since))}</span>`:""}</div>
+  return `<div class="zspend"><div class="zs-top"><div><div class="label">Ausgegeben${since?` seit ${esc(fmtShort(since))}`:""}</div><div class="zs-sum num">${money(total)}</div></div></div>
     ${pay.size>1 || [...pay.values()].some(p=>Object.keys(p.fx).length) ? `<div class="zs-pay">${[...pay].sort((x,y)=>y[1].eur-x[1].eur).map(([how,p])=>`<span>${svgI(how==="bar"?"atm":"card")}<span class="zs-pn">${how==="bar"?"Bar":esc(accName(how))}</span><b class="num">${money(p.eur)}</b>${fxs(p.fx)?`<small>${esc(fxs(p.fx))}</small>`:""}</span>`).join("")}</div>` : ""}
     <div class="zs-cats">${rows.map(([cid,c])=>{ const cat = catById(cid), col = cat.c==="--accent"?"--c3":cat.c; const es = [...c.ids].map(id=>byId.get(id)).sort((x,y)=>x.date===y.date?(y.createdAt||0)-(x.createdAt||0):(x.date<y.date?1:-1));
       return `<details class="zs-cat"><summary>${catBadge(cat)}<span class="zs-nm"><span>${esc(cat.name)}</span><i class="zs-bar"><i style="width:${Math.max(3, c.eur/mx*100).toFixed(1)}%;background:var(${col})"></i></i></span><span class="zs-am"><b class="num">${money(c.eur)}</b>${fxs(c.fx)?`<small class="num">${esc(fxs(c.fx))}</small>`:""}</span><span class="zs-chev" aria-hidden="true">›</span></summary><ul class="entries">${es.map(e=>entryRow(e, a.id)).join("")}</ul></details>`; }).join("")}</div></div>`;
@@ -2865,7 +2890,7 @@ function availHtml(m, earned, spent, invM, owNet){
       <div class="dialw"><div class="face"></div>${dialSvg(day/tot)}
         <div class="dc"><div class="label">Noch frei</div><div class="abig num ${v<0?"neg":""}">${esc(w)}<span class="cents">,${esc(c)} €</span></div>
         <div class="asub">${v>0 && daysLeft>0 ? `≈ ${money(Math.floor(v/daysLeft)).replace(/,\d\d/,"")} am Tag` : v<0 ? "mehr raus als da ist" : ""}</div>
-        <div class="asub" style="font-size:.85rem!important">Tag ${day} von ${tot} · bis ${esc(fmtShort(r.to))}</div></div></div>
+        <div class="asub" style="font-size:.85rem!important">Tag ${day} von ${tot} · bis ${esc(fmtShort(r.to))}</div><span class="dmore" aria-hidden="true">Details <i>›</i></span></div></div>
       <span class="achev" aria-hidden="true">›</span></summary>
     <div class="abrk">${rows.map(([a,b,k])=>`<div><span>${a}</span><b class="num ${k||""}">${b}</b></div>`).join("")}
       <div class="atot"><span>Noch verfügbar</span><b class="num">${sg(v)}</b></div>
@@ -2976,7 +3001,7 @@ function render(){
   if(state.tab==="konten" && state.ready){ renderKonten(); return; }
   if(state.tab==="sips" && state.ready){ renderSips(); return; }
   if(state.tab==="biz" && state.ready){ renderBiz(); return; }
-  $("#monthTitle").innerHTML = esc(monthName(m)) + (PD() ? `<small>${esc(perLabel(m))}</small>` : "");
+  $("#monthTitle").innerHTML = esc(monthName(m)) + (PD() ? `<small>Gehaltsmonat · ${esc(perLabel(m))}</small>` : ""); // v3.34: sagt, warum Ende November schon zu „Dezember“ zählt
   $("#next").disabled = m >= shiftMonth(curPeriod(), 12);
   const main = $("#main");
   if(!state.ready){ main.innerHTML = `<div class="empty">Daten werden geladen …</div>`; return; }
@@ -3253,13 +3278,6 @@ function entrySheet(entry, preset){
         <div class="fxrow"><select class="input" id="fxCur" aria-label="Währung"></select><label class="fxamt"><input class="input num" id="fxAmt" inputmode="decimal" placeholder="0,00" style="width:100%" aria-label="Bekommen in Landeswährung" autocomplete="off"><span id="fxCode"></span></label></div>
         <input class="input" id="fxOther" maxlength="3" placeholder="Währungscode, z. B. MAD" autocomplete="off" autocapitalize="characters" hidden>
         <p class="fxrate" id="fxRate"></p></div></div>
-    <div id="placeBox"><div class="label" style="margin-bottom:6px">Wo?</div>
-      <button class="input placebtn" id="fPlaceBtn" aria-label="Ort wählen" aria-expanded="false"><span id="fPlaceTxt"></span><span aria-hidden="true">⌄</span></button>
-      <div class="ppanel" id="pp" hidden>
-        <div class="pptop"><input class="input" id="ppSearch" placeholder="🔍 Ort suchen oder neu eintippen" autocomplete="off" enterkeyhint="done"><button class="ppedbtn" id="ppEditTop">Bearbeiten</button></div>
-        <div id="ppList"></div>
-        <div class="ppfoot"><button class="linkbtn" id="ppNone">Kein Ort</button><button class="linkbtn" id="ppEdit">Orte bearbeiten</button></div>
-      </div><p class="pmemo" id="placeMemo" hidden></p></div>
     <div id="catBox"><div class="lrow"><div class="label" id="catLabel">Kategorie</div><button class="linkbtn" id="catEdit">Bearbeiten</button></div><div class="chips" id="fCat"></div><div id="fSubBox"><div class="label" style="margin:12px 0 6px">Genauer (optional)</div><div class="chips" id="fSub"></div></div>
       <div id="cpBox" hidden><button class="cpopen" id="cpOpen"><span aria-hidden="true">${svgI("split")}</span>Auf mehrere Kategorien aufteilen</button>
         <div id="cpPanel" hidden><div class="lrow" style="margin-top:14px"><div class="label">Aufgeteilt</div><button class="linkbtn" id="cpOff">Nicht aufteilen</button></div>
@@ -3267,6 +3285,13 @@ function entrySheet(entry, preset){
           <div class="chips cppick" id="cpPick" hidden></div>
           <p class="splitrest" id="cpRest" hidden></p></div></div>
       <select class="input" id="fCatSel" aria-label="Art der Einnahme" hidden></select></div>
+    <div id="placeBox"><div class="label" style="margin-bottom:6px">Wo?</div>
+      <button class="input placebtn" id="fPlaceBtn" aria-label="Ort wählen" aria-expanded="false"><span id="fPlaceTxt"></span><span aria-hidden="true">⌄</span></button>
+      <div class="ppanel" id="pp" hidden>
+        <div class="pptop"><input class="input" id="ppSearch" placeholder="🔍 Ort suchen oder neu eintippen" autocomplete="off" enterkeyhint="done"><button class="ppedbtn" id="ppEditTop">Bearbeiten</button></div>
+        <div id="ppList"></div>
+        <div class="ppfoot"><button class="linkbtn" id="ppNone">Kein Ort</button><button class="linkbtn" id="ppEdit">Orte bearbeiten</button></div>
+      </div><p class="pmemo" id="placeMemo" hidden></p></div>
     <div id="destBox" hidden><div class="label" style="margin-bottom:6px">Wohin?</div>
       <div class="seg" id="fDest"><button data-dest="konto">Auf ein Konto</button><button data-dest="zips">Auf Zips verteilen</button></div></div>
     <div id="owBox" hidden><div id="owTop"><button class="linkbtn owopen" id="owOpen" hidden>Für jemanden ausgelegt?</button><div id="owPick"><div class="label" style="margin-bottom:6px">Ausgelegt?</div><div class="chips" id="fOw"></div></div></div>
@@ -3796,7 +3821,9 @@ function wealthSheet(){
   for(let k=11;k>=0;k--){ const m0 = new Date(now.getFullYear(), now.getMonth()-k, 1); const ym = m0.getFullYear()+"-"+pad(m0.getMonth()+1); if(ym < first) continue;
     const end = k===0 ? today : iso(new Date(m0.getFullYear(), m0.getMonth()+1, 0)); pts.push({l:MON[m0.getMonth()], d:end, v: k===0 ? total : wealthAt(end)}); }
   let chart = "";
-  if(pts.length >= 2){
+  if(pts.length === 2){ const diff = total - pts[0].v; // v3.34: zwei Punkte sind nur eine gerade Linie: dann nur die Veränderung zeigen
+    chart = `<div class="wchart"><div class="wdiff ${diff<0?"neg":"pos"}">${diff<0?"−":"+"}${money(Math.abs(diff))} <span>seit ${esc(pts[0].l)}</span></div><p class="shint" style="margin:6px 0 0">Die Kurve erscheint ab dem dritten Monat.</p></div>`;
+  } else if(pts.length >= 3){
     const W = 300, H = 92, vs = pts.map(p=>p.v), mn = Math.min(...vs), mx = Math.max(...vs), span = Math.max(1, mx-mn);
     const xy = pts.map((p,k)=>[k/(pts.length-1)*W, 8 + (1-(p.v-mn)/span)*(H-16)]);
     const line = xy.map(([x,y],k)=>(k?"L":"M")+x.toFixed(1)+" "+y.toFixed(1)).join(" ");
@@ -4130,7 +4157,7 @@ function renderBiz(){
   <div class="qacts">
     <button id="bizIn">${svgI("gehalt")}Einnahme</button>
     <button id="bizOut">${svgI("receipt")}Ausgabe</button>
-    ${bks.length ? `<button id="bizEin">${svgI("bizin")}Einlage</button><button id="bizEnt">${svgI("bizout")}Entnahme</button>` : `<button id="addBizKonto2">${svgI("bank")}Konto</button>`}
+    ${bks.length ? `<button id="bizEin">${svgI("bizin")}Einlage</button><button id="bizEnt">${svgI("bizout")}Entnahme</button>` : ""}
   </div>`;
   // Geschäftskonten als Kartenstapel (wie Konten)
   html += `<section><h2><span>${bks.length>1?"Geschäftskonten":"Geschäftskonto"}</span><span class="h2acts">${bks.length?`<button class="linkbtn" id="bizCheck">Prüfen</button>`:""}${bks.length?`<button class="linkbtn" id="addBizKonto">+ Neu</button>`:""}</span></h2>`;
@@ -4140,18 +4167,20 @@ function renderBiz(){
   html += `</section>`;
   if(adv) html += `<div class="fixcard bizcard"><div><b>Privat vorgestreckt: <span class="num">${money(adv)}</span></b><p>Geschäftsausgaben, die du privat bezahlt hast. Lass sie dir vom Geschäftskonto erstatten.</p><button class="linkbtn" id="bizAdvDone">Nicht erstatten</button></div><button id="bizErst">Erstatten</button></div>`;
   // Daueraufträge fürs Geschäft
+  const bizEmpty = !sorted.length && !bks.length && !D.ein && !D.ent; // v3.34: leer = nur Einnahme, Ausgabe und Geschäftskonto anbieten
   { const {recs, fixOut, fixIn} = recParts(true);
+    if(recs.length || !bizEmpty){
     html += `<section><h2><span>Daueraufträge</span><button class="linkbtn" id="addBizRec">+ Neu</button></h2>`;
     html += recs.length ? `<button class="recsum" id="bizRecOpen"><span class="rl"><b>${recs.length} aktiv</b><span>Nächster: ${esc(recs[0].name || (recs[0].type==="transfer"?"Umbuchung":catById(recs[0].cat).name))} am ${esc(fmtShort(recs[0].next||recs[0].start))}</span></span>
       <span class="rr"><b class="num">${money(fixOut)}</b><span>${fixIn?`+${money(fixIn)} rein`:"pro Monat"}</span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>`
       : `<p class="hint" style="margin:0 4px">Software, Telefon, Raummiete: einmal anlegen, Zip’s bucht sie von selbst.</p>`;
-    html += `</section>`; }
+    html += `</section>`; } }
   const byCat = BIZ_OUT.map(c=>({c, v: catParts(D.outs).filter(e=>e.cat===c.id).reduce((s,e)=>s+e.amount,0)})).filter(x=>x.v).sort((a,b)=>b.v-a.v);
   if(byCat.length) html += `<section><h2><span>Wofür ${Y}</span></h2><div class="sgroup">${byCat.map(x=>`<div class="srow bizrow">${catBadge(x.c)}<span>${esc(x.c.name)}</span><b class="num">${money(x.v)}</b></div>`).join("")}</div></section>`;
   if(D.ein || D.ent) html += `<p class="hint bizflow">${D.ein?`Eingelegt ${Y}: <b class="num">${money(D.ein)}</b>`:""}${D.ein&&D.ent?" · ":""}${D.ent?`Entnommen: <b class="num">${money(D.ent)}</b>`:""}</p>`;
   html += sorted.length ? `<section><h2><span>Buchungen</span><button class="linkbtn" id="bizCsv">Für die Steuer</button></h2><ul class="entries">${sorted.slice(0,100).map(e=>entryRow(e)).join("")}</ul></section>`
     : `<div class="empty" style="padding:22px 16px"><strong>Noch nichts für ${esc(bizName())} ${Y}</strong>Tippe oben auf Einnahme oder Ausgabe.</div>`;
-  html += `<p class="quietlink"><button class="linkbtn" id="bizTax">${tax?`Steuer-Rücklage: ${tax} %`:"Steuer-Rücklage einstellen"}</button></p>`;
+  if(!bizEmpty || tax) html += `<p class="quietlink"><button class="linkbtn" id="bizTax">${tax?`Steuer-Rücklage: ${tax} %`:"Steuer-Rücklage einstellen"}</button></p>`;
   $("#main").innerHTML = html; bizWire(Y, years, sorted);
 }
 function bizTaxSheet(){
@@ -4316,11 +4345,11 @@ function zipSheet(a){
     ${a.closed || (b<=0 && cash<=0) ? "" : `<button class="linkbtn zmoreb" id="zMore" aria-expanded="false">Geld rausnehmen oder verschieben</button>
     <div class="zmore" id="zMoreBox" hidden>${pkTo?`<button class="zall" data-zact="park">${svgI("bank")}<span>Aufs Konto legen</span></button>`:""}<button class="zall" data-zact="take">${svgI("out")}<span>Rausnehmen</span></button>
       ${cash>0 ? `<button class="zall" id="zAll">${svgI("bank")}<span>Ganzen Zip verschieben</span><b class="num">${money(cash)}</b></button>` : ""}</div>`}
-    <div><div class="label" style="margin-bottom:8px">Letzte 6 Monate</div>
+    ${months.filter(x=>x.inn||x.out).length<2 ? "" : `<div><div class="label" style="margin-bottom:8px">Letzte 6 Monate</div>
       <div class="hist" role="img" aria-label="Befüllt und ausgegeben pro Monat">${months.map(x=>`<div class="col"><i class="in" style="height:${x.inn?Math.max(3,x.inn/mx*100):0}%" title="${x.l}: +${money(x.inn)}"></i><i class="out" style="height:${x.out?Math.max(3,x.out/mx*100):0}%" title="${x.l}: −${money(x.out)}"></i></div>`).join("")}</div>
       <div class="hlab">${months.map(x=>`<span>${x.l}</span>`).join("")}</div>
-      <div class="legend" style="margin-top:8px"><span><i style="background:var(--accent)"></i>Befüllt</span><span><i style="background:var(--danger)"></i>Raus</span></div>
-    </div>
+      <div class="legend" style="margin-top:8px">${months.some(x=>x.inn)?`<span><i style="background:var(--accent)"></i>Befüllt</span>`:""}${months.some(x=>x.out)?`<span><i style="background:var(--danger)"></i>Raus</span>`:""}</div>
+    </div>`} <!-- v3.34: Verlauf erst ab 2 Monaten mit Bewegung -->
     <div><div class="label" style="margin-bottom:6px">Bewegungen</div>${moves.length?`<ul class="entries">${moves.map(e=>entryRow(e, a.id)).join("")}</ul>`:`<p class="hint">Noch keine.</p>`}</div>
     ${!a.closed && !fxCurs(a.id).length ? `<button class="linkbtn" id="zKs" style="justify-self:center">Bargeld zählen</button>` : ""}
     ${a.closed ? "" : `<button class="zend" id="zEnd"><span>${svgI("check")}Zip schließen</span><small>Nicht mehr gebraucht? Restgeld geht aufs Konto, die Übersicht bleibt.</small></button>`}
@@ -4649,9 +4678,10 @@ function accSpark(acc, force){
 }
 // v3.08: Bank mit Depot (z. B. Trade Republic) als EIN Konto: Verfügbar oben, darunter Round-up und Depot als Kacheln
 const WDL = ["Sonntag","Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Samstag"];
-function depChange(dp){ const v = depVals(dp); if(!v.length) return {txt:"Wert eintragen", cls:""};
+function depChange(dp){ const v = depVals(dp); if(!v.length) return {txt:"Startwert · Wert eintragen", cls:""}; // v3.34: immer sagen, wie alt der Wert ist
   const now = depNow(dp), prev = v.length>1 ? v[v.length-2] : null, last = v[v.length-1];
-  if(!prev) return {txt:`Wert vom ${fmtShort(last.d)}`, cls:""};
+  if(last.d < addDays(iso(new Date()), -14)) return {txt:`Stand ${fmtShort(last.d)} · aktualisieren`, cls:"old"};
+  if(!prev) return {txt:`Stand ${fmtShort(last.d)}`, cls:""};
   const ch = now - prev.v; return {txt:`${ch>=0?"+":"−"}${money(Math.abs(ch))} seit ${fmtShort(prev.d)}`, cls: ch>0?"up":ch<0?"dn":""}; }
 function pairTiles(acc, dp){ const ro = ruOpen(acc.id), ru = !!(acc.roundup && (acc.roundupTo||acc.depot)), c = depChange(dp);
   return `<div class="ptiles">${ru ? `<button class="ptile" data-ruweek><span class="pt-l">Round-up</span><b class="num">${money(ro)}</b><small>${ro ? `geht am ${esc(WDL[Number.isInteger(acc.ruWd)?acc.ruWd:0])} ins Depot` : "Antippen zum Eintragen"}</small></button>` : ""}<button class="ptile" data-depot="${esc(dp.id)}"><span class="pt-l">Depot</span><b class="num">${money(depNow(dp))}</b><small class="${c.cls}">${esc(c.txt)}</small></button></div>`; }
@@ -4695,12 +4725,12 @@ function accHistHtml(acc){
     ${svc?`<div class="asub">Was fehlt, kommt von <b>${esc(accName(acc.payFrom))}</b></div>`:""}
     ${!dp && ruOpen(acc.id)?`<div class="asub">Round-up <b class="num">${money(ruOpen(acc.id))}</b> abgebucht, noch nicht im Depot<br><button class="linkbtn" data-ruacc style="margin-top:2px">Ist investiert</button> · <button class="linkbtn" data-rufix style="margin-top:2px">Abgleichen</button></div>`:!dp&&acc.roundup&&acc.roundupTo?`<div class="asub"><button class="linkbtn" data-rufix>Offenen Round-up eintragen</button></div>`:""}
     ${accSpark(acc)}</div>${dp ? pairTiles(acc, dp) : ""}
-    <div class="ahrows"><div class="label" style="margin-bottom:2px">${svc ? `Im ${esc(monthName(m).split(" ")[0])} mit ${esc(acc.name)}` : `${esc(monthName(m).split(" ")[0])} auf diesem Konto`}</div>${parts.length ? (()=>{ const mx = Math.max(1, ...parts.filter(x=>x[2]!=="·").map(x=>Math.abs(x[1]))); const col = (l,g) => g==="+" ? "--c3" : /^Ausgaben|^Bezahlt/.test(l) ? "--c8" : /^Investiert/.test(l) ? "--c6" : /^Round/.test(l) ? "--c7" : /^Selbst/.test(l) ? "--c4" : /^Umbuchungen/.test(l) ? "--c1" : "--c9";
+    <div class="ahrows"><div class="label" style="margin-bottom:2px">${(()=>{ const pl = PD() ? (m===curPeriod() ? "Seit "+fmtShort(periodRange(m).from) : perLabel(m)) : null; /* v3.34: Gehaltsmonat mit Datum statt Monatsname */ return svc ? (pl ? `${esc(pl)} mit ${esc(acc.name)}` : `Im ${esc(monthName(m).split(" ")[0])} mit ${esc(acc.name)}`) : (pl ? `${esc(pl)} auf diesem Konto` : `${esc(monthName(m).split(" ")[0])} auf diesem Konto`); })()}</div>${parts.length ? (()=>{ const mx = Math.max(1, ...parts.filter(x=>x[2]!=="·").map(x=>Math.abs(x[1]))); const col = (l,g) => g==="+" ? "--c3" : /^Ausgaben|^Bezahlt/.test(l) ? "--c8" : /^Investiert/.test(l) ? "--c6" : /^Round/.test(l) ? "--c7" : /^Selbst/.test(l) ? "--c4" : /^Umbuchungen/.test(l) ? "--c1" : "--c9";
       return parts.map(([l,v,g])=>g==="·" ? `<div class="asubrow"><span>${l}</span><b class="num">${money(Math.abs(v))}</b></div>` : `<div class="arow" style="--rc:var(${col(l,g)})"><span><i class="adot"></i>${l}</span><b class="num ${g==="+"?"pos":""}">${g==="±"?(v<0?"−":"+"):g}${money(Math.abs(v))}</b><span class="atrk"><i style="width:${Math.max(2,Math.abs(v)/mx*100).toFixed(1)}%"></i></span></div>`).join(""); })() + (svc ? "" : `<div class="atot"><span>Zusammen</span><b class="num ${net>0?"pos":net<0?"neg":""}">${net<0?"−":"+"}${money(Math.abs(net))}</b></div>`) : `<div><span>Noch nichts gebucht</span></div>`}</div>`;
 
   if(!list.length) return html + `<p class="hint">Noch keine Buchungen auf diesem Konto.</p>`;
   let last = ""; const shown = list.filter(e=>!e.auto).slice(0, 80);
-  html += `<div class="ahist">` + shown.map(e => { const mm = periodOf(e.date); const head = mm!==last ? `${last?"</ul>":""}<div class="label ahm">${esc(monthName(mm))}</div><ul class="entries">` : ""; last = mm; return head + entryRow(e, acc.id); }).join("") + `</ul>${list.length>80?`<p class="hint">Die letzten 80 von ${list.length} Buchungen.</p>`:""}</div>`;
+  html += `<div class="ahist">` + shown.map(e => { const mm = periodOf(e.date); const head = mm!==last ? `${last?"</ul>":""}<div class="label ahm">${esc(monthName(mm))}${PD()?` <span class="ahmp">· ${esc(perLabel(mm))}</span>`:""}</div><ul class="entries">` : ""; last = mm; return head + entryRow(e, acc.id); }).join("") + `</ul>${list.length>80?`<p class="hint">Die letzten 80 von ${list.length} Buchungen.</p>`:""}</div>`;
   return html;
 }
 function accountSheet(acc, kind, presetName, tab, bizNew){
@@ -5012,10 +5042,12 @@ function recParts(biz){
   const isInv = r => r.type==="transfer" && (accById(r.to)||{}).kind==="depot";
   return {recs, fixOut: pm(r=>r.type==="out"), fixInv: pm(isInv), fixIn: pm(r=>r.type==="in"), fixEin: pm(r=>bizTrK(r)==="einlage"), fixEnt: pm(r=>bizTrK(r) && bizTrK(r)!=="einlage")};
 }
+// v3.34: leere Listen bieten gleich Vorlagen an (Index in TPL von recSheet)
+const recTplChips = ks => `<div class="chips rectpl">${ks.map(([k,n])=>`<button class="chip" data-rectpl="${k}">${n}</button>`).join("")}</div>`;
 function recSection(){
   const {recs, fixOut, fixInv} = recParts();
   let h = `<section><h2><span>Daueraufträge</span><button class="linkbtn" id="addRec">+ Neu</button></h2>`;
-  if(!recs.length) return h + `<p class="hint" style="margin:0 4px">Miete, Handy, Sparpläne: einmal anlegen, Zip’s bucht sie von selbst.</p></section>`;
+  if(!recs.length) return h + `<p class="hint" style="margin:0 4px">Einmal anlegen, Zip’s bucht sie von selbst.</p>${recTplChips([[7,"Gehalt"],[2,"Miete"],[0,"Handy"],[6,"Sparplan"]])}</section>`;
   const n = recs[0];
   return h + `<button class="recsum" id="recOpen">
       <span class="rl"><b>${recs.length} aktiv</b><span>Nächster: ${esc(n.name || (n.type==="transfer"?"Umbuchung":catById(n.cat).name))} am ${esc(fmtShort(n.next||n.start))}</span></span>
@@ -5033,7 +5065,7 @@ function recListSheet(biz){
       ${fixIn?`<div><span>Feste Einnahmen pro Monat</span><b class="num pos">${money(fixIn)}</b></div>`:""}
       ${fixEin?`<div><span>Einlagen pro Monat</span><b class="num">${money(fixEin)}</b></div>`:""}${fixEnt?`<div><span>Entnahmen pro Monat</span><b class="num">${money(fixEnt)}</b></div>`:""}
     </div>${recs.some(r=>r.interval!=="monthly")?`<p class="hint">Andere Intervalle sind auf den Monat umgerechnet.</p>`:""}</div>
-    ${recs.length?`<ul class="accs recs">${recs.map(recRow).join("")}</ul>`:`<p class="hint">Noch keine Daueraufträge${biz?" für "+esc(bizName()):""}.</p>`}
+    ${recs.length?`<ul class="accs recs">${recs.map(recRow).join("")}</ul>`:`<p class="hint">Noch keine Daueraufträge${biz?" für "+esc(bizName()):""}.${biz?"":" Fang mit einer Vorlage an:"}</p>${biz?"":recTplChips([[7,"Gehalt"],[2,"Miete"],[0,"Handy"],[3,"Strom"],[6,"Sparplan"]])}`}
     <div class="row"><button class="primary" id="${biz?"addBizRec":"addRec"}">+ Dauerauftrag</button></div>
   `);
   $("#cancel").onclick = closeSheet;
@@ -5291,11 +5323,6 @@ function setupSheet(){
 function budgetSheet(){
   openSheet(`
     <div class="sheet-head"><span style="width:36px;flex:none"></span><h3 id="sheetTitle">Einstellungen</h3><button class="xbtn" id="cancel" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <div class="sgl label">Budget</div>
-    <div class="sgroup">
-      <label class="srow"><span>Monatsbudget</span><span class="sbud"><input id="fBudget" class="num" style="width:7.5em" inputmode="decimal" placeholder="Keins" value="${esc(toInput(state.settings.budget||0))}" aria-label="Monatsbudget in Euro" autocomplete="off" enterkeyhint="done"><span>€</span></span></label>
-    </div>
-    <p class="shint">Leer lassen für kein Budget.</p>
     <div class="sgl label">Funktionen</div>
     <div class="sgroup">
       <div class="optrow"><div><b>Beträge in Cent tippen</b><p class="hint">1800 wird zu 18,00 €.</p></div>
@@ -5316,6 +5343,11 @@ function budgetSheet(){
         <button class="switch" id="tPay" role="switch" aria-checked="${!!PD()}" aria-label="Monat beginnt am Gehaltstag"><i></i></button></div>
       ${PD()?`<label class="srow"><span>Gehalt kommt um den</span><select class="input" id="payDay" style="width:5.5em" aria-label="Gehaltstag">${Array.from({length:31},(_,i)=>i+1).map(n=>`<option value="${n}" ${n===PD()?"selected":""}>${n}.</option>`).join("")}</select></label>`:""}
     </div>
+    <div class="sgl label">Budget</div>
+    <div class="sgroup">
+      <label class="srow"><span>Monatsbudget</span><span class="sbud"><input id="fBudget" class="num" style="width:7.5em" inputmode="decimal" placeholder="Keins" value="${esc(toInput(state.settings.budget||0))}" aria-label="Monatsbudget in Euro" autocomplete="off" enterkeyhint="done"><span>€</span></span></label>
+    </div>
+    <p class="shint">Leer lassen für kein Budget.</p>
     <div class="sgl label">Anpassen</div>
     <div class="sgroup">
       <button class="srow" id="catsBtn"><span>Kategorien bearbeiten</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
@@ -5380,7 +5412,7 @@ function budgetSheet(){
 
 // ---- backup reminder (every 14 days) ----
 const APP_NAME = "Zip’s";
-const APP_VERSION = "3.33 (14.12.2026)";
+const APP_VERSION = "3.34 (15.12.2026)";
 const REMIND_DAYS = 14, DAY = 864e5;
 function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
 function lockHintHtml(){
@@ -5783,7 +5815,9 @@ function catSheet(back){
   const st = state.settings||{};
   const work = OUT_CATS.map(c => ({id:c.id, base:(CAT_BASE.find(b=>b.id===c.id)||{}).name, name:c.name, c:c.c, custom:!!c.custom, hide:catHidden(c.id), subs:subsOf(c.id).map(n=>({o:n, n}))}));
   let open = null;
-  const close = () => { closeSheet(); if(back) back(); };
+  let tmr = null, dirty = false; // v3.34: jede Änderung wird gleich gespeichert, kein Speichern-Knopf mehr
+  const later = () => { dirty = true; clearTimeout(tmr); tmr = setTimeout(() => persist().catch(()=>{}), 500); };
+  const close = () => { if(tmr){ clearTimeout(tmr); tmr = null; persist().catch(()=>{}); } closeSheet(); if(dirty) toast("Kategorien gespeichert"); if(back) back(); };
   const used = id => state.entries.some(e=>e.cat===id || (e.parts||[]).some(p=>p.cat===id)) || state.recurring.some(r=>r.cat===id);
   const draw = () => {
     $("#csList").innerHTML = work.map((w,k) => `<div class="cscard ${w.hide?"off":""}">
@@ -5797,27 +5831,28 @@ function catSheet(back){
   };
   openSheet(`
     <div class="sheet-head"><span style="width:36px;flex:none"></span><h3 id="sheetTitle">Kategorien</h3><button class="xbtn" id="cancel" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <p class="sublabel" style="margin:0">Namen antippen zum Ändern. Ausgeschaltete Kategorien verschwinden nur aus der Auswahl.</p>
+    <p class="sublabel" style="margin:0">Namen antippen zum Ändern, wird sofort gespeichert. Ausgeschaltete Kategorien verschwinden nur aus der Auswahl.</p>
     <div id="csList" class="cslist"></div>
     <button class="chip ghost" id="csNew" style="align-self:flex-start">+ Neue Kategorie</button>
-    <div class="row"><button class="primary" id="ok">Speichern</button></div><button class="linkbtn" id="csReset" style="display:block;margin:6px auto 0">Auf Standard zurücksetzen</button>
+    <button class="linkbtn" id="csReset" style="display:block;margin:14px auto 0">Auf Standard zurücksetzen</button>
   `);
   draw();
   const box = $("#csList");
   box.addEventListener("input", e => { const t = e.target;
     if(t.dataset.csn!=null) work[+t.dataset.csn].name = t.value;
-    if(t.dataset.css){ const [k,j] = t.dataset.css.split(":").map(Number); work[k].subs[j].n = t.value; } });
+    if(t.dataset.css){ const [k,j] = t.dataset.css.split(":").map(Number); work[k].subs[j].n = t.value; }
+    later(); });
   box.onclick = e => { const t = e.target.closest("button"); if(!t) return;
-    if(t.dataset.csh!=null){ const w = work[+t.dataset.csh]; w.hide = !w.hide; draw(); }
+    if(t.dataset.csh!=null){ const w = work[+t.dataset.csh]; w.hide = !w.hide; draw(); later(); }
     else if(t.dataset.cso!=null){ open = open===+t.dataset.cso ? null : +t.dataset.cso; draw(); }
-    else if(t.dataset.csd){ const [k,j] = t.dataset.csd.split(":").map(Number); work[k].subs.splice(j,1); draw(); }
+    else if(t.dataset.csd){ const [k,j] = t.dataset.csd.split(":").map(Number); work[k].subs.splice(j,1); draw(); later(); }
     else if(t.dataset.csa!=null){ const k = +t.dataset.csa; work[k].subs.push({o:null, n:""}); draw(); const ins = box.querySelectorAll(`[data-css^="${k}:"]`); ins[ins.length-1].focus(); }
-    else if(t.dataset.csdel!=null){ work.splice(+t.dataset.csdel,1); open = null; draw(); } };
+    else if(t.dataset.csdel!=null){ work.splice(+t.dataset.csdel,1); open = null; draw(); later(); } };
   $("#csNew").onclick = () => { const id = "k"+newId().slice(-8); work.splice(work.findIndex(w=>w.id==="sonstiges"), 0, {id, base:null, name:"", c:CAT_COLS[work.length % CAT_COLS.length], custom:true, hide:false, subs:[]}); open = work.findIndex(w=>w.id===id); draw(); box.querySelector(`[data-csn="${open}"]`).focus(); };
   $("#cancel").onclick = close;
   $("#csReset").onclick = () => { if(!$("#csReset").dataset.sure){ $("#csReset").dataset.sure = "1"; $("#csReset").textContent = "Wirklich zurücksetzen? Nochmal tippen"; $("#csReset").style.color = "var(--danger)"; return; }
-    const {catNames, catHide, subsList, ...rest} = settingsData(); save("settings","main",{...rest, catCustom: st.catCustom||[]}).catch(()=>{}); toast("Standard-Kategorien wiederhergestellt"); close(); };
-  $("#ok").onclick = async () => {
+    const {catNames, catHide, subsList, ...rest} = settingsData(); save("settings","main",{...rest, catCustom: st.catCustom||[]}).catch(()=>{}); toast("Standard-Kategorien wiederhergestellt"); clearTimeout(tmr); tmr = null; dirty = false; close(); };
+  const persist = async () => { tmr = null;
     const catNames = {}, catHide = [], catCustom = [], subsList = {}, ren = [];
     for(const w of work){ const nm = w.name.trim();
       if(w.custom){ if(!nm) continue; catCustom.push({id:w.id, name:nm.slice(0,30), c:w.c}); }
@@ -5825,11 +5860,10 @@ function catSheet(back){
       if(w.hide) catHide.push(w.id);
       const L = []; for(const x of w.subs){ const n = x.n.trim().slice(0,40); if(!n || L.includes(n)) continue; L.push(n); if(x.o && x.o!==n) ren.push([w.id, x.o, n]); }
       const def = (SUBS[w.id]||[]); if(JSON.stringify(L)!==JSON.stringify(def)) subsList[w.id] = L; }
-    closeSheet();
     await save("settings","main",{...settingsData(), catNames, catHide, catCustom, subsList});
     // Umbenannte Unterkategorien auch in alten Einträgen ändern
     for(const e of state.entries){ const r = ren.find(([c,o])=>e.cat===c && e.sub===o); if(r){ const {id, ...dd} = e; await store.set("entries", id, {...dd, sub:r[2]}); } }
-    toast("Kategorien gespeichert"); if(back) back();
+    for(const w of work) for(const x of w.subs){ const n = x.n.trim(); if(n) x.o = n; } // nächste Umbenennung geht vom jetzigen Namen aus
   };
 }
 async function snapSheet(){
@@ -6339,9 +6373,9 @@ function aboSheet(){
       <span class="abo-y"><b class="num">${money(x.perYear)}</b><small>im Jahr</small></span></div></li>`;
   openSheet(`<div class="sheet-head"><span style="width:36px;flex:none"></span><h3 id="sheetTitle">Abo-Radar</h3><button class="xbtn" id="cancel" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     ${R.items.length ? `<div class="abohero"><div class="label">Abos &amp; Verträge kosten dich</div><div class="big num">${esc(w)}<span class="cents">,${esc(c)} €</span></div><p class="hint">im Jahr, also etwa <b class="num">${money(Math.round(R.perYear/12))}</b> im Monat. Was brauchst du davon wirklich?</p></div>
-      <ul class="abolist">${R.items.map(row).join("")}</ul>` : `<div class="sempty"><p>Noch keine Abos gefunden.</p></div>`}
+      <ul class="abolist">${R.items.map(row).join("")}</ul>` : `<div class="sempty"><p>Noch keine Abos gefunden.</p><p class="hint" style="margin-top:6px">Zahlungen, die sich wiederholen, tauchen hier von selbst auf. Kennst du sie schon, leg sie gleich an:</p>${recTplChips([[1,"Streaming"],[0,"Handy"],[5,"Versicherung"]])}</div>`}
     ${R.other.length ? `<div class="label" style="margin:6px 2px 0">Weitere feste Zahlungen · ${money(R.otherYear)} im Jahr</div><ul class="abolist">${R.other.map(row).join("")}</ul>` : ""}
-    <p class="hint" style="text-align:center">Zip’s erkennt Zahlungen, die jeden Monat, jedes Quartal oder jedes Jahr wiederkommen.</p>`);
+    ${R.items.length || R.other.length ? `<p class="hint" style="text-align:center">Zip’s erkennt Zahlungen, die jeden Monat, jedes Quartal oder jedes Jahr wiederkommen.</p>` : ""}`);
   $("#cancel").onclick = closeSheet;
   $("#sheet").querySelectorAll("[data-abored]").forEach(b => b.onclick = () => { const r = state.recurring.find(x=>x.id===b.dataset.abored); if(r) recSheet(r); });
   $("#sheet").querySelectorAll("[data-abomk]").forEach(b => b.onclick = () => { const x = R.items.find(i=>i.id===b.dataset.abomk); if(!x) return;
@@ -6441,7 +6475,7 @@ function ksSheet(only){
     <p class="hint">Zähl nach und tipp ein, was drin ist. Stimmt es, hak es ab.</p>
     <div class="ksrows">${list.map(a => { const z = a.kind==="umschlag", v = balance(a);
       return `<div class="ksrow" style="${z?`--zc:var(${zipColor(a)})`:""}"><span class="ksn"><i class="zi" aria-hidden="true">${z ? zipSvg(a) : svgI("atm")}</i><span><b>${esc(a.name)}</b><small>${z?"Bar im Zip":"Bargeld ohne Zip"} laut App <span class="num">${money(v)}</span></small><small class="ksd" id="ksd-${esc(a.id)}"></small></span></span>
-        <span class="ksin"><input class="input num" inputmode="decimal" placeholder="0,00" data-ks="${esc(a.id)}" autocomplete="off" aria-label="Gezählt in ${esc(a.name)}"><button class="ksok" data-ksok="${esc(a.id)}" aria-label="${esc(a.name)} stimmt">${svgI("check")}</button></span></div>`; }).join("")}</div>
+        <span class="ksin"><input class="input num" inputmode="decimal" placeholder="${esc(fmtAmountStr(toInput(v), centMode()))}" data-ks="${esc(a.id)}" autocomplete="off" aria-label="Gezählt in ${esc(a.name)}"><button class="ksok" data-ksok="${esc(a.id)}" aria-label="${esc(a.name)} stimmt">${svgI("check")}</button></span></div>`; }).join("")}</div>
     <div class="optrow" id="ksExpRow" hidden><div><b>Fehlbetrag als Ausgabe zählen</b><p class="hint">Wenn du vergessen hast, etwas einzutragen. Sonst nur eine Korrektur, die nicht als Ausgabe zählt.</p></div><button class="switch" id="ksExp" role="switch" aria-checked="false" aria-label="Fehlbetrag als Ausgabe zählen"><i></i></button></div>
     <p class="splitrest" id="ksSum"></p>
     <button class="primary" id="ksDo" disabled>Ausgleichen</button>`);
@@ -6455,8 +6489,8 @@ function ksSheet(only){
       if(x.d) any = true; if(x.d<0) minus = true; });
     const done = ds.filter(x=>x.set).length, tot = ds.reduce((s,x)=>s+x.d,0);
     $("#ksExpRow").hidden = !minus; $("#ksExp").setAttribute("aria-checked", String(asExp));
-    $("#ksSum").innerHTML = !done ? "Noch nichts gezählt." : !any ? `<b>${done===list.length?"Alles stimmt.":done+" von "+list.length+" gezählt, alles stimmt."}</b>` : `${done} von ${list.length} gezählt · Unterschied <b class="num ${tot<0?"neg":"pos"}">${tot<0?"−":"+"}${money(Math.abs(tot))}</b>`;
-    $("#ksDo").disabled = !done; $("#ksDo").textContent = any ? "Ausgleichen" : "Fertig";
+    $("#ksSum").innerHTML = !done ? "Grau steht, was laut App drin sein sollte." : !any ? `<b>${done===list.length?"Alles stimmt.":done+" von "+list.length+" gezählt, alles stimmt."}</b>` : `${done} von ${list.length} gezählt · Unterschied <b class="num ${tot<0?"neg":"pos"}">${tot<0?"−":"+"}${money(Math.abs(tot))}</b>`;
+    $("#ksDo").disabled = false; $("#ksDo").textContent = !done ? "Alles stimmt" : any ? "Ausgleichen" : "Fertig"; // v3.34: ohne Eingabe heißt der Knopf „Alles stimmt“
   };
   upd();
   $("#cancel").onclick = closeSheet;
@@ -6464,6 +6498,7 @@ function ksSheet(only){
   $("#sheet").querySelectorAll("[data-ksok]").forEach(b => b.onclick = () => { const a = accById(b.dataset.ksok), inp = $("#sheet").querySelector(`[data-ks="${b.dataset.ksok}"]`); cnt[a.id] = balance(a); inp.value = fmtAmountStr(toInput(balance(a)), centMode()); upd(); });
   $("#ksExp").onclick = () => { asExp = !asExp; upd(); };
   $("#ksDo").onclick = async () => {
+    if(!list.some(a=>cnt[a.id]!==undefined)) list.forEach(a => cnt[a.id] = balance(a));
     const ds = diffs().filter(x=>x.set && x.d), ids = [], today = iso(new Date()), now = Date.now();
     closeSheet();
     for(const [i, x] of ds.entries()){ const id = newId(); ids.push(id);
@@ -6519,7 +6554,7 @@ function searchSheet(){
   const hasBon = state.entries.some(e=>e.photo);
   openSheet(`<div class="sheet-head"><span style="width:36px;flex:none"></span><h3 id="sheetTitle">Suchen</h3><button class="xbtn" id="cancel" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <label class="sbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg><input id="sq" type="search" placeholder="Händler, Betrag, Notiz …" value="${esc(st.q)}" autocomplete="off" enterkeyhint="search" aria-label="Suchbegriff"></label>
-    <div class="chips" id="sf">${[["all","Alles"],["out","Ausgaben"],["in","Einnahmen"],["tr","Umbuchungen"]].concat(hasBon?[["bon","Mit Beleg"]]:[]).map(([k,n])=>`<button class="chip" data-sf="${k}" aria-pressed="${st.f===k}">${n}</button>`).join("")}</div>
+    <div class="chips" id="sf">${[["all","Alle"],["out","Raus"],["in","Rein"],["tr","Umbuchungen"]].concat(hasBon?[["bon","Mit Beleg"]]:[]).map(([k,n])=>`<button class="chip" data-sf="${k}" aria-pressed="${st.f===k}">${n}</button>`).join("")}</div>
     <div id="sres" aria-live="polite"></div>`);
   const draw = () => {
     const hits = searchHits(st.q, st.f), box = $("#sres");
@@ -6562,6 +6597,7 @@ document.addEventListener("click", async e => {
   const rc = e.target.closest("[data-rec]");
   if(rc){ const r = state.recurring.find(x=>x.id===rc.dataset.rec); if(r) recSheet(r); return; }
   if(e.target.closest("#addRec")){ recSheet(null); return; }
+  const rt = e.target.closest("[data-rectpl]"); if(rt){ recSheet(null); const t = document.querySelector(`#rTpl [data-tpl="${rt.dataset.rectpl}"]`); if(t) t.click(); return; }
   if(e.target.closest("#fsClose")){ try { localStorage.removeItem("hhb.firstSteps"); } catch(_){} render(); return; }
   const fs = e.target.closest("[data-fs]"); if(fs){ const k = fs.dataset.fs;
     if(k==="bal"){ state.tab = "konten"; render(); window.scrollTo(0,0); }
@@ -6653,6 +6689,8 @@ function paySheet(){
   const direct = !zs.length && ks.length<=1;
   const tile = (a, zip) => `<button class="paytile${zip?"":" acc"}" data-payfrom="${esc(a.id)}" ${zip?`style="--tc:var(${zipColor(a)})"`:""}><span>${esc(a.name)}</span><b class="num">${money(zip?zipTotal(a):accVal(a))}</b></button>`;
   const cards = konten().filter(a=>a.cc);
+  // v3.34: Zuletzt – die letzten Orte mit einem Tipp nochmal eintragen (Kategorie und Konto wie beim letzten Mal)
+  const rec = recentPlaces().map(p=>({p, mm:placeMemo(p)})).filter(x=>x.mm).slice(0,3);
   const ic = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
   openSheet(`<div class="sheet-head"><span style="width:36px;flex:none"></span><h3 id="sheetTitle" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Neuer Eintrag</h3><button class="xbtn" id="cancel" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <div class="payq">Was trägst du ein?</div>
@@ -6661,6 +6699,7 @@ function paySheet(){
       <button id="payOut" aria-expanded="false" aria-controls="payMore">${ic('<path d="M12 20V7M6 13l6-6 6 6"/><path d="M5 4h14"/>')}Ausgabe</button>
       <button data-paytype="transfer">${ic('<path d="M4 8h14M14 4l4 4-4 4"/><path d="M20 16H6M10 12l-4 4 4 4"/>')}Umbuchung</button>
     </div>
+    ${rec.length ? `<div class="payrec"><span class="label">Zuletzt</span>${rec.map((x,k)=>`<button class="chip" data-payrec="${k}">${esc(x.p)}</button>`).join("")}</div>` : ""}
     ${direct?"":`<div class="paymore" id="payMore"><div>
       <div class="payq">Woraus zahlst du?</div><p class="payqs">Erst wählen, dann Betrag und Kategorie.</p>
       <div class="label">Konten</div><div class="paytiles">${ks.concat(cards).map(a=>tile(a,false)).join("")}</div>
@@ -6676,6 +6715,8 @@ function paySheet(){
   $("#sheet").querySelectorAll("#payMore button").forEach(x => x.tabIndex = -1);
   $("#sheet").querySelectorAll("[data-payfrom]").forEach(b => b.onclick = () => { closeSheetNow(); entrySheet(null, {type:"out", account:b.dataset.payfrom}); });
   $("#sheet").querySelectorAll("[data-paytype]").forEach(b => b.onclick = () => { closeSheetNow(); entrySheet(null, {type:b.dataset.paytype}); });
+  $("#sheet").querySelectorAll("[data-payrec]").forEach(b => b.onclick = () => { const x = rec[+b.dataset.payrec], mm = x.mm; closeSheetNow();
+    entrySheet(null, {type:"out", place:x.p, ...(mm.cat && OUT_CATS.some(c=>c.id===mm.cat) ? {cat:mm.cat, sub:mm.sub||null} : {}), ...(mm.acc ? {account:mm.acc} : {}), ...(mm.zip ? {zip:mm.zip, zipTouched:true} : {})}); });
 }
 $("#scrim").onclick = closeSheet;
 // Nach unten wischen schließt das Fenster
