@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-4Gq088fFVsVL3eJt1L2eg9ktywE9w33uF1M9NWR53jY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-88vUuJCN8xzXUikbJW3VJI1ilZNDdh3/MJxzpIxmI2g='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Zip’s – Ausgaben im Überblick</title>
@@ -718,6 +718,11 @@ details.more summary span{margin-left:auto;color:var(--accent);font-weight:500}
 .paycard:has(.later)>div{flex:1 1 100%}
 .paycard:has(.later) button{flex:1}
 .paycard button.later{background:var(--chip)!important;color:var(--ink)!important}
+.paycard button.paydiff{display:block;flex:none;background:none!important;color:var(--accent)!important;padding:6px 0 0;border-radius:0;font-weight:600;font-size:.8rem;text-decoration:underline;text-underline-offset:3px}
+.pgamt{margin:0 auto;padding:6px 18px!important;border:1px solid var(--line);border-radius:18px;background:var(--surface);cursor:text}
+.pgamt:focus-within{border-color:var(--accent)}
+.pgamt input::placeholder{color:var(--muted);opacity:.55}
+.pgamthint{text-align:center;margin-top:-4px}
 .fixcard button{flex:none;border:0;border-radius:999px;padding:10px 14px;font-weight:600;font-size:.85rem;background:var(--ink);color:var(--surface)}
 .fixlist .acc{gap:12px}
 .fixlist .tick{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;color:transparent;flex:none}
@@ -5435,7 +5440,7 @@ function budgetSheet(){
 
 // ---- backup reminder (every 14 days) ----
 const APP_NAME = "Zip’s";
-const APP_VERSION = "3.35 (16.12.2026)";
+const APP_VERSION = "3.36 (16.12.2026)";
 const REMIND_DAYS = 14, DAY = 864e5;
 function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
 function lockHintHtml(){
@@ -5466,18 +5471,19 @@ function payDue(){ const sn = recSnooze(), t = dayOffset(0);
 function payHtml(){
   return payDue().map(r => { const due = r.next||r.start, t = dayOffset(0);
     if(r.type==="in"){ const late = recEnd(r, due) < dayOffset(-5);
-      return `<div class="fixcard paycard"><div><b>${esc(recLabel(r))}: ist es da?</b><p>${late?"Erwartet war es um den":"Erwartet um den"} ${esc(recWin(r, due))} · ${money(r.amount)} auf ${esc(accName(r.account))}</p></div><button data-paygot="${esc(r.id)}">Ist da</button></div>`; }
+      return `<div class="fixcard paycard"><div><b>${esc(recLabel(r))}: ist es da?</b><p>${late?"Erwartet war es um den":"Erwartet um den"} ${esc(recWin(r, due))} · ${money(r.amount)} auf ${esc(accName(r.account))}</p><button class="paydiff" data-paydiff="${esc(r.id)}">Anderer Betrag?</button></div><button data-paygot="${esc(r.id)}">Ist da</button></div>`; }
     const where = r.type==="transfer" ? trWhere(r.from, r.to) : "von "+accName(r.account);
     const end = recEnd(r, due), when = recSpan(r) ? (end>=t ? "Kommt zwischen "+esc(recWin(r, due)) : "Erwartet bis "+esc(fmtShort(end))+", noch nicht da") : due<t?"Fällig seit "+esc(fmtShort(due)):"Heute fällig";
-    return `<div class="fixcard paycard"><div><b>${esc(recLabel(r))}: ausgeführt?</b><p>${when} · ${money(r.amount)} ${esc(where)}</p></div><button class="later" data-paylater="${esc(r.id)}">Noch nicht</button><button data-paygot="${esc(r.id)}">Ja</button></div>`; }).join("");
+    return `<div class="fixcard paycard"><div><b>${esc(recLabel(r))}: ausgeführt?</b><p>${when} · ${money(r.amount)} ${esc(where)}</p><button class="paydiff" data-paydiff="${esc(r.id)}">Anderer Betrag?</button></div><button class="later" data-paylater="${esc(r.id)}">Noch nicht</button><button data-paygot="${esc(r.id)}">Ja</button></div>`; }).join("");
 }
-function payGotSheet(r){
+function payGotSheet(r, diff){
   const due = r.next||r.start, day = Number(r.start.slice(8,10));
   const date = dayOffset(0), isIn = r.type==="in", dep = r.type==="transfer" && (accById(r.to)||{}).kind==="depot";
   const where = isIn ? `Wird auf ${esc(accName(r.account))} gebucht. ${PD() && r.cat==="gehalt"?"Ab diesem Tag beginnt dein neuer Gehaltsmonat.":""}`
     : r.type==="transfer" ? `Geht ab diesem Tag von ${esc(accName(r.from))} ab${dep?" und zählt zum Depot":" nach "+esc(accName(r.to))}.` : `Wird ab diesem Tag von ${esc(accName(r.account))} abgezogen.`;
   openSheet(`<div class="sheet-head"><span style="width:36px;flex:none"></span><h3 id="sheetTitle">${isIn ? esc(r.name || "Gehalt")+" ist da" : esc(recLabel(r))+" ausgeführt"}</h3><button class="xbtn" id="cancel" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <label class="amount"><input id="pgAmt" inputmode="decimal" value="${esc(toInput(r.amount))}" aria-label="Betrag in Euro" autocomplete="off"><span>€</span></label>
+    <label class="amount pgamt"><input id="pgAmt" inputmode="decimal" value="${diff?"":esc(toInput(r.amount))}" placeholder="${esc(toInput(r.amount))}" aria-label="Betrag in Euro" autocomplete="off"><span>€</span></label>
+    <p class="hint pgamthint" id="pgAmtHint">${diff?`Geplant waren ${money(r.amount)}. Tippe den echten Betrag ein.`:"Anderer Betrag? Tippe auf die Zahl."}</p>
     <div><div class="label" style="margin-bottom:6px">${isIn?"Wann kam es?":"Wann wurde es ausgeführt?"}</div><div class="chips" id="pgDay"><button class="chip" data-pgd="${dayOffset(0)}">Heute</button><button class="chip" data-pgd="${dayOffset(-1)}">Gestern</button><button class="chip" data-pgd="${dayOffset(-2)}">Vorgestern</button></div>
       <input type="date" class="input date-in" id="pgDate" value="${date}" style="margin-top:10px"></div>
     <div class="optrow" id="pgKeepRow" hidden><div><b>Betrag fürs nächste Mal merken</b><p class="hint">Sonst rechnet die Prognose weiter mit ${money(r.amount)}.</p></div><button class="switch" id="pgKeep" role="switch" aria-checked="true" aria-label="Betrag merken"><i></i></button></div>
@@ -5487,6 +5493,9 @@ function payGotSheet(r){
   let keep = true;
   const sync = () => { document.querySelectorAll("#pgDay [data-pgd]").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.pgd===$("#pgDate").value))); const a = parseAmount($("#pgAmt").value); $("#pgKeepRow").hidden = !a || a===r.amount; $("#pgKeep").setAttribute("aria-checked", String(keep)); $("#ok").disabled = !(a>0) || !$("#pgDate").value; };
   sync();
+  if(diff){ try { $("#pgAmt").focus(); } catch(_){} }
+  $("#pgAmt").addEventListener("focus", () => { if(!diff && $("#pgAmt").value===$("#pgAmt").placeholder){ $("#pgAmt").value = ""; sync(); } }); // Tippen leert das Feld, der alte Betrag bleibt als Platzhalter sichtbar
+  $("#pgAmt").addEventListener("blur", () => { if(!$("#pgAmt").value){ $("#pgAmt").value = $("#pgAmt").placeholder; sync(); } });
   $("#pgAmt").oninput = sync; $("#pgDate").onchange = sync; $("#pgDate").oninput = sync;
   $("#pgDay").onclick = e => { const b = e.target.closest("[data-pgd]"); if(b){ $("#pgDate").value = b.dataset.pgd; sync(); } };
   $("#pgKeep").onclick = () => { keep = !keep; sync(); };
@@ -6637,6 +6646,7 @@ document.addEventListener("click", async e => {
     if(r) laterSheet(recLabel(r)+" noch nicht ausgeführt", r.to && (accById(r.to)||{}).kind==="depot" ? "Bei Trade Republic steht der Termin unter „Demnächst“. Bis dahin bleibt der Betrag bei „Noch verfügbar“ eingeplant." : "Bis dahin bleibt der Betrag bei „Noch verfügbar“ eingeplant.", d => { const sn = recSnooze(); sn[r.id] = d; try { localStorage.setItem("hhb.recSnooze", JSON.stringify(sn)); } catch(_){} }); return; }
   const sa = e.target.closest("[data-steadyask]"); if(sa){ const r = state.recurring.find(x=>x.id===sa.dataset.steadyask); if(r){ const {id, ...d} = r; await store.set("recurring", id, {...d, keepAsk:true}); toast("Zip’s fragt weiter nach"); } return; }
   const sau = e.target.closest("[data-steadyauto]"); if(sau){ const r = state.recurring.find(x=>x.id===sau.dataset.steadyauto); if(r){ const {id, confirm, hist, ...d} = r; await store.set("recurring", id, d); toast(recLabel(r)+" wird ab jetzt automatisch gebucht"); await runRecurring(); } return; }
+  const pd = e.target.closest("[data-paydiff]"); if(pd){ const r = state.recurring.find(x=>x.id===pd.dataset.paydiff); if(r) payGotSheet(r, true); return; }
   const pg = e.target.closest("[data-paygot]"); if(pg){ const r = state.recurring.find(x=>x.id===pg.dataset.paygot); if(r) payGotSheet(r); return; }
   if(e.target.closest("#undoReset")){ try { localStorage.removeItem("hhb.photoWipe"); const u = JSON.parse(localStorage.getItem("hhb.resetUndo")); Object.entries(u.data).forEach(([k,v]) => { if(v===null) localStorage.removeItem("hhb."+k); else localStorage.setItem("hhb."+k, v); }); localStorage.removeItem("hhb.resetUndo"); sessionStorage.setItem("hhb.importMsg", "Daten wiederhergestellt"); } catch(_){} location.reload(); return; }
   if(e.target.closest("#undoResetNo")){ try { localStorage.removeItem("hhb.resetUndo"); } catch(_){} render(); return; }
