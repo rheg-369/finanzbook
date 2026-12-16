@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-ReqzBh5FKlALqKp1ldCvzgQffWDp60g4QYRbZP+yxYo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-4Gq088fFVsVL3eJt1L2eg9ktywE9w33uF1M9NWR53jY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Zip’s – Ausgaben im Überblick</title>
@@ -1645,6 +1645,27 @@ body{font-weight:500;-webkit-font-smoothing:antialiased}
 .ptile small.old{color:var(--brass)!important}
 .accs.wallet li:last-child .acc{min-height:160px}
 .zgrid .zcard[data-zid]:nth-last-child(2),.zgrid .zcard[data-zid]:nth-last-child(2) .open{min-height:150px}
+/* ===== v3.35 Visuelle Hierarchie: 1 Blickfang, 2 mittlere, Rest ruhig ===== */
+.zgrid .zcard[data-zid]{filter:saturate(.8) brightness(.97)}
+.zgrid .zcard .zb{font-size:1.38rem!important}
+.zgrid .zcard .zb .zc{font-size:.62em;opacity:.6;margin-left:1px}
+.dialw .dc .asub+.asub{display:none!important}
+.dialw .dmore{opacity:.55;font-size:.62rem!important}
+.hero .trio{gap:18px!important;margin-top:10px!important}
+.hero .trio>div{width:auto!important;height:auto!important;border-radius:0!important;box-shadow:none!important;background:none!important;flex-direction:row!important;align-items:baseline!important;gap:5px;padding:0!important}
+.hero .trio .label{font-size:.82rem!important;color:var(--muted)!important;letter-spacing:0!important;text-transform:none!important}
+.hero .trio .v{font-size:1rem!important;color:var(--muted)!important;font-weight:500!important;margin:0!important}
+.hero .trio .v.pos{color:var(--muted)!important}
+.dbars i.hi{background:color-mix(in srgb,var(--accent) 34%,transparent)!important}
+.dbars i.mx,.dbars i.sel{background:var(--accent)!important}
+.lsum{font-size:.8rem!important;color:var(--muted)!important}
+.lsum b,.lsum b.pos{color:var(--muted)!important;font-weight:500!important}
+.hero:has(#wealthBtn) .hrows>div:not(.wbar){display:none!important}
+.accs.wallet .a.pairsplit .pdv{font-size:.6em!important;opacity:.72;align-self:flex-end}
+.bizhero .asub{font-size:.8rem!important;font-weight:400!important;opacity:.55}
+section:has(.bizadd)+.empty{display:none!important}
+.dock .tabbar button[aria-pressed="true"]{background:rgba(255,255,255,.13)!important;color:#fff!important}
+.hero .trio .v .tc{letter-spacing:0!important}
 </style>
 </head>
 <body>
@@ -1831,6 +1852,7 @@ const catById = id => OUT_CATS.concat(IN_CATS, [KORR], BIZ_OUT, BIZ_IN).find(c =
 const eur = new Intl.NumberFormat("de-DE",{style:"currency",currency:"EUR"});
 let HIDE = false; try { HIDE = localStorage.getItem("hhb.hide")==="1"; } catch(e){}
 const money = cents => HIDE ? "••••,•• €" : eur.format((cents||0)/100);
+const zbMoney = cents => money(cents).replace(/(,\d\d)(?:\s|&nbsp;)€$/, '<span class="zc">$1\u00a0€</span>'); // v3.35: Cent auf den Zip-Karten klein und blass
 // v3.24: Beträge streng prüfen: nur Ziffern, Punkt und Komma (kein Minus, kein 1e9, kein 0x10), höchstens 99.999.999,99 €
 const AMT_MAX = 9999999999;
 function parseAmount(s){
@@ -2946,8 +2968,9 @@ function dayChart(m, outs){
   const top = sums.indexOf(Math.max(...sums));
   DC = { days, sums, outs, top };
   const si = days.indexOf(state.dSel); if(si < 0) state.dSel = null;
+  const mxI = si < 0 && sums[top] > 0 ? top : -1; // v3.35: nur der teuerste Tag kräftig, der Rest gedeckt
   return `<section class="dchart"><div class="dchead"><div><div class="label">Pro Tag</div><b class="num">Ø ${esc(money(Math.round(avg)))}</b></div>${dcTop(si)}</div>
-    <div class="dbars${si>=0?" has-sel":""}" role="group" aria-label="Ausgaben pro Tag, Schnitt ${esc(money(Math.round(avg)))}. Tippe auf einen Tag für Details.">${sums.map((v,i)=>`<i class="${v>avg?"hi":""}${days[i]===today?" td":""}${i===si?" sel":""}" data-dday="${i}" style="height:${v?Math.max(4,v/mx*100).toFixed(1):0}%" title="${esc(fmtShort(days[i]))}: ${esc(money(v))}"></i>`).join("")}<span class="davg" style="bottom:${(avg/mx*100).toFixed(1)}%"></span></div>
+    <div class="dbars${si>=0?" has-sel":""}" role="group" aria-label="Ausgaben pro Tag, Schnitt ${esc(money(Math.round(avg)))}. Tippe auf einen Tag für Details.">${sums.map((v,i)=>`<i class="${v>avg?"hi":""}${days[i]===today?" td":""}${i===si?" sel":""}${i===mxI?" mx":""}" data-dday="${i}" style="height:${v?Math.max(4,v/mx*100).toFixed(1):0}%" title="${esc(fmtShort(days[i]))}: ${esc(money(v))}"></i>`).join("")}<span class="davg" style="bottom:${(avg/mx*100).toFixed(1)}%"></span></div>
     <div class="dlab"><span>${esc(fmtShort(days[0]))}</span><span>${days[days.length-1]===today?"Heute":esc(fmtShort(days[days.length-1]))}</span></div><div class="dcday" id="dcDay"${si>=0?"":" hidden"}>${si>=0?dcDayHtml(si):""}</div></section>`;
 }
 // v3.32: Tages-Säulen antippbar – Tippen (oder Wischen über die Säulen) zeigt den Tag mit seinen Ausgaben
@@ -4034,7 +4057,7 @@ function renderSips(){
     return `<div class="zcard" data-zid="${esc(a.id)}" style="--zc:var(${zipColor(a)})">
       <button class="open" data-zip="${esc(a.id)}" aria-label="${esc(a.name)} öffnen">
         <span class="ztop"><span class="ic" aria-hidden="true">${zipSvg(a)}</span><span class="zn">${esc(a.name)}</span></span>${a.desc?`<span class="zdesc">${esc(a.desc)}</span>`:""}
-        <span class="zb num ${b<0?"neg":""}">${money(b)}</span>${tg?`<span class="ztg"><i aria-hidden="true">${svgI("bank")}</i>${money(tg)} auf Tagesgeld</span>`:""}${parkAccs(a.id).filter(x=>x.v>0).map(x=>`<span class="ztg"><i aria-hidden="true">${svgI("bank")}</i>${money(x.v)} auf ${esc(x.a.name)}</span>`).join("")}${balance(a)<0 && !fxCurs(a.id).length ? `<span class="ztg" style="color:var(--danger)"><i aria-hidden="true">${svgI("zip")}</i>Bar ${money(balance(a))}</span>` : ""}${fxHeld(a.id).map(x=>`<span class="ztg zfx"><i aria-hidden="true">${svgI("atm")}</i>${esc(fxFmt(x.have, x.cur))} bar</span>`).join("")}
+        <span class="zb num ${b<0?"neg":""}">${zbMoney(b)}</span>${tg?`<span class="ztg"><i aria-hidden="true">${svgI("bank")}</i>${money(tg)} auf Tagesgeld</span>`:""}${parkAccs(a.id).filter(x=>x.v>0).map(x=>`<span class="ztg"><i aria-hidden="true">${svgI("bank")}</i>${money(x.v)} auf ${esc(x.a.name)}</span>`).join("")}${balance(a)<0 && !fxCurs(a.id).length ? `<span class="ztg" style="color:var(--danger)"><i aria-hidden="true">${svgI("zip")}</i>Bar ${money(balance(a))}</span>` : ""}${fxHeld(a.id).map(x=>`<span class="ztg zfx"><i aria-hidden="true">${svgI("atm")}</i>${esc(fxFmt(x.have, x.cur))} bar</span>`).join("")}
         ${t?`<span class="zbar" role="img" aria-label="${Math.round(pct*100)} Prozent von ${money(t)}"><i style="width:${(pct*100).toFixed(1)}%"></i></span><span class="zt">${b>=t?"Ziel erreicht":`${Math.round(pct*100)} % von ${money(t)}`}</span>${(()=>{ const g = goalPlan(a, b); return g && !g.done ? `<span class="zt zdue ${g.over||g.behind?"warn":""}">${g.over?"Zieldatum vorbei":`${money(g.per)}/Monat bis ${esc(MON[+a.due.slice(5,7)-1])}${g.behind?" · hinterher":""}`}</span>` : ""; })()}`:""}
         <span class="zm">${x.out ? `${zmWhen(m)} ausgegeben ${money(x.out)}` : x.inn ? `${zmWhen(m)} befüllt ${money(x.inn)}` : ""}</span>
       </button>
@@ -5412,7 +5435,7 @@ function budgetSheet(){
 
 // ---- backup reminder (every 14 days) ----
 const APP_NAME = "Zip’s";
-const APP_VERSION = "3.34 (15.12.2026)";
+const APP_VERSION = "3.35 (16.12.2026)";
 const REMIND_DAYS = 14, DAY = 864e5;
 function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
 function lockHintHtml(){
