@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-9oX2Qhz0SjMjnyAw2YfCKCmN6FAHriyl7FWB6K4C4N8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-8bx9mXQ5jgRPEdpT0l3twN9XV49E857fEAaSsdsmw9o='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Zip’s – Ausgaben im Überblick</title>
@@ -1672,6 +1672,19 @@ body{font-weight:500;-webkit-font-smoothing:antialiased}
 section:has(.bizadd)+.empty{display:none!important}
 .dock .tabbar button[aria-pressed="true"]{background:rgba(255,255,255,.13)!important;color:#fff!important}
 .hero .trio .v .tc{letter-spacing:0!important}
+/* ===== v3.40 Übersicht-Liste: ruhiges Kassenbuch statt Kartenstapel ===== */
+.lsec .day{margin-top:22px}
+.lsec .day h3{margin:0 0 2px 2px!important;padding:0 2px 7px 0;border-bottom:1px solid var(--line)}
+.lsec .day h3 .num{font-family:var(--f-om);font-size:.95rem;letter-spacing:0;text-transform:none;font-weight:600}
+.lsec .entries{background:none!important;box-shadow:none!important;border:0!important;border-radius:0!important;overflow:visible}
+.lsec .entry{padding:11px 2px!important;column-gap:12px!important;border-bottom:1px solid color-mix(in srgb,var(--line) 55%,transparent)!important;background:none!important}
+.lsec .entries li:last-child .entry{border-bottom:0!important}
+.lsec .entry>.badge{width:30px!important;height:30px!important;border-radius:50%!important;background:transparent!important;box-shadow:inset 0 0 0 1px var(--line)!important;color:var(--muted)!important}
+.lsec .entry>.badge svg{width:15px!important;height:15px!important}
+.lsec .entry .t{font-size:1.05rem!important}
+.lsec .entry .s{font-size:.76rem!important;opacity:.85}
+.lsec .entry .a{font-size:1.05rem!important;font-weight:500!important}
+.lsec .entry .a:not(.pos){color:var(--ink)}
 </style>
 </head>
 <body>
@@ -3142,14 +3155,19 @@ function render(){
     list.forEach(e => (days[e.date] ||= []).push(e));
     html += Object.keys(days).sort().reverse().map(d => {
       const daySum = days[d].reduce((s,e)=> s + (isKorr(e) || e.biz ? 0 : isOutE(e) ? -ownAmt(e) : isInE(e) ? e.amount : 0),0);
-      return `<div class="day"><h3><span>${esc(fmtDay(d))}</span><span class="num ${daySum>0?"pos":""}">${daySum?(daySum>0?"+":"−")+money(Math.abs(daySum)):""}</span></h3>
-        <ul class="entries">${days[d].map(entryRow).join("")}</ul></div>`;
+      const many = days[d].length > 1; // v3.40: bei einem Eintrag steht der Betrag schon in der Zeile
+      return `<div class="day"><h3><span>${esc(fmtDay(d))}</span><span class="num ${daySum>0?"pos":""}">${many && daySum?(daySum>0?"+":"−")+money(Math.abs(daySum)):""}</span></h3>
+        <ul class="entries">${days[d].map(e=>entryRow(e, null, true)).join("")}</ul></div>`;
     }).join("");
   }
   html += `</section>`;
   main.innerHTML = html;
 }
-function entryRow(e, ctx){
+// v3.40: kurzer Kontoname für die Übersicht („Raiffeisenbank - Girokonto“ → „Raiffeisenbank“), solange eindeutig
+function accShort(id){ const n = accName(id), k = n.split(/\s+[-–·|]\s+/)[0].trim();
+  if(!k || k===n) return n;
+  return state.accounts.some(a => a.id!==id && (a.name||"").split(/\s+[-–·|]\s+/)[0].trim()===k) ? n : k; }
+function entryRow(e, ctx, lite){
   if(isKorr(e)){
     const pl = e.type==="in";
     return `<li><button class="entry" data-korr="${esc(e.id)}">
@@ -3185,6 +3203,12 @@ function entryRow(e, ctx){
     const sub = [(e.note||e.place||real) ? owTxt(e) + (part ? " "+money(owAmt(e)) : "") : "", (e.note||e.place) && real ? c.name : "", owk!=="owe" && multi && ctx!==accOf(e) ? accName(accOf(e)) : "", e.zip&&accById(e.zip)?"aus "+accName(e.zip):"", e.fx?fxFmt(e.fx.amt, e.fx.cur):"", ru?"Round-up "+money(ru.amount):""].filter(Boolean).join(" · ");
     return `<li><button class="entry" data-edit="${esc(e.id)}">${catBadge(oc)}<span class="mid"><div class="t">${esc(t)}</div>${sub?`<div class="s">${esc(sub)}</div>`:""}</span>
       <span class="a num" ${real?"":'style="color:var(--muted)"'}>${isIn?"+":"−"}${money(e.amount)}</span></button></li>`;
+  }
+  if(lite){ // v3.40: Übersicht: Titel + höchstens Kategorie · Konto, Round-up & Ort nur noch im Eintrag
+    const where = e.zip&&accById(e.zip) ? "aus "+accName(e.zip) : multi ? (e.via&&accById(e.via) ? accShort(e.via) : accShort(accOf(e))) : "";
+    const sub = [(e.note||e.place||e.sub) ? (pn || c.name) : "", where, e.fx?fxFmt(e.fx.amt, e.fx.cur):""].filter((x,i,l)=>x && x!==title && l.indexOf(x)===i).join(" · ");
+    return `<li><button class="entry" data-edit="${esc(e.id)}">${catBadge(c)}<span class="mid"><div class="t">${esc(title)}${e.photo?`<i class="bonclip" aria-label="mit Beleg">${svgI("receipt")}</i>`:""}</div>${sub?`<div class="s">${esc(sub)}</div>`:""}</span>
+    <span class="a num ${isIn?"pos":""}">${isIn?"+":""}${money(e.amount)}</span></button></li>`;
   }
   return `<li><button class="entry" data-edit="${esc(e.id)}">
     ${catBadge(c)}
@@ -4099,7 +4123,7 @@ function renderSips(){
     const ids = new Set(us.map(a=>a.id));
     const moves = state.entries.filter(e => !e.parkRel && (e.type==="transfer" ? (ids.has(e.from)||ids.has(e.to)) : (ids.has(accOf(e)) || ids.has(e.zip))))
       .sort((a,b)=> a.date===b.date ? (b.createdAt||0)-(a.createdAt||0) : (a.date<b.date?1:-1)).slice(0,15);
-    if(moves.length) html += `<section><h2><span>Letzte Bewegungen</span></h2><ul class="entries">${moves.map(entryRow).join("")}</ul></section>`;
+    if(moves.length) html += `<section><h2><span>Letzte Bewegungen</span></h2><ul class="entries">${moves.map(e=>entryRow(e)).join("")}</ul></section>`;
   }
   $("#main").innerHTML = html;
 }
@@ -5453,7 +5477,7 @@ function budgetSheet(){
 
 // ---- backup reminder (every 14 days) ----
 const APP_NAME = "Zip’s";
-const APP_VERSION = "3.39 (17.12.2026)";
+const APP_VERSION = "3.40 (17.12.2026)";
 const REMIND_DAYS = 14, DAY = 864e5;
 function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
 function lockHintHtml(){
