@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-ShYRZhBxRpFsUkp5IEiHzB0Zf5A1LjYl2gURrh/jZjQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-9oX2Qhz0SjMjnyAw2YfCKCmN6FAHriyl7FWB6K4C4N8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Zip’s – Ausgaben im Überblick</title>
@@ -2333,6 +2333,11 @@ function boot(){
     try { const st = local.read("settings"), m = st.main; if(m && m.subsList && m.subsList.shopping){ m.subsList.shopping = m.subsList.shopping.filter(x=>!/^geschenk/i.test(x)); local.write("settings", st); } } catch(_){}
     if(ch) local.write("entries", ents); localStorage.setItem("hhb.mig.gift255","1"); } } catch(e){}
   // v3.28: Aufteilung einer Einnahme vom Tagesgeld legte das Geld als Bar in den Zip (Tagesgeld-Anteil sank). Jetzt: bleibt auf dem Tagesgeld, gehört dem Zip.
+  // v3.39: Bezahldienste haben immer Guthaben; Einnahmen, die still aufs Verrechnungskonto gingen, liegen jetzt beim Dienst
+  try { if(!localStorage.getItem("hhb.mig.pp339")){ const accs = local.read("accounts"), ents = local.read("entries"); let ca = false, ce = false;
+    for(const a of Object.values(accs)) if(a.payFrom && !a.useBal){ a.useBal = true; ca = true; }
+    for(const e of Object.values(ents)) if(e.type==="in" && !e.auto && e.via && accs[e.via] && accs[e.via].payFrom && e.account===accs[e.via].payFrom){ e.account = e.via; delete e.via; ce = true; }
+    if(ca) local.write("accounts", accs); if(ce) local.write("entries", ents); localStorage.setItem("hhb.mig.pp339","1"); } } catch(e){}
   try { if(!localStorage.getItem("hhb.mig.split328")){ const ents = local.read("entries"), accs = local.read("accounts"); let ch = false;
     const tg = id => !!(accs[id] && accs[id].kind==="konto" && accs[id].tg), zip = id => !!(accs[id] && accs[id].kind==="umschlag");
     for(const [k,e] of Object.entries(ents)) if(e.type==="transfer" && e.split && !e.parkRel && !e.tgRel && tg(e.from) && zip(e.to)){
@@ -2731,7 +2736,7 @@ function openOnboarding(fresh){
       const nw = {}; const L = plan();
       L.forEach(p => { nw[p.k] = {...make(p.k, p.name, p.kind, p.o), start: st.bal[p.k]||0, ...(p.depot?{depot:p.depot}:{})}; });
       if(!Object.keys(nw).length) nw.giro = make("giro","Girokonto","konto",0);
-      if(nw.paypal && nw.giro) nw.paypal.payFrom = "giro";
+      if(nw.paypal && nw.giro){ nw.paypal.payFrom = "giro"; nw.paypal.useBal = true; }
       if(nw.tagesgeld) nw.tagesgeld.avail = false; // v3.19: Rücklagen zählen nicht bei „Noch frei“
       if(st.inv && !L.some(p=>p.kind==="depot")) nw.depot = make("depot", st.depot.trim() || "Depot", "depot", 10);
       if(st.zips) [...st.zipSel].forEach((n,k)=>{ const e = (ZIPS.find(z=>z[0]===n)||[])[1]; nw["z"+k+newId()] = {name:n, kind:"umschlag", start:st.zipBal[n]||0, order:20+k, ...(e?{icon:e}:{})}; });
@@ -3497,7 +3502,7 @@ function entrySheet(entry, preset){
         ra = short>0 ? accById(sa.payFrom) : null; ruBase = short;
         box.hidden = false; box.innerHTML = !amt ? `Guthaben auf ${esc(sa.name)}: <b class="num">${money(have)}</b>` : short<=0 ? `Komplett aus dem ${esc(sa.name)}-Guthaben` : amt-short>0 ? `<b class="num">${money(amt-short)}</b> aus Guthaben, <b class="num">${money(short)}</b> von ${esc(accName(sa.payFrom))}` : `Komplett von ${esc(accName(sa.payFrom))}`; }
       // v3.30: Einnahme auf einem Bezahldienst ohne eigenes Guthaben landet auf dem verknüpften Konto: sagen
-      else if(d.type==="in" && sa && sa.payFrom && !sa.useBal && accById(sa.payFrom)){ box.hidden = false; box.innerHTML = `Landet auf <b>${esc(accName(sa.payFrom))}</b>, weil ${esc(sa.name)} hier kein eigenes Guthaben hat. Bleibt das Geld bei ${esc(sa.name)}? Dann in den Einstellungen von ${esc(sa.name)} „Guthaben zuerst nutzen“ einschalten.`; }
+      else if(d.type==="in" && sa && sa.payFrom && accById(sa.payFrom)){ box.hidden = false; box.innerHTML = `Bleibt als Guthaben bei <b>${esc(sa.name)}</b> und wird bei der nächsten Zahlung zuerst genutzt.`; }
       // v3.09: Geschäftsausgabe privat bezahlt → Hinweis auf „Privat vorgestreckt“
       else if(d.type==="out" && d.biz && sa && !sa.biz && bizKonten().length){ box.hidden = false; box.innerHTML = `Privat bezahlt: kommt zu „Privat vorgestreckt“, ${esc(bizName())} kann es dir später erstatten.`; } }
     const rv = ra ? roundupFor(ruBase, ra) : 0;
@@ -4738,13 +4743,14 @@ function accHistHtml(acc){
   if(acc.payFrom && accById(acc.payFrom)){ svc = true;
     const mAll = list.filter(e=>inPer(e.date, m)), pays = mAll.filter(e=>e.type==="out" && !isKorr(e));
     const paid = sum(pays, ()=>true), linked = pays.reduce((t,e)=> t + (e.via===acc.id ? e.amount : ((topOf(e.id)||{}).amount||0)), 0);
-    const loaded = sum(mAll, e => e.type==="transfer" && !e.auto && e.to===acc.id), back = sum(mAll, e => e.type==="in" && !isKorr(e));
+    const loaded = sum(mAll, e => e.type==="transfer" && !e.auto && e.to===acc.id), back = sum(mAll, e => e.type==="in" && !isKorr(e) && e.via!==acc.id), outT = sum(mAll, e => e.type==="transfer" && !e.auto && e.from===acc.id);
     parts.length = 0;
     if(paid) parts.push(["Bezahlt", paid, "−"]);
     if(paid - linked > 0) parts.push(["&nbsp;&nbsp;davon aus Guthaben", paid - linked, "·"]);
     if(linked) parts.push([`&nbsp;&nbsp;davon von ${esc(accName(acc.payFrom))}`, linked, "·"]);
     if(loaded) parts.push(["Guthaben aufgeladen", loaded, "+"]);
-    if(back) parts.push(["Erstattungen", back, "+"]); }
+    if(back) parts.push(["Eingegangen", back, "+"]);
+    if(outT) parts.push(["Auf Bank überwiesen", outT, "−"]); }
   let depTxt = "";
   if(dp){ const dIn = state.entries.filter(e=>e.type==="transfer" && e.to===dp.id && !e.pending), r = dIn.filter(e=>e.auto).reduce((s,e)=>s+e.amount,0), mn = dIn.filter(e=>!e.auto).reduce((s,e)=>s+e.amount,0);
     depTxt = [mn?money(mn)+" eingezahlt":"", r?money(r)+" Round-up":"", dp.start?money(dp.start)+" Startwert":""].filter(Boolean).join(" + "); }
@@ -4756,7 +4762,7 @@ function accHistHtml(acc){
     ${acc.kind==="konto" && !acc.payFrom && !acc.cc ? `<div class="asub"><button class="linkbtn" data-bankchk>Mit ${esc(acc.name)} abgleichen</button></div>` : ""}
     ${(()=>{ const o = ccOpen(acc.id), sm = o.reduce((s,x)=>s+x.open,0); return sm ? `<div class="asub">Nach Kreditkarten-Abbuchung am <b>${esc(fmtShort(o[0].d))}</b>: <b class="num">${money(b - sm)}</b><br><small>${o.map(x=>`${esc(x.a.name)} offen ${money(x.open)}`).join(" · ")}</small></div>` : ""; })()}
     ${acc.cc && acc.cc.from ? `<div class="asub">${b<0?`Offen <b class="num">${money(-b)}</b> · wird am <b>${esc(fmtShort(ccNext(acc)))}</b> von ${esc(accName(acc.cc.from))} abgebucht`:`Nichts offen · nächste Abrechnung am ${esc(fmtShort(ccNext(acc)))}`}</div>` : ""}
-    ${svc?`<div class="asub">Was fehlt, kommt von <b>${esc(accName(acc.payFrom))}</b></div>`:""}
+    ${svc?(b>0?`<div class="asub">Wird bei der nächsten Zahlung zuerst genutzt.<br>Was fehlt, kommt von <b>${esc(accName(acc.payFrom))}</b><br><button class="linkbtn" data-ppout style="margin-top:2px">Auf ${esc(accName(acc.payFrom))} überweisen</button></div>`:`<div class="asub">Kein Guthaben. Zahlungen kommen von <b>${esc(accName(acc.payFrom))}</b></div>`):""}
     ${!dp && ruOpen(acc.id)?`<div class="asub">Round-up <b class="num">${money(ruOpen(acc.id))}</b> abgebucht, noch nicht im Depot<br><button class="linkbtn" data-ruacc style="margin-top:2px">Ist investiert</button> · <button class="linkbtn" data-rufix style="margin-top:2px">Abgleichen</button></div>`:!dp&&acc.roundup&&acc.roundupTo?`<div class="asub"><button class="linkbtn" data-rufix>Offenen Round-up eintragen</button></div>`:""}
     ${accSpark(acc)}</div>${dp ? pairTiles(acc, dp) : ""}
     <div class="ahrows"><div class="label" style="margin-bottom:2px">${(()=>{ const pl = PD() ? (m===curPeriod() ? "Seit "+fmtShort(periodRange(m).from) : perLabel(m)) : null; /* v3.34: Gehaltsmonat mit Datum statt Monatsname */ return svc ? (pl ? `${esc(pl)} mit ${esc(acc.name)}` : `Im ${esc(monthName(m).split(" ")[0])} mit ${esc(acc.name)}`) : (pl ? `${esc(pl)} auf diesem Konto` : `${esc(monthName(m).split(" ")[0])} auf diesem Konto`); })()}</div>${parts.length ? (()=>{ const mx = Math.max(1, ...parts.filter(x=>x[2]!=="·").map(x=>Math.abs(x[1]))); const col = (l,g) => g==="+" ? "--c3" : /^Ausgaben|^Bezahlt/.test(l) ? "--c8" : /^Investiert/.test(l) ? "--c6" : /^Round/.test(l) ? "--c7" : /^Selbst/.test(l) ? "--c4" : /^Umbuchungen/.test(l) ? "--c1" : "--c9";
@@ -4774,7 +4780,7 @@ function accountSheet(acc, kind, presetName, tab, bizNew){
   const isEnv = kind==="umschlag";
   const isZiel = kind==="ziel" || isEnv;
   const word = isEnv ? "Zip" : kind==="ziel" ? "Sparziel" : "Konto";
-  const r = {cc: !!(acc && acc.cc), ccDay: acc && acc.cc ? acc.cc.day||0 : 0, ccFrom: acc && acc.cc ? acc.cc.from : null, tg: acc ? !!acc.tg : (zipTgOn() && /tagesgeld/i.test(presetName||"")), avail: acc && typeof acc.avail==="boolean" ? acc.avail : null, pair: acc && acc.depot && state.accounts.some(x=>x.id===acc.depot) ? acc.depot : null, kind, roundup: acc&&acc.roundup||0, ruWd: acc && Number.isInteger(acc.ruWd) ? acc.ruWd : 0, roundupTo: acc&&(acc.roundupTo||acc.savebackTo)||null, saveback: 0, payFrom: acc && acc.payFrom && accById(acc.payFrom) ? acc.payFrom : null, useBal: !!(acc && acc.useBal)};
+  const r = {cc: !!(acc && acc.cc), ccDay: acc && acc.cc ? acc.cc.day||0 : 0, ccFrom: acc && acc.cc ? acc.cc.from : null, tg: acc ? !!acc.tg : (zipTgOn() && /tagesgeld/i.test(presetName||"")), avail: acc && typeof acc.avail==="boolean" ? acc.avail : null, pair: acc && acc.depot && state.accounts.some(x=>x.id===acc.depot) ? acc.depot : null, kind, roundup: acc&&acc.roundup||0, ruWd: acc && Number.isInteger(acc.ruWd) ? acc.ruWd : 0, roundupTo: acc&&(acc.roundupTo||acc.savebackTo)||null, saveback: 0, payFrom: acc && acc.payFrom && accById(acc.payFrom) ? acc.payFrom : null, useBal: true};
   const targets = () => state.accounts.filter(a => (a.kind==="depot"||a.kind==="ziel") && (!acc || a.id!==acc.id));
   const cur = isEnv ? (acc ? acc.start||0 : 0) : acc ? balance(acc) : 0;
   // v3.33: Sparziel als eine aufgeräumte Gruppe (Name, Ziel, Bis wann, Schon da) mit Live-Monatsrate
@@ -4807,7 +4813,7 @@ function accountSheet(acc, kind, presetName, tab, bizNew){
     ${isZiel?"":`<div><div class="label" style="margin-bottom:6px">Art</div><div class="chips" id="aKind">${(biz?["konto","bar"]:["konto","bar","depot"]).map(k=>`<button class="chip" data-kind="${k}">${KINDS[k]}</button>`).join("")}</div></div>
     ${!isZiel && zipTgOn() ? `<div id="tgBox"><div class="optrow"><div><b>Tagesgeld für Zips</b><p class="hint">Hier kann ein Teil eurer Zips liegen. Einzahlen und Abheben zählt nicht als Ausgabe.</p></div><button class="switch" id="aTg" role="switch" aria-checked="false" aria-label="Tagesgeld für Zips"><i></i></button></div></div>` : ""}
     <div id="avBox"><div class="optrow"><div><b>Zählt bei „Noch verfügbar“</b><p class="hint">An: Das Geld hier kannst du diesen Monat ausgeben. Aus: z. B. Rücklagen oder Tagesgeld, das du nicht anfassen willst.</p></div><button class="switch" id="aAv" role="switch" aria-checked="true" aria-label="Zählt bei Noch verfügbar"><i></i></button></div></div>
-    <div id="payBox"><div class="optrow"><div><b>Bezahldienst</b><p class="hint">Z. B. PayPal oder Klarna. Kein eigenes Guthaben: Zahlungen gehen direkt vom Konto ab, Round-up inklusive.</p></div><button class="switch" id="aPay" role="switch" aria-checked="false" aria-label="Bezahldienst"><i></i></button></div><div class="chips" id="aPayFrom" style="margin-top:10px"></div>
+    <div id="payBox"><div class="optrow"><div><b>Bezahldienst</b><p class="hint">Z. B. PayPal oder Klarna. Geld, das du bekommst, bleibt hier als Guthaben. Zahlungen nehmen erst das Guthaben, der Rest kommt vom Verrechnungskonto (Round-up inklusive).</p></div><button class="switch" id="aPay" role="switch" aria-checked="false" aria-label="Bezahldienst"><i></i></button></div><div class="chips" id="aPayFrom" style="margin-top:10px"></div>
       <div class="optrow" id="useBalRow" style="margin-top:12px"><div><b>Guthaben zuerst nutzen</b><p class="hint">Liegt Geld drauf, wird erst das genommen. Nur der Rest kommt vom Verrechnungskonto.</p></div><button class="switch" id="aUseBal" role="switch" aria-checked="false" aria-label="Guthaben zuerst nutzen"><i></i></button></div></div>
     <div id="ccBox"><div class="optrow"><div><b>Kreditkarte</b><p class="hint">Käufe laufen auf die Karte. Am Abrechnungstag wird der offene Betrag vom Girokonto abgebucht. Als Ausgabe zählt der Kauf, nicht die Abbuchung.</p></div><button class="switch" id="aCc" role="switch" aria-checked="false" aria-label="Kreditkarte"><i></i></button></div>
       <div id="ccOpts" style="margin-top:12px;display:flex;flex-direction:column;gap:10px"><div><div class="label" style="margin-bottom:6px">Abbuchung am</div><div class="chips" id="ccDay">${[[0,"Monatsende"],[1,"1."],[15,"15."],[20,"20."],[25,"25."]].map(([d,l])=>`<button class="chip" data-ccd="${d}">${l}</button>`).join("")}</div></div>
@@ -4828,6 +4834,7 @@ function accountSheet(acc, kind, presetName, tab, bizNew){
     const t = document.querySelector("[data-depot]"); if(t) t.onclick = () => depValSheet(accById(t.dataset.depot), backA);
     const r = document.querySelector("[data-ruweek]"); if(r) r.onclick = () => ruWeekSheet(acc.id, backA); }
   document.querySelectorAll("[data-ruacc]").forEach(b => b.onclick = () => ruSheet());
+  document.querySelectorAll("[data-ppout]").forEach(b => b.onclick = () => entrySheet(null, {type:"transfer", from:acc.id, to:acc.payFrom, amount:Math.max(0, balance(acc)), note:"Auf Bank überwiesen"}));
   document.querySelectorAll("[data-rufix],[data-bankchk]").forEach(b => b.onclick = () => bankSheet(acc.id));
   if($("#aHist")){ let t = tab || "v"; const seg = () => { document.querySelectorAll("[data-aseg]").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.aseg===t))); $("#aHist").hidden = t!=="v"; $("#aEdit").hidden = t!=="e"; };
     document.querySelector(".aseg").onclick = e => { const b = e.target.closest("[data-aseg]"); if(b){ t = b.dataset.aseg; seg(); } }; seg(); }
@@ -4851,7 +4858,7 @@ function accountSheet(acc, kind, presetName, tab, bizNew){
     $("#ruWdBox").hidden = !r.roundup; document.querySelectorAll("#aRuWd [data-ruwd]").forEach(b=>b.setAttribute("aria-pressed", String(+b.dataset.ruwd===r.ruWd)));
     if($("#payBox")){ const pk = r.kind==="konto" && !r.pair; $("#payBox").hidden = !pk; $("#aPay").setAttribute("aria-checked", String(!!r.payFrom));
       $("#aPayFrom").innerHTML = !r.payFrom ? "" : `<div class="label" style="margin:0 0 6px;width:100%">Verrechnungskonto</div>` + state.accounts.filter(x=>x.kind==="konto" && !x.cc && !x.payFrom && !x.tg && (!acc || x.id!==acc.id)).map(x=>`<button class="chip" data-payf="${esc(x.id)}" aria-pressed="${x.id===r.payFrom}">${esc(x.name)}</button>`).join("");
-      $("#useBalRow").hidden = !(pk && r.payFrom); $("#aUseBal").setAttribute("aria-checked", String(!!r.useBal));
+      $("#useBalRow").hidden = true; $("#aUseBal").setAttribute("aria-checked", String(!!r.useBal));
       const noBal = pk && r.payFrom && !r.useBal;
       if(pk && r.payFrom){ ["ccBox","pairBox","ruBox","tgBox","avBox"].forEach(k=>{ const b = $("#"+k); if(b) b.hidden = true; }); }
       $("#aBal").closest("div").hidden = noBal;
@@ -4931,7 +4938,7 @@ function accountSheet(acc, kind, presetName, tab, bizNew){
     if(acc && acc.vals && r.kind==="depot") data.vals = acc.vals;
     if(isEnv && zIcon) data.icon = zIcon;
     let moved = [];
-    if(r.kind==="konto" && r.payFrom && !r.pair){ data.payFrom = r.payFrom; if(r.useBal) data.useBal = true; delete data.roundup; delete data.roundupTo; delete data.cc; delete data.tg; delete data.avail;
+    if(r.kind==="konto" && r.payFrom && !r.pair){ data.payFrom = r.payFrom; data.useBal = true; delete data.roundup; delete data.roundupTo; delete data.cc; delete data.tg; delete data.avail;
       // Steht der Dienst im Minus, wurden Zahlungen nicht aufgeladen: die neuesten davon gehen aufs verknüpfte Konto, Round-up wird nachgebucht
       if(acc){ let neg = -balance(acc);
         for(const e of state.entries.filter(e=>e.type==="out" && !e.auto && !isKorr(e) && accOf(e)===acc.id).sort((x,y)=> x.date===y.date ? (y.createdAt||0)-(x.createdAt||0) : (x.date<y.date?1:-1))){
@@ -5446,7 +5453,7 @@ function budgetSheet(){
 
 // ---- backup reminder (every 14 days) ----
 const APP_NAME = "Zip’s";
-const APP_VERSION = "3.38 (17.12.2026)";
+const APP_VERSION = "3.39 (17.12.2026)";
 const REMIND_DAYS = 14, DAY = 864e5;
 function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
 function lockHintHtml(){
