@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-88vUuJCN8xzXUikbJW3VJI1ilZNDdh3/MJxzpIxmI2g='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-ShYRZhBxRpFsUkp5IEiHzB0Zf5A1LjYl2gURrh/jZjQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Zip’s – Ausgaben im Überblick</title>
@@ -1558,6 +1558,7 @@ body{font-weight:500;-webkit-font-smoothing:antialiased}
 .sempty{padding:10px 2px;color:var(--muted);font-size:.9rem;line-height:1.5}.sempty p{margin:0 0 12px}.sempty b{color:var(--ink);font-weight:600}
 #sres .day h3{margin-top:14px}
 .sheet-inner:has(#sres){min-height:min(86vh,760px)}
+.psug{margin:0 0 8px}.psug:empty{display:none}.psug .chip{padding:6px 12px;font-size:.86rem}
 .pmemo{display:flex;align-items:flex-start;gap:7px;margin:8px 2px 0;font-size:.82rem;color:var(--muted);line-height:1.4}
 .pmemo svg{width:15px;height:15px;flex:none;margin-top:1px;color:var(--accent)}.pmemo b{color:var(--ink);font-weight:600}
 .gplan{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:10px 0 0;font-size:.82rem;color:var(--muted);line-height:1.35}
@@ -3314,6 +3315,7 @@ function entrySheet(entry, preset){
           <p class="splitrest" id="cpRest" hidden></p></div></div>
       <select class="input" id="fCatSel" aria-label="Art der Einnahme" hidden></select></div>
     <div id="placeBox"><div class="label" style="margin-bottom:6px">Wo?</div>
+      <div class="chips psug" id="placeSug" aria-label="Häufige Orte"></div>
       <button class="input placebtn" id="fPlaceBtn" aria-label="Ort wählen" aria-expanded="false"><span id="fPlaceTxt"></span><span aria-hidden="true">⌄</span></button>
       <div class="ppanel" id="pp" hidden>
         <div class="pptop"><input class="input" id="ppSearch" placeholder="🔍 Ort suchen oder neu eintippen" autocomplete="off" enterkeyhint="done"><button class="ppedbtn" id="ppEditTop">Bearbeiten</button></div>
@@ -3395,6 +3397,9 @@ function entrySheet(entry, preset){
     $("#accBox").hidden = d.type==="transfer" || state.accounts.length<2 || owMode()==="owe";
     if(d.type==="out" && (d.owk==="repay" || (d.owk==="lend" && !d.owPart))){ $("#catBox").hidden = true; }
     if(d.type==="out" && d.owk==="repay") $("#placeBox").hidden = true;
+    // v3.37: häufigste Läden der gewählten Kategorie
+    { const sg = d.type==="out" && d.cat ? topPlaces(d.cat, d.biz, 4, d.place) : [];
+      $("#placeSug").innerHTML = sg.map(p=>`<button class="chip" data-psug="${esc(p)}" aria-pressed="${p===d.place}">${esc(p)}</button>`).join(""); }
     $("#trBox").hidden = d.type!=="transfer";
     drawZip(); drawPark(); drawTgPull();
   };
@@ -3585,6 +3590,7 @@ function entrySheet(entry, preset){
     ppLabel(); openPP(false); sync(); };
   ppLabel();
   $("#fPlaceBtn").onclick = () => openPP($("#pp").hidden);
+  $("#placeSug").onclick = e => { const b = e.target.closest("[data-psug]"); if(!b) return; if(b.dataset.psug===d.place){ d.place = ""; $("#placeMemo").hidden = true; ppLabel(); sync(); } else pick(b.dataset.psug); };
   $("#ppSearch").oninput = drawPP;
   $("#ppSearch").onkeydown = e => { if(e.key==="Enter"){ e.preventDefault(); const v = $("#ppSearch").value.trim(); const first = $("#ppList [data-pick]"); if(first) pick(first.dataset.pick); else if(v){ const pr = placePrefs(); if(!pr.custom.includes(v)) savePlacePrefs({...pr, custom:[...pr.custom, v]}); pick(v); } } };
   $("#ppNone").onclick = () => { d.place = ""; $("#placeMemo").hidden = true; ppLabel(); openPP(false); };
@@ -5440,7 +5446,7 @@ function budgetSheet(){
 
 // ---- backup reminder (every 14 days) ----
 const APP_NAME = "Zip’s";
-const APP_VERSION = "3.36 (16.12.2026)";
+const APP_VERSION = "3.38 (17.12.2026)";
 const REMIND_DAYS = 14, DAY = 864e5;
 function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
 function lockHintHtml(){
@@ -5579,28 +5585,39 @@ function ruWeekSheet(accId, back){
 }
 function ruSheet(back){
   const open = ruPending(); let d = dayOffset(0);
-  openSheet(`<div class="sheet-head"><span style="width:36px;flex:none"></span><h3 id="sheetTitle">Round-up investiert</h3><button class="xbtn" id="cancel" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  openSheet(`<div class="sheet-head"><span style="width:36px;flex:none"></span><h3 id="sheetTitle">Round-up ausgeführt</h3><button class="xbtn" id="cancel" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <p class="hint" style="text-align:center;margin:0">Offen sind <b class="num">${money(ruOpen())}</b></p>
     <div><div class="label" style="margin-bottom:6px">Wann wurde investiert?</div><div class="chips" id="ruDay"><button class="chip" data-rud="${dayOffset(0)}">Heute</button><button class="chip" data-rud="${dayOffset(-1)}">Gestern</button>
-      <label class="chip datechip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14" rx="3"/><path d="M8 3.5v4M16 3.5v4M4 10h16"/></svg><span id="ruTxt">Anderes Datum</span><input type="date" id="ruIn" value="${d}" max="${d}" aria-label="Datum wählen"></label></div></div>
+      <label class="chip datechip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14" rx="3"/><path d="M8 3.5v4M16 3.5v4M4 10h16"/></svg><span id="ruTxt">Anderes Datum</span><input type="date" id="ruIn" value="${d}" max="${d}" aria-label="Datum wählen"></label></div><p class="hint" style="margin-top:6px">War es früher? Dann den Tag wählen, an dem Trade Republic ihn ausgeführt hat.</p></div>
     <div><div class="label" style="margin-bottom:6px">So viel wurde investiert</div><input class="input num" id="ruAmt" inputmode="decimal" autocomplete="off" aria-label="Investierter Betrag"><p class="hint" style="margin-top:6px">Steht bei Trade Republic unter Round up → Transaktionen. Zip’s zählt die ältesten offenen Round-ups bis zu diesem Betrag als investiert.</p></div>
     <p class="hint" id="ruSum"></p>
+    <div class="optrow" id="ruWdRow" hidden><div><b id="ruWdT"></b><p class="hint">Dann fragt Zip’s ab nächster Woche an diesem Tag.</p></div><button class="switch" id="ruWdSw" role="switch" aria-checked="false" aria-label="Round-up-Tag ändern"><i></i></button></div>
     <button class="primary" id="ok">Als investiert eintragen</button>`);
   const pick = () => open.filter(e => (e.date||"") <= d).sort((a,b)=>(a.date||"").localeCompare(b.date||"") || (a.createdAt||0)-(b.createdAt||0));
   let amtTouched = false; const amt = () => { const v = parseAmount($("#ruAmt").value); return isFinite(v) && v>0 ? v : 0; };
+  // v3.38: anderer Wochentag als der Round-up-Tag → anbieten, künftig an diesem Tag zu fragen
+  const ruAcc = open[0] ? accById(open[0].from) : null, wdNow = ruAcc && Number.isInteger(ruAcc.ruWd) ? ruAcc.ruWd : ruWd();
+  const lastRun = ruAcc ? state.entries.filter(e => e.type==="transfer" && !e.pending && e.from===ruAcc.id && e.ruDate && e.date).map(e=>e.date).sort().pop() : null;
+  let wdOn = null, wdFor = null;
   const sync = () => { document.querySelectorAll("#ruDay [data-rud]").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.rud===d)));
     $("#ruTxt").textContent = [dayOffset(0),dayOffset(-1)].includes(d) ? "Anderes Datum" : new Date(d+"T12:00").toLocaleDateString("de-DE",{day:"numeric", month:"short"});
     const p = pick(), sum = p.reduce((s,e)=>s+e.amount,0), rest = ruOpen() - sum;
     if(!amtTouched) $("#ruAmt").value = sum ? toInput(sum) : "";
     const a = amtTouched ? amt() : sum, diff = a - sum;
+    { const w = new Date(d+"T12:00").getDay(), show = !!ruAcc && w !== wdNow; $("#ruWdRow").hidden = !show;
+      if(show && wdFor !== w){ wdFor = w; wdOn = !!lastRun && new Date(lastRun+"T12:00").getDay() === w; }
+      if(show){ $("#ruWdT").textContent = `Künftig am ${WDL[w]} fragen`; $("#ruWdSw").setAttribute("aria-checked", String(!!wdOn)); } }
     $("#ruSum").innerHTML = `<b class="num">${money(a)}</b> zählen ab diesem Tag zum Depot.${diff>0?` Zip’s kannte nur ${money(sum)}, die fehlenden ${money(diff)} gehen zusätzlich vom Konto ab.`:diff<0?` ${money(-diff)} bleiben offen für die nächste Ausführung.`:" Vom Konto sind sie schon abgezogen."}${rest>0?` Neuere ${money(rest)} bleiben offen.`:""}`; $("#ok").disabled = !sum || !a; };
   sync();
   $("#ruAmt").oninput = () => { amtTouched = true; sync(); };
+  $("#ruWdSw").onclick = () => { wdOn = !wdOn; sync(); };
   $("#ruDay").onclick = e => { const b = e.target.closest("[data-rud]"); if(b){ d = b.dataset.rud; $("#ruIn").value = d; sync(); } };
   $("#ruIn").onchange = e => { if(e.target.value){ d = e.target.value; sync(); } };
   $("#cancel").onclick = () => back ? back() : closeSheet();
   $("#ok").onclick = async () => { const p = pick(), sum0 = p.reduce((s,x)=>s+x.amount,0), sum = amtTouched ? amt() : sum0; if(!sum) return;
     try { localStorage.setItem("hhb.ruAsk", dayOffset(0)); } catch(_){}
+    const newWd = ruAcc && !$("#ruWdRow").hidden && wdOn ? new Date(d+"T12:00").getDay() : null;
+    if(newWd !== null){ const {id, ...rest} = accById(ruAcc.id); await save("accounts", id, {...rest, ruWd:newWd}); }
     // Älteste zuerst als investiert zählen, bis der Betrag erreicht ist. Ein angebrochener Round-up wird geteilt, der Rest bleibt offen.
     closeSheet(); let left = sum;
     for(const e of p){ if(left<=0) break; const {id, pending, ...x} = e; const a = Math.min(left, x.amount); left -= a;
@@ -5609,7 +5626,7 @@ function ruSheet(back){
     // Mehr investiert: Unterschied als Round-up-Ausgleich vom Konto ins Depot
     if(sum > sum0 && p[0]){ const last = p.map(e=>e.date||"").sort().pop() || d;
       await save("entries", "ru-fix-"+Date.now(), {type:"transfer", auto:true, from:p[0].from, to:p[0].to, amount:sum-sum0, date:d, ruDate: last < d ? last : d, note:"Round-up-Ausgleich", createdAt:Date.now()}); }
-    render(); toast(`${money(sum)} Round-up investiert`); if(back) back(); };
+    render(); toast(`${money(sum)} Round-up investiert`+(newWd!==null?` · fragt künftig am ${WDL[newWd]}`:"")); if(back) back(); };
 }
 // Offener Round-up stimmt nicht mit Trade Republic („Ausstehend“) überein: Unterschied als offenen Round-up-Ausgleich buchen
 function ruFixSheet(accId, back){
@@ -6557,6 +6574,22 @@ function placeMemo(place, biz){
   const acc = a && !a.closed && a.kind!=="depot" && a.kind!=="ziel" ? accId : null;
   const z = last.zip && accById(last.zip) && !accById(last.zip).closed ? last.zip : null;
   return {cat, sub: lc.sub || null, acc, zip: acc ? z : null, n: list.length};
+}
+
+// ---- v3.37: Häufige Orte je Kategorie ----
+// Ausgaben der letzten 12 Monate in dieser Kategorie: Orte nach Anzahl (bei Gleichstand der zuletzt genutzte).
+// Reicht das nicht, füllen Favoriten und die Standardliste der Kategorie auf (z. B. REWE, EDEKA, Lidl bei Lebensmittel).
+function topPlaces(cat, biz, n, cur){
+  const pr = placePrefs(), from = iso(new Date(Date.now() - 365*864e5)), cnt = new Map();
+  state.entries.forEach(e => { if(e.type!=="out" || e.auto || isKorr(e) || !!e.biz!==!!biz || !e.place || e.date<from) return;
+    if(e.cat!==cat && !(e.parts||[]).some(p=>p.cat===cat)) return;
+    const k = String(e.place).trim(); if(!k || pr.hidden.includes(k)) return;
+    const c = cnt.get(k) || {n:0, last:""}; c.n++; if(e.date>c.last) c.last = e.date; cnt.set(k, c); });
+  let out = [...cnt.entries()].sort((a,b)=> b[1].n-a[1].n || (a[1].last<b[1].last?1:-1)).map(x=>x[0]);
+  if(out.length<n) out = [...new Set([...out, ...pr.fav.filter(x=>placeCat(x)===cat), ...visPlaces(cat)])];
+  out = out.slice(0, n);
+  if(cur && !out.includes(cur) && placeCat(cur)===cat) out[n-1] = cur; // gewählter Ort bleibt sichtbar
+  return out.filter(Boolean);
 }
 
 // ---- v3.20: Suche im Verlauf ----
