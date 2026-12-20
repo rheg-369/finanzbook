@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-8bx9mXQ5jgRPEdpT0l3twN9XV49E857fEAaSsdsmw9o='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-Wveuvdvsgp2WaiNnqqHqG5YexeCZPX523D8N7OwqQmE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Zip’s – Ausgaben im Überblick</title>
@@ -1768,7 +1768,7 @@ const PLACES = {
   shopping: ["Amazon","dm","Rossmann","Müller","IKEA","MediaMarkt / Saturn","Decathlon","Otto"],
   mode: ["Zara","Reserved","Uniqlo","H&M","Primark","Adidas","Nike","Zalando","About You","Snipes","Bershka","Pull&Bear","New Yorker","TK Maxx","C&A"],
   freizeit: ["Kino","Fitnessstudio","Konzert / Event","Urlaub / Reise"],
-  gesundheit: ["Apotheke","Arzt","Optiker","Friseur"],
+  gesundheit: ["Apotheke","Arzt","Konzept Weiß","Optiker","Friseur"],
   wohnen: ["Miete","Strom","Gas / Heizung","Rundfunkbeitrag"],
   abos: ["Netflix","Spotify","Disney+","Amazon Prime","Handyvertrag","Internet","Versicherung"],
 };
@@ -2335,6 +2335,8 @@ function boot(){
     if(chr) local.write("recurring", recs); if(ch) local.write("entries", ents); localStorage.setItem("hhb.mig.ask274","1"); } } catch(e){}
   // v2.76: Auch Zahlungen (Versicherung, Miete, Abos …) fragen ab dem nächsten Termin nach. Nach 3 pünktlichen Malen schlägt Zip’s automatisches Buchen vor.
   // v2.76: Unterkategorie „Kontoführung“ (Abos & Verträge) auch in eigene Listen aufnehmen
+  // v3.41: „Zähne bleachen“ auch in eine schon angepasste Gesundheit-Liste (nach „Arzt“)
+  try { if(!localStorage.getItem("hhb.mig.bleach341")){ const st = local.read("settings"), m = st.main; const L = m && m.subsList && m.subsList.gesundheit; if(L && !L.includes("Zähne bleachen")){ const i = L.indexOf("Arzt"); L.splice(i<0 ? L.length : i+1, 0, "Zähne bleachen"); local.write("settings", st); } localStorage.setItem("hhb.mig.bleach341","1"); } } catch(e){}
   try { if(!localStorage.getItem("hhb.mig.kf276")){ const st = local.read("settings"), m = st.main; if(m && m.subsList && m.subsList.abos && !m.subsList.abos.includes("Kontoführung")){ m.subsList.abos.splice(2, 0, "Kontoführung"); local.write("settings", st); } localStorage.setItem("hhb.mig.kf276","1"); } } catch(e){}
   try { if(!localStorage.getItem("hhb.mig.ask276")){ const recs = local.read("recurring"); let ch = false;
     for(const r of Object.values(recs)) if(r.type==="out" && !r.confirm){ r.confirm = true; ch = true; }
@@ -2578,7 +2580,7 @@ const SUBS = {
   lebensmittel:["Supermarkt","Bäcker","Markt","Getränke"],
   restaurant:["Restaurant","Café","Lieferdienst","Imbiss"],
   freizeit:["Kino","Konzert","Sport","Urlaub","Hobby"],
-  gesundheit:["Apotheke","Arzt","Drogerie","Friseur"],
+  gesundheit:["Apotheke","Arzt","Zähne bleachen","Drogerie","Friseur"],
   shopping:["Kleidung","Schuhe","Elektronik","Haushalt"],
   geschenke:["Geburtstag","Weihnachten","Hochzeit","Mitbringsel"],
   sonstiges:["Gebühren","Spende","Bildung"],
@@ -5477,7 +5479,7 @@ function budgetSheet(){
 
 // ---- backup reminder (every 14 days) ----
 const APP_NAME = "Zip’s";
-const APP_VERSION = "3.40 (17.12.2026)";
+const APP_VERSION = "3.41 (20.12.2026)";
 const REMIND_DAYS = 14, DAY = 864e5;
 function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
 function lockHintHtml(){
