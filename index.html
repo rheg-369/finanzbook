@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-irg6WCx9IUotTEelL3D6cJHckM+3azDT5zmb2kvACSY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-Mca7J0a3RtpgCCzEO4RaNQKnow9fqhy0JO2FjrqWBIk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Zip’s – Ausgaben im Überblick</title>
@@ -1709,6 +1709,30 @@ section:has(.bizadd)+.empty{display:none!important}
 .lsec .entry .s{font-size:.76rem!important;opacity:.85}
 .lsec .entry .a{font-size:1.05rem!important;font-weight:500!important}
 .lsec .entry .a:not(.pos){color:var(--ink)}
+/* v3.46 Datenschutz-Seite */
+.pv-hero{display:flex;flex-direction:column;align-items:center;text-align:center;padding:6px 8px 4px}
+.pv-ic{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;color:var(--accent);background:var(--accent-soft);margin-bottom:14px}
+.pv-ic svg{width:30px;height:30px}
+.pv-hero h2{margin:0 0 6px;font-size:1.35rem;font-weight:650;letter-spacing:-.01em;color:var(--ink)}
+.pv-hero p{margin:0;color:var(--muted);font-size:.92rem;line-height:1.45;max-width:30ch}
+.pv-row{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:.95rem;color:var(--ink);min-height:24px}
+.pv-row b{font-weight:600;font-variant-numeric:tabular-nums}
+.pv-row span{color:var(--muted)}
+.pv-li{display:flex;align-items:flex-start;gap:12px}
+.pv-li>i{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;margin-top:1px;color:var(--accent);background:var(--accent-soft)}
+.pv-li>i svg{width:14px;height:14px}
+.pv-li.no>i{color:var(--muted);background:var(--chip)}
+.pv-li div{display:flex;flex-direction:column;gap:2px;font-size:.95rem;color:var(--ink)}
+.pv-li small{color:var(--muted);font-size:.8rem;line-height:1.35}
+.pv-li em{font-style:normal;color:var(--accent);font-size:.78rem;font-weight:600}
+.pv-li em.off{color:var(--muted)}
+.pv-txt{margin:0;font-size:.86rem;line-height:1.5;color:var(--muted)}
+/* v3.46 Rundgang „Neu in Zip’s“ (nutzt die Story des Jahresrückblicks) */
+.nt-ic{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;color:var(--wa);border:1px solid color-mix(in srgb,var(--wa) 45%,transparent);background:color-mix(in srgb,var(--wa) 10%,transparent);margin-bottom:26px}
+.nt-ic svg{width:26px;height:26px}
+.nt-btns{display:flex;flex-direction:column;align-items:stretch;gap:6px;width:100%;margin-top:34px}
+.nt-go{border:0;border-radius:16px;padding:15px 20px;background:#fff;color:#141414;font-size:1rem;font-weight:600}
+.nt-more{border:0;background:none;color:rgba(255,255,255,.78);font-size:.92rem;padding:10px;text-decoration:underline;text-underline-offset:3px;text-decoration-color:color-mix(in srgb,var(--wa) 70%,transparent)}
 </style>
 </head>
 <body>
@@ -2408,7 +2432,7 @@ function boot(){
   store.sub("recurring", rows => { const was = state.ready ? curPeriod() : null; state.recurring=rows; if(!state.navMoved && was!==null && state.month===was) state.month = curPeriod(); render(); }); // v3.19: Gehalt-Dauerauftrag kann den Gehaltsmonat verschieben
   runRecurring();
   if(localStorage.getItem("hhb.needSetup")) setTimeout(()=>openOnboarding(true), 300);
-  else quickLink();
+  else { quickLink(); setTimeout(maybeTour, 900); }
   store.sub("settings", rows => { const m = rows.find(r=>r.id==="main"); state.settings = m ? m : {budget:0}; applyCats(); if(!state.navMoved) state.month = curPeriod(); render(); });
   // v3.20: Belegfotos laden; verwaiste Fotos (Eintrag seit über 60 Tagen weg) aufräumen
   PHOTO.load().then(() => { try { const E = local.read("entries"), old = Date.now() - 60*DAY, wipe = +(lsGet("hhb.photoWipe")||0);
@@ -2507,7 +2531,7 @@ function openWrapped(Y){
   Y = Y || wrYear();
   openStory(wrSlides(wrStats(Y)), "Jahresrückblick "+Y);
 }
-function openStory(slides, label){
+function openStory(slides, label, onAct){
   let i = 0, tx = null;
   const el = document.createElement("div"); el.className = "wr"; el.setAttribute("role","dialog"); el.setAttribute("aria-modal","true"); el.setAttribute("aria-label",label);
   el.innerHTML = `<div class="wr-bg"></div><div class="wr-top"><div class="wr-prog">${slides.map(()=>"<i><b></b></i>").join("")}</div><button class="wr-x" data-wrclose aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="wr-stage"></div>`;
@@ -2530,6 +2554,7 @@ function openStory(slides, label){
   document.addEventListener("keydown", key);
   el.addEventListener("click", e => {
     if(e.target.closest("[data-wrclose]")){ close(); return; }
+    const act = e.target.closest("[data-act]"); if(act){ close(); if(onAct) setTimeout(() => onAct(act.dataset.act), 330); return; }
     const r = el.getBoundingClientRect(); if(e.clientX < r.width*0.3) show(i-1); else if(i===slides.length-1) return; else show(i+1);
   });
   el.addEventListener("touchstart", e => { tx = e.touches[0]; }, {passive:true});
@@ -5468,6 +5493,7 @@ function budgetSheet(){
       <button class="srow two" id="msBtn"><span>Monatsabschluss<small>Konten, Bargeld und Depots abgleichen</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
       <button class="srow" id="wrBtn"><span>Jahresrückblick ${wrYear()}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
       <button class="srow" id="obBtn"><span>Einrichtung erneut durchgehen</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+      <button class="srow" id="tourBtn"><span>Rundgang: Das kann Zip’s</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
     </div>
     <div class="sgl label">Aussehen</div>
     <div class="sgroup"><div class="theme" id="themePick">${Object.entries(THEMES).map(([k,v])=>`<button data-theme-pick="${k}" aria-pressed="${(lsGet("hhb.theme")||"auto")===k}"><i style="background:${v.sw}"></i>${v.n}</button>`).join("")}</div></div>
@@ -5489,6 +5515,7 @@ function budgetSheet(){
   $("#wrBtn").onclick = () => { closeSheet(); openWrapped(); };
   $("#msBtn").onclick = () => { MS = null; msSheet(msTarget() || curPeriod(), 0); };
   $("#obBtn").onclick = () => { closeSheet(); openOnboarding(false); };
+  $("#tourBtn").onclick = () => { closeSheet(); setTimeout(openTour, 230); };
   if($("#tZipTg")) $("#tZipTg").onclick = async e => {
     const on = !zipTgOn(); e.currentTarget.setAttribute("aria-checked", String(on));
     await save("settings","main",{...settingsData(), zipTg:on});
@@ -5527,7 +5554,7 @@ function budgetSheet(){
 
 // ---- backup reminder (every 14 days) ----
 const APP_NAME = "Zip’s";
-const APP_VERSION = "3.45 (21.12.2026)";
+const APP_VERSION = "3.46 (21.12.2026)";
 const REMIND_DAYS = 14, DAY = 864e5;
 function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
 function lockHintHtml(){
@@ -6293,6 +6320,7 @@ function securityHtml(){
         <button class="switch" id="tCover" role="switch" aria-checked="${coverOn()}" aria-label="Im App-Umschalter verdecken"><i></i></button></div>
       <div class="optrow"><div><b>Beträge verbergen</b><p class="hint">Auch über das Auge oben.</p></div>
         <button class="switch" id="tHide" role="switch" aria-checked="${HIDE}" aria-label="Beträge verbergen"><i></i></button></div>
+      <button class="srow two" id="pvBtn"><span>Datenschutz<small>Was mit deinen Daten passiert</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
     </div>
     <p class="shint">Die App schickt nichts ins Internet: kein Konto, keine Werbung, kein Tracking.</p>`;
 }
@@ -6320,6 +6348,7 @@ function bindSecurity(){
     else setupPin(c => { if(c){ setLockCfg({...c, after:60}); toast("App-Sperre ist an"); reopen(); offerBio(reopen); } });
   };
   $("#tHide").onclick = () => { setHide(!HIDE); reopen(); };
+  $("#pvBtn").onclick = () => privacySheet(true);
   $("#tCover").onclick = () => { try { coverOn() ? localStorage.setItem("hhb.cover","0") : localStorage.removeItem("hhb.cover"); } catch(e){} reopen(); };
   if(!lockCfg()) return;
   BIO.avail().then(ok => { const r = $("#bioRow"); if(ok && r) r.hidden = false; });
@@ -6332,6 +6361,91 @@ function bindSecurity(){
   $("#lockAfter").onclick = e => { const b = e.target.closest("[data-after]"); if(!b) return; setLockCfg({...lockCfg(), after:+b.dataset.after}); document.querySelectorAll("#lockAfter [data-after]").forEach(x=>x.setAttribute("aria-pressed", String(x===b))); };
   $("#lockIdle").onclick = e => { const b = e.target.closest("[data-idle]"); if(!b) return; setLockCfg({...lockCfg(), idle:+b.dataset.idle}); document.querySelectorAll("#lockIdle [data-idle]").forEach(x=>x.setAttribute("aria-pressed", String(x===b))); };
   $("#pinChange").onclick = () => verifyPin("Code ändern", ok => ok && setupPin(c => { if(c){ setLockCfg({...lockCfg(), ...c}); toast("Neuer Code gespeichert"); } }));
+}
+
+// ---- v3.46: Datenschutz-Seite. Zeigt ehrlich, was wo liegt; Zahlen kommen live vom Gerät ----
+const PV_I = {
+  shield:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.2-7.5 9.5-4.3-1.3-7.5-4.9-7.5-9.5V6z"/><path d="m8.8 12 2.3 2.3 4.3-4.6"/></svg>',
+  ok:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
+  no:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg>'
+};
+function pvSize(){ let n = 0; try { for(const k of Object.keys(localStorage)) if(k.startsWith("hhb.")) n += (k.length + (localStorage.getItem(k)||"").length) * 2; } catch(e){} try { n += PHOTO.size(); } catch(e){} return n; }
+const pvBytes = b => b < 1024*1024 ? Math.max(1, Math.round(b/1024)) + " KB" : (b/1024/1024).toLocaleString("de-DE", {maximumFractionDigits:1}) + " MB";
+function privacySheet(fromSettings){
+  const cfg = lockCfg(), nE = state.entries.filter(e=>!e.auto).length, nA = konten().length + (zipsOn() ? umschlaege().length : 0), nR = state.recurring.length;
+  let nP = 0; try { nP = PHOTO.count(); } catch(e){}
+  const li = (ok, t, sub, tag) => `<div class="pv-li${ok?"":" no"}"><i>${ok?PV_I.ok:PV_I.no}</i><div><span>${t}${tag?` <em class="${ok?"":"off"}">${tag}</em>`:""}</span>${sub?`<small>${sub}</small>`:""}</div></div>`;
+  const back = fromSettings ? `<button class="xbtn" id="pvBack" aria-label="Zurück"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>` : `<span style="width:36px;flex:none"></span>`;
+  openSheet(`
+    <div class="sheet-head">${back}<h3 id="sheetTitle">Datenschutz</h3><button class="xbtn" id="cancel" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="pv-hero"><div class="pv-ic">${PV_I.shield}</div><h2>Deine Daten bleiben bei dir</h2><p>${APP_NAME} speichert alles nur auf diesem iPhone. Nichts davon wird gesendet.</p></div>
+    <div class="sgl label">Auf diesem iPhone gespeichert</div>
+    <div class="sgroup">
+      <div class="pv-row"><span>Einträge</span><b>${nE.toLocaleString("de-DE")}</b></div>
+      <div class="pv-row"><span>Konten${zipsOn()?" und Zips":""}</span><b>${nA}</b></div>
+      ${nR?`<div class="pv-row"><span>Daueraufträge</span><b>${nR}</b></div>`:""}
+      ${nP?`<div class="pv-row"><span>Belegfotos</span><b>${nP}</b></div>`:""}
+      <div class="pv-row"><span>Automatische Sicherungen</span><b id="pvSnaps">…</b></div>
+      <div class="pv-row"><span>Speicherplatz</span><b>${pvBytes(pvSize())}</b></div>
+    </div>
+    <p class="shint">Nur du siehst diese Daten. Löschst du die App, sind sie weg. Sichere sie deshalb ab und zu.</p>
+    <div class="sgl label">Was ${APP_NAME} nie tut</div>
+    <div class="sgroup">
+      ${li(false, "Kein Konto, keine Anmeldung", "Du brauchst weder E-Mail noch Passwort.")}
+      ${li(false, "Keine Werbung, kein Tracking", "Keine Analyse, keine Statistik über dich.")}
+      ${li(false, "Kein Zugriff auf deine Bank", "Beträge trägst du selbst ein. Zip’s kennt keine Zugangsdaten.")}
+      ${li(false, "Keine Cloud, kein Server", "Es gibt keinen Ort außerhalb deines iPhones, an dem deine Daten liegen.")}
+      ${li(false, "Nichts wird verkauft oder weitergegeben", "")}
+    </div>
+    <div class="sgl label">So ist es abgesichert</div>
+    <div class="sgroup">
+      ${li(true, "Nach außen gesperrt", "Eine eingebaute Regel verbietet der App, sich mit fremden Servern zu verbinden.")}
+      ${li(!!cfg, "App-Sperre", cfg ? (cfg.bio ? "Code und Face ID. Face ID prüft dein iPhone selbst, Zip’s sieht dein Gesicht nie." : "Beim Öffnen fragt Zip’s nach deinem Code.") : "Schaltest du in den Einstellungen unter Sicherheit ein.", cfg ? "An" : "Aus")}
+      ${li(coverOn(), "Sichtschutz", "Im App-Umschalter sieht niemand deine Beträge.", coverOn() ? "An" : "Aus")}
+      ${li(true, "Sicherungsdatei", "Du entscheidest, wo sie liegt. Mit Passwort ist sie verschlüsselt (AES-256).")}
+      ${li(true, "Belegfotos", "Bleiben auf dem iPhone. In die Sicherung kommen sie nur, wenn du willst.")}
+    </div>
+    <div class="sgl label">Gut zu wissen</div>
+    <div class="sgroup"><p class="pv-txt">Updates lädt ${APP_NAME} von seiner Internetadresse. Dabei sieht der Server, wie bei jeder Webseite, die Adresse deines Internetanschlusses (IP-Adresse). Deine Einträge werden dabei nie mitgeschickt. Ohne Internet funktioniert ${APP_NAME} ganz normal.</p></div>
+    <div class="sgl label">Deine Kontrolle</div>
+    <div class="sgroup">
+      <button class="srow two" id="pvExp"><span>Daten sichern<small>Eine Datei, die nur du hast</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+      <button class="srow red" id="pvDel">Alle Daten löschen</button>
+    </div>
+  `);
+  $("#cancel").onclick = closeSheet;
+  if($("#pvBack")) $("#pvBack").onclick = () => { budgetSheet(); const r = $("#pvBtn"); if(r) $("#sheet").scrollTop = Math.max(0, r.offsetTop - 160); };
+  $("#pvExp").onclick = exportBackup;
+  $("#pvDel").onclick = resetSheet;
+  SAFE.list().then(l => { const b = $("#pvSnaps"); if(b) b.textContent = String((l||[]).length); }).catch(() => { const b = $("#pvSnaps"); if(b) b.textContent = "0"; });
+}
+
+// ---- v3.46: Rundgang „Neu in Zip’s“. Läuft einmal je TOUR_ID von selbst, sonst über die Einstellungen ----
+const TOUR_ID = "3.46";
+function tourSlides(){
+  const S = [], ic = svg => `<div class="nt-ic">${svg}</div>`;
+  S.push({tone:"gold", html:`<p class="wr-k">Neu in ${APP_NAME}</p><h2 class="wr-h">Das Wichtigste in einer Minute.</h2><p class="wr-lead">Ein kurzer Rundgang durch alles, was ${APP_NAME} für dich erledigt.</p><p class="wr-tiny">Tippen zum Weiterblättern</p>`});
+  if(zipsOn()) S.push({tone:"emerald", html:`${ic(svgI("zip"))}<p class="wr-k">Zips</p><h2 class="wr-h">Bargeld in Umschlägen.</h2><p class="wr-lead">Jeder Zip hat sein eigenes Geld und zeigt, wofür es draufging. Was du nicht bar brauchst, darf aufs Tagesgeld.</p>`});
+  S.push({tone:"sapphire", html:`${ic(svgI("ziel"))}<p class="wr-k">Noch frei</p><h2 class="wr-h">Wie viel geht noch?</h2><p class="wr-lead">Das Zifferblatt zeigt, was ${PD() ? "bis zum nächsten Gehalt" : "bis Monatsende"} übrig ist. Tipp auf eine Säule, dann siehst du die Ausgaben des Tages.</p>`});
+  S.push({tone:"plum", html:`${ic(svgI("plus"))}<p class="wr-k">Eintragen</p><h2 class="wr-h">Ein Tipp aufs Plus.</h2><p class="wr-lead">Einnahme, Ausgabe oder Umbuchung. ${APP_NAME} schlägt deine häufigsten Läden vor und merkt sich, was du zuletzt eingetragen hast.</p>`});
+  S.push({tone:"ember", html:`${ic(svgI("check"))}<p class="wr-k">Von selbst</p><h2 class="wr-h">${APP_NAME} fragt nach.</h2><p class="wr-lead">Gehalt, Sparpläne und Round-up meldet ${APP_NAME} am Tag der Ausführung. Ein Tipp auf „Ist da“ genügt.</p>`});
+  S.push({tone:"jade", html:`${ic(svgI("bank"))}<p class="wr-k">Monatsabschluss</p><h2 class="wr-h">Stimmt alles?</h2><p class="wr-lead">Einmal im Monat Konten, Bargeld und Depots abgleichen. ${APP_NAME} zeigt dir, wo etwas nicht passt.</p>`});
+  if(bizOn()) S.push({tone:"rose", html:`${ic(svgI("box"))}<p class="wr-k">${esc(bizName())}</p><h2 class="wr-h">Dein Geschäft getrennt.</h2><p class="wr-lead">Eigene Konten, Kategorien und Orte. Gewinn und Steuer-Rücklage auf einen Blick.</p>`});
+  S.push({tone:"night", html:`${ic(PV_I.shield)}<p class="wr-k">Privat</p><h2 class="wr-h">Deine Daten bleiben bei dir.</h2><p class="wr-lead">Kein Konto, keine Werbung, kein Tracking. Alles liegt nur auf diesem iPhone.</p><div class="nt-btns"><button class="nt-go" data-act="go">Los geht’s</button><button class="nt-more" data-act="privacy">Mehr zum Datenschutz</button></div>`});
+  return S;
+}
+function openTour(){
+  try { localStorage.setItem("hhb.tour", TOUR_ID); } catch(e){}
+  openStory(tourSlides(), "Neu in " + APP_NAME, a => { if(a === "privacy") privacySheet(false); });
+}
+// Erst nach dem Entsperren; ist gerade ein Blatt oder eine Story offen, beim nächsten Öffnen
+function maybeTour(tries){
+  tries = tries || 0;
+  if(lsGet("hhb.tour") === TOUR_ID || lsGet("hhb.needSetup") || !state.ready) return;
+  if(!state.entries.length && !state.accounts.some(a => a.start)) return;
+  if(lockApi || document.hidden || document.documentElement.classList.contains("covered")){ if(tries < 120) setTimeout(() => maybeTour(tries+1), 1000); return; }
+  if(!$("#sheet").hidden || document.querySelector(".wr,.ob,.lock")) return;
+  openTour();
 }
 
 // ---- v3.20: Belegfotos (Kassenbon) – liegen nur auf dem Gerät in IndexedDB, Schlüssel = Eintrags-ID ----
