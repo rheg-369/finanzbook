@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-2vw3o7LD/l4dTPZjyUc0GItUr9MO7ZdFyuZTsvkP/Z8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-IiFSmyGZz9ITqq1qnRUk3LPKmK66OUZkSaNeO88kfXM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Zip’s – Ausgaben im Überblick</title>
@@ -1578,6 +1578,26 @@ body{font-weight:500;-webkit-font-smoothing:antialiased}
 .ksin{display:flex;align-items:center;gap:6px;flex:none}.ksin .input{width:7.4em;padding:10px 10px;text-align:right}
 .ksok{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--chip);color:var(--accent);display:grid;place-items:center;padding:0}.ksok svg{width:17px;height:17px}
 .kscard{margin-bottom:4px}
+/* v3.44 Monatsabschluss */
+.msprog{display:flex;gap:5px;margin:2px 0 0}.msprog i{flex:1;height:4px;border-radius:2px;background:var(--track,var(--line))}.msprog i.done{background:color-mix(in srgb,var(--accent) 55%,var(--line))}.msprog i.on{background:var(--accent)}
+.mskick{margin:8px 0 0;font-size:.74rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.msh{margin:2px 0 0;font-family:var(--serif,inherit);font-weight:600;font-size:1.45rem;line-height:1.2;letter-spacing:-.01em}
+.msopen{display:flex;flex-direction:column;gap:8px}
+.msitem{display:flex;align-items:center;gap:12px;padding:12px 12px 12px 12px;border:1px solid var(--line);border-radius:16px;background:var(--surface)}
+.msitem.info{background:transparent;border-style:dashed}.msitem.info .msm b{font-weight:500}
+.msm{display:flex;flex-direction:column;min-width:0;flex:1}.msm b{font-weight:600;font-size:.93rem}.msm small{font-size:.78rem;color:var(--muted);line-height:1.35;margin-top:2px}
+.msbtn{flex:none;border:0;border-radius:999px;padding:9px 14px;font-weight:600;font-size:.84rem;background:var(--ink);color:var(--surface)}
+.msnone{display:flex;align-items:center;gap:10px;padding:16px;border-radius:16px;background:color-mix(in srgb,var(--accent) 8%,var(--surface));color:var(--accent);font-weight:600}.msnone svg{width:22px;height:22px}
+.mssum{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px}.mssum>div{padding:12px;border:1px solid var(--line);border-radius:16px;background:var(--surface);display:flex;flex-direction:column;gap:3px}.mssum span{font-size:.74rem;color:var(--muted)}.mssum b{font-weight:600;font-size:1rem}
+.msres{min-height:44px}.msres>span{display:flex;flex-direction:column}.msres>span small{font-size:.74rem;color:var(--muted)}.msq{color:var(--muted);font-size:.8rem}
+.msok{display:inline-flex;align-items:center;gap:4px;color:var(--accent);font-weight:600;font-size:.82rem}.msok svg{width:15px;height:15px}
+.msdone{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:8px 4px 2px}.msdone>i{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 12%,var(--surface));color:var(--accent)}.msdone>i svg{width:28px;height:28px}
+.msdone.warn>i{background:color-mix(in srgb,var(--brass,#b08d57) 16%,var(--surface));color:var(--brass,#b08d57)}
+.msstat{display:flex;align-items:center;gap:12px;width:100%;margin:16px 0 0;padding:12px 12px 12px 14px;border:1px solid var(--line);border-radius:18px;background:var(--surface);color:var(--ink);text-align:left}
+.msstat>i{width:30px;height:30px;flex:none;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 12%,var(--surface));color:var(--accent)}.msstat>i svg{width:17px;height:17px}
+.msstat>span{display:flex;flex-direction:column;flex:1;min-width:0}.msstat b{font-weight:600;font-size:.92rem}.msstat small{font-size:.78rem;color:var(--muted);line-height:1.35}
+.msstat>svg{width:18px;height:18px;color:var(--muted);flex:none}
+.msstat.warn{border-color:color-mix(in srgb,var(--brass,#b08d57) 45%,var(--line))}.msstat.warn>i{background:color-mix(in srgb,var(--brass,#b08d57) 16%,var(--surface));color:var(--brass,#b08d57)}
 .abohero{padding:4px 2px 2px}.abohero .big{font-family:var(--f-serif);font-size:2.6rem;letter-spacing:-.03em;line-height:1.1;margin:2px 0 6px}.abohero .cents{font-size:.5em;color:var(--muted)}
 .abolist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
 .abo{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:16px;background:var(--surface)}
@@ -5424,6 +5444,7 @@ function budgetSheet(){
     <div class="sgroup">
       <button class="srow" id="catsBtn"><span>Kategorien bearbeiten</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
       ${zipsOn() && umschlaege().length ? `<button class="srow" id="zipStarts"><span>Anfangsbestände der Zips</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>` : ""}
+      <button class="srow two" id="msBtn"><span>Monatsabschluss<small>Konten, Bargeld und Depots abgleichen</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
       <button class="srow" id="wrBtn"><span>Jahresrückblick ${wrYear()}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
       <button class="srow" id="obBtn"><span>Einrichtung erneut durchgehen</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
     </div>
@@ -5445,6 +5466,7 @@ function budgetSheet(){
   $("#resetAll").onclick = resetSheet;
   bindSecurity();
   $("#wrBtn").onclick = () => { closeSheet(); openWrapped(); };
+  $("#msBtn").onclick = () => { MS = null; msSheet(msTarget() || curPeriod(), 0); };
   $("#obBtn").onclick = () => { closeSheet(); openOnboarding(false); };
   if($("#tZipTg")) $("#tZipTg").onclick = async e => {
     const on = !zipTgOn(); e.currentTarget.setAttribute("aria-checked", String(on));
@@ -5484,7 +5506,7 @@ function budgetSheet(){
 
 // ---- backup reminder (every 14 days) ----
 const APP_NAME = "Zip’s";
-const APP_VERSION = "3.43 (21.12.2026)";
+const APP_VERSION = "3.44 (21.12.2026)";
 const REMIND_DAYS = 14, DAY = 864e5;
 function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
 function lockHintHtml(){
@@ -5520,7 +5542,7 @@ function payHtml(){
     const end = recEnd(r, due), when = recSpan(r) ? (end>=t ? "Kommt zwischen "+esc(recWin(r, due)) : "Erwartet bis "+esc(fmtShort(end))+", noch nicht da") : due<t?"Fällig seit "+esc(fmtShort(due)):"Heute fällig";
     return `<div class="fixcard paycard"><div><b>${esc(recLabel(r))}: ausgeführt?</b><p>${when} · ${money(r.amount)} ${esc(where)}</p><button class="paydiff" data-paydiff="${esc(r.id)}">Anderer Betrag?</button></div><button class="later" data-paylater="${esc(r.id)}">Noch nicht</button><button data-paygot="${esc(r.id)}">Ja</button></div>`; }).join("");
 }
-function payGotSheet(r, diff){
+function payGotSheet(r, diff, back){
   const due = r.next||r.start, day = Number(r.start.slice(8,10));
   const date = dayOffset(0), isIn = r.type==="in", dep = r.type==="transfer" && (accById(r.to)||{}).kind==="depot";
   const where = isIn ? `Wird auf ${esc(accName(r.account))} gebucht. ${PD() && r.cat==="gehalt"?"Ab diesem Tag beginnt dein neuer Gehaltsmonat.":""}`
@@ -5553,9 +5575,9 @@ function payGotSheet(r, diff){
     await store.set("entries", "rec-"+r.id+"-"+due, r.type==="transfer" ? {...base, type:"transfer", from:r.from, to:r.to} : {...base, type:r.type, cat:r.cat, account:r.account, ...(r.sub?{sub:r.sub}:{}), ...(isBizRec(r)?{biz:true}:{})});
     await advance(keep && amount!==r.amount ? {amount} : {}, {due, d, a:amount}); unsnooze(r.id);
     if(!state.navMoved) state.month = curPeriod();
-    render(); toast(`${money(amount)} eingetragen`);
+    render(); toast(`${money(amount)} eingetragen`); if(back) back();
   };
-  $("#pgSkip").onclick = async () => { closeSheet(); await advance({}); unsnooze(r.id); toast("Übersprungen, nächster Termin "+fmtShort(addInterval(due, r.interval, day))); };
+  $("#pgSkip").onclick = async () => { closeSheet(); await advance({}); unsnooze(r.id); toast("Übersprungen, nächster Termin "+fmtShort(addInterval(due, r.interval, day))); if(back){ render(); back(); } };
 }
 // v2.76: 3× hintereinander am geplanten Tag und mit gleichem Betrag bestätigt → vorschlagen, ab jetzt automatisch zu buchen
 const recSteady = r => { const h = (r.hist||[]).slice(-3); return r.confirm && !r.keepAsk && !recSpan(r) && h.length===3 && h.every(x => !x.skip && x.d===x.due && x.a===r.amount); };
@@ -6514,6 +6536,11 @@ function monthSlides(m){
 function openMonthStory(m){ try { localStorage.setItem("hhb.msSeen", m); } catch(_){} openStory(monthSlides(m), "Monatsabschluss "+monthName(m)); }
 function monthBanner(m){
   const cur = curPeriod();
+  // v3.44: Monatsabschluss mit Abgleich – Status abgeschlossener Monate, Karte für den Monat, der dran ist
+  if(msClosed(m) && (m < cur || m===cur)){ const st = msStatusHtml(m);
+    if(m===cur){ const t = msTarget(); return (t ? msCardHtml(t) : "") + st; }
+    return st; }
+  { const t = msTarget(), h = t && (m===cur || m===t) ? msCardHtml(t) : ""; if(h) return h; }
   if(m < cur){ if(!state.entries.some(e=>inPer(e.date,m) && e.type==="out")) return "";
     return `<button class="wr-teaser slim ms-teaser" data-mstory="${esc(m)}"><span class="wr-ty">${esc(MON[+m.slice(5,7)-1])}</span><span class="wr-tl">Monatsabschluss ansehen</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>`; }
   const pm = shiftMonth(cur,-1), r = periodRange(cur), since = Math.round((new Date(iso(new Date())+"T12:00") - new Date(r.from+"T12:00"))/DAY);
@@ -6596,6 +6623,175 @@ function ksSheet(only){
     render();
     toast(ds.length ? `Ausgeglichen: ${ds.map(x=>x.a.name).join(", ")}` : "Kassensturz erledigt, alles stimmt", ds.length ? async () => { for(const id of ids) await store.del("entries", id); } : null);
   };
+}
+
+// ---- v3.44: Monatsabschluss mit Abgleich ----
+// Schritt für Schritt: Offenes klären → Konten mit der Bank-App abgleichen → Bargeld & Zips zählen → Depotwerte → Abschließen.
+// Unterschiede werden erst beim Abschließen gebucht (Korrektur, zählt nicht als Ausgabe; Datum heute bzw. letzter Tag des Monats).
+// settings.closed["JJJJ-MM"] = {at, d, upto, bal:{id: Stand am Tag upto}, fix, fixSum, chk, tot}. Damit fällt später auf, wenn sich der Monat nachträglich ändert.
+const msClosed = m => (((state.settings||{}).closed)||{})[m] || null;
+const msKonten = () => konten().filter(a => a.kind==="konto" && !fxCurs(a.id).length);
+const msDepots = () => state.accounts.filter(a => a.kind==="depot" && !a.biz && !a.closed);
+const msSnapAccs = () => state.accounts.filter(a => !a.biz && !(a.kind==="umschlag" && a.closed));
+const msSteps = () => ["offen", ...(msKonten().length?["konten"]:[]), ...(ksAccs().length?["bar"]:[]), ...(msDepots().length?["depot"]:[]), "fertig"];
+const MS_T = () => ({offen:"Offenes", konten:"Konten", bar:zipsOn()&&umschlaege().length?"Bargeld & Zips":"Bargeld", depot:"Depots", fertig:"Abschließen"});
+// Welcher Monat ist dran? Der letzte, solange der neue höchstens 10 Tage läuft, sonst der laufende in seinen letzten 5 Tagen (Gehalt schwankt um ±2 Tage).
+function msTarget(){
+  const cur = curPeriod(), pm = shiftMonth(cur,-1), r = periodRange(cur), since = Math.round((new Date(iso(new Date())+"T12:00") - new Date(r.from+"T12:00"))/DAY);
+  if(!msClosed(pm) && since <= 10 && state.entries.some(e=>inPer(e.date,pm))) return pm;
+  if(!msClosed(cur) && perDaysLeft(cur) <= 5 && state.entries.some(e=>inPer(e.date,cur))) return cur;
+  return null;
+}
+// Kontrolle: Was hat sich seit dem Abschluss im Monat geändert?
+function msChanges(m){
+  const c = msClosed(m); if(!c) return null; const r = periodRange(m), upto = c.upto || r.to;
+  const accs = Object.entries(c.bal||{}).map(([id, v]) => { const a = accById(id); return a ? {a, d: balAt(a, upto) - v} : null; }).filter(x => x && Math.abs(x.d) >= 1);
+  const late = state.entries.filter(e => (e.createdAt||0) > c.at && e.date && e.date >= r.from && e.date <= upto && !e.auto && !e.ccBill && e.ms!==m)
+    .sort((a,b)=>(a.date<b.date?1:-1));
+  return {accs, late, any: accs.length>0 || late.length>0};
+}
+const msChgTxt = ch => [ch.accs.length ? ch.accs.slice(0,2).map(x=>`${x.a.name} ${x.d>0?"+":"−"}${money(Math.abs(x.d))}`).join(", ")+(ch.accs.length>2?" …":"") : "", ch.late.length ? `${ch.late.length} ${ch.late.length===1?"Eintrag":"Einträge"} nachgetragen` : ""].filter(Boolean).join(" · ");
+function msCardHtml(m){
+  if(+(lsGet("hhb.msSnooze")||0) > Date.now()) return "";
+  return `<div class="fixcard bizcard mscard"><div><b>Monatsabschluss ${esc(monthName(m))}</b><p>Konten, Bargeld und Depots mit deinen Banken abgleichen. Dauert etwa 3 Minuten.</p><button class="linkbtn" id="msLater">Später</button></div><button data-msgo="${esc(m)}">Starten</button></div>`;
+}
+function msStatusHtml(m){
+  const c = msClosed(m); if(!c) return ""; const ch = msChanges(m);
+  return `<button class="msstat ${ch.any?"warn":""}" data-msstat="${esc(m)}"><i aria-hidden="true">${ch.any ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 7.5v6M12 17v.01"/><circle cx="12" cy="12" r="9"/></svg>` : svgI("check")}</i>
+    <span><b>${esc(monthName(m))} abgeschlossen</b><small>${ch.any ? "Seit dem Abschluss geändert: "+esc(msChgTxt(ch)) : `Am ${esc(fmtShort(c.d))} · ${c.fix ? `${c.fix} ${c.fix===1?"Korrektur":"Korrekturen"}, danach stimmte alles` : "alles stimmte"}`}</small></span>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>`;
+}
+let MS = null;
+const msX = `<button class="xbtn" id="cancel" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`;
+const msBackBtn = `<button class="xbtn" id="msBack" aria-label="Zurück"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>`;
+// Was ist noch offen? Nicht bestätigte Daueraufträge, offener Round-up, Kreditkarte, Ausgelegtes
+function msOpenItems(){
+  const t = dayOffset(0), sn = recSnooze(), L = [];
+  state.recurring.filter(r => !recManual(r) && r.confirm && r.amount && r.start && recOk(r) && (r.next||r.start) <= t).sort((a,b)=>(a.next||a.start).localeCompare(b.next||b.start)).forEach(r => {
+    const due = r.next||r.start, later = sn[r.id] > t;
+    L.push({k:"rec", id:r.id, icon: r.type==="in" ? "pay" : r.type==="transfer" ? "invest" : "receipt", t: recLabel(r)+(r.type==="in" ? ": ist es da?" : ": ausgeführt?"),
+      s: `${money(r.amount)} · fällig seit ${fmtShort(due)}${later ? ` · fragt wieder am ${fmtShort(sn[r.id])}` : ""}`, btn:"Klären"}); });
+  konten().filter(a => a.kind==="konto" && a.roundup && ruOpen(a.id)).forEach(a =>
+    L.push({k:"ru", id:a.id, icon:"invest", t:`Round-up ${a.name}`, s:`${money(ruOpen(a.id))} noch nicht investiert. Stimmt das mit „Ausstehend“ überein?`, btn:"Prüfen"}));
+  ccOpen().forEach(x => L.push({k:"info", icon:"card", t:x.a.name, s:`${money(x.open)} gehen am ${fmtShort(x.d)} vom ${accName(x.a.cc.from)} ab`}));
+  if(owOn()) owPeople().filter(p => p.bal).slice(0,4).forEach(p => L.push({k:"info", icon:"people", t:p.name, s: p.bal>0 ? `schuldet dir ${money(p.bal)}` : `du schuldest ${money(-p.bal)}`}));
+  return L;
+}
+function msRow(a, kind){
+  const z = a.kind==="umschlag", dep = kind==="depot", v = dep ? depNow(a) : balance(a), pk = dep ? pairKonto(a.id) : null;
+  const sub = dep ? (depLast(a) ? `Zuletzt ${fmtShort(depLast(a).d)}: <span class="num">${money(depLast(a).v)}</span>` : "Noch kein Wert eingetragen")
+    : z ? `Bar im Zip laut App <span class="num">${money(v)}</span>` : a.kind==="bar" ? `Bargeld laut App <span class="num">${money(v)}</span>`
+    : `${a.cc ? "Offener Betrag" : a.payFrom ? "Guthaben" : a.roundup ? "Verfügbar" : a.tg ? "Tagesgeld" : "Kontostand"} laut App <span class="num">${money(v)}</span>`;
+  const name = dep && pk ? pk.name+" Depot" : a.name, ph = msShow(a, v) || "0";
+  return `<div class="ksrow" style="${z?`--zc:var(${zipColor(a)})`:""}"><span class="ksn"><i class="zi" aria-hidden="true">${z ? zipSvg(a) : svgI(dep||pk?"invest":a.kind==="bar"?"atm":a.cc?"card":"bank")}</i><span><b>${esc(name)}</b><small>${sub}</small><small class="ksd" id="msd-${esc(a.id)}"></small></span></span>
+    <span class="ksin"><input class="input num" inputmode="decimal" placeholder="${esc(ph)}" data-msin="${esc(a.id)}" value="${MS.cnt[a.id]!==undefined ? esc(msShow(a, MS.cnt[a.id])||"0") : ""}" autocomplete="off" aria-label="${esc(name)} laut ${dep?"Bank-App":"Bank"}"><button class="ksok" data-msok="${esc(a.id)}" aria-label="${esc(name)} stimmt">${svgI("check")}</button></span></div>`;
+}
+// Anzeige im Feld: Kreditkarte als offener Betrag ohne Minus (iPhone-Zahlenfeld hat kein Minus), Depot ohne Vorzeichen
+const msShow = (a, v) => a.kind==="depot" ? toInput(v) : a.cc ? toInput(Math.max(0, -v)) : toSigned(v);
+const msRead = (a, t) => a.kind==="depot" ? parseAmount(t) : a.cc ? -parseAmount(t) : parseSigned(t);
+// Unterschied je Konto: gezählt minus App (Depot: kein Unterschied, nur neuer Wert)
+const msDiff = a => MS.cnt[a.id]===undefined ? null : MS.cnt[a.id] - (a.kind==="depot" ? depNow(a) : balance(a));
+function msSheet(m, step){
+  if(!MS || MS.m!==m) MS = {m, step:0, cnt:{}, asExp:false};
+  if(step!==undefined) MS.step = step;
+  const steps = msSteps(); MS.step = Math.max(0, Math.min(MS.step, steps.length-1));
+  const s = steps[MS.step], name = monthName(m), r = periodRange(m), c = msClosed(m);
+  const prog = `<div class="msprog" aria-hidden="true">${steps.map((x,i)=>`<i class="${i<MS.step?"done":i===MS.step?"on":""}"></i>`).join("")}</div><p class="mskick">Schritt ${MS.step+1} von ${steps.length} · ${esc(MS_T()[s])}</p>`;
+  let body = "";
+  if(s==="offen"){ const L = msOpenItems();
+    body = `<h2 class="msh">Erst das Offene klären</h2><p class="hint">${c ? `${esc(name)} wurde am ${esc(fmtShort(c.d))} schon abgeschlossen. Du kannst ihn jetzt neu abgleichen.<br>` : ""}${L.some(x=>x.k!=="info") ? "Was noch nicht gebucht ist, erklärt sonst Unterschiede zur Bank." : "Alle Daueraufträge und Round-ups sind erledigt."}</p>
+      ${L.length ? `<div class="msopen">${L.map(x=>`<div class="msitem ${x.k==="info"?"info":""}"><span class="badge" style="--bc:var(${x.k==="info"?"--c9":"--c6"})" aria-hidden="true">${svgI(x.icon)}</span><span class="msm"><b>${esc(x.t)}</b><small>${esc(x.s)}</small></span>${x.btn?`<button class="msbtn" data-msopen="${esc(x.k)}:${esc(x.id)}">${esc(x.btn)}</button>`:""}</div>`).join("")}</div>
+        ${L.some(x=>x.k==="info") ? `<p class="shint">Grau: nur zur Info, bleibt offen.</p>` : ""}` : `<div class="msnone">${svgI("check")}<span>Nichts offen.</span></div>`}`; }
+  else if(s==="konten") body = `<h2 class="msh">Stimmen deine Konten?</h2><p class="hint">Öffne deine Banking-Apps und tipp ein, was dort steht. Stimmt es, hak es ab.</p><div class="ksrows">${msKonten().map(a=>msRow(a,"konto")).join("")}</div><p class="splitrest" id="msSum"></p>`;
+  else if(s==="bar") body = `<h2 class="msh">Bargeld zählen</h2><p class="hint">Zähl nach, was ${zipsOn()&&umschlaege().length?"in den Zips und ":""}im Portemonnaie ist. Stimmt es, hak es ab.</p><div class="ksrows">${ksAccs().map(a=>msRow(a,"bar")).join("")}</div>
+    <div class="optrow" id="msExpRow" hidden><div><b>Fehlbetrag als Ausgabe zählen</b><p class="hint">Wenn du vergessen hast, etwas einzutragen. Sonst nur eine Korrektur.</p></div><button class="switch" id="msExp" role="switch" aria-checked="${MS.asExp}" aria-label="Fehlbetrag als Ausgabe zählen"><i></i></button></div><p class="splitrest" id="msSum"></p>`;
+  else if(s==="depot") body = `<h2 class="msh">Was sind deine Depots wert?</h2><p class="hint">Steht in der Bank-App ganz oben beim Depot. Freiwillig: leer lassen heißt, der Wert bleibt, wie er ist.</p><div class="ksrows">${msDepots().map(a=>msRow(a,"depot")).join("")}</div><p class="splitrest" id="msSum"></p>`;
+  else { const st = monthStats(m), rows = [...msKonten(), ...ksAccs()], chk = rows.filter(a=>MS.cnt[a.id]!==undefined), fx = rows.filter(a=>msDiff(a)), deps = msDepots().filter(a=>MS.cnt[a.id]!==undefined);
+    body = `<h2 class="msh">${esc(name)} abschließen</h2><p class="hint">${esc(perLabel(m))}</p>
+      <div class="mssum"><div><span>Rein</span><b class="num pos">${money(st.earned)}</b></div><div><span>Raus</span><b class="num">${money(st.spent)}</b></div>${hasDepot()||st.inv.total?`<div><span>Investiert</span><b class="num">${money(st.inv.total)}</b></div>`:""}</div>
+      <div class="sgl label">Abgleich</div><div class="sgroup">${rows.map(a=>{ const d = msDiff(a);
+        return `<div class="srow msres"><span>${esc(a.name)}</span>${d===null ? `<small class="msq">nicht geprüft</small>` : !d ? `<small class="msok">${svgI("check")}stimmt</small>` : `<b class="num ${d<0?"neg":"pos"}">${d<0?"−":"+"}${money(Math.abs(d))}</b>`}</div>`; }).join("")}
+        ${deps.map(a=>`<div class="srow msres"><span>${esc(pairKonto(a.id) ? pairKonto(a.id).name+" Depot" : a.name)}</span><b class="num">${money(MS.cnt[a.id])}</b></div>`).join("")}</div>
+      <p class="shint">${chk.length} von ${rows.length} geprüft. ${fx.length ? `${fx.length===1?"Ein Unterschied wird":fx.length+" Unterschiede werden"} als Korrektur gebucht${MS.asExp && fx.some(a=>msDiff(a)<0 && (a.kind==="bar"||a.kind==="umschlag")) ? ", fehlendes Bargeld als Ausgabe" : ", das zählt nicht als Ausgabe"}. Danach zeigt Zip’s genau, was auf deinen Konten ist.` : chk.length ? "Alles stimmt." : "Nichts eingetragen, dann wird nur der Stand gemerkt."}</p>
+      ${chk.length < rows.length ? `<button class="linkbtn" id="msGoBack" style="align-self:center">Noch etwas prüfen</button>` : ""}`; }
+  const last = s==="fertig";
+  openSheet(`<div class="sheet-head">${MS.step ? msBackBtn : `<span style="width:36px;flex:none"></span>`}<h3 id="sheetTitle">Monatsabschluss</h3>${msX}</div>${prog}${body}
+    <button class="primary" id="msNext">${last ? (c ? "Neu abschließen" : "Monat abschließen") : "Weiter"}</button>`);
+  const self = () => msSheet(m);
+  $("#cancel").onclick = closeSheet;
+  if($("#msBack")) $("#msBack").onclick = () => msSheet(m, MS.step-1);
+  if($("#msGoBack")) $("#msGoBack").onclick = () => msSheet(m, steps.indexOf("konten")>=0 ? steps.indexOf("konten") : 0);
+  $("#sheet").querySelectorAll("[data-msopen]").forEach(b => b.onclick = () => { const [k, id] = b.dataset.msopen.split(":");
+    if(k==="rec"){ const rr = state.recurring.find(x=>x.id===id); if(rr) payGotSheet(rr, false, self); }
+    if(k==="ru") ruWeekSheet(id, self); });
+  const list = s==="konten" ? msKonten() : s==="bar" ? ksAccs() : s==="depot" ? msDepots() : [];
+  const upd = () => { if(!list.length) return; let any = 0, minus = false, done = 0, tot = 0;
+    list.forEach(a => { const el = document.getElementById("msd-"+a.id); if(!el) return; const d = msDiff(a), set = MS.cnt[a.id]!==undefined; if(set) done++;
+      if(s==="depot"){ el.className = "ksd" + (set ? " ok" : ""); el.textContent = set ? (Math.abs(d)<1 ? "Wert bleibt" : `${d>0?"+":"−"}${money(Math.abs(d))} seit dem letzten Wert`) : ""; return; }
+      el.className = "ksd " + (!set ? "" : !d ? "ok" : d>0 ? "pos" : "neg");
+      el.textContent = !set ? "" : !d ? "Stimmt genau" : (d>0 ? "+" : "−") + money(Math.abs(d)) + (d>0 ? " mehr als in Zip’s" : " weniger als in Zip’s");
+      if(set && d){ any++; tot += d; if(d<0) minus = true; } });
+    if($("#msExpRow")){ $("#msExpRow").hidden = !minus; $("#msExp").setAttribute("aria-checked", String(MS.asExp)); }
+    if(s!=="depot") $("#msSum").innerHTML = !done ? "Grau steht, was laut Zip’s drauf sein sollte." : !any ? `<b>${done===list.length?"Alles stimmt.":done+" von "+list.length+" geprüft, alles stimmt."}</b>` : `${done} von ${list.length} geprüft · Unterschied <b class="num ${tot<0?"neg":"pos"}">${tot<0?"−":"+"}${money(Math.abs(tot))}</b>`;
+    else $("#msSum").textContent = done ? `${done} von ${list.length} eingetragen` : ""; };
+  upd();
+  $("#sheet").querySelectorAll("[data-msin]").forEach(inp => inp.oninput = () => { const v = String(inp.value).trim(), id = inp.dataset.msin, a = accById(id);
+    if(v===""){ delete MS.cnt[id]; upd(); return; }
+    const n = msRead(a, v); if(isNaN(n) || (a.kind==="depot" && n<0)) return; MS.cnt[id] = n; upd(); });
+  $("#sheet").querySelectorAll("[data-msok]").forEach(b => b.onclick = () => { const a = accById(b.dataset.msok), v = a.kind==="depot" ? depNow(a) : balance(a); MS.cnt[a.id] = v;
+    const inp = $("#sheet").querySelector(`[data-msin="${b.dataset.msok}"]`); inp.value = msShow(a, v)||"0"; upd(); });
+  if($("#msExp")) $("#msExp").onclick = () => { MS.asExp = !MS.asExp; upd(); };
+  $("#msNext").onclick = () => last ? msFinish(m) : msSheet(m, MS.step+1);
+}
+async function msFinish(m){
+  const r = periodRange(m), today = dayOffset(0), d = today <= r.to ? today : r.to, now = Date.now(), ids = [], label = "Monatsabschluss "+monthName(m);
+  const rows = [...msKonten(), ...ksAccs()], chk = rows.filter(a=>MS.cnt[a.id]!==undefined), fx = rows.map(a=>({a, d:msDiff(a)})).filter(x=>x.d);
+  const prevSet = settingsData(), prevDeps = {};
+  for(const [i, x] of fx.entries()){ const id = newId(); ids.push(id); const cash = x.a.kind==="bar" || x.a.kind==="umschlag";
+    await save("entries", id, x.d>0 ? {type:"in", cat:"korrektur", account:x.a.id, amount:x.d, date:d, note:label, ms:m, createdAt:now+i}
+      : cash && MS.asExp ? {type:"out", cat:"sonstiges", account:x.a.id, amount:-x.d, date:d, note:label+": nicht eingetragen", ms:m, createdAt:now+i}
+      : {type:"out", cat:"korrektur", account:x.a.id, amount:-x.d, date:d, note:label, ms:m, createdAt:now+i}); }
+  for(const a of msDepots()){ if(MS.cnt[a.id]===undefined) continue; const cur = accById(a.id); prevDeps[a.id] = cur.vals;
+    if(Math.abs(MS.cnt[a.id] - depNow(cur)) < 1 && depLast(cur)) continue;
+    const {id, ...rest} = cur; await save("accounts", a.id, {...rest, vals: depVals(cur).filter(x=>x.d!==today).concat([{d:today, v:MS.cnt[a.id]}]).sort((x,y)=>x.d<y.d?-1:1).slice(-400)}); }
+  const upto = today <= r.to ? today : r.to, bal = {}; msSnapAccs().forEach(a => { bal[a.id] = balAt(a, upto); });
+  const closed = {...(prevSet.closed||{}), [m]: {at: Date.now(), d: today, upto, bal, fix: fx.length, fixSum: fx.reduce((s,x)=>s+x.d,0), chk: chk.length, tot: rows.length}};
+  Object.keys(closed).sort().slice(0, -36).forEach(k => delete closed[k]);
+  await save("settings", "main", {...prevSet, closed});
+  if(ksAccs().some(a=>MS.cnt[a.id]!==undefined)) try { localStorage.setItem("hhb.kassensturz", curPeriod()); } catch(_){}
+  try { localStorage.removeItem("hhb.msSnooze"); } catch(_){}
+  MS = null; render();
+  const story = state.entries.some(e=>inPer(e.date,m) && e.type==="out");
+  openSheet(`<div class="sheet-head"><span style="width:36px;flex:none"></span><h3 id="sheetTitle">Monatsabschluss</h3>${msX}</div>
+    <div class="msdone"><i aria-hidden="true">${svgI("check")}</i><h2 class="msh">${esc(monthName(m))} ist abgeschlossen</h2>
+    <p class="hint">${fx.length ? `${fx.length===1?"Ein Unterschied wurde":fx.length+" Unterschiede wurden"} ausgeglichen. ` : ""}${chk.length ? "Zip’s zeigt jetzt dieselben Stände wie deine Banken." : "Der Stand ist gemerkt."} Ändert sich später etwas an diesem Monat, siehst du es in der Übersicht.</p></div>
+    ${story ? `<button class="primary" id="msStory">Rückblick ansehen</button><button class="linkbtn" id="msClose" style="align-self:center">Fertig</button>` : `<button class="primary" id="msClose">Fertig</button>`}`);
+  $("#cancel").onclick = closeSheet; $("#msClose").onclick = closeSheet;
+  if($("#msStory")) $("#msStory").onclick = () => { closeSheet(); openMonthStory(m); };
+  toast(`${monthName(m)} abgeschlossen`, async () => { closeSheet(); for(const id of ids) await store.del("entries", id);
+    for(const [id, vals] of Object.entries(prevDeps)){ const a = accById(id); if(a){ const {id:_i, ...rest} = a; await save("accounts", id, {...rest, vals: vals||[]}); } }
+    await save("settings", "main", {...settingsData(), closed: prevSet.closed||{}}); render(); });
+}
+// Abgeschlossener Monat: Stand beim Abschluss, Änderungen seitdem
+function msInfoSheet(m){
+  const c = msClosed(m); if(!c) return; const ch = msChanges(m), cur = curPeriod(), again = m===cur || m===shiftMonth(cur,-1);
+  openSheet(`<div class="sheet-head"><span style="width:36px;flex:none"></span><h3 id="sheetTitle">${esc(monthName(m))}</h3>${msX}</div>
+    <div class="msdone ${ch.any?"warn":""}"><i aria-hidden="true">${ch.any ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 7.5v6M12 17v.01"/><circle cx="12" cy="12" r="9"/></svg>` : svgI("check")}</i>
+      <h2 class="msh">${ch.any ? "Seit dem Abschluss geändert" : "Abgeschlossen, alles stimmt"}</h2>
+      <p class="hint">Abgeschlossen am ${esc(fmtShort(c.d))} · ${c.chk||0} von ${c.tot||0} Konten geprüft${c.fix ? ` · ${c.fix} ${c.fix===1?"Korrektur":"Korrekturen"} (${c.fixSum<0?"−":"+"}${money(Math.abs(c.fixSum||0))})` : ""}</p></div>
+    ${ch.accs.length ? `<div class="sgl label">Stand am ${esc(fmtShort(c.upto||c.d))}</div><div class="sgroup">${ch.accs.map(x=>`<div class="srow msres"><span>${esc(x.a.name)}<small>beim Abschluss ${money(c.bal[x.a.id])}</small></span><b class="num ${x.d<0?"neg":"pos"}">${x.d<0?"−":"+"}${money(Math.abs(x.d))}</b></div>`).join("")}</div>` : ""}
+    ${ch.late.length ? `<div class="sgl label">Danach eingetragen</div><ul class="entries">${ch.late.slice(0,12).map(e=>`<li><button class="entry" data-msent="${esc(e.id)}"><span class="mid"><div class="t">${esc(e.place || e.note || (catById(e.cat)||{}).name || "Eintrag")}</div><div class="s">${esc(fmtShort(e.date))} · ${esc(e.type==="transfer" ? trWhere(e.from, e.to) : accName(accOf(e)))}</div></span><span class="a num ${e.type==="in"?"pos":""}">${e.type==="in"?"+":e.type==="out"?"−":""}${money(e.amount)}</span></button></li>`).join("")}</ul>` : ""}
+    ${ch.any ? `<p class="shint">Bewusst geändert? Dann schließ den Monat einfach neu ab.</p>` : ""}
+    ${again && ch.any ? `<button class="primary" id="msAgain">Neu abgleichen</button>` : ""}
+    ${state.entries.some(e=>inPer(e.date,m) && e.type==="out") ? (again && ch.any ? `<button class="linkbtn" id="msStory2" style="align-self:center">Rückblick ansehen</button>` : `<button class="primary" id="msStory2">Rückblick ansehen</button>`) : ""}
+    ${again && !ch.any ? `<button class="linkbtn" id="msAgain" style="align-self:center">Neu abgleichen</button>` : ""}
+    <button class="linkbtn" id="msUndo" style="align-self:center;color:var(--muted)">Abschluss aufheben</button>`);
+  $("#cancel").onclick = closeSheet;
+  if($("#msAgain")) $("#msAgain").onclick = () => { MS = null; msSheet(m, 0); };
+  if($("#msStory2")) $("#msStory2").onclick = () => { closeSheet(); openMonthStory(m); };
+  $("#sheet").querySelectorAll("[data-msent]").forEach(b => b.onclick = () => { const e = state.entries.find(x=>x.id===b.dataset.msent); if(e) entrySheet(e); });
+  $("#msUndo").onclick = async () => { const prev = settingsData(), closed = {...(prev.closed||{})}; delete closed[m]; await save("settings","main",{...prev, closed}); closeSheet(); render();
+    toast(`Abschluss ${monthName(m)} aufgehoben`, async () => { await save("settings","main",{...settingsData(), closed:{...(settingsData().closed||{}), [m]:c}}); render(); }); };
 }
 
 // ---- v3.20: Händler merken ----
@@ -6756,6 +6952,9 @@ document.addEventListener("click", async e => {
   if(pz){ entrySheet(null, {type:"out", account:pz.dataset.payzip}); return; }
   if(e.target.closest("#openWrapped")){ openWrapped(); return; }
   const ms = e.target.closest("[data-mstory]"); if(ms){ openMonthStory(ms.dataset.mstory); return; }
+  const mg = e.target.closest("[data-msgo]"); if(mg){ MS = null; msSheet(mg.dataset.msgo, 0); return; }
+  const mst = e.target.closest("[data-msstat]"); if(mst){ msInfoSheet(mst.dataset.msstat); return; }
+  if(e.target.closest("#msLater")){ try { localStorage.setItem("hhb.msSnooze", String(Date.now()+DAY)); } catch(_){} render(); return; }
   if(e.target.closest("#aboOpen")){ aboSheet(); return; }
   if(e.target.closest("#fixFills")){ fixFillsSheet(); return; }
   if(e.target.closest("#ksGo") || e.target.closest("#ksOpen")){ ksSheet(); return; }
