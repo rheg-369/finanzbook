@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-IiFSmyGZz9ITqq1qnRUk3LPKmK66OUZkSaNeO88kfXM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-irg6WCx9IUotTEelL3D6cJHckM+3azDT5zmb2kvACSY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Zip’s – Ausgaben im Überblick</title>
@@ -1796,19 +1796,37 @@ const PLACES = {
   wohnen: ["Miete","Strom","Gas / Heizung","Rundfunkbeitrag"],
   abos: ["Netflix","Spotify","Disney+","Amazon Prime","Handyvertrag","Internet","Versicherung"],
 };
+// v3.45: eigene Orte für Geschäftsbuchungen (Selbstständigkeit); PL_BIZ schaltet alle Orts-Helfer auf diese Liste
+const BIZ_PLACES = {
+  "b-ware": ["Flohmarkt","Kleinanzeigen","eBay","Vinted","Haushaltsauflösung","Großhändler"],
+  "b-material": ["Verpackung","Bürobedarf","Baumarkt","Druckerei"],
+  "b-software": ["Shop-System","Domain / Hosting","Canva","Adobe"],
+  "b-marketing": ["Instagram","Meta Ads","Google Ads","Flyer"],
+  "b-fahrt": ["Tankstelle","Deutsche Bahn","MVG","Parkhaus"],
+  "b-gebuehr": ["DHL","Hermes","DPD","Deutsche Post","PayPal-Gebühr","Kontoführung"],
+  "b-raum": ["Lager","Ladenmiete","Marktstand"],
+  "b-telefon": ["Handyvertrag","Internetanschluss"],
+  "b-versich": ["Betriebshaftpflicht","Inhaltsversicherung"],
+  "b-steuer": ["Finanzamt","Steuerberater","IHK"],
+  "b-bildung": ["Kurs","Fachbuch","Messe"],
+};
+let PL_BIZ = false;
+const withPL = (biz, fn) => { const o = PL_BIZ; PL_BIZ = !!biz; try { return fn(); } finally { PL_BIZ = o; } };
+const PLS = () => PL_BIZ ? BIZ_PLACES : PLACES;
 const grpCat = c => c==="mode" ? "shopping" : c==="tanken" ? "mobilitaet" : c;
-const presetGroup = p => { for(const [c, list] of Object.entries(PLACES)) if(list.includes(p)) return c; return null; };
-const placeCat = p => { const own = placePrefs().cats[p]; if(own) return grpCat(own); for(const [c, list] of Object.entries(PLACES)) if(list.includes(p)) return c==="mode" ? "shopping" : c==="tanken" ? "mobilitaet" : c; return null; };
-const PRESET = new Set(Object.values(PLACES).flat());
+const presetGroup = p => { for(const [c, list] of Object.entries(PLS())) if(list.includes(p)) return c; return null; };
+const placeCat = p => { const own = placePrefs().cats[p]; if(own) return grpCat(own); for(const [c, list] of Object.entries(PLS())) if(list.includes(p)) return c==="mode" ? "shopping" : c==="tanken" ? "mobilitaet" : c; return null; };
+const PRESET_P = new Set(Object.values(PLACES).flat()), PRESET_B = new Set(Object.values(BIZ_PLACES).flat());
+const PRESET = {has: x => (PL_BIZ ? PRESET_B : PRESET_P).has(x)};
 // Eigene Orte und ausgeblendete Standard-Orte (nur auf diesem Gerät, in der Sicherung enthalten)
-const placePrefs = () => { try { const o = JSON.parse(localStorage.getItem("hhb.places")||"{}"); return {hidden:o.hidden||[], custom:o.custom||[], fav:o.fav||[], cats:o.cats||{}}; } catch(e){ return {hidden:[], custom:[], fav:[], cats:{}}; } };
-const savePlacePrefs = o => { try { localStorage.setItem("hhb.places", JSON.stringify(o)); } catch(e){} };
-const visPlaces = id => { const pr = placePrefs(); return (PLACES[id]||[]).filter(x=>!pr.hidden.includes(x)).concat(pr.custom.filter(x=>pr.cats[x]===id)); };
-const PGROUPS = () => OUT_CATS.filter(c=>PLACES[c.id]).flatMap(c => [[c.id, c.name]].concat(c.id==="shopping" ? [["mode","Mode & Schuhe"]] : c.id==="mobilitaet" ? [["tanken","⛽ Tanken"]] : []));
+const placePrefs = () => { try { const o = JSON.parse(localStorage.getItem(PL_BIZ ? "hhb.bizplaces" : "hhb.places")||"{}"); return {hidden:o.hidden||[], custom:o.custom||[], fav:o.fav||[], cats:o.cats||{}}; } catch(e){ return {hidden:[], custom:[], fav:[], cats:{}}; } };
+const savePlacePrefs = o => { try { localStorage.setItem(PL_BIZ ? "hhb.bizplaces" : "hhb.places", JSON.stringify(o)); } catch(e){} };
+const visPlaces = id => { const pr = placePrefs(); return (PLS()[id]||[]).filter(x=>!pr.hidden.includes(x)).concat(pr.custom.filter(x=>pr.cats[x]===id)); };
+const PGROUPS = () => PL_BIZ ? BIZ_OUT.filter(c=>BIZ_PLACES[c.id]).map(c=>[c.id, c.name]) : OUT_CATS.filter(c=>PLACES[c.id]).flatMap(c => [[c.id, c.name]].concat(c.id==="shopping" ? [["mode","Mode & Schuhe"]] : c.id==="mobilitaet" ? [["tanken","⛽ Tanken"]] : []));
 function recentPlaces(){
   const seen = new Map();
   const pp = placePrefs();
-  state.entries.filter(e => e.place && !PRESET.has(e.place) && !pp.custom.includes(e.place) && !pp.hidden.includes(e.place)).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)).forEach(e => { if(!seen.has(e.place)) seen.set(e.place, true); });
+  state.entries.filter(e => e.place && !!e.biz===PL_BIZ && !PRESET.has(e.place) && !pp.custom.includes(e.place) && !pp.hidden.includes(e.place)).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)).forEach(e => { if(!seen.has(e.place)) seen.set(e.place, true); });
   return [...seen.keys()].slice(0,12);
 }
 const KORR = {id:"korrektur", i:"±", name:"Korrektur", c:"--muted"};
@@ -3454,7 +3472,7 @@ function entrySheet(entry, preset){
     if(d.type==="out" && (d.owk==="repay" || (d.owk==="lend" && !d.owPart))){ $("#catBox").hidden = true; }
     if(d.type==="out" && d.owk==="repay") $("#placeBox").hidden = true;
     // v3.37: häufigste Läden der gewählten Kategorie
-    { const sg = d.type==="out" && d.cat ? topPlaces(d.cat, d.biz, 4, d.place) : [];
+    { const sg = d.type==="out" && d.cat ? withPL(d.biz, () => topPlaces(d.cat, d.biz, 4, d.place)) : [];
       $("#placeSug").innerHTML = sg.map(p=>`<button class="chip" data-psug="${esc(p)}" aria-pressed="${p===d.place}">${esc(p)}</button>`).join(""); }
     $("#trBox").hidden = d.type!=="transfer";
     drawZip(); drawPark(); drawTgPull();
@@ -3602,7 +3620,8 @@ function entrySheet(entry, preset){
       ? `<button class="pbtn pdel" data-pdel="${esc(x)}" aria-label="${esc(x)} löschen">${svgI("trash")}</button>`
       : `${PRESET.has(x)?"":`<button class="pbtn pdel" data-pdel="${esc(x)}" aria-label="${esc(x)} löschen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 7h15M10 11v6M14 11v6M6.5 7l.8 11.2A2 2 0 0 0 9.3 20h5.4a2 2 0 0 0 2-1.8L17.5 7M9.5 7V5.5a1.5 1.5 0 0 1 1.5-1.5h2a1.5 1.5 0 0 1 1.5 1.5V7"/></svg></button>`}<button class="pbtn pstar" data-star="${esc(x)}" aria-pressed="${pr.fav.includes(x)}" aria-label="${esc(x)} als Favorit">${pr.fav.includes(x)?"★":"☆"}</button>`}</div>`;
   const pGroup = (title, list, pr) => list.length ? `<div class="pgroup">${esc(title)}</div>${list.map(x=>pRow(x, pr)).join("")}` : "";
-  const drawPP = () => {
+  const drawPP = () => withPL(d.biz, drawPP0);
+  const drawPP0 = () => {
     const pr = {...placePrefs(), fav: (placePrefs().fav||[])};
     const q = $("#ppSearch").value.trim().toLowerCase();
     const groups = PGROUPS().map(([k, n]) => [n, visPlaces(k)]);
@@ -3636,7 +3655,8 @@ function entrySheet(entry, preset){
     $("#ppEdit").textContent = ppEdit ? "Fertig" : "Orte bearbeiten";
   };
   const openPP = open => { $("#pp").hidden = !open; $("#fPlaceBtn").setAttribute("aria-expanded", String(open)); if(open){ $("#ppSearch").value = ""; ppEdit = false; edItem = null; drawPP(); } };
-  const pick = v => { d.place = v; const pc = placeCat(v); if(pc && (!d.cat || !entry)){ if(d.cat!==pc) d.sub = null; d.cat = pc; drawSub(); }
+  const pick = v => withPL(d.biz, () => pick0(v));
+  const pick0 = v => { d.place = v; const pc = placeCat(v); if(pc && (!d.cat || !entry)){ if(d.cat!==pc) d.sub = null; d.cat = pc; drawSub(); }
     // v3.20: Händler merken – wie beim letzten Mal an diesem Ort: Kategorie, Genauer, Konto bzw. Zip
     const mm = !entry && d.type==="out" ? placeMemo(v, d.biz) : null; let memoTxt = "";
     if(mm){ if(mm.cat && cats().some(c=>c.id===mm.cat)){ if(d.cat!==mm.cat) d.sub = null; d.cat = mm.cat; if(mm.sub) d.sub = mm.sub; }
@@ -3648,11 +3668,12 @@ function entrySheet(entry, preset){
   $("#fPlaceBtn").onclick = () => openPP($("#pp").hidden);
   $("#placeSug").onclick = e => { const b = e.target.closest("[data-psug]"); if(!b) return; if(b.dataset.psug===d.place){ d.place = ""; $("#placeMemo").hidden = true; ppLabel(); sync(); } else pick(b.dataset.psug); };
   $("#ppSearch").oninput = drawPP;
-  $("#ppSearch").onkeydown = e => { if(e.key==="Enter"){ e.preventDefault(); const v = $("#ppSearch").value.trim(); const first = $("#ppList [data-pick]"); if(first) pick(first.dataset.pick); else if(v){ const pr = placePrefs(); if(!pr.custom.includes(v)) savePlacePrefs({...pr, custom:[...pr.custom, v]}); pick(v); } } };
+  $("#ppSearch").onkeydown = e => withPL(d.biz, () => { if(e.key==="Enter"){ e.preventDefault(); const v = $("#ppSearch").value.trim(); const first = $("#ppList [data-pick]"); if(first) pick(first.dataset.pick); else if(v){ const pr = placePrefs(); if(!pr.custom.includes(v)) savePlacePrefs({...pr, custom:[...pr.custom, v]}); pick(v); } } });
   $("#ppNone").onclick = () => { d.place = ""; $("#placeMemo").hidden = true; ppLabel(); openPP(false); };
   $("#ppEdit").onclick = () => { ppEdit = !ppEdit; edItem = null; drawPP(); };
   $("#ppEditTop").onclick = () => { ppEdit = !ppEdit; edItem = null; drawPP(); };
-  $("#ppList").onclick = e => {
+  $("#ppList").onclick = e => withPL(d.biz, () => ppClick(e));
+  const ppClick = e => {
     const pr = placePrefs(); pr.fav = pr.fav || [];
     const t = e.target.closest("[data-pick]"); if(t){ pick(t.dataset.pick); return; }
     const st = e.target.closest("[data-star]"); if(st){ const x = st.dataset.star; savePlacePrefs({...pr, fav: pr.fav.includes(x) ? pr.fav.filter(y=>y!==x) : [...pr.fav, x]}); drawPP(); return; }
@@ -3672,11 +3693,11 @@ function entrySheet(entry, preset){
       edItem = null; drawPP(); toast(old ? (old===nu ? "Ort gespeichert" : `„${old}“ heißt jetzt „${nu}“`) : `„${nu}“ angelegt`); return; }
     if(e.target.closest("[data-restore]")){ const before = {...pr};
       const np = {...pr, hidden:[], custom: pr.custom.filter(y=>!PRESET.has(y)), cats: Object.fromEntries(Object.entries(pr.cats).filter(([k])=>!PRESET.has(k)))};
-      savePlacePrefs(np); drawPP(); toast("Standardliste wiederhergestellt", () => { savePlacePrefs(before); if(!$("#pp").hidden) drawPP(); }); return; }
+      savePlacePrefs(np); drawPP(); toast("Standardliste wiederhergestellt", () => withPL(d.biz, () => { savePlacePrefs(before); if(!$("#pp").hidden) drawPP(); })); return; }
     const pd = e.target.closest("[data-pdel]"); if(pd){ const x = pd.dataset.pdel, before = {...pr};
       const nc = {...pr.cats}; delete nc[x];
       savePlacePrefs({...pr, cats:nc, fav: pr.fav.filter(y=>y!==x), custom: pr.custom.filter(y=>y!==x), hidden: pr.custom.includes(x) && !PRESET.has(x) ? pr.hidden : [...new Set([...pr.hidden, x])]}); drawPP();
-      toast(`„${x}“ gelöscht`, () => { savePlacePrefs(before); if(!$("#pp").hidden) drawPP(); }); return; }
+      toast(`„${x}“ gelöscht`, () => withPL(d.biz, () => { savePlacePrefs(before); if(!$("#pp").hidden) drawPP(); })); return; }
     const hd = e.target.closest("[data-hide]"); if(hd){ const x = hd.dataset.hide; const np = {...pr, fav: pr.fav.filter(y=>y!==x)}; if(pr.custom.includes(x)) np.custom = pr.custom.filter(y=>y!==x); else np.hidden = [...new Set([...pr.hidden, x])]; savePlacePrefs(np); drawPP(); return; }
     const uh = e.target.closest("[data-unhide]"); if(uh){ savePlacePrefs({...pr, hidden: pr.hidden.filter(y=>y!==uh.dataset.unhide)}); drawPP(); return; }
   };
@@ -5506,7 +5527,7 @@ function budgetSheet(){
 
 // ---- backup reminder (every 14 days) ----
 const APP_NAME = "Zip’s";
-const APP_VERSION = "3.44 (21.12.2026)";
+const APP_VERSION = "3.45 (21.12.2026)";
 const REMIND_DAYS = 14, DAY = 864e5;
 function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
 function lockHintHtml(){
@@ -5790,7 +5811,7 @@ function backupData(parts, withPh){
   const E = local.read("entries"), A = local.read("accounts");
   // v3.20: Belegfotos der gesicherten Einträge kommen mit in die Datei (abschaltbar)
   const ph = ents => { if(withPh===false) return {}; const o = {}; for(const [id,e] of Object.entries(ents)) if(e.photo && PHOTO.get(id)) o[id] = PHOTO.get(id); return Object.keys(o).length ? {photos:o} : {}; };
-  if(bkAll(parts)) return {...base, entries:E, accounts:A, settings:local.read("settings"), recurring:local.read("recurring"), places:placePrefs(), ...ph(E)};
+  if(bkAll(parts)) return {...base, entries:E, accounts:A, settings:local.read("settings"), recurring:local.read("recurring"), places:placePrefs(), bizPlaces:withPL(true, placePrefs), ...ph(E)};
   const want = new Set(parts), ents = {}, accs = {}, refs = {}, R = want.has("dauer") ? local.read("recurring") : null;
   for(const [id,e] of Object.entries(E)) if(entParts(e, A).some(p=>want.has(p))) ents[id] = e;
   for(const [id,x] of Object.entries(A)) if(want.has(accPart(x))) accs[id] = x;
@@ -5798,7 +5819,7 @@ function backupData(parts, withPh){
   const refIds = Object.values(ents).flatMap(entAccIds).concat(R ? Object.values(R).flatMap(r=>[r.account,r.from,r.to]) : []);
   for(const id of refIds) if(id && A[id] && !accs[id]) refs[id] = A[id];
   return {...base, parts:BK_ALL.filter(p=>want.has(p)), entries:ents, accounts:accs, refAccounts:refs, ...ph(ents),
-    ...(R ? {recurring:R} : {}), ...(want.has("einst") ? {settings:local.read("settings"), places:placePrefs()} : {})};
+    ...(R ? {recurring:R} : {}), ...(want.has("einst") ? {settings:local.read("settings"), places:placePrefs(), bizPlaces:withPL(true, placePrefs)} : {})};
 }
 const backupText = (parts, withPh) => JSON.stringify(backupData(parts||BK_ALL, withPh), null, 1);
 function exportBackup(){
@@ -5907,7 +5928,7 @@ function parseBackup(text){
   if(settings && !settings.main && "budget" in settings) settings = {main: settings};
   settings = settings && plainObj(settings.main) ? {main: cleanObj(settings.main)} : null;
   const parts = Array.isArray(d.parts) && d.parts.length ? BK_ALL.filter(p=>d.parts.includes(p)) : BK_ALL.slice();
-  return {entries, accounts, settings, recurring: asMap(d.recurring), places: plainObj(d.places) ? cleanObj(d.places) : null, at: d.exportedAt,
+  return {entries, accounts, settings, recurring: asMap(d.recurring), places: plainObj(d.places) ? cleanObj(d.places) : null, bizPlaces: plainObj(d.bizPlaces) ? cleanObj(d.bizPlaces) : null, at: d.exportedAt,
     parts, part: !bkAll(parts), skipped, refAccounts: asMap(d.refAccounts), hasRec: d.recurring!=null,
     photos: d.photos && typeof d.photos==="object" ? Object.fromEntries(Object.entries(d.photos).filter(([k,v]) => typeof v==="string" && /^data:image\/(jpeg|png|webp);base64,/.test(v))) : null};
 }
@@ -6030,7 +6051,7 @@ function importBackup(file){
         Object.assign(A, b.accounts); for(const [id,x] of Object.entries(b.refAccounts)) if(!A[id]) A[id] = x;
         local.write("entries", E); local.write("accounts", fixAccounts(A, E));
         if(P.has("dauer") && b.hasRec) local.write("recurring", b.recurring);
-        if(P.has("einst")){ if(b.settings) local.write("settings", b.settings); if(b.places) savePlacePrefs(b.places); }
+        if(P.has("einst")){ if(b.settings) local.write("settings", b.settings); if(b.places) savePlacePrefs(b.places); if(b.bizPlaces) withPL(true, () => savePlacePrefs(b.bizPlaces)); }
         done(bkList(b.parts) + " wiederhergestellt"); return;
       }
       local.write("entries", b.entries);
@@ -6038,6 +6059,7 @@ function importBackup(file){
       if(b.settings) local.write("settings", b.settings);
       local.write("recurring", b.recurring);
       if(b.places) savePlacePrefs(b.places);
+      if(b.bizPlaces) withPL(true, () => savePlacePrefs(b.bizPlaces));
       done("Sicherung wiederhergestellt: " + nE + " Einträge");
     };
     $("#impMerge").onclick = () => {
