@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-yoJ+aqw0Tgn8bEyM2sb+sx92XgUqlvEb2lTaMWf5rgM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-2vw3o7LD/l4dTPZjyUc0GItUr9MO7ZdFyuZTsvkP/Z8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Zip’s – Ausgaben im Überblick</title>
@@ -1548,6 +1548,10 @@ body{font-weight:500;-webkit-font-smoothing:antialiased}
 :root:root body[data-tab="biz"] .accs.wallet.biz li:nth-child(4n+1) .acc{--cc:#6b2530}:root:root body[data-tab="biz"] .accs.wallet.biz li:nth-child(4n+2) .acc{--cc:#8a6a3a}:root:root body[data-tab="biz"] .accs.wallet.biz li:nth-child(4n+3) .acc{--cc:#2a0e12}:root:root body[data-tab="biz"] .accs.wallet.biz li:nth-child(4n+4) .acc{--cc:#7a3a2c}
 :root:root body[data-tab="biz"] .accs.wallet.biz .acc{box-shadow:0 -8px 20px -12px rgba(0,0,0,.6),inset 0 0 0 1px rgba(205,179,106,.22)!important}
 :root:root body[data-tab="biz"] .fixcard.bizcard>button{background:var(--rm-gold);color:var(--rm-tief)}
+/* v3.43: RetroMuc-Kategorien unterscheidbar: jede Kategorie eine eigene, gedämpfte Farbe */
+:root{--b1:#d4b064;--b2:#cf8058;--b3:#7c9ec4;--b4:#d88a94;--b5:#93ad7a;--b6:#c9a98a;--b7:#66a8ab;--b8:#8f92cc;--b9:#6fae95;--b10:#c38ab0;--b11:#ac8cc6;--b12:#b8a89a}
+:root:root .badge.bb{background:color-mix(in srgb,var(--bc) 24%,var(--surface));color:color-mix(in srgb,var(--bc) 88%,#fff)}
+:root:root .ctile[aria-pressed="true"] .badge.bb{background:color-mix(in srgb,var(--bc) 40%,var(--surface));box-shadow:0 0 0 2px var(--surface),0 0 0 3.5px var(--bc)}
 /* v3.20: Suche, Händler merken */
 .sbox{display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:0 14px}
 .sbox svg{width:18px;height:18px;color:var(--muted);flex:none}
@@ -1841,18 +1845,18 @@ function applyCats(){
 }
 const catHidden = id => ((state.settings||{}).catHide||[]).includes(id);
 const BIZ_OUT = [
-  {id:"b-ware", short:"Ware", name:"Wareneinkauf", c:"--c4", ico:"shopping"},
-  {id:"b-material", name:"Material", c:"--c2", ico:"sonstiges"},
-  {id:"b-software", short:"Software", name:"Software & Tools", c:"--c1", ico:"phone"},
-  {id:"b-marketing", name:"Marketing", c:"--c5", ico:"sparkle"},
-  {id:"b-fahrt", short:"Fahrten", name:"Fahrtkosten", c:"--c3", ico:"mobilitaet"},
-  {id:"b-gebuehr", short:"Gebühren", name:"Gebühren & Versand", c:"--c10", ico:"receipt"},
-  {id:"b-raum", short:"Raum", name:"Miete & Raum", c:"--c6", ico:"wohnen"},
-  {id:"b-telefon", short:"Telefon", name:"Telefon & Internet", c:"--c7", ico:"wifi"},
-  {id:"b-versich", short:"Versicherung", name:"Versicherungen", c:"--c8", ico:"versicherung"},
-  {id:"b-steuer", short:"Steuern", name:"Steuern & Beiträge", c:"--c2", ico:"bank"},
-  {id:"b-bildung", short:"Weiterbildung", name:"Weiterbildung", c:"--c5", ico:"book"},
-  {id:"b-sonst", name:"Sonstiges", c:"--c9", ico:"sonstiges"},
+  {id:"b-ware", short:"Ware", name:"Wareneinkauf", c:"--b1", ico:"shopping"},
+  {id:"b-material", name:"Material", c:"--b2", ico:"box"},
+  {id:"b-software", short:"Software", name:"Software & Tools", c:"--b3", ico:"phone"},
+  {id:"b-marketing", name:"Marketing", c:"--b4", ico:"sparkle"},
+  {id:"b-fahrt", short:"Fahrten", name:"Fahrtkosten", c:"--b5", ico:"mobilitaet"},
+  {id:"b-gebuehr", short:"Gebühren", name:"Gebühren & Versand", c:"--b6", ico:"receipt"},
+  {id:"b-raum", short:"Raum", name:"Miete & Raum", c:"--b7", ico:"wohnen"},
+  {id:"b-telefon", short:"Telefon", name:"Telefon & Internet", c:"--b8", ico:"wifi"},
+  {id:"b-versich", short:"Versicherung", name:"Versicherungen", c:"--b9", ico:"versicherung"},
+  {id:"b-steuer", short:"Steuern", name:"Steuern & Beiträge", c:"--b10", ico:"bank"},
+  {id:"b-bildung", short:"Weiterbildung", name:"Weiterbildung", c:"--b11", ico:"cap"},
+  {id:"b-sonst", name:"Sonstiges", c:"--b12", ico:"sonstiges"},
 ];
 const BIZ_IN = [{id:"b-umsatz", name:"Umsatz", c:"--accent", ico:"gehalt"}, {id:"b-in-sonst", name:"Sonstige Einnahme", c:"--accent", ico:"gehalt"}];
 const bizOn = () => !!(state.settings && state.settings.biz && state.settings.biz.on);
@@ -2512,6 +2516,7 @@ const ICO = {
   gesundheit:'<path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z"/><path d="M8 12h2l1-2 2 4 1-2h2"/>',
   shopping:'<path d="M5.5 7.5h13l-1 12.5h-11z"/><path d="M9 9.5V7a3 3 0 0 1 6 0v2.5"/>',
   abos:'<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 20.5h8"/><path d="m10.5 8.8 4 2.2-4 2.2z"/>',
+  box:'<path d="M3.5 7.5 12 3.5l8.5 4v9L12 20.5l-8.5-4z"/><path d="M3.5 7.5 12 11.5l8.5-4M12 11.5v9M7.8 5.5l8.4 4"/>',
   sonstiges:'<circle cx="6.5" cy="12" r="1.1"/><circle cx="12" cy="12" r="1.1"/><circle cx="17.5" cy="12" r="1.1"/>',
   gehalt:'<rect x="3.5" y="7.5" width="17" height="12" rx="2"/><path d="M9 7.5V5.8a1.3 1.3 0 0 1 1.3-1.3h3.4A1.3 1.3 0 0 1 15 5.8v1.7M3.5 12.5h17"/>',
   taschengeld:'<path d="M4 7.5h14.5A1.5 1.5 0 0 1 20 9v9.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5z"/><path d="M4 7.5 15.5 4.2v3.3"/><circle cx="16" cy="14" r="1"/>',
@@ -2569,7 +2574,7 @@ const ICO = {
 const svgI = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[k]||ICO.sonstiges}</svg>`;
 const CAT_SHORT = {wohnen:"Wohnen", restaurant:"Essen & Café", abos:"Abos", versicherung:"Versicherung", taschengeld:"Taschengeld"};
 const catTile = (c, attr, sel) => `<button class="ctile" data-${attr}="${c.id}" aria-pressed="${c.id===sel}">${catBadge(c)}<span>${esc(!c.renamed && (CAT_SHORT[c.id] || c.short) || c.name)}</span></button>`;
-const catBadge = c => `<span class="badge" style="--bc:var(${c.c==="--accent"?"--c3":c.c})" aria-hidden="true">${svgI(c.ico || (ICO[c.id]?c.id:(c.c==="--accent"?"gehalt":"sonstiges")))}</span>`;
+const catBadge = c => `<span class="badge${/^--b\d/.test(c.c)?" bb":""}" style="--bc:var(${c.c==="--accent"?"--c3":c.c})" aria-hidden="true">${svgI(c.ico || (ICO[c.id]?c.id:(c.c==="--accent"?"gehalt":"sonstiges")))}</span>`;
 
 // ---- Unterkategorien ----
 const SUBS = {
@@ -5479,7 +5484,7 @@ function budgetSheet(){
 
 // ---- backup reminder (every 14 days) ----
 const APP_NAME = "Zip’s";
-const APP_VERSION = "3.42 (21.12.2026)";
+const APP_VERSION = "3.43 (21.12.2026)";
 const REMIND_DAYS = 14, DAY = 864e5;
 function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
 function lockHintHtml(){
