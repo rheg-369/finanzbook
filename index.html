@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-Wveuvdvsgp2WaiNnqqHqG5YexeCZPX523D8N7OwqQmE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-yoJ+aqw0Tgn8bEyM2sb+sx92XgUqlvEb2lTaMWf5rgM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Zip’s – Ausgaben im Überblick</title>
@@ -5479,7 +5479,7 @@ function budgetSheet(){
 
 // ---- backup reminder (every 14 days) ----
 const APP_NAME = "Zip’s";
-const APP_VERSION = "3.41 (20.12.2026)";
+const APP_VERSION = "3.42 (21.12.2026)";
 const REMIND_DAYS = 14, DAY = 864e5;
 function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
 function lockHintHtml(){
@@ -5493,7 +5493,7 @@ function checkHtml(){
   return `<div class="remind" role="status"><span>Neuer Monat: Stimmen deine Kontostände und dein Bargeld noch?</span><button class="later" id="checkLater">Später</button><button class="go" id="checkNow">Jetzt prüfen</button></div>`;
 }
 // v2.74: Daueraufträge mit Nachfrage. Einnahmen fragen ab 2 Tage vorher „Ist es da?“, Ausgaben und Sparpläne am Ausführungstag „Ausgeführt?“.
-// „Noch nicht“ fragt am nächsten Tag wieder (hhb.recSnooze = {id: Datum}).
+// „Noch nicht“ fragt am nächsten Tag wieder (hhb.recSnooze = {id: Datum}). v3.42: auch bei Einnahmen („Ist es da?“).
 const recOk = r => r.type==="transfer" ? accById(r.from) && accById(r.to) : accById(r.account);
 const recLabel = r => r.name || (r.type==="transfer" ? ((accById(r.to)||{}).kind==="depot" ? "Sparplan" : "Umbuchung") : (catById(r.cat)||{}).name || (r.type==="in" ? "Einnahme" : "Dauerauftrag"));
 // v3.31: Zeitraum statt festem Tag (r.span = Tage nach dem ersten Tag, z. B. 23. bis 26. = 3). Gilt nicht für wöchentlich.
@@ -5510,7 +5510,7 @@ function payDue(){ const sn = recSnooze(), t = dayOffset(0);
 function payHtml(){
   return payDue().map(r => { const due = r.next||r.start, t = dayOffset(0);
     if(r.type==="in"){ const late = recEnd(r, due) < dayOffset(-5);
-      return `<div class="fixcard paycard"><div><b>${esc(recLabel(r))}: ist es da?</b><p>${late?"Erwartet war es um den":"Erwartet um den"} ${esc(recWin(r, due))} · ${money(r.amount)} auf ${esc(accName(r.account))}</p><button class="paydiff" data-paydiff="${esc(r.id)}">Anderer Betrag?</button></div><button data-paygot="${esc(r.id)}">Ist da</button></div>`; }
+      return `<div class="fixcard paycard"><div><b>${esc(recLabel(r))}: ist es da?</b><p>${late?"Erwartet war es um den":"Erwartet um den"} ${esc(recWin(r, due))} · ${money(r.amount)} auf ${esc(accName(r.account))}</p><button class="paydiff" data-paydiff="${esc(r.id)}">Anderer Betrag?</button></div><button class="later" data-paylater="${esc(r.id)}">Noch nicht</button><button data-paygot="${esc(r.id)}">Ist da</button></div>`; }
     const where = r.type==="transfer" ? trWhere(r.from, r.to) : "von "+accName(r.account);
     const end = recEnd(r, due), when = recSpan(r) ? (end>=t ? "Kommt zwischen "+esc(recWin(r, due)) : "Erwartet bis "+esc(fmtShort(end))+", noch nicht da") : due<t?"Fällig seit "+esc(fmtShort(due)):"Heute fällig";
     return `<div class="fixcard paycard"><div><b>${esc(recLabel(r))}: ausgeführt?</b><p>${when} · ${money(r.amount)} ${esc(where)}</p><button class="paydiff" data-paydiff="${esc(r.id)}">Anderer Betrag?</button></div><button class="later" data-paylater="${esc(r.id)}">Noch nicht</button><button data-paygot="${esc(r.id)}">Ja</button></div>`; }).join("");
@@ -6708,7 +6708,8 @@ document.addEventListener("click", async e => {
   const ti = e.target.closest("[data-tgint]"); if(ti){ entrySheet(null, {type:"in", cat:"zinsen", account:ti.dataset.tgint, note:"Zinsen"}); return; }
   if(e.target.closest("#addTg")){ accountSheet(null, "konto", "Tagesgeld"); return; }
   const pl = e.target.closest("[data-paylater]"); if(pl){ const r = state.recurring.find(x=>x.id===pl.dataset.paylater);
-    if(r && recSpan(r) && recEnd(r, r.next||r.start) > dayOffset(0)){ const sn = recSnooze(); sn[r.id] = dayOffset(1); try { localStorage.setItem("hhb.recSnooze", JSON.stringify(sn)); } catch(_){} render(); toast("Okay, Zip’s fragt morgen nochmal"); return; }
+    // v3.42: Einnahme (z. B. Gehalt) noch nicht da → Karte verschwindet bis morgen
+    if(r && (r.type==="in" || recSpan(r) && recEnd(r, r.next||r.start) > dayOffset(0))){ const sn = recSnooze(); sn[r.id] = dayOffset(1); try { localStorage.setItem("hhb.recSnooze", JSON.stringify(sn)); } catch(_){} render(); toast("Okay, Zip’s fragt morgen nochmal"); return; }
     if(r) laterSheet(recLabel(r)+" noch nicht ausgeführt", r.to && (accById(r.to)||{}).kind==="depot" ? "Bei Trade Republic steht der Termin unter „Demnächst“. Bis dahin bleibt der Betrag bei „Noch verfügbar“ eingeplant." : "Bis dahin bleibt der Betrag bei „Noch verfügbar“ eingeplant.", d => { const sn = recSnooze(); sn[r.id] = d; try { localStorage.setItem("hhb.recSnooze", JSON.stringify(sn)); } catch(_){} }); return; }
   const sa = e.target.closest("[data-steadyask]"); if(sa){ const r = state.recurring.find(x=>x.id===sa.dataset.steadyask); if(r){ const {id, ...d} = r; await store.set("recurring", id, {...d, keepAsk:true}); toast("Zip’s fragt weiter nach"); } return; }
   const sau = e.target.closest("[data-steadyauto]"); if(sau){ const r = state.recurring.find(x=>x.id===sau.dataset.steadyauto); if(r){ const {id, confirm, hist, ...d} = r; await store.set("recurring", id, d); toast(recLabel(r)+" wird ab jetzt automatisch gebucht"); await runRecurring(); } return; }
