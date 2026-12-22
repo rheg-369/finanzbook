@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-qu4gs4nIgOM2MLA9p0hnEsyTyE2MUA1YTVrh2Y4Sfqg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-bZffbbuMwueuVLXPk0zI/SAXhRah+q33pQHycq6SPxY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Zip’s – Ausgaben im Überblick</title>
@@ -712,6 +712,7 @@ details.more summary span{margin-left:auto;color:var(--accent);font-weight:500}
 .ruchip .ru-t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ruchip b{font-weight:600}
 .ruchip .ru-to{color:var(--muted)}
 .ruchip .ru-calc{color:var(--muted);font-size:.76rem;padding-left:8px;border-left:1px solid var(--line);white-space:nowrap}
+.ruchip.off{background:var(--chip);border-color:var(--line);padding-left:14px;color:var(--muted)}.ruchip .ru-sw{font-size:.84rem;padding:0 0 0 8px;flex:none}
 .paycard{border-color:color-mix(in srgb,var(--accent) 35%,var(--line));background:color-mix(in srgb,var(--accent) 8%,var(--surface))}
 .paycard button{background:var(--accent)!important;color:#fff!important}
 .paycard:has(.later){flex-wrap:wrap;row-gap:12px}
@@ -2302,6 +2303,45 @@ function savebackFor(amount, acc, date, parentId){
   const used = state.entries.filter(e => e.auto && e.type==="in" && e.sbFrom===acc.id && (e.date||"").slice(0,7)===m && e.parent!==parentId).reduce((s,e)=>s+e.amount,0);
   return Math.max(0, Math.min(raw, cap - used));
 }
+// v3.47.2: Trade Republic geht nie ins Minus: Reicht das Guthaben nach der Zahlung nicht für den ganzen Round-up, entfällt er für diese Zahlung.
+// Guthaben direkt vor einer Zahlung (Reihenfolge: Datum, dann Eingabe), ohne die Zahlung selbst und ihre Round-up-/Auflade-Buchungen
+function ruHave(acc, pid, at){ const T = at.createdAt==null ? Infinity : at.createdAt; let v = acc.start||0;
+  for(const e of state.entries){ if(pid && (e.id===pid || e.parent===pid || e.restOf===pid)) continue;
+    const tr = e.type==="transfer", d = e.date||"", on = x => x < at.date || (x===at.date && (e.createdAt||0) <= T);
+    if(!tr){ if(accOf(e)===acc.id && on(d)) v += e.type==="in" ? e.amount : -e.amount; continue; }
+    if(e.to===acc.id && !e.pending && on(d)) v += e.amount;
+    // Von Hand eingetragener offener Round-up steckt auch im Anfangsbestand (ruAddOpen), deshalb immer abziehen
+    if(e.from===acc.id && (on(e.ruDate||d) || (/^ru-fix-/.test(e.id) && e.note!=="Round-up-Ausgleich"))) v -= e.amount; }
+  return v; }
+const ruCan = (acc, base, amt, pid, at) => !!acc.cc || ruHave(acc, pid, at) - base >= amt;
+// Nachträglich gerade rücken, z. B. wenn eine ältere Zahlung oder Einnahme erst später eingetragen wird
+let ruSetT = null, ruSetOn = false;
+function ruSettleSoon(){ clearTimeout(ruSetT); ruSetT = setTimeout(ruSettle, 400); }
+async function ruSettle(){
+  if(ruSetOn) return; ruSetOn = true;
+  try {
+    for(const acc of state.accounts.filter(a => a.kind==="konto" && a.roundup && a.roundupTo && !a.cc)){
+      const baseOf = p => { const t = topOf(p.id); return t && t.from===acc.id ? t.amount : p.amount; };
+      const sum = l => l.reduce((x,e)=>x+e.amount,0), kids = p => state.entries.filter(e => e.type==="transfer" && e.auto && !e.topup && (e.parent===p.id || e.restOf===p.id));
+      // Konto im Minus: offene Round-ups weg, die seit dem Abrutschen gebucht wurden (nur wenn das Minus wirklich daher kommt)
+      const bal = balance(acc);
+      if(bal < 0){ const drop = [];
+        const ps = state.entries.filter(e => e.auto && !e.topup && e.pending && e.type==="transfer" && e.from===acc.id && e.parent).map(k => ({k, p:state.entries.find(e=>e.id===k.parent)})).filter(x=>x.p)
+          .sort((a,b)=>(b.p.date||"").localeCompare(a.p.date||"") || (b.p.createdAt||0)-(a.p.createdAt||0));
+        for(const x of ps){ if(ruHave(acc, x.p.id, x.p) - baseOf(x.p) - sum(kids(x.p)) >= 0) break; if(!x.p.ruKeep) drop.unshift(x); }
+        let need = -bal; const go = []; for(const x of drop){ if(need<=0) break; go.push(x); need -= x.k.amount; }
+        if(need <= 0 && go.length){
+          for(const x of go){ const {id, ...p} = x.p; await store.set("entries", id, {...p, ruSkip:{s:acc.start||0}}); await store.del("entries", x.k.id); }
+          toast(`Round-up ${money(sum(go.map(x=>x.k)))} entfernt: Das Guthaben auf ${acc.name} hat dafür nicht gereicht.`); } }
+      // Fehlendes Geld wurde später eingetragen (mit früherem Datum): Round-up doch buchen
+      for(const p of state.entries.filter(e => e.ruSkip && (e.date||"") >= dayOffset(-14)).sort((a,b)=>(a.date||"").localeCompare(b.date||"") || (a.createdAt||0)-(b.createdAt||0))){
+        const top = topOf(p.id), from = top ? top.from : p.type==="out" ? accOf(p) : p.from;
+        if(from!==acc.id || p.ruSkip.s!==(acc.start||0) || childOf(p.id)) continue;
+        const amt = roundupFor(baseOf(p), acc); if(!amt || balance(acc) < amt || !ruCan(acc, baseOf(p), amt, p.id, p)) continue;
+        const {id, ruSkip, ...d} = p; await store.set("entries", id, d); await syncRoundup(id, d); }
+    }
+  } catch(_){} finally { ruSetOn = false; }
+}
 async function syncRoundup(parentId, data){
   const child = childOf(parentId), top = topOf(parentId);
   let acc = data && data.type==="out" ? accById(data.account) : isWd(data) ? accById(data.from) : null, base = data ? data.amount : 0;
@@ -2311,7 +2351,11 @@ async function syncRoundup(parentId, data){
     else if(top) await store.del("entries", top.id);
     acc = short>0 ? pf : null; base = short; }
   else if(top) await store.del("entries", top.id);
-  const amt = acc ? roundupFor(base, acc) : 0;
+  let amt = acc ? roundupFor(base, acc) : 0, skip = false;
+  // Schon ausgeführt oder unverändert: bleibt. Sonst nur, wenn das Guthaben dafür reicht.
+  if(amt>0 && !data.ruKeep && !(child && (!child.pending || (child.from===acc.id && child.amount===amt && child.date===data.date)))) skip = !!data.ruSkip || !ruCan(acc, base, amt, parentId, data);
+  if(skip) amt = 0;
+  if(data && !!data.ruSkip !== skip){ const {ruSkip, ...x} = data; data = skip ? {...x, ruSkip:{s:acc.start||0}} : x; await save("entries", parentId, data); }
   if(amt>0) await save("entries", child ? child.id : parentId+"-ru", {type:"transfer", auto:true, parent:parentId, from:acc.id, to:acc.roundupTo, amount:amt, note:"", createdAt:data.createdAt,
     ...(child && !child.pending ? {date:child.date, ...(child.ruDate?{ruDate:data.date}:{})} : {date:data.date, pending:true})});
   else if(child) await store.del("entries", child.id);
@@ -2530,7 +2574,7 @@ function boot(){
   try { if(!localStorage.getItem("hhb.mig.tg319")){ const accs = local.read("accounts"), t = accs.tagesgeld; if(t && t.kind==="konto" && !t.tg && typeof t.avail!=="boolean"){ t.avail = false; local.write("accounts", accs); } localStorage.setItem("hhb.mig.tg319","1"); } } catch(e){}
   try { if(!localStorage.getItem("hhb.mig.nosb")){ const accs = local.read("accounts"); for(const a of Object.values(accs)){ delete a.saveback; delete a.savebackCap; delete a.savebackTo; } local.write("accounts", accs); localStorage.setItem("hhb.mig.nosb","1"); } } catch(e){}
   store.sub("accounts", rows => { state.accounts=rows; render(); });
-  store.sub("entries", rows => { setTimeout(runCards, 0); setTimeout(fxSettle, 0); const was = state.ready ? curPeriod() : null; state.entries=rows; state.ready=true; if(!state.navMoved && was!==null && state.month===was) state.month = curPeriod(); render(); });
+  store.sub("entries", rows => { setTimeout(runCards, 0); setTimeout(fxSettle, 0); ruSettleSoon(); const was = state.ready ? curPeriod() : null; state.entries=rows; state.ready=true; if(!state.navMoved && was!==null && state.month===was) state.month = curPeriod(); render(); });
   store.sub("recurring", rows => { const was = state.ready ? curPeriod() : null; state.recurring=rows; if(!state.navMoved && was!==null && state.month===was) state.month = curPeriod(); render(); }); // v3.19: Gehalt-Dauerauftrag kann den Gehaltsmonat verschieben
   runRecurring();
   if(localStorage.getItem("hhb.needSetup")) setTimeout(()=>openOnboarding(true), 300);
@@ -3435,7 +3479,7 @@ function entryRow(e, ctx, lite){
     ${ctx && ru ? `<span class="mid"><div class="t">${esc(title)}</div><div class="s">${money(e.amount)} + ${money(ru.amount)} Round-up</div></span>
     <span class="a num">−${money(e.amount+ru.amount)}</span>
   </button></li>` : ""}${ctx && ru ? "" : `
-    <span class="mid"><div class="t">${esc(title)}${e.photo?`<i class="bonclip" aria-label="mit Beleg">${svgI("receipt")}</i>`:""}</div>${(e.note||e.place||e.sub||multi||ru||sbk||e.fx)?`<div class="s">${esc([(e.note||e.place)?cName:(e.sub?c.name:""), e.note&&e.place?e.place:"", multi && ctx!==accOf(e) && ctx!==e.via?(e.via&&accById(e.via)?accName(e.via)+" ("+accName(accOf(e))+")":accName(accOf(e))):"", e.zip&&accById(e.zip)?"aus "+accName(e.zip):"", e.fx?fxFmt(e.fx.amt, e.fx.cur):"", ru?"Round-up "+money(ru.amount):"", sbk?"Saveback +"+money(sbk.amount):"", e.rec?"Dauerauftrag":""].filter((x,i,l)=>x && l.indexOf(x)===i).join(" · "))}</div>`:""}${(()=>{ const tp = e.type==="out" && topOf(e.id); if(!tp) return ""; const own = e.amount - tp.amount;
+    <span class="mid"><div class="t">${esc(title)}${e.photo?`<i class="bonclip" aria-label="mit Beleg">${svgI("receipt")}</i>`:""}</div>${(e.note||e.place||e.sub||multi||ru||sbk||e.fx)?`<div class="s">${esc([(e.note||e.place)?cName:(e.sub?c.name:""), e.note&&e.place?e.place:"", multi && ctx!==accOf(e) && ctx!==e.via?(e.via&&accById(e.via)?accName(e.via)+" ("+accName(accOf(e))+")":accName(accOf(e))):"", e.zip&&accById(e.zip)?"aus "+accName(e.zip):"", e.fx?fxFmt(e.fx.amt, e.fx.cur):"", ru?"Round-up "+money(ru.amount):ctx && e.ruSkip?"ohne Round-up":"", sbk?"Saveback +"+money(sbk.amount):"", e.rec?"Dauerauftrag":""].filter((x,i,l)=>x && l.indexOf(x)===i).join(" · "))}</div>`:""}${(()=>{ const tp = e.type==="out" && topOf(e.id); if(!tp) return ""; const own = e.amount - tp.amount;
       return `<div class="s">${own>0 ? `${money(own)} aus Guthaben · ${money(tp.amount)} von ${esc(accName(tp.from))}` : `komplett von ${esc(accName(tp.from))}`}</div>`; })()}</span>
     <span class="a num ${isIn?"pos":""}">${isIn?"+":"−"}${money(e.amount)}</span>
   </button></li>`}`;
@@ -3523,6 +3567,7 @@ document.addEventListener("focusout", e => {
 }, true);
 
 function entrySheet(entry, preset){
+  let ruNo = false, ruSame = false; // v3.47.2: Round-up entfällt mangels Guthaben
   const defDate = state.month===curPeriod() ? dayOffset(0) : periodRange(state.month).from;
   const k0 = (konten()[0]||{}).id || "giro";
   const d = entry ? {...entry, account: entry.type==="transfer" ? undefined : (entry.via && accById(entry.via) ? entry.via : accOf(entry)), ...(preset||{})} : {type:"out", amount:0, cat: state.cat || null, date:defDate, note:"", account:k0, ...(preset||{})};
@@ -3751,10 +3796,16 @@ function entrySheet(entry, preset){
       else if(d.type==="out" && d.biz && sa && !sa.biz && bizKonten().length){ box.hidden = false; box.innerHTML = `Privat bezahlt: kommt zu „Privat vorgestreckt“, ${esc(bizName())} kann es dir später erstatten.`; } }
     const rv = ra ? roundupFor(ruBase, ra) : 0;
     const sv = ra ? savebackFor(parseAmount($("#fAmount").value), ra, d.date, entry&&entry.id) : 0;
-    $("#ruHint").hidden = !rv;
-    if(rv){ const a0 = ruBase, diff = ruDiff(a0);
-      $("#ruHint").innerHTML = `<span class="ru-ic" aria-hidden="true">${svgI("invest")}</span><span class="ru-t"><b class="num">+${money(rv)}</b> Round-up <span class="ru-to">→ ${ra.roundupTo===ra.depot ? "Depot" : esc(accName(ra.roundupTo))}</span></span><span class="ru-calc num">${money(diff)} × ${ra.roundup}</span>`; }
+    $("#ruHint").hidden = !rv; ruNo = false;
+    if(rv){ const a0 = ruBase, diff = ruDiff(a0), kid = entry && childOf(entry.id);
+      const same = entry && entry.date===d.date && entry.amount===parseAmount($("#fAmount").value) && (d.type==="transfer" ? entry.from===d.from : accOf(entry)===effAcc());
+      const fix = kid && (!kid.pending || (kid.from===ra.id && kid.amount===rv && kid.date===d.date));
+      const short = !fix && ((same && !!entry.ruSkip) || !ruCan(ra, ruBase, rv, entry && entry.id, {date:d.date, createdAt: entry ? entry.createdAt : null}));
+      ruNo = short && !d.ruKeep; ruSame = !!same;
+      if(ruNo) $("#ruHint").innerHTML = `<span class="ru-t">Kein Round-up, zu wenig Guthaben</span><button type="button" class="linkbtn ru-sw" data-rukeep="1">Trotzdem</button>`;
+      else      $("#ruHint").innerHTML = `<span class="ru-ic" aria-hidden="true">${svgI("invest")}</span><span class="ru-t"><b class="num">+${money(rv)}</b> Round-up <span class="ru-to">→ ${ra.roundupTo===ra.depot ? "Depot" : esc(accName(ra.roundupTo))}</span></span>${short ? `<button type="button" class="linkbtn ru-sw" data-rukeep="">Weglassen</button>` : `<span class="ru-calc num">${money(diff)} × ${ra.roundup}</span>`}`; $("#ruHint").classList.toggle("off", ruNo); }
   };
+  $("#ruHint").onclick = e => { const b = e.target.closest("[data-rukeep]"); if(b){ d.ruKeep = !!b.dataset.rukeep; sync(); } };
   function drawFx(){
     const opts = fxPayOpts(), pay = $("#fxPay"), box = $("#fxBox"), unit = $("#fAmount").nextElementSibling;
     if(!d.fxUser && !entry && opts.length && d.fxCur===undefined){ const h = opts.find(c=>fxPool(effAcc(), c).have>0), ea = accById(effAcc()); d.fxCur = h && (ea.kind==="umschlag" || fxRecent(ea.id)) ? h : null; } // v2.91: normales Bargeld startet in Euro, außer man war gerade im Ausland
@@ -4008,7 +4059,7 @@ function entrySheet(entry, preset){
     v.textContent = total ? money(Math.max(0,rest)) : "–"; v.classList.toggle("neg", total>0 && rest<0);
     r.hidden = false;
     r.innerHTML = !total ? "Tipp oben zuerst den ganzen Betrag ein." : rest<0 ? `<span class="neg">Das sind <b class="neg">${money(-rest)}</b> mehr, als du bezahlt hast.</span>`
-      : !d.parts.length ? "Wähl die zweite Kategorie und tipp ihren Betrag ein." : `Eine Zahlung über <b class="num">${money(total)}</b>${$("#ruHint").hidden ? "" : ", Round-up auf den ganzen Betrag"}.`; }
+      : !d.parts.length ? "Wähl die zweite Kategorie und tipp ihren Betrag ein." : `Eine Zahlung über <b class="num">${money(total)}</b>${$("#ruHint").hidden || ruNo ? "" : ", Round-up auf den ganzen Betrag"}.`; }
   $("#cpOpen").onclick = () => { d.parts = []; cpPickOpen = true; drawCp(); sync(); };
   $("#cpOff").onclick = () => { d.parts = null; cpPickOpen = false; drawCp(); sync(); };
   $("#cpRows").onclick = e => {
@@ -4050,6 +4101,7 @@ function entrySheet(entry, preset){
     const data = d.type==="transfer" ? {...base, from:d.from, to:d.to} : {...base, cat:d.cat, account:effAcc()||"giro"};
     if(d.type!=="transfer" && effAcc()!==d.account) data.via = d.account;
     if(d.type==="transfer" && d.park && parkPair()) data.park = true;
+    if(d.ruKeep && !$("#ruHint").hidden) data.ruKeep = true; else if(ruNo && ruSame && entry.ruSkip) data.ruSkip = entry.ruSkip;
     if(d.type!=="transfer" && (d.biz || isBizAcc(data.account))) data.biz = true;
     if(d.type==="transfer" && d.bizErst && isBizAcc(d.from) && !isBizAcc(d.to)) data.bizErst = true;
     if(d.type==="out" && d.zip && zipOpts().some(x=>x.z.id===d.zip)) data.zip = d.zip;
@@ -5717,7 +5769,7 @@ function budgetSheet(){
 
 // ---- backup reminder (every 14 days) ----
 const APP_NAME = "Zip’s";
-const APP_VERSION = "3.47.1 (22.12.2026)";
+const APP_VERSION = "3.47.2 (22.12.2026)";
 const REMIND_DAYS = 14, DAY = 864e5;
 function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
 function lockHintHtml(){
