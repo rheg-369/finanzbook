@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-nFoSrWzHR5k7xLYs2UlJuiJwivW3TJRhgjeQscsClc8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-qu4gs4nIgOM2MLA9p0hnEsyTyE2MUA1YTVrh2Y4Sfqg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Zip’s – Ausgaben im Überblick</title>
@@ -2514,6 +2514,13 @@ function boot(){
     for(const a of Object.values(accs)) if(a.payFrom && !a.useBal){ a.useBal = true; ca = true; }
     for(const e of Object.values(ents)) if(e.type==="in" && !e.auto && e.via && accs[e.via] && accs[e.via].payFrom && e.account===accs[e.via].payFrom){ e.account = e.via; delete e.via; ce = true; }
     if(ca) local.write("accounts", accs); if(ce) local.write("entries", ents); localStorage.setItem("hhb.mig.pp339","1"); } } catch(e){}
+  // v3.47.1: Zahlungen mit Nachfrage, die auf „heute“ geändert und dabei auf den Folgetermin geschoben wurden, wieder auf den gewählten Tag setzen
+  try { if(!localStorage.getItem("hhb.mig.today3471")){ const recs = local.read("recurring"), ents = local.read("entries"), t = iso(new Date()); let ch = false;
+    for(const [id,r] of Object.entries(recs||{})){ if(!r.confirm || !r.start || !r.next || r.start > t || r.start < addDays(t, -10)) continue;
+      if(r.next !== addInterval(r.start, r.interval, Number(r.start.slice(8,10)))) continue;
+      if((r.hist||[]).some(h=>h.due>=r.start) || Object.entries(ents||{}).some(([k,e])=>k==="rec-"+id+"-"+r.start || ((e.rec===id || e.recGot===id) && e.date>=r.start))) continue;
+      r.next = r.start; ch = true; }
+    if(ch) local.write("recurring", recs); localStorage.setItem("hhb.mig.today3471","1"); } } catch(e){}
   try { if(!localStorage.getItem("hhb.mig.split328")){ const ents = local.read("entries"), accs = local.read("accounts"); let ch = false;
     const tg = id => !!(accs[id] && accs[id].kind==="konto" && accs[id].tg), zip = id => !!(accs[id] && accs[id].kind==="umschlag");
     for(const [k,e] of Object.entries(ents)) if(e.type==="transfer" && e.split && !e.parkRel && !e.tgRel && tg(e.from) && zip(e.to)){
@@ -5412,7 +5419,8 @@ function recSheet(rec, preset){
     if(sd && document.activeElement!==$("#rDay")) $("#rDay").value = sd.getDate();
     const start = $("#rStart").value, today = iso(new Date());
     $("#rStartTxt").textContent = start ? new Date(start+"T12:00").toLocaleDateString("de-DE",{weekday:"short", day:"numeric", month:"long", year:"numeric"}) : "–";
-    $("#rHint").textContent = !start || (d.span && d.confirm) ? "" : d.confirm ? (d.type==="in" ? "Wird nicht automatisch gebucht. Um den Termin herum erscheint oben „Ist es da?“." : "Wird nicht automatisch gebucht. Am Termin erscheint oben „Ausgeführt?“.") : start <= today && (!rec || start!==rec.start) ? "Termine ab dem Startdatum bis heute werden gleich nachgetragen, danach bucht die App automatisch beim Öffnen." : "Die App bucht automatisch, sobald ein Termin erreicht ist (beim Öffnen).";
+    const nx = start && rec && start!==rec.start && start <= today ? recNext(rec, start, d.interval, d.confirm) : null;
+    $("#rHint").textContent = !start || (d.span && d.confirm && !nx) ? "" : nx ? (nx > today ? `Nächster Termin: ${fmtShort(nx)}.` : d.confirm ? `Nach dem Speichern fragt Zip’s gleich oben „${d.type==="in"?"Ist es da?":"Ausgeführt?"}“.` : "Wird nach dem Speichern gleich gebucht.") : d.confirm ? (d.type==="in" ? "Wird nicht automatisch gebucht. Um den Termin herum erscheint oben „Ist es da?“." : "Wird nicht automatisch gebucht. Am Termin erscheint oben „Ausgeführt?“.") : start <= today && (!rec || start!==rec.start) ? "Termine ab dem Startdatum bis heute werden gleich nachgetragen, danach bucht die App automatisch beim Öffnen." : "Die App bucht automatisch, sobald ein Termin erreicht ist (beim Öffnen).";
     $("#ok").disabled = !(parseAmount($("#rAmount").value)>0) || !start || spBad || (tr ? !(d.from && d.to && d.from!==d.to) : !(d.cat && d.account));
   };
   sync();
@@ -5442,16 +5450,28 @@ function recSheet(rec, preset){
   $("#ok").onclick = async () => {
     const start = $("#rStart").value;
     const data = {type:d.type, amount:parseAmount($("#rAmount").value), name:$("#rName").value.trim(), interval:d.interval, start, ...(d.icon?{icon:d.icon}:{}),
-      ...(d.span?{span:d.span}:{}), next: rec && rec.start===start && rec.interval===d.interval ? (rec.next||start) : (rec ? (start > iso(new Date()) ? start : nextAfterToday(start, d.interval)) : start)};
+      ...(d.span?{span:d.span}:{}), next: recNext(rec, start, d.interval, d.confirm)};
     if(d.type==="transfer"){ data.from = d.from; data.to = d.to; } else { data.cat = d.cat; data.account = d.account; if(d.type==="out" && d.sub) data.sub = d.sub; }
     if(biz && d.type!=="transfer") data.biz = true;
-    if(d.confirm){ data.confirm = true; if(rec && !rec.confirm) data.next = rec.next || start; }
+    if(d.confirm) data.confirm = true;
+    if(rec && data.next !== rec.next) unsnooze(rec.id); // neuer Termin: ein altes „Noch nicht“ gilt nicht mehr
     $("#sheet").onclick = null; closeSheet();
     await store.set("recurring", rec ? rec.id : newId(), data);
-    toast(rec ? "Dauerauftrag gespeichert" : "Dauerauftrag angelegt");
+    toast(d.confirm && d.type!=="in" && data.next <= iso(new Date()) ? "Gespeichert, oben fragt Zip’s „Ausgeführt?“" : rec ? "Dauerauftrag gespeichert" : "Dauerauftrag angelegt");
     await runRecurring();
   };
   if(rec) $("#del").onclick = async () => { const {id, ...data} = rec; $("#sheet").onclick = null; closeSheet(); await store.del("recurring", id); toast("Dauerauftrag gelöscht", () => store.set("recurring", id, data)); };
+}
+// v3.47.1: nächster Termin nach dem Speichern. Neuer Termin heute zählt noch heute; ein vergangener wird nur nachgefragt, wenn die Zahlung in diesem Monat noch offen ist.
+function recNext(rec, start, iv, confirm){
+  if(!rec) return start;
+  if(rec.start===start && (rec.interval===iv || (confirm && !rec.confirm))) return rec.next || start;
+  const today = iso(new Date()); if(start > today) return start;
+  const day = Number(start.slice(8,10)), old = rec.next || rec.start; let p = start, g = 0;
+  for(let n = start; n <= today && g++ < 1000; n = addInterval(n, iv, day)) p = n;
+  const done = state.entries.some(e=>e.id==="rec-"+rec.id+"-"+p) || (rec.hist||[]).some(h=>h.due===p);
+  const open = old <= p || old.slice(0,7)===p.slice(0,7);
+  return !done && (p===today || (confirm && open)) ? p : nextAfterToday(start, iv);
 }
 // Beim Bearbeiten: nichts rückwirkend doppelt buchen, nächster Termin nach heute
 function nextAfterToday(start, iv){ const today = iso(new Date()), day = Number(start.slice(8,10)); let n = start, g = 0; while(n <= today && g++ < 1000) n = addInterval(n, iv, day); return n; }
@@ -5697,7 +5717,7 @@ function budgetSheet(){
 
 // ---- backup reminder (every 14 days) ----
 const APP_NAME = "Zip’s";
-const APP_VERSION = "3.47 (21.12.2026)";
+const APP_VERSION = "3.47.1 (22.12.2026)";
 const REMIND_DAYS = 14, DAY = 864e5;
 function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
 function lockHintHtml(){
