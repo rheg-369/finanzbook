@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-bZffbbuMwueuVLXPk0zI/SAXhRah+q33pQHycq6SPxY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-IUo6GVVtNhjX2+LBjgdyl+w03GgeO/W45ziaw7rHEFc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Zip’s – Ausgaben im Überblick</title>
@@ -3567,6 +3567,7 @@ document.addEventListener("focusout", e => {
 }, true);
 
 function entrySheet(entry, preset){
+  let repReady = false; // v3.47.3
   let ruNo = false, ruSame = false; // v3.47.2: Round-up entfällt mangels Guthaben
   const defDate = state.month===curPeriod() ? dayOffset(0) : periodRange(state.month).from;
   const k0 = (konten()[0]||{}).id || "giro";
@@ -3650,6 +3651,9 @@ function entrySheet(entry, preset){
       ${dateChips.map(([n,v])=>`<button class="chip" data-date="${v}">${n}</button>`).join("")}
       <label class="chip datechip" id="dateCustom"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14" rx="3"/><path d="M8 3.5v4M16 3.5v4M4 10h16"/></svg><span id="fDateTxt">Anderes Datum</span><input type="date" id="fDateIn" value="${esc(d.date)}" aria-label="Datum wählen"></label>
     </div></div>
+    <div id="repBox" hidden><div class="label" style="margin-bottom:6px">Wiederholt sich?</div><div class="chips" id="fRep">${[["","Nein"],["monthly","Monatlich"],["weekly","Wöchentlich"],["quarterly","Vierteljährlich"],["halfyearly","Halbjährlich"],["yearly","Jährlich"]].map(([k,n])=>`<button class="chip" data-rep="${k}">${n}</button>`).join("")}</div>
+      <div id="repMore" hidden><div class="optrow" style="margin-top:12px"><div><b>Vorher nachfragen</b><p class="hint" id="repAskH"></p></div><button class="switch" id="fRepAsk" role="switch" aria-checked="true" aria-label="Vorher nachfragen, ob das Geld da ist"><i></i></button></div>
+        <p class="hint" id="repHint" style="margin-top:10px"></p></div></div>
     <input class="input" id="fNote" placeholder="Notiz (optional)" value="${esc(d.note||"")}" autocomplete="off" enterkeyhint="done">
     <div id="bonBox" hidden><button class="bonadd" id="bonAdd"><span aria-hidden="true">${svgI("receipt")}</span><span><b>Beleg-Foto hinzufügen</b><small>Kassenbon fotografieren oder aus Fotos wählen</small></span></button>
       <div class="bonrow" id="bonRow" hidden><button class="bonthumb" id="bonThumb" aria-label="Beleg ansehen"><img alt=""></button><span><b>Beleg</b><small id="bonInfo">Antippen zum Ansehen</small></span><button class="linkbtn" id="bonChg">Ändern</button><button class="linkbtn" id="bonDel" style="color:var(--danger)">Entfernen</button></div>
@@ -3774,6 +3778,7 @@ function entrySheet(entry, preset){
     { const own = !dateChips.some(([,v])=>v===d.date); $("#fDateTxt").textContent = own && d.date ? new Date(d.date+"T12:00").toLocaleDateString("de-DE",{weekday:"short", day:"numeric", month:"short"}) : "Anderes Datum"; }
     cpUpd();
     $("#ok").disabled = !valid();
+    if(repReady) drawRep();
     $("#destBox").hidden = !canSplit();
     document.querySelectorAll("#fDest [data-dest]").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.dest===dest)));
     $("#accLabel").textContent = splitOn() ? "Geld kommt an auf" : "Konto";
@@ -4092,6 +4097,22 @@ function entrySheet(entry, preset){
     $("#bonAdd").querySelector("b").textContent = "Foto wird vorbereitet …";
     try { bon.data = await shrinkImage(f); bon.changed = true; } catch(_){ toast("Das Foto konnte nicht gelesen werden."); }
     $("#bonAdd").querySelector("b").textContent = "Beleg-Foto hinzufügen"; drawBon(); };
+  // v3.47.3: Einnahme beim Eintragen gleich als Dauerauftrag anlegen. Dieser Eintrag ist der erste Termin, der nächste liegt immer in der Zukunft.
+  const isRecEntry = !!(entry && (entry.rec || entry.recGot || entry.id.startsWith("rec-")));
+  const repOk = () => d.type==="in" && !isRecEntry && !inOw() && d.cat!=="saveback";
+  const repNext = () => { const day = Number(d.date.slice(8,10)), t = dayOffset(0); let n = addInterval(d.date, d.rep, day), g = 0; while(n <= t && g++ < 1000) n = addInterval(n, d.rep, day); return n; };
+  function drawRep(){ const box = $("#repBox"); if(!box) return; box.hidden = !repOk(); if(box.hidden) return;
+    document.querySelectorAll("#fRep [data-rep]").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.rep===(d.rep||""))));
+    const on = !!(d.rep && d.date); $("#repMore").hidden = !on; if(!on) return;
+    const ask = d.repAsk!==false, n = fmtShort(repNext()), acc = effAcc(), nt = $("#fNote").value.trim().toLowerCase(), am = parseAmount($("#fAmount").value)||0;
+    const dup = state.recurring.find(r=>r.type==="in" && r.cat===d.cat && r.account===acc && (d.cat==="gehalt" || (nt && (r.name||"").toLowerCase()===nt) || (!nt && r.amount===am)));
+    $("#fRepAsk").setAttribute("aria-checked", String(ask));
+    $("#repAskH").textContent = ask ? "Zip’s fragt „Ist es da?“ und du bestätigst Betrag und Tag." : "Zip’s bucht den Betrag am Termin von selbst.";
+    $("#repHint").innerHTML = `Nächster Termin: <b>${esc(n)}</b>${splits().length ? " Die Aufteilung auf Zips gilt nur für dieses Mal." : ""}${dup ? `<br><span class="neg">„${esc(recLabel(dup))}“ gibt es schon als Dauerauftrag auf ${esc(accName(acc))}. Leg ihn nur an, wenn es eine weitere Einnahme ist.</span>` : ""}`; }
+  $("#fRep").onclick = e => { const b = e.target.closest("[data-rep]"); if(b){ d.rep = b.dataset.rep || null; sync(); } };
+  $("#fRepAsk").onclick = () => { d.repAsk = d.repAsk===false; sync(); };
+  $("#fNote").oninput = drawRep;
+  repReady = true; sync();
   const submit = async () => {
     const raw = parseAmount($("#fAmount").value), fxr = fxRateOut(), fxOut = d.type==="out" && fxActive();
     const amount = fxOut ? Math.max(1, Math.round(raw / fxr)) : raw;
@@ -4117,6 +4138,9 @@ function entrySheet(entry, preset){
       if(om==="repay" || (om==="lend" && !(data.ow||{}).amt)){ data.cat = d.cat || "sonstiges"; delete data.parts; if(om==="repay"){ delete data.sub; delete data.place; } }
       if(om==="lend") delete data.parts; }
     if(d.type==="transfer" && fxTrOn() && d.fxOn && fxTValid()) data.fx = {cur:fxTCode(), amt:fxTAmt()};
+    const repR = d.rep && repOk() ? {id:newId(), next:repNext()} : null;
+    if(d.type==="in" && entry && entry.recGot) data.recGot = entry.recGot;
+    if(repR) data.recGot = repR.id;
     const sp = splits(), tp = d.tgPull!==false ? tgPull() : null;
     if(bon.data && (d.type!=="transfer" || (entry && entry.photo))) data.photo = true;
     closeSheet();
@@ -4124,6 +4148,7 @@ function entrySheet(entry, preset){
     if(data.fx && data.type==="transfer" && fxLast()!==data.fx.cur) try { await save("settings","main",{...settingsData(), fxLast:data.fx.cur}); } catch(_){}
     try { await save("entries", id, data); await syncRoundup(id, data);
       if(tp && data.account===tp.z.id) await save("entries", newId(), {type:"transfer", noRu:true, relTo:id, from:tp.t.id, to:tp.z.id, amount:tp.v, date:data.date, note:"Vom Tagesgeld für "+(data.place||data.note||catById(data.cat).name), createdAt:Date.now()});
+      if(repR) await store.set("recurring", repR.id, {type:"in", amount, name:data.note, interval:d.rep, start:d.date, next:repR.next, cat:data.cat, account:data.account, ...(data.biz?{biz:true}:{}), ...(d.repAsk!==false?{confirm:true}:{})});
       for(const k of splitKids) await store.del("entries", k.id);
       for(const x of sp){ const sid = newId();
         if(isTg(data.account)){ await save("entries", sid, {type:"transfer", noRu:true, tgRel:true, amount:x.amount, from:data.account, to:x.to, date:data.date, note:"", split:id, createdAt:Date.now()});
@@ -4134,7 +4159,8 @@ function entrySheet(entry, preset){
         else await save("entries", sid, {type:"transfer", amount:x.amount, from:data.account, to:x.to, date:data.date, note:"", split:id, createdAt:Date.now()}); }
       if(entry && (sp.length || splitKids.length)) toast(sp.length ? `Gespeichert, ${money(sp.reduce((s,x)=>s+x.amount,0))} auf ${sp.length} Zip${sp.length>1?"s":""} verteilt` : "Gespeichert, Aufteilung entfernt");
       if(!entry && data.ow){ toast(owTxt(data)+": "+money(data.ow.amt||amount)); if(periodOf(d.date)!==state.month){ state.month=periodOf(d.date); render(); } }
-      else if(!entry){ toast(sp.length ? `Einnahme eingetragen, ${money(sp.reduce((s,x)=>s+x.amount,0))} auf ${sp.length} Zip${sp.length>1?"s":""} verteilt` : data.fx && d.type==="out" ? `Ausgabe eingetragen: ${fxFmt(raw, data.fx.cur)} = ${money(amount)}` : data.fx ? `Abgehoben: ${fxFmt(data.fx.amt, data.fx.cur)} für ${money(amount)}` : data.parts ? `Ausgabe eingetragen: ${money(amount)}, aufgeteilt` : ({in:"Einnahme",out:"Ausgabe",transfer:"Umbuchung"})[d.type]+" eingetragen: "+money(amount)); if(periodOf(d.date)!==state.month){ state.month=periodOf(d.date); render(); } } } catch(e){}
+      else if(!entry){ toast(sp.length ? `Einnahme eingetragen, ${money(sp.reduce((s,x)=>s+x.amount,0))} auf ${sp.length} Zip${sp.length>1?"s":""} verteilt` : data.fx && d.type==="out" ? `Ausgabe eingetragen: ${fxFmt(raw, data.fx.cur)} = ${money(amount)}` : data.fx ? `Abgehoben: ${fxFmt(data.fx.amt, data.fx.cur)} für ${money(amount)}` : data.parts ? `Ausgabe eingetragen: ${money(amount)}, aufgeteilt` : ({in:"Einnahme",out:"Ausgabe",transfer:"Umbuchung"})[d.type]+" eingetragen: "+money(amount)); if(periodOf(d.date)!==state.month){ state.month=periodOf(d.date); render(); } }
+      if(repR) toast(`${entry?"Gespeichert":"Eingetragen"}, nächstes Mal am ${fmtShort(repR.next)}`); } catch(e){}
   };
   $("#ok").onclick = submit;
   $("#fNote").onkeydown = e => { if(e.key==="Enter"){ e.preventDefault(); submit(); } };
@@ -5385,15 +5411,19 @@ function recParts(biz){
 // v3.34: leere Listen bieten gleich Vorlagen an (Index in TPL von recSheet)
 const recTplChips = ks => `<div class="chips rectpl">${ks.map(([k,n])=>`<button class="chip" data-rectpl="${k}">${n}</button>`).join("")}</div>`;
 function recSection(){
-  const {recs, fixOut, fixInv} = recParts();
+  const {recs, fixOut, fixInv, fixIn} = recParts();
   let h = `<section><h2><span>Daueraufträge</span><button class="linkbtn" id="addRec">+ Neu</button></h2>`;
   if(!recs.length) return h + `<p class="hint" style="margin:0 4px">Einmal anlegen, Zip’s bucht sie von selbst.</p>${recTplChips([[7,"Gehalt"],[2,"Miete"],[0,"Handy"],[6,"Sparplan"]])}</section>`;
   const n = recs[0];
   return h + `<button class="recsum" id="recOpen">
       <span class="rl"><b>${recs.length} aktiv</b><span>Nächster: ${esc(n.name || (n.type==="transfer"?"Umbuchung":catById(n.cat).name))} am ${esc(fmtShort(n.next||n.start))}</span></span>
-      <span class="rr"><b class="num">${money(fixOut+fixInv)}</b><span>pro Monat</span></span>
+      <span class="rr">${fixOut+fixInv || !fixIn ? `<b class="num">${money(fixOut+fixInv)}</b>` : `<b class="num pos">+${money(fixIn)}</b>`}<span>pro Monat</span></span>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
     </button></section>`;
+}
+function recGroups(recs){
+  const g = [["Einnahmen", recs.filter(r=>r.type==="in")], ["Ausgaben", recs.filter(r=>r.type==="out")], ["Sparpläne und Umbuchungen", recs.filter(r=>r.type==="transfer")]].filter(x=>x[1].length);
+  return g.map(([n,L])=>`${g.length>1?`<div class="sgl label">${n}</div>`:""}<ul class="accs recs">${L.map(recRow).join("")}</ul>`).join("");
 }
 function recListSheet(biz){
   const {recs, fixOut, fixInv, fixIn, fixEin, fixEnt} = recParts(biz);
@@ -5405,8 +5435,8 @@ function recListSheet(biz){
       ${fixIn?`<div><span>Feste Einnahmen pro Monat</span><b class="num pos">${money(fixIn)}</b></div>`:""}
       ${fixEin?`<div><span>Einlagen pro Monat</span><b class="num">${money(fixEin)}</b></div>`:""}${fixEnt?`<div><span>Entnahmen pro Monat</span><b class="num">${money(fixEnt)}</b></div>`:""}
     </div>${recs.some(r=>r.interval!=="monthly")?`<p class="hint">Andere Intervalle sind auf den Monat umgerechnet.</p>`:""}</div>
-    ${recs.length?`<ul class="accs recs">${recs.map(recRow).join("")}</ul>`:`<p class="hint">Noch keine Daueraufträge${biz?" für "+esc(bizName()):""}.${biz?"":" Fang mit einer Vorlage an:"}</p>${biz?"":recTplChips([[7,"Gehalt"],[2,"Miete"],[0,"Handy"],[3,"Strom"],[6,"Sparplan"]])}`}
-    <div class="row"><button class="primary" id="${biz?"addBizRec":"addRec"}">+ Dauerauftrag</button></div>
+    ${recs.length?recGroups(recs):`<p class="hint">Noch keine Daueraufträge${biz?" für "+esc(bizName()):""}.${biz?"":" Fang mit einer Vorlage an:"}</p>${biz?"":recTplChips([[7,"Gehalt"],[2,"Miete"],[0,"Handy"],[3,"Strom"],[6,"Sparplan"]])}`}
+    <div class="row"><button class="danger" style="color:var(--ink)" data-addrecin="${biz?"1":""}">+ Einnahme</button><button class="primary" id="${biz?"addBizRec":"addRec"}">+ Dauerauftrag</button></div>
   `);
   $("#cancel").onclick = closeSheet;
 }
@@ -5419,7 +5449,7 @@ function recSheet(rec, preset){
   const bk0 = (bizKonten()[0]||{}).id;
   if(biz && !rec){ d.cat = "b-software"; if(bk0){ d.account = bk0; d.from = bk0; } }
   const TPL = biz ? [["💻","Software",{type:"out",cat:"b-software"}],["📞","Telefon",{type:"out",cat:"b-telefon"}],["🏠","Miete",{type:"out",cat:"b-raum"}],["🛡️","Versicherung",{type:"out",cat:"b-versich"}],["🏦","Kontogebühr",{type:"out",cat:"b-gebuehr"}],["🧾","Steuer",{type:"out",cat:"b-steuer"}],
-    ...(bk0?[["↘","Einlage",{type:"transfer",bz:"ein"}],["↗","Entnahme",{type:"transfer",bz:"ent"}]]:[])] : [["📱","Handy",{type:"out",cat:"abos",sub:"Handy"}],["📺","Abo",{type:"out",cat:"abos",sub:"Streaming"}],["🏠","Miete",{type:"out",cat:"wohnen",sub:"Miete"}],["⚡","Strom",{type:"out",cat:"wohnen",sub:"Strom"}],["🏦","Kontogebühr",{type:"out",cat:"abos",sub:"Kontoführung"}],["🛡️","Versicherung",{type:"out",cat:"versicherung"}],["📈","Investment",{type:"transfer"}],["💼","Gehalt",{type:"in",cat:"gehalt"}]];
+    ...(bk0?[["↘","Einlage",{type:"transfer",bz:"ein"}],["↗","Entnahme",{type:"transfer",bz:"ent"}]]:[])] : [["📱","Handy",{type:"out",cat:"abos",sub:"Handy"}],["📺","Abo",{type:"out",cat:"abos",sub:"Streaming"}],["🏠","Miete",{type:"out",cat:"wohnen",sub:"Miete"}],["⚡","Strom",{type:"out",cat:"wohnen",sub:"Strom"}],["🏦","Kontogebühr",{type:"out",cat:"abos",sub:"Kontoführung"}],["🛡️","Versicherung",{type:"out",cat:"versicherung"}],["📈","Investment",{type:"transfer"}],["💼","Gehalt",{type:"in",cat:"gehalt"}],["👶","Kindergeld",{type:"in",cat:"einnahme-sonst"}],["🔑","Mieteinnahme",{type:"in",cat:"einnahme-sonst"}]];
   openSheet(`
     <div class="sheet-head"><span style="width:36px;flex:none"></span><h3 id="sheetTitle">${rec?"Dauerauftrag":"Neuer Dauerauftrag"}${biz?`<small class="bizsub">${esc(bizName())}</small>`:""}</h3><button class="xbtn" id="cancel" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     ${rec?"":`<div class="chips" id="rTpl">${TPL.map(([i,n],k)=>`<button class="chip" data-tpl="${k}">${n}</button>`).join("")}</div>`}
@@ -5446,6 +5476,7 @@ function recSheet(rec, preset){
     document.querySelectorAll("#rType [data-rt]").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.rt===d.type)));
     const cats = biz ? (d.type==="in" ? BIZ_IN : BIZ_OUT) : d.type==="in" ? IN_CATS : OUT_CATS;
     if(!tr && !cats.some(c=>c.id===d.cat)) d.cat = biz ? (d.type==="in" ? "b-umsatz" : "b-software") : d.type==="in" ? "gehalt" : "wohnen";
+    $("#rName").placeholder = d.type==="in" ? "Name, z. B. Gehalt oder Kindergeld" : tr ? "Name, z. B. Sparplan" : "Name, z. B. Miete oder Netflix";
     $("#rCatBox").hidden = tr; $("#rAccBox").hidden = tr; $("#rTrBox").hidden = !tr;
     $("#rCat").innerHTML = cats.filter(c=>!c.ow).map(c=>catTile(c, "rc", d.cat)).join("");
     const rs = d.type==="out" && !!d.cat && !biz; $("#rSubBox").hidden = !rs; if(rs) $("#rSub").innerHTML = subChips(d.cat, d.sub);
@@ -5769,7 +5800,7 @@ function budgetSheet(){
 
 // ---- backup reminder (every 14 days) ----
 const APP_NAME = "Zip’s";
-const APP_VERSION = "3.47.2 (22.12.2026)";
+const APP_VERSION = "3.47.3 (26.12.2026)";
 const REMIND_DAYS = 14, DAY = 864e5;
 function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
 function lockHintHtml(){
@@ -5792,8 +5823,10 @@ const recEnd = (r, due) => addDays(due, recSpan(r));
 const recWin = (r, due) => recSpan(r) ? new Date(due+"T12:00").getDate()+".–"+fmtShort(recEnd(r, due)) : fmtShort(due);
 function recSnooze(){ try { return JSON.parse(lsGet("hhb.recSnooze")||"{}") || {}; } catch(_){ return {}; } }
 // v2.91: per Hand eingetragene Einnahme, die zum fälligen Termin passt (±6 Tage, Betrag ±50 %)
+const recSame = (r, e) => { if(r.cat!=="einnahme-sonst" && r.cat!=="b-in-sonst") return true; const a = (r.name||"").trim().toLowerCase(), b = (e.note||"").trim().toLowerCase();
+  return a && b ? a.includes(b) || b.includes(a) : Math.abs(e.amount-r.amount) <= r.amount/10; };
 function recManual(r){ if(r.type!=="in") return null; const due = r.next||r.start, lo = addDays(due, -6), hi = addDays(due, 6), t = dayOffset(0);
-  return state.entries.find(e => e.type==="in" && !e.rec && !e.recGot && !e.auto && e.cat===r.cat && e.account===r.account && e.date>=lo && e.date<=hi && e.date<=t && Math.abs(e.amount-r.amount) <= r.amount/2) || null; }
+  return state.entries.find(e => e.type==="in" && !e.rec && !e.recGot && !e.auto && e.cat===r.cat && e.account===r.account && e.date>=lo && e.date<=hi && e.date<=t && Math.abs(e.amount-r.amount) <= r.amount/2 && recSame(r, e)) || null; }
 function payDue(){ const sn = recSnooze(), t = dayOffset(0);
   return state.recurring.filter(r => !recManual(r) && r.confirm && r.amount && r.start && recOk(r) && (r.next||r.start) <= (r.type==="in" ? dayOffset(4) : t) && !(sn[r.id] > t))
     .sort((a,b)=>(a.next||a.start).localeCompare(b.next||b.start)); }
@@ -7241,6 +7274,7 @@ document.addEventListener("click", async e => {
   if(e.target.closest("[data-pieall]")){ state.pieAll = !state.pieAll; render(); return; }
   if(e.target.closest("#recOpen")){ recListSheet(); return; }
   if(e.target.closest("#bizRecOpen")){ recListSheet(true); return; }
+  const ari = e.target.closest("[data-addrecin]"); if(ari){ recSheet(null, ari.dataset.addrecin ? {type:"in", biz:true} : {type:"in", cat:"einnahme-sonst"}); return; }
   if(e.target.closest("#addBizRec")){ recSheet(null, {biz:true}); return; }
   const pm = e.target.closest("[data-pie]");
   if(pm){ state.pie = pm.dataset.pie; if(state.pie!=="cat") state.cat = null; render(); return; }
