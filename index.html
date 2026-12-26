@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-IUo6GVVtNhjX2+LBjgdyl+w03GgeO/W45ziaw7rHEFc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-Q37AKuz9woLnNtupqGGYbLH3gGWkSkqlnpv/3D2laaU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Zip’s – Ausgaben im Überblick</title>
@@ -1829,6 +1829,11 @@ section:has(.bizadd)+.empty{display:none!important}
 @keyframes obPop{from{opacity:0;transform:scale(.86)}}
 @keyframes obFade{from{opacity:0}}
 @media (prefers-reduced-motion: reduce){.ob *,.ob{animation:none!important;transition:none!important}.ob-open .ob-bill{transform:translateY(-50px)}.ob-open .fl{transform:rotateX(180deg);z-index:1}.ob-bill .br{stroke-dasharray:66 999!important}}
+/* v3.47.4 Investieren als eigenes Blatt */
+.gform .gdue input[type=date]{position:absolute;inset:0;width:100%;height:100%;opacity:0;padding:0;margin:0;z-index:1;font-size:16px}
+.gform .gdue input[type=date]::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0}
+.sgl.label.sgadd{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.ptype.p4{grid-template-columns:repeat(2,minmax(0,1fr))}.ptype.p4 button{height:84px}
 </style>
 </head>
 <body>
@@ -3667,7 +3672,7 @@ function entrySheet(entry, preset){
     const isIn = d.type==="in";
     $("#fCat").hidden = isIn; $("#fCatSel").hidden = !isIn; $("#catLabel").textContent = isIn ? "Was kommt rein?" : "Kategorie";
     if(isIn){ $("#fCatSel").innerHTML = cats().filter(c=>(c.id!=="saveback" || d.cat==="saveback") && (!c.ow || owOn() || d.cat===c.id)).map(c=>`<option value="${c.id}">${c.i} ${esc(c.name)}</option>`).join(""); $("#fCatSel").value = d.cat; }
-    else $("#fCat").innerHTML = cats().filter(c=>!catHidden(c.id) || c.id===d.cat).map(c=>catTile(c, "cat", d.cat)).join("");
+    else $("#fCat").innerHTML = cats().filter(c=>!catHidden(c.id) || c.id===d.cat).map(c=>catTile(c, "cat", d.cat)).join("") + (!entry && !d.biz ? investTile("toinvest") : "");
     $("#catEdit").hidden = isIn || !!d.biz;
     drawSub();
   };
@@ -4075,7 +4080,7 @@ function entrySheet(entry, preset){
     const ins = document.querySelectorAll("#cpRows [data-cp]"); if(ins.length) ins[ins.length-1].focus(); };
   $("#fSub").onclick = e => { subClick(e, $("#fSub"), d, drawSub); };
   $("#catEdit").onclick = () => { const back = {...d, amount: parseAmount($("#fAmount").value)||d.amount, note: $("#fNote").value, ...(bon.changed ? {bonData: bon.data} : {})}; catSheet(() => entrySheet(entry, back)); };
-  $("#fCat").onclick = e => { const b=e.target.closest("[data-cat]"); if(b){ if(d.cat!==b.dataset.cat) d.sub = null; d.cat=b.dataset.cat; drawSub();
+  $("#fCat").onclick = e => { if(e.target.closest("[data-toinvest]")){ investSheet(null, {once:true, from:d.account, amount:parseAmount($("#fAmount").value)||0, date:d.date, name:$("#fNote").value.trim()}); return; } const b=e.target.closest("[data-cat]"); if(b){ if(d.cat!==b.dataset.cat) d.sub = null; d.cat=b.dataset.cat; drawSub();
     if(!entry && d.type==="in" && ["trinkgeld","taschengeld","geschenk"].includes(d.cat)){ const bar = konten().find(a=>a.kind==="bar"); if(bar) d.account = bar.id; }
     sync(); } };
   document.querySelectorAll("[data-split]").forEach(i => i.oninput = sync);
@@ -4241,7 +4246,8 @@ function depValSheet(a, back){
       <div class="dvrow"><label class="dvin"><input id="dvAmt" class="num" inputmode="decimal" placeholder="${esc(toInput(now))}" aria-label="Depotwert in Euro" autocomplete="off"><span>€</span></label><button class="primary" id="ok">Eintragen</button></div>
       <div class="chips" id="dvDate"><button class="chip" data-dd="today" aria-pressed="true">Heute</button><label class="chip datechip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14" rx="3"/><path d="M8 3.5v4M16 3.5v4M4 10h16"/></svg><span id="dvTxt">Anderes Datum</span><input type="date" id="dvIn" value="${d}" max="${d}" aria-label="Datum wählen"></label></div>
       <p class="hint" style="margin:0">Steht in der ${esc(k ? k.name : "Bank")}-App ganz oben beim Depot. Trag ihn ein, so oft du willst.</p></div>
-    ${k ? `<button class="dvinv" id="dvInv">${svgI("invest")}<span>Geld investieren<small>vom ${esc(k.name)}-Verfügbar ins Depot</small></span></button>` : ""}
+    ${k ? `<button class="dvinv" id="dvInv">${svgI("invest")}<span>Geld investieren<small>einmalig, von einem Konto deiner Wahl</small></span></button>` : ""}
+    ${(() => { const L = state.recurring.filter(r=>isPlan(r) && r.to===a.id); return `<div class="sgl label sgadd"><span>Sparpläne</span><button class="linkbtn" data-planfor>+ Sparplan</button></div>${L.length ? `<ul class="accs recs">${L.map(recRow).join("")}</ul>` : `<p class="hint" style="margin:0 4px">Noch keiner hinterlegt.</p>`}`; })()}
     ${hist.length ? `<div class="sgl label">Eingetragene Werte</div><div class="sgroup">${hist.map(x=>`<div class="srow wrow"><span>${esc(fmtShort(x.d))}</span><span class="wact">${x.ch!==null&&Math.abs(x.ch)>=0.005?`<small class="num ${x.ch>0?"up":"dn"}">${x.ch>0?"+":"−"}${money(Math.abs(x.ch))}</small>`:""}<b class="num">${money(x.v)}</b><button class="csx" data-dvdel="${esc(x.d)}" aria-label="Wert vom ${esc(fmtShort(x.d))} löschen">${svgI("trash")}</button></span></div>`).join("")}</div>` : ""}
     <p class="shint">Eingezahlt ${money(paid)}. Was du danach investierst, rechnet ${APP_NAME} bis zum nächsten Wert dazu.${ro ? ` Offener Round-up (${money(ro)}) ist noch nicht dabei.` : ""} Saveback ist geschenkt und zählt nicht als investiert.</p>
   `);
@@ -4251,7 +4257,8 @@ function depValSheet(a, back){
   const store1 = async vals => { const {id, ...rest} = accById(a.id) || a; await save("accounts", a.id, {...rest, vals}); };
   document.querySelectorAll("[data-dvdel]").forEach(b => b.onclick = async () => { await store1(depVals(a).filter(x=>x.d!==b.dataset.dvdel)); toast("Wert gelöscht"); depValSheet(accById(a.id), back); });
   $("#cancel").onclick = () => back ? back() : closeSheet();
-  if($("#dvInv")) $("#dvInv").onclick = () => entrySheet(null, {type:"transfer", from:k.id, to:a.id});
+  $("#sheet [data-planfor]").onclick = () => investSheet(null, {...(k?{from:k.id}:{}), to:a.id});
+  if($("#dvInv")) $("#dvInv").onclick = () => investSheet(null, {once:true, from:k.id, to:a.id});
   $("#ok").onclick = async () => { const t = $("#dvAmt").value.trim(); const v = t ? parseAmount(t) : NaN; if(isNaN(v) || v<0){ $("#dvAmt").focus(); return; }
     const vals = depVals(a).filter(x=>x.d!==d).concat([{d, v}]).sort((x,y)=>x.d<y.d?-1:1).slice(-400);
     await store1(vals); render(); toast("Depotwert gespeichert"); depValSheet(accById(a.id), back); };
@@ -5422,8 +5429,8 @@ function recSection(){
     </button></section>`;
 }
 function recGroups(recs){
-  const g = [["Einnahmen", recs.filter(r=>r.type==="in")], ["Ausgaben", recs.filter(r=>r.type==="out")], ["Sparpläne und Umbuchungen", recs.filter(r=>r.type==="transfer")]].filter(x=>x[1].length);
-  return g.map(([n,L])=>`${g.length>1?`<div class="sgl label">${n}</div>`:""}<ul class="accs recs">${L.map(recRow).join("")}</ul>`).join("");
+  const g = [["Einnahmen", recs.filter(r=>r.type==="in")], ["Ausgaben", recs.filter(r=>r.type==="out")], ["Sparpläne", recs.filter(isPlan)], ["Umbuchungen", recs.filter(r=>r.type==="transfer" && !isPlan(r))]].filter(x=>x[1].length || (x[0]==="Sparpläne" && hasDepot() && !recs.some(isBizRec)));
+  return g.map(([n,L])=>`${n==="Sparpläne"?`<div class="sgl label sgadd"><span>${n}</span><button class="linkbtn" data-addplan>+ Sparplan</button></div>`:g.length>1?`<div class="sgl label">${n}</div>`:""}${L.length?`<ul class="accs recs">${L.map(recRow).join("")}</ul>`:`<p class="hint" style="margin:0 4px">Noch keiner hinterlegt.</p>`}`).join("");
 }
 function recListSheet(biz){
   const {recs, fixOut, fixInv, fixIn, fixEin, fixEnt} = recParts(biz);
@@ -5440,6 +5447,89 @@ function recListSheet(biz){
   `);
   $("#cancel").onclick = closeSheet;
 }
+// v3.47.4: Investieren als eigenes Blatt (Wunsch G). Ein Sparplan ist intern weiter eine Umbuchung ins Depot, man sieht davon aber nichts mehr: Betrag, Name, wie oft, nächster Tag.
+const isPlan = r => r.type==="transfer" && (accById(r.to)||{}).kind==="depot" && (accById(r.from)||{}).kind!=="depot" && !isBizAcc(r.from);
+const openRec = r => isPlan(r) && !recSpan(r) ? investSheet(r) : recSheet(r); // Zeitraum („Tag schwankt“) kann nur das ausführliche Blatt
+const investTile = attr => hasDepot() ? `<button class="ctile" data-${attr} aria-pressed="false"><span class="badge" style="--bc:var(--c4)" aria-hidden="true">${svgI("invest")}</span><span>Investiert</span></button>` : "";
+function investSheet(rec, preset){
+  const p = preset || {}, today = dayOffset(0), srcs = konten().filter(a=>a.kind!=="depot" && !a.cc && !a.payFrom), deps = konten().filter(a=>a.kind==="depot");
+  const last = state.recurring.filter(isPlan).sort((a,b)=>(a.next||a.start||"").localeCompare(b.next||b.start||"")).find(r=>(r.next||r.start)>today);
+  const lastInv = state.entries.filter(e=>!e.auto && isPlan(e)).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:(b.createdAt||0)-(a.createdAt||0))[0];
+  const okSrc = id => srcs.some(a=>a.id===id) ? id : null, okDep = id => deps.some(a=>a.id===id) ? id : null;
+  const firstNext = () => { const t = new Date(); return iso(new Date(t.getFullYear(), t.getMonth()+1, 1)); };
+  const s0 = srcs.find(a=>pairOf(a)) || srcs.find(a=>a.roundupTo && accById(a.roundupTo)) || srcs.find(a=>a.kind==="konto") || srcs[0] || {};
+  const d = rec ? {iv:rec.interval, date:rec.next||rec.start, from:rec.from, to:rec.to, ask:!!rec.confirm}
+    : {iv:p.once ? "once" : "monthly", from:okSrc(p.from) || okSrc((lastInv||last||{}).from) || s0.id || null, to:okDep(p.to), ask:true};
+  if(!rec){ d.to = d.to || (pairOf(accById(d.from))||{}).id || okDep((accById(d.from)||{}).roundupTo) || okDep((lastInv||last||{}).to) || (srcs.map(pairOf).find(Boolean)||{}).id || (deps[0]||{}).id || null; }
+  let dOnce = p.date || today, dPlan = rec ? d.date : last && last.interval==="monthly" ? last.next||last.start : firstNext();
+  const IVS = [...(rec ? [] : [["once","Einmalig"]]), ["monthly","Monatlich"], ["weekly","Wöchentlich"], ["quarterly","Vierteljährlich"], ...(rec && ["halfyearly","yearly"].includes(rec.interval) ? [[rec.interval, IV[rec.interval]]] : [])];
+  openSheet(`
+    <div class="sheet-head"><span style="width:36px;flex:none"></span><h3 id="sheetTitle"></h3><button class="xbtn" id="cancel" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <label class="amount"><input id="ivAmt" inputmode="decimal" placeholder="0,00" value="${esc(toInput(rec ? rec.amount : p.amount||0))}" aria-label="Betrag in Euro" autocomplete="off"><span>€</span></label>
+    <div class="chips" id="ivIv">${IVS.map(([k,n])=>`<button class="chip" data-ivk="${k}">${n}</button>`).join("")}</div>
+    <div class="gform">
+      <label class="grow gname"><input id="ivName" placeholder="Was? Z. B. MSCI World" value="${esc(rec ? rec.name||"" : p.name||"")}" autocomplete="off" enterkeyhint="done" aria-label="Name"></label>
+      <label class="grow gdue"><span class="gl" id="ivDl"></span><span class="gv set" id="ivDv"></span><input type="date" id="ivDate" aria-label="Datum"></label>
+    </div>
+    <div id="ivAccs"><div class="label" style="margin-bottom:6px" id="ivFl"></div><div class="chips" id="ivFrom"></div><div id="ivToBox"><div class="label" style="margin:12px 0 6px">Ins Depot</div><div class="chips" id="ivTo"></div></div><p class="pairhint" id="ivWhere"></p></div>
+    <div class="optrow" id="ivAskBox"><div><b>Vorher nachfragen</b><p class="hint" id="ivAskH"></p></div><button class="switch" id="ivAsk" role="switch" aria-checked="true" aria-label="Vorher nachfragen, ob ausgeführt"><i></i></button></div>
+    <p class="hint" id="ivHint"></p>
+    ${rec ? `<button class="linkbtn" id="ivMore">Mehr Einstellungen</button>` : ""}
+    <div class="row">${rec?`<button class="danger" id="del">Löschen</button>`:""}<button class="primary" id="ok"></button></div>`);
+  const amt = () => parseAmount($("#ivAmt").value), once = () => d.iv==="once";
+  // Tag in der Vergangenheit: gilt als schon ausgeführt, weiter geht es mit dem nächsten Termin. Nichts wird nachgebucht.
+  const plan = () => { if(rec && dPlan===(rec.next||rec.start)) return {start: d.iv===rec.interval || (d.iv!=="weekly" && rec.interval!=="weekly") ? rec.start : dPlan, next: dPlan};
+    return {start:dPlan, next: dPlan >= today ? dPlan : nextAfterToday(dPlan, d.iv)}; };
+  const day = x => new Date(x+"T12:00").toLocaleDateString("de-DE",{weekday:"short", day:"numeric", month:"short", ...(x.slice(0,4)!==today.slice(0,4)?{year:"numeric"}:{})});
+  const sync = () => {
+    const o = once(), dt = o ? dOnce : dPlan, f = accById(d.from), t = accById(d.to), a = amt();
+    $("#sheetTitle").textContent = rec ? "Sparplan" : o ? "Investieren" : "Neuer Sparplan";
+    document.querySelectorAll("#ivIv [data-ivk]").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.ivk===d.iv)));
+    $("#ivDl").textContent = o ? "Datum" : "Nächste Ausführung"; $("#ivDv").textContent = !dt ? "–" : dt===today ? "Heute" : day(dt); if($("#ivDate").value!==dt) $("#ivDate").value = dt;
+    $("#ivFl").textContent = deps.length ? "Von welchem Konto?" : "Bei welcher Bank ist dein Depot?";
+    // Direkt vom Girokonto ins Depot einer anderen Bank geht in einem Schritt (Wunsch G)
+    $("#ivWhere").innerHTML = f && (t || !deps.length) ? `${svgI("invest")}${esc(f.name)} → ${esc(!t || (pairKonto(t.id)||{}).id===f.id ? "ins Depot" : t.name)}` : "";
+    $("#ivFrom").innerHTML = srcs.map(x=>`<button class="chip" data-ivf="${esc(x.id)}" aria-pressed="${x.id===d.from}">${esc(x.name)}</button>`).join("");
+    $("#ivToBox").hidden = deps.length<2;
+    $("#ivTo").innerHTML = deps.map(x=>`<button class="chip" data-ivt="${esc(x.id)}" aria-pressed="${x.id===d.to}">${esc((pairKonto(x.id)||x).name)}</button>`).join("");
+    $("#ivAskBox").hidden = o; $("#ivAsk").setAttribute("aria-checked", String(d.ask));
+    $("#ivAskH").textContent = d.ask ? "Am Tag fragt Zip’s „Ausgeführt?“. Nach deinem Ja zählt es als investiert." : "Zip’s bucht den Betrag am Termin von selbst.";
+    let h = "";
+    if(o){ const same = state.recurring.find(r=>isPlan(r) && r.confirm && r.from===d.from && r.to===d.to && a>0 && Math.abs(r.amount-a)<=a/10 && r.next>=addDays(dOnce,-6) && r.next<=addDays(dOnce,6));
+      if(same) h = `Ist das dein Sparplan „${esc(recLabel(same))}“? Den fragt Zip’s am ${esc(fmtShort(same.next))} selbst ab, sonst zählt er doppelt.`;
+      else if(f && a>balance(f)) h = `<span class="neg">Auf ${esc(f.name)} sind gerade nur ${money(balance(f))} verfügbar.</span>`; }
+    else if(dt){ const n = plan().next; if(n!==dt) h = `Der Tag ist schon vorbei. Weiter geht es am <b>${esc(fmtShort(n))}</b>`; else if(n<=today) h = d.ask ? "Zip’s fragt nach dem Speichern gleich oben „Ausgeführt?“" : "Wird nach dem Speichern gleich gebucht."; if(h && !/[.?“]$/.test(h)) h = h.replace(/<\/b>$/,"</b>."); }
+    $("#ivHint").innerHTML = h; $("#ivHint").hidden = !h;
+    $("#ok").textContent = rec ? "Speichern" : o ? "Eintragen" : "Sparplan anlegen";
+    $("#ok").disabled = !(a>0 && dt && f && (t || !deps.length));
+  };
+  sync();
+  $("#ivAmt").oninput = sync;
+  $("#ivDate").onchange = $("#ivDate").oninput = e => { const v = e.target.value; if(!v) return; if(once()) dOnce = v; else dPlan = v; sync(); };
+  $("#ivIv").onclick = e => { const b = e.target.closest("[data-ivk]"); if(b){ d.iv = b.dataset.ivk; sync(); } };
+  $("#ivFrom").onclick = e => { const b = e.target.closest("[data-ivf]"); if(!b) return; d.from = b.dataset.ivf; const dp = pairOf(accById(d.from)); if(dp) d.to = dp.id; sync(); };
+  $("#ivTo").onclick = e => { const b = e.target.closest("[data-ivt]"); if(b){ d.to = b.dataset.ivt; sync(); } };
+  $("#ivAsk").onclick = () => { d.ask = !d.ask; sync(); };
+  $("#cancel").onclick = closeSheet;
+  if(rec) $("#ivMore").onclick = () => recSheet(rec);
+  let busy = false;
+  $("#ok").onclick = async () => {
+    if(busy) return; busy = true;
+    const amount = amt(), name = $("#ivName").value.trim(), o = once(), pl = o ? null : plan();
+    closeSheet();
+    // Noch kein Depot: bei der gewählten Bank gleich mit anlegen
+    if(!d.to){ const {id, ...k} = accById(d.from), did = newId(); await save("accounts", did, {name:depName(k.name), kind:"depot", start:0, order:(k.order||0)+0.5}); if(k.kind==="konto") await save("accounts", id, {...k, depot:did}); d.to = did; }
+    if(o){ const id = newId(), data = {type:"transfer", amount, date:dOnce, note:name, createdAt:Date.now(), from:d.from, to:d.to};
+      await save("entries", id, data); render(); toast(`${money(amount)} investiert`); return; }
+    const {id:rid, confirm, hist, keepAsk, ...old} = rec || {}, moved = rec && pl.next !== (rec.next||rec.start);
+    const data = {icon:"📈", ...old, type:"transfer", amount, name, interval:d.iv, start:pl.start, next:pl.next, from:d.from, to:d.to, ...(d.ask?{confirm:true, ...(keepAsk?{keepAsk}:{}), ...(hist && !moved && d.iv===rec.interval?{hist}:{})}:{})};
+    if(moved) unsnooze(rid);
+    await store.set("recurring", rec ? rid : newId(), data);
+    toast(rec ? "Sparplan gespeichert" : "Sparplan angelegt");
+    await runRecurring();
+  };
+  if(rec) $("#del").onclick = async () => { const {id, ...data} = rec; closeSheet(); await store.del("recurring", id); toast("Sparplan gelöscht", () => store.set("recurring", id, data)); };
+}
 function recSheet(rec, preset){
   const k0 = (konten()[0]||{}).id || "giro";
   const firstOf = () => { const t = new Date(); return iso(new Date(t.getFullYear(), t.getMonth()+1, 1)); };
@@ -5449,13 +5539,13 @@ function recSheet(rec, preset){
   const bk0 = (bizKonten()[0]||{}).id;
   if(biz && !rec){ d.cat = "b-software"; if(bk0){ d.account = bk0; d.from = bk0; } }
   const TPL = biz ? [["💻","Software",{type:"out",cat:"b-software"}],["📞","Telefon",{type:"out",cat:"b-telefon"}],["🏠","Miete",{type:"out",cat:"b-raum"}],["🛡️","Versicherung",{type:"out",cat:"b-versich"}],["🏦","Kontogebühr",{type:"out",cat:"b-gebuehr"}],["🧾","Steuer",{type:"out",cat:"b-steuer"}],
-    ...(bk0?[["↘","Einlage",{type:"transfer",bz:"ein"}],["↗","Entnahme",{type:"transfer",bz:"ent"}]]:[])] : [["📱","Handy",{type:"out",cat:"abos",sub:"Handy"}],["📺","Abo",{type:"out",cat:"abos",sub:"Streaming"}],["🏠","Miete",{type:"out",cat:"wohnen",sub:"Miete"}],["⚡","Strom",{type:"out",cat:"wohnen",sub:"Strom"}],["🏦","Kontogebühr",{type:"out",cat:"abos",sub:"Kontoführung"}],["🛡️","Versicherung",{type:"out",cat:"versicherung"}],["📈","Investment",{type:"transfer"}],["💼","Gehalt",{type:"in",cat:"gehalt"}],["👶","Kindergeld",{type:"in",cat:"einnahme-sonst"}],["🔑","Mieteinnahme",{type:"in",cat:"einnahme-sonst"}]];
+    ...(bk0?[["↘","Einlage",{type:"transfer",bz:"ein"}],["↗","Entnahme",{type:"transfer",bz:"ent"}]]:[])] : [["📱","Handy",{type:"out",cat:"abos",sub:"Handy"}],["📺","Abo",{type:"out",cat:"abos",sub:"Streaming"}],["🏠","Miete",{type:"out",cat:"wohnen",sub:"Miete"}],["⚡","Strom",{type:"out",cat:"wohnen",sub:"Strom"}],["🏦","Kontogebühr",{type:"out",cat:"abos",sub:"Kontoführung"}],["🛡️","Versicherung",{type:"out",cat:"versicherung"}],["📈","Sparplan",{type:"transfer"}],["💼","Gehalt",{type:"in",cat:"gehalt"}],["👶","Kindergeld",{type:"in",cat:"einnahme-sonst"}],["🔑","Mieteinnahme",{type:"in",cat:"einnahme-sonst"}]];
   openSheet(`
     <div class="sheet-head"><span style="width:36px;flex:none"></span><h3 id="sheetTitle">${rec?"Dauerauftrag":"Neuer Dauerauftrag"}${biz?`<small class="bizsub">${esc(bizName())}</small>`:""}</h3><button class="xbtn" id="cancel" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     ${rec?"":`<div class="chips" id="rTpl">${TPL.map(([i,n],k)=>`<button class="chip" data-tpl="${k}">${n}</button>`).join("")}</div>`}
     <div class="seg seg3" id="rType"><button data-rt="out">Ausgabe</button><button data-rt="in">Einnahme</button><button data-rt="transfer">Umbuchung</button></div>
     <label class="amount"><input id="rAmount" inputmode="decimal" placeholder="0,00" value="${esc(toInput(d.amount))}" aria-label="Betrag in Euro" autocomplete="off"><span>€</span></label>
-    <input class="input" id="rName" placeholder="Name, z. B. Miete, Netflix oder Sparplan" value="${esc(d.name||"")}" autocomplete="off">
+    <input class="input" id="rName" placeholder="Name, z. B. Miete oder Netflix" value="${esc(d.name||"")}" autocomplete="off">
     <div id="rCatBox"><div class="label" style="margin-bottom:6px">Kategorie</div><div class="chips" id="rCat"></div><div id="rSubBox"><div class="label" style="margin:12px 0 6px">Genauer (optional)</div><div class="chips" id="rSub"></div></div></div>
     <div id="rAccBox"><div class="label" style="margin-bottom:6px">Konto</div><div class="chips" id="rAcc"></div></div>
     <div id="rTrBox"><div class="label" style="margin-bottom:6px">Von</div><div class="chips" id="rFrom"></div><div id="rFromSub"></div><div class="label" style="margin:12px 0 6px">Nach</div><div class="chips" id="rTo"></div><div id="rToSub"></div></div>
@@ -5478,7 +5568,7 @@ function recSheet(rec, preset){
     if(!tr && !cats.some(c=>c.id===d.cat)) d.cat = biz ? (d.type==="in" ? "b-umsatz" : "b-software") : d.type==="in" ? "gehalt" : "wohnen";
     $("#rName").placeholder = d.type==="in" ? "Name, z. B. Gehalt oder Kindergeld" : tr ? "Name, z. B. Sparplan" : "Name, z. B. Miete oder Netflix";
     $("#rCatBox").hidden = tr; $("#rAccBox").hidden = tr; $("#rTrBox").hidden = !tr;
-    $("#rCat").innerHTML = cats.filter(c=>!c.ow).map(c=>catTile(c, "rc", d.cat)).join("");
+    $("#rCat").innerHTML = cats.filter(c=>!c.ow).map(c=>catTile(c, "rc", d.cat)).join("") + (!rec && !biz && d.type==="out" ? investTile("rinv") : "");
     const rs = d.type==="out" && !!d.cat && !biz; $("#rSubBox").hidden = !rs; if(rs) $("#rSub").innerHTML = subChips(d.cat, d.sub);
     const accList = biz ? bizKonten().concat(konten().filter(a=>a.kind!=="depot")) : konten().filter(a=>a.kind!=="depot").concat(umschlaege()); if(!tr && !accList.some(a=>a.id===d.account)) d.account = (accList[0]||{}).id;
     $("#rAcc").innerHTML = accChips(d.account, "ra", accList);
@@ -5518,16 +5608,16 @@ function recSheet(rec, preset){
     const t = e.target.closest("[data-rt]"); if(t){ d.type = t.dataset.rt; sync(); return; }
     if(e.target.closest("#rConf")){ d.confirm = !d.confirm; sync(); return; }
     if(subClick(e, $("#rSub"), d, sync)) return;
+    if(e.target.closest("[data-rinv]")){ $("#sheet").onclick = null; investSheet(null, {amount:parseAmount($("#rAmount").value)||0, name:$("#rName").value.trim()}); return; }
     const c = e.target.closest("[data-rc]"); if(c){ if(d.cat!==c.dataset.rc) d.sub = null; d.cat = c.dataset.rc; sync(); return; }
     const a = e.target.closest("[data-ra]"); if(a){ d.account = a.dataset.ra; sync(); return; }
     const f = e.target.closest("[data-rf]"); if(f){ pairPick(d, "from", f.dataset.rf); sync(); return; }
     const o = e.target.closest("[data-rto2]"); if(o){ pairPick(d, "to", o.dataset.rto2); sync(); return; }
     const i = e.target.closest("[data-iv]"); if(i){ d.interval = i.dataset.iv; sync(); return; }
     const w = e.target.closest("[data-wd]"); if(w){ const t = new Date(); const add = (+w.dataset.wd - t.getDay() + 7) % 7; $("#rStart").value = iso(new Date(t.getFullYear(), t.getMonth(), t.getDate()+add)); sync(); return; }
-    const tp = e.target.closest("[data-tpl]"); if(tp){ const [ic, n, o] = TPL[+tp.dataset.tpl]; d.sub = null; Object.assign(d, o); d.icon = ic;
+    const tp = e.target.closest("[data-tpl]"); if(tp){ const [ic, n, o] = TPL[+tp.dataset.tpl]; if(n==="Sparplan"){ $("#sheet").onclick = null; investSheet(null, {amount:parseAmount($("#rAmount").value)||0}); return; } d.sub = null; Object.assign(d, o); d.icon = ic;
       if(o.bz){ const pk = (konten().find(a=>a.kind==="konto")||{}).id || k0; delete d.bz; if(o.bz==="ein"){ d.from = pk; d.to = bk0; } else { d.from = bk0; d.to = pk; } d.confirm = false; }
-      else if(o.type==="transfer"){ const dep = konten().filter(a=>a.kind==="depot"); d.to = (dep[0]||{}).id || null; d.from = (konten().find(a=>a.kind==="konto")||{}).id || k0; const pk = konten().find(a=>a.kind==="konto" && pairOf(a)); if(pk){ d.from = pk.id; d.to = pk.depot; } d.confirm = true; }
-      $("#rName").value = n==="Investment" ? "Sparplan" : n; document.querySelectorAll("#rTpl [data-tpl]").forEach(b=>b.setAttribute("aria-pressed", String(b===tp))); sync(); $("#rAmount").focus(); return; }
+      $("#rName").value = n; document.querySelectorAll("#rTpl [data-tpl]").forEach(b=>b.setAttribute("aria-pressed", String(b===tp))); sync(); $("#rAmount").focus(); return; }
   };
   $("#cancel").onclick = () => { $("#sheet").onclick = null; closeSheet(); };
   $("#ok").onclick = async () => {
@@ -5800,7 +5890,7 @@ function budgetSheet(){
 
 // ---- backup reminder (every 14 days) ----
 const APP_NAME = "Zip’s";
-const APP_VERSION = "3.47.3 (26.12.2026)";
+const APP_VERSION = "3.47.4 (26.12.2026)";
 const REMIND_DAYS = 14, DAY = 864e5;
 function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
 function lockHintHtml(){
@@ -7279,7 +7369,8 @@ document.addEventListener("click", async e => {
   const pm = e.target.closest("[data-pie]");
   if(pm){ state.pie = pm.dataset.pie; if(state.pie!=="cat") state.cat = null; render(); return; }
   const rc = e.target.closest("[data-rec]");
-  if(rc){ const r = state.recurring.find(x=>x.id===rc.dataset.rec); if(r) recSheet(r); return; }
+  if(rc){ const r = state.recurring.find(x=>x.id===rc.dataset.rec); if(r) openRec(r); return; }
+  if(e.target.closest("[data-addplan]")){ investSheet(null); return; }
   if(e.target.closest("#addRec")){ recSheet(null); return; }
   const rt = e.target.closest("[data-rectpl]"); if(rt){ recSheet(null); const t = document.querySelector(`#rTpl [data-tpl="${rt.dataset.rectpl}"]`); if(t) t.click(); return; }
   if(e.target.closest("#fsClose")){ try { localStorage.removeItem("hhb.firstSteps"); } catch(_){} render(); return; }
@@ -7356,7 +7447,7 @@ document.addEventListener("click", async e => {
   if(e.target.closest("#addTransfer")){ entrySheet(null, {type:"transfer"}); return; }
   const iy = e.target.closest("[data-invyear]");
   if(iy){ state.invYear = Number(iy.dataset.invyear); render(); return; }
-  if(e.target.closest("#invest")){ const dep = konten().filter(a=>a.kind==="depot"); const ks2 = konten().filter(a=>a.kind==="konto"); const src = ks2.find(a=>a.depot) || ks2.find(a=>a.roundupTo||a.savebackTo) || ks2[0]; const to = (src && accById(src.depot||src.roundupTo||src.savebackTo)) || dep[0]; entrySheet(null, {type:"transfer", from:src&&src.id, to:to&&to.id}); return; }
+  if(e.target.closest("#invest")){ investSheet(null, {once:true}); return; }
   if(e.target.closest("#withdraw")){ const bar = konten().find(a=>a.kind==="bar"); const src = konten().find(a=>a.kind==="konto"); entrySheet(null, {type:"transfer", to:bar&&bar.id, from:src&&src.id}); return; }
   if(e.target.closest("#lockHintNo")){ try { localStorage.removeItem("hhb.lockHint"); } catch(_){} render(); return; }
   if(e.target.closest("#lockHintGo")){ setupPin(c => { if(c){ setLockCfg({...c, after:60}); try { localStorage.removeItem("hhb.lockHint"); } catch(_){} toast("App-Sperre ist an"); offerBio(); render(); } }); return; }
@@ -7383,10 +7474,11 @@ function paySheet(){
   const ic = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
   openSheet(`<div class="sheet-head"><span style="width:36px;flex:none"></span><h3 id="sheetTitle" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Neuer Eintrag</h3><button class="xbtn" id="cancel" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <div class="payq">Was trägst du ein?</div>
-    <div class="ptype">
+    <div class="ptype${hasDepot()?" p4":""}">
       <button data-paytype="in">${ic('<path d="M12 4v13M6 11l6 6 6-6"/><path d="M5 20h14"/>')}Einnahme</button>
       <button id="payOut" aria-expanded="false" aria-controls="payMore">${ic('<path d="M12 20V7M6 13l6-6 6 6"/><path d="M5 4h14"/>')}Ausgabe</button>
       <button data-paytype="transfer">${ic('<path d="M4 8h14M14 4l4 4-4 4"/><path d="M20 16H6M10 12l-4 4 4 4"/>')}Umbuchung</button>
+      ${hasDepot()?`<button id="payInv">${ic('<path d="M4 17l5.5-5.5 4 4L20 9"/><path d="M15 9h5v5"/>')}Investiert</button>`:""}
     </div>
     ${rec.length ? `<div class="payrec"><span class="label">Zuletzt</span>${rec.map((x,k)=>`<button class="chip" data-payrec="${k}">${esc(x.p)}</button>`).join("")}</div>` : ""}
     ${direct?"":`<div class="paymore" id="payMore"><div>
@@ -7401,6 +7493,7 @@ function paySheet(){
     m.classList.toggle("open", on); b.setAttribute("aria-expanded", on);
     m.querySelectorAll("button").forEach(x => x.tabIndex = on ? 0 : -1);
   };
+  if($("#payInv")) $("#payInv").onclick = () => { closeSheetNow(); investSheet(null, {once:true}); };
   $("#sheet").querySelectorAll("#payMore button").forEach(x => x.tabIndex = -1);
   $("#sheet").querySelectorAll("[data-payfrom]").forEach(b => b.onclick = () => { closeSheetNow(); entrySheet(null, {type:"out", account:b.dataset.payfrom}); });
   $("#sheet").querySelectorAll("[data-paytype]").forEach(b => b.onclick = () => { closeSheetNow(); entrySheet(null, {type:b.dataset.paytype}); });
