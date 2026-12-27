@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-Q37AKuz9woLnNtupqGGYbLH3gGWkSkqlnpv/3D2laaU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-GD8a/JbH7KvPV/JwMFJKrR5lKaCdaPSzDjSoz+GAxUQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Zip’s – Ausgaben im Überblick</title>
@@ -559,6 +559,10 @@ section > h2 .linkbtn{font-family:var(--f-body);font-size:.9rem;font-weight:500;
 .sheet-inner{gap:18px}
 .sheet .label{margin-bottom:8px!important}
 #fCat,#rCat,#fSub,#rSub,#fAcc,#rAcc,#rTpl,#rIv,#fFrom,#fTo,#rFrom,#rTo,#rWd{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-18px;padding:2px 18px;scroll-padding-inline:18px;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 18px,#000 calc(100% - 30px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 18px,#000 calc(100% - 30px),transparent)}
+.subtop,.suball{display:contents}.suball,.allsubs .subtop{display:none}.allsubs .suball{display:contents}
+#fSub.allsubs:has(.suball),#rSub.allsubs:has(.suball){flex-wrap:wrap;overflow:visible;-webkit-mask-image:none;mask-image:none}
+.sublab{margin:12px 0 6px}.sublab .linkbtn b{font-weight:inherit}.sublab:not(:has(~.chips .suball)) .linkbtn,.sublab:has(~.allsubs) .sa,.sublab:not(:has(~.allsubs)) .sw{display:none}
+.subcap{flex:0 0 100%;font-size:.8rem;color:var(--muted);margin-top:6px}.subcap:first-child{margin-top:0}
 #fCat::-webkit-scrollbar,#rCat::-webkit-scrollbar,#fSub::-webkit-scrollbar,#rSub::-webkit-scrollbar,#fAcc::-webkit-scrollbar,#rAcc::-webkit-scrollbar,#rTpl::-webkit-scrollbar,#rIv::-webkit-scrollbar,#fFrom::-webkit-scrollbar,#fTo::-webkit-scrollbar,#rFrom::-webkit-scrollbar,#rTo::-webkit-scrollbar,#rWd::-webkit-scrollbar{display:none}
 .chips .chip{white-space:nowrap;flex:none}
 #fCat,#rCat{gap:6px}
@@ -1919,6 +1923,7 @@ const PLACES = {
   freizeit: ["Kino","Fitnessstudio","Konzert / Event","Urlaub / Reise"],
   gesundheit: ["Apotheke","Arzt","Konzept Weiß","Optiker","Friseur"],
   wohnen: ["Miete","Strom","Gas / Heizung","Rundfunkbeitrag"],
+  versicherung: ["Allianz","HUK-COBURG","ADAC","AOK","Techniker Krankenkasse","Barmer","DAK","AXA","ERGO","Generali","R+V","DEVK","LVM","Debeka","Signal Iduna","Gothaer","Württembergische","Versicherungskammer Bayern","CosmosDirekt","HanseMerkur"],
   abos: ["Netflix","Spotify","Disney+","Amazon Prime","Handyvertrag","Internet","Versicherung"],
 };
 // v3.45: eigene Orte für Geschäftsbuchungen (Selbstständigkeit); PL_BIZ schaltet alle Orts-Helfer auf diese Liste
@@ -1931,7 +1936,7 @@ const BIZ_PLACES = {
   "b-gebuehr": ["DHL","Hermes","DPD","Deutsche Post","PayPal-Gebühr","Kontoführung"],
   "b-raum": ["Lager","Ladenmiete","Marktstand"],
   "b-telefon": ["Handyvertrag","Internetanschluss"],
-  "b-versich": ["Betriebshaftpflicht","Inhaltsversicherung"],
+  "b-versich": ["Betriebshaftpflicht","Berufshaftpflicht","Inhaltsversicherung","Firmenrechtsschutz","Warentransport","Betriebsunterbrechung","Elektronik","Cyber","Firmen-KFZ"],
   "b-steuer": ["Finanzamt","Steuerberater","IHK"],
   "b-bildung": ["Kurs","Fachbuch","Messe"],
 };
@@ -1946,7 +1951,7 @@ const PRESET = {has: x => (PL_BIZ ? PRESET_B : PRESET_P).has(x)};
 // Eigene Orte und ausgeblendete Standard-Orte (nur auf diesem Gerät, in der Sicherung enthalten)
 const placePrefs = () => { try { const o = JSON.parse(localStorage.getItem(PL_BIZ ? "hhb.bizplaces" : "hhb.places")||"{}"); return {hidden:o.hidden||[], custom:o.custom||[], fav:o.fav||[], cats:o.cats||{}}; } catch(e){ return {hidden:[], custom:[], fav:[], cats:{}}; } };
 const savePlacePrefs = o => { try { localStorage.setItem(PL_BIZ ? "hhb.bizplaces" : "hhb.places", JSON.stringify(o)); } catch(e){} };
-const visPlaces = id => { const pr = placePrefs(); return (PLS()[id]||[]).filter(x=>!pr.hidden.includes(x)).concat(pr.custom.filter(x=>pr.cats[x]===id)); };
+const visPlaces = id => { const pr = placePrefs(); return (PLS()[id]||[]).filter(x=>!pr.hidden.includes(x)).concat(pr.custom.filter(x=>pr.cats[x]===id && !(PLS()[id]||[]).includes(x))); };
 const PGROUPS = () => PL_BIZ ? BIZ_OUT.filter(c=>BIZ_PLACES[c.id]).map(c=>[c.id, c.name]) : OUT_CATS.filter(c=>PLACES[c.id]).flatMap(c => [[c.id, c.name]].concat(c.id==="shopping" ? [["mode","Mode & Schuhe"]] : c.id==="mobilitaet" ? [["tanken","⛽ Tanken"]] : []));
 function recentPlaces(){
   const seen = new Map();
@@ -2547,6 +2552,8 @@ function boot(){
   // v2.76: Unterkategorie „Kontoführung“ (Abos & Verträge) auch in eigene Listen aufnehmen
   // v3.41: „Zähne bleachen“ auch in eine schon angepasste Gesundheit-Liste (nach „Arzt“)
   try { if(!localStorage.getItem("hhb.mig.bleach341")){ const st = local.read("settings"), m = st.main; const L = m && m.subsList && m.subsList.gesundheit; if(L && !L.includes("Zähne bleachen")){ const i = L.indexOf("Arzt"); L.splice(i<0 ? L.length : i+1, 0, "Zähne bleachen"); local.write("settings", st); } localStorage.setItem("hhb.mig.bleach341","1"); } } catch(e){}
+  // v3.47.5: neue Versicherungsarten auch in eine schon angepasste Liste
+  try { if(!localStorage.getItem("hhb.mig.vers3475")){ const st = local.read("settings"), m = st.main, L = m && m.subsList && m.subsList.versicherung; if(L){ const k = x => String(x).toLowerCase().replace(/s?versicherung$/,"").trim(), have = new Set(L.map(k)); SUBS.versicherung.slice(9).forEach(n => { if(!have.has(k(n))) L.push(n); }); local.write("settings", st); } localStorage.setItem("hhb.mig.vers3475","1"); } } catch(e){}
   try { if(!localStorage.getItem("hhb.mig.kf276")){ const st = local.read("settings"), m = st.main; if(m && m.subsList && m.subsList.abos && !m.subsList.abos.includes("Kontoführung")){ m.subsList.abos.splice(2, 0, "Kontoführung"); local.write("settings", st); } localStorage.setItem("hhb.mig.kf276","1"); } } catch(e){}
   try { if(!localStorage.getItem("hhb.mig.ask276")){ const recs = local.read("recurring"); let ch = false;
     for(const r of Object.values(recs)) if(r.type==="out" && !r.confirm){ r.confirm = true; ch = true; }
@@ -2792,7 +2799,9 @@ const catBadge = c => `<span class="badge${/^--b\d/.test(c.c)?" bb":""}" style="
 
 // ---- Unterkategorien ----
 const SUBS = {
-  versicherung:["KFZ","Haftpflicht","Hausrat","Kranken","Zahnzusatz","Leben","Berufsunfähigkeit","Rechtsschutz","Reise"],
+  versicherung:["KFZ","Haftpflicht","Hausrat","Kranken","Zahnzusatz","Leben","Berufsunfähigkeit","Rechtsschutz","Reise",
+    "Motorrad","Schutzbrief","Fahrrad / E-Bike","Reiserücktritt","Auslandskranken","Wohngebäude","Elementarschäden","Glasbruch","Handy & Elektronik",
+    "Krankenzusatz","Krankentagegeld","Pflege","Unfall","Risikoleben","Rente","Sterbegeld","Cyber","Hundehaftpflicht","Tierkranken"],
   wohnen:["Miete","Strom","Gas / Heizung","Wasser","Internet","Rundfunk","Möbel"],
   mobilitaet:["Tanken","ÖPNV","Bahn","Werkstatt","Parken","KFZ-Steuer"],
   abos:["Handy","Streaming","Kontoführung","Musik","Fitnessstudio","Software","Zeitung"],
@@ -2804,18 +2813,32 @@ const SUBS = {
   geschenke:["Geburtstag","Weihnachten","Hochzeit","Mitbringsel"],
   sonstiges:["Gebühren","Spende","Bildung"],
 };
+// v3.47.5: lange Listen zeigen erst die wichtigsten (Benutztes zuerst), „Alle“ klappt sie nach Themen auf
+const SUB_GROUPS = {versicherung:[["Auto & Unterwegs",["KFZ","Motorrad","Schutzbrief","Fahrrad / E-Bike","Reise","Reiserücktritt","Auslandskranken"]],["Zuhause",["Hausrat","Wohngebäude","Elementarschäden","Glasbruch","Handy & Elektronik"]],["Gesundheit",["Kranken","Krankenzusatz","Zahnzusatz","Krankentagegeld","Pflege","Unfall"]],["Vorsorge",["Berufsunfähigkeit","Leben","Risikoleben","Rente","Sterbegeld"]],["Haftung & Recht",["Haftpflicht","Rechtsschutz","Cyber"]],["Tiere",["Hundehaftpflicht","Tierkranken"]]]};
+const SUB_TOP = 9;
 const customSubs = cat => ((state.settings.subs||{})[cat]||[]);
 const subsOf = cat => { const L = ((state.settings||{}).subsList||{})[cat]; return L ? L.slice() : (SUBS[cat]||[]).concat(customSubs(cat).filter(x=>!(SUBS[cat]||[]).includes(x))); };
 function subChips(cat, sel){
   if(!cat) return "";
-  return subsOf(cat).map(n=>`<button class="chip sub" data-sub="${esc(n)}" aria-pressed="${n===sel}">${esc(n)}</button>`).join("")
+  const all = subsOf(cat), G = SUB_GROUPS[cat];
+  if(G && all.length > SUB_TOP+3){
+    const chip = n => `<button class="chip sub" data-sub="${esc(n)}" aria-pressed="${n===sel}">${esc(n)}</button>`, cnt = {};
+    for(const x of state.entries.concat(state.recurring)) if(x.cat===cat && x.sub) cnt[x.sub] = (cnt[x.sub]||0)+1;
+    const L = sel && !all.includes(sel) ? all.concat([sel]) : all;
+    const top = L.slice().sort((a,b)=>(cnt[b]||0)-(cnt[a]||0)).slice(0, SUB_TOP); if(sel && !top.includes(sel)) top.unshift(sel);
+    const known = new Set(G.flatMap(g=>g[1]));
+    const grp = G.map(([t,l])=>[t, l.filter(n=>L.includes(n))]).concat([["Eigene", L.filter(n=>!known.has(n))]]).filter(g=>g[1].length);
+    return `<span class="subtop">${top.map(chip).join("")}</span>`
+      + `<span class="suball">${grp.map(([t,l])=>`<span class="subcap">${esc(t)}</span>${l.map(chip).join("")}`).join("")}<span class="subcap">Nicht dabei?</span><button class="chip ghost" data-subnew="1">+ Eigene</button><button class="chip ghost" data-suball="1">Weniger</button></span>`;
+  }
+  return all.map(n=>`<button class="chip sub" data-sub="${esc(n)}" aria-pressed="${n===sel}">${esc(n)}</button>`).join("")
     + (sel && !subsOf(cat).includes(sel) ? `<button class="chip sub" data-sub="${esc(sel)}" aria-pressed="true">${esc(sel)}</button>` : "")
     + `<button class="chip ghost" data-subnew="1">+ Eigene</button>`;
 }
 // Klick-Logik für eine Unterkategorie-Zeile; gibt true zurück, wenn der Klick behandelt wurde
 function subClick(e, box, d, redraw){
   const b = e.target.closest("[data-sub]");
-  if(b && box.contains(b)){ d.sub = d.sub===b.dataset.sub ? null : b.dataset.sub; redraw(); return true; }
+  if(b && box.contains(b)){ box.classList.remove("allsubs"); box.scrollLeft = 0; d.sub = d.sub===b.dataset.sub ? null : b.dataset.sub; redraw(); return true; }
   const nb = e.target.closest("[data-subnew]");
   if(nb && box.contains(nb)){
     nb.outerHTML = `<span class="subadd"><input class="input" id="subIn" placeholder="z. B. Motorrad" autocomplete="off" aria-label="Eigene Unterkategorie"><button class="chip" data-subok="1">Hinzufügen</button></span>`;
@@ -2825,6 +2848,7 @@ function subClick(e, box, d, redraw){
   }
   const ok = e.target.closest("[data-subok]");
   if(ok && box.contains(ok)){
+    box.classList.remove("allsubs");
     const v = (box.querySelector("#subIn").value||"").trim().slice(0,40);
     if(v){ d.sub = v; if(!subsOf(d.cat).includes(v)){ const subs = {...(state.settings.subs||{})}; subs[d.cat] = customSubs(d.cat).concat([v]); const sl = {...(state.settings.subsList||{})}; if(sl[d.cat]) sl[d.cat] = sl[d.cat].concat([v]); state.settings = {...state.settings, subs, subsList:sl}; save("settings","main",{...settingsData(), subs, subsList:sl}).catch(()=>{}); } }
     redraw(); return true;
@@ -2832,6 +2856,8 @@ function subClick(e, box, d, redraw){
   return false;
 }
 
+document.addEventListener("click", e => { const al = e.target.closest("[data-suball]"), w = al && al.closest("#fSubBox,#rSubBox"), box = w && w.querySelector(".chips"); if(!box) return;
+  box.classList.toggle("allsubs"); box.scrollLeft = 0; if(box.contains(al)) w.scrollIntoView({block:"nearest"}); });
 function subBreak(list){
   const g = {}; list.forEach(e=>{ const k = e.sub || "Ohne Unterkategorie"; g[k] = (g[k]||0) + e.amount; });
   const arr = Object.entries(g).sort((a,b)=>b[1]-a[1]);
@@ -3607,7 +3633,7 @@ function entrySheet(entry, preset){
         <div class="fxrow"><select class="input" id="fxCur" aria-label="Währung"></select><label class="fxamt"><input class="input num" id="fxAmt" inputmode="decimal" placeholder="0,00" style="width:100%" aria-label="Bekommen in Landeswährung" autocomplete="off"><span id="fxCode"></span></label></div>
         <input class="input" id="fxOther" maxlength="3" placeholder="Währungscode, z. B. MAD" autocomplete="off" autocapitalize="characters" hidden>
         <p class="fxrate" id="fxRate"></p></div></div>
-    <div id="catBox"><div class="lrow"><div class="label" id="catLabel">Kategorie</div><button class="linkbtn" id="catEdit">Bearbeiten</button></div><div class="chips" id="fCat"></div><div id="fSubBox"><div class="label" style="margin:12px 0 6px">Genauer (optional)</div><div class="chips" id="fSub"></div></div>
+    <div id="catBox"><div class="lrow"><div class="label" id="catLabel">Kategorie</div><button class="linkbtn" id="catEdit">Bearbeiten</button></div><div class="chips" id="fCat"></div><div id="fSubBox"><div class="lrow sublab"><div class="label">Genauer (optional)</div><button class="linkbtn" data-suball="1"><b class="sa">Alle anzeigen</b><b class="sw">Weniger</b></button></div><div class="chips" id="fSub"></div></div>
       <div id="cpBox" hidden><button class="cpopen" id="cpOpen"><span aria-hidden="true">${svgI("split")}</span>Auf mehrere Kategorien aufteilen</button>
         <div id="cpPanel" hidden><div class="lrow" style="margin-top:14px"><div class="label">Aufgeteilt</div><button class="linkbtn" id="cpOff">Nicht aufteilen</button></div>
           <div class="cprows" id="cpRows"></div>
@@ -5546,7 +5572,7 @@ function recSheet(rec, preset){
     <div class="seg seg3" id="rType"><button data-rt="out">Ausgabe</button><button data-rt="in">Einnahme</button><button data-rt="transfer">Umbuchung</button></div>
     <label class="amount"><input id="rAmount" inputmode="decimal" placeholder="0,00" value="${esc(toInput(d.amount))}" aria-label="Betrag in Euro" autocomplete="off"><span>€</span></label>
     <input class="input" id="rName" placeholder="Name, z. B. Miete oder Netflix" value="${esc(d.name||"")}" autocomplete="off">
-    <div id="rCatBox"><div class="label" style="margin-bottom:6px">Kategorie</div><div class="chips" id="rCat"></div><div id="rSubBox"><div class="label" style="margin:12px 0 6px">Genauer (optional)</div><div class="chips" id="rSub"></div></div></div>
+    <div id="rCatBox"><div class="label" style="margin-bottom:6px">Kategorie</div><div class="chips" id="rCat"></div><div id="rSubBox"><div class="lrow sublab"><div class="label">Genauer (optional)</div><button class="linkbtn" data-suball="1"><b class="sa">Alle anzeigen</b><b class="sw">Weniger</b></button></div><div class="chips" id="rSub"></div></div></div>
     <div id="rAccBox"><div class="label" style="margin-bottom:6px">Konto</div><div class="chips" id="rAcc"></div></div>
     <div id="rTrBox"><div class="label" style="margin-bottom:6px">Von</div><div class="chips" id="rFrom"></div><div id="rFromSub"></div><div class="label" style="margin:12px 0 6px">Nach</div><div class="chips" id="rTo"></div><div id="rToSub"></div></div>
     <div><div class="label" style="margin-bottom:6px">Wie oft?</div><div class="chips" id="rIv">${Object.entries(IV).map(([k,v])=>`<button class="chip" data-iv="${k}">${v}</button>`).join("")}</div></div>
@@ -5890,7 +5916,7 @@ function budgetSheet(){
 
 // ---- backup reminder (every 14 days) ----
 const APP_NAME = "Zip’s";
-const APP_VERSION = "3.47.4 (26.12.2026)";
+const APP_VERSION = "3.47.5 (27.12.2026)";
 const REMIND_DAYS = 14, DAY = 864e5;
 function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
 function lockHintHtml(){
