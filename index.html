@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-WQ1hbbHk3u9+3C4OdNR34ILBkAjfYOFZwdveODO9Y9k='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-mzqliSBreH9XpT7jZ8SX/h+KGVc1a0A/SF++VWy7KNM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Zip’s – Ausgaben im Überblick</title>
@@ -2191,6 +2191,27 @@ h2:has(#zipDone) #fillAll{display:none}
 @keyframes gdSwap{0%,14%{opacity:1}24%,74%{opacity:0}90%,100%{opacity:1}}
 @keyframes gdTxt{0%,20%{opacity:0}32%,70%{opacity:1}82%,100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){.dialw.gold .gring{animation-name:gdHalo;stroke-dashoffset:0!important}.dialw.gold .gtick{animation:none;opacity:0}}
+/* ===== v3.51 Eintragen in zwei Tipps ===== */
+.sheet-inner:has(#pqAmt){min-height:min(90vh,800px);gap:10px}
+.pqh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.pqhead{gap:10px}.pqhead .seg{flex:1;min-width:0}
+.pqtype button{font-size:clamp(.68rem,3.3vw,.88rem);padding:9px 0;white-space:nowrap;letter-spacing:-.015em}
+#pqAmt{text-align:center;max-width:78vw}#payMore .payq{margin-bottom:12px}
+.pqbox .label{text-align:center}
+.pqs{display:flex;flex-direction:column;gap:8px}
+.pqcard{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;border:0;border-radius:14px;background:var(--surface);color:var(--ink);padding:9px 14px 9px 12px;text-align:left;transition:transform .15s,background-color .2s}
+.pqcard:active{transform:scale(.98)}
+.pqt{flex:1;min-width:0}.pqt b,.pqt small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pqt b{font-weight:600;font-size:1rem}.pqt small{color:var(--muted);font-size:.82rem;margin-top:1px}
+.pqgo{width:32px;height:32px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--chip);color:var(--muted);transition:background-color .2s,color .2s}
+.pqgo svg{width:17px;height:17px}.pqgo .c,.pqcard.done .pqgo .p{display:none}.pqcard.done .pqgo .c{display:block}
+.pqs.on .pqgo{background:var(--accent);color:var(--surface)}
+.pqcard.done{background:var(--accent-soft)}.pqs:has(.done) .pqcard:not(.done){opacity:.4}
+.pqmore{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;border:0;background:none;color:var(--ink);padding:0 14px;text-align:left}
+.pqmore[hidden]{display:none}.pqmore span{font-weight:600}.pqmore small{flex:1;color:var(--muted);font-size:.82rem;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pqmore svg{width:17px;height:17px;color:var(--muted);transition:transform .2s}.pqmore[aria-expanded="true"] svg{transform:rotate(90deg)}
+.pqmore{scroll-margin-top:12px}
+.amount.nudge{animation:pqn .36s}@keyframes pqn{25%{transform:translateX(-7px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
+@media (prefers-reduced-motion:reduce){.amount.nudge{animation:none}}
 </style>
 </head>
 <body>
@@ -4654,6 +4675,7 @@ function entrySheet(entry, preset){
         else await save("entries", sid, {type:"transfer", amount:x.amount, from:data.account, to:x.to, date:data.date, note:"", split:id, createdAt:Date.now()}); }
       if(entry && (sp.length || splitKids.length)) toast(sp.length ? `Gespeichert, ${money(sp.reduce((s,x)=>s+x.amount,0))} auf ${sp.length} Zip${sp.length>1?"s":""} verteilt` : "Gespeichert, Aufteilung entfernt");
       if(!entry && data.ow){ toast(owTxt(data)+": "+money(data.ow.amt||amount)); if(periodOf(d.date)!==state.month){ state.month=periodOf(d.date); render(); } }
+      else if(d.quick && d.type==="out"){ toast(`${quickName(data)} eingetragen: ${money(amount)}`, () => quickUndo(id)); if(periodOf(d.date)!==state.month){ state.month=periodOf(d.date); render(); } }
       else if(!entry){ toast(sp.length ? `Einnahme eingetragen, ${money(sp.reduce((s,x)=>s+x.amount,0))} auf ${sp.length} Zip${sp.length>1?"s":""} verteilt` : data.fx && d.type==="out" ? `Ausgabe eingetragen: ${fxFmt(raw, data.fx.cur)} = ${money(amount)}` : data.fx ? `Abgehoben: ${fxFmt(data.fx.amt, data.fx.cur)} für ${money(amount)}` : data.parts ? `Ausgabe eingetragen: ${money(amount)}, aufgeteilt` : ({in:"Einnahme",out:"Ausgabe",transfer:"Umbuchung"})[d.type]+" eingetragen: "+money(amount)); if(periodOf(d.date)!==state.month){ state.month=periodOf(d.date); render(); } }
       if(!entry && sp.length) envFill(sp.map(x=>({id:x.to, v:x.amount})));
       if(repR) toast(`${entry?"Gespeichert":"Eingetragen"}, nächstes Mal am ${fmtShort(repR.next)}`); } catch(e){}
@@ -4667,7 +4689,7 @@ function entrySheet(entry, preset){
       toast("Gelöscht", async () => { await save("entries", id, data); for(const k of kids){ const {id:cid, ...cd} = k; await save("entries", cid, cd); } });
     } catch(e){ toast("Löschen fehlgeschlagen."); }
   };
-  if(!entry) setTimeout(()=>$("#fAmount").focus(), 60);
+  if(!entry && !d.amount) setTimeout(()=>{ const i = $("#fAmount"); if(i) i.focus(); }, 60);
 }
 
 // ---- Gesamtvermögen: alles zusammen, Depots mit eingetragenem Wert, Verlauf pro Monat ----
@@ -6546,7 +6568,7 @@ function budgetSheet(){
 
 // ---- backup reminder (every 14 days) ----
 const APP_NAME = "Zip’s";
-const APP_VERSION = "3.50 (27.12.2026)";
+const APP_VERSION = "3.51 (27.12.2026)";
 const REMIND_DAYS = 14, DAY = 864e5;
 function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
 function lockHintHtml(){
@@ -8120,44 +8142,92 @@ $("#searchBtn").onclick = searchSheet;
 $("#eye").onclick = () => { setHide(!HIDE); toast(HIDE ? "Beträge verborgen" : "Beträge sichtbar"); };
 drawEye();
 $("#fab").onclick = () => state.tab==="biz" && bizOn() ? entrySheet(null, bizPreset()) : paySheet();
-// v3.0: Woraus zahlst du? Erst Zip oder Konto wählen, dann nur noch Betrag
-// v3.25: Konten stehen vor den Zips (Wunsch G)
-// v3.14: Ganz oben zuerst Einnahme / Ausgabe / Umbuchung; „Woraus zahlst du?“ klappt erst nach „Ausgabe“ auf
+// v3.51: Eintragen in zwei Tipps. Betrag tippen, dann schlägt Zip’s die üblichen Einkäufe vor (Ort/Kategorie/Konto oder Zip wie beim letzten Mal).
+// Sortiert nach Häufigkeit, wie lange es her ist und wie gut der Betrag passt. Nur echte, einfache Ausgaben zählen (keine Daueraufträge, Auslagen, Aufteilungen).
+function quickSug(amt, n){
+  const today = dayOffset(0), from = dayOffset(-365), t0 = Date.parse(today), G = new Map();
+  state.entries.forEach(e => {
+    if(e.type!=="out" || e.auto || e.biz || e.ow || e.rec || e.fx || isKorr(e) || !(e.amount>0) || e.date<from || e.date>today || String(e.id).startsWith("rec-") || (e.parts||[]).length) return;
+    if(!OUT_CATS.some(c=>c.id===e.cat) || catHidden(e.cat)) return;
+    const pl = String(e.place||"").trim(), k = [pl.toLowerCase(), e.cat, pl ? "" : e.sub||""].join("|");
+    const g = G.get(k) || {list:[], s:0}; if(!G.has(k)) G.set(k, g);
+    g.list.push(e);
+    g.s += Math.pow(.5, (t0-Date.parse(e.date))/864e5/45) * (amt ? .15 + Math.exp(-2*Math.abs(Math.log(amt/e.amount))) : 1); });
+  const out = [];
+  [...G.values()].sort((a,b)=>b.s-a.s).some(g => {
+    g.list.sort((a,b)=> a.date===b.date ? (b.createdAt||0)-(a.createdAt||0) : (a.date<b.date?1:-1));
+    for(const e of g.list){ const acc = e.via && accById(e.via) ? e.via : accOf(e), a = accById(acc);
+      if(!a || a.closed || a.kind==="depot" || a.kind==="ziel" || a.biz || (a.kind==="umschlag" && !zipsOn())) continue;
+      const z = e.zip ? accById(e.zip) : null; if(e.zip && (!z || z.closed || !zipsOn())) continue;
+      out.push({cat:e.cat, sub:g.list[0].sub||null, place:String(g.list[0].place||"").trim()||null, acc, zip:z?z.id:null}); break; }
+    return out.length>=n; });
+  return out;
+}
+const quickName = e => e.place || e.sub || catById(e.cat).name;
 function paySheet(){
   const zs = zipsOn() ? zipsSorted().filter(a=>!a.closed) : [], ks = konten().filter(a=>a.kind!=="depot" && !a.cc);
   const direct = !zs.length && ks.length<=1;
   const tile = (a, zip) => `<button class="paytile${zip?"":" acc"}" data-payfrom="${esc(a.id)}" ${zip?`style="--tc:var(${zipColor(a)})"`:""}><span>${esc(a.name)}</span><b class="num">${money(zip?zipTotal(a):accVal(a))}</b></button>`;
   const cards = konten().filter(a=>a.cc);
-  // v3.34: Zuletzt – die letzten Orte mit einem Tipp nochmal eintragen (Kategorie und Konto wie beim letzten Mal)
-  const rec = recentPlaces().map(p=>({p, mm:placeMemo(p)})).filter(x=>x.mm).slice(0,3);
-  const ic = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
-  openSheet(`<div class="sheet-head"><span style="width:36px;flex:none"></span><h3 id="sheetTitle" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Neuer Eintrag</h3><button class="xbtn" id="cancel" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <div class="payq">Was trägst du ein?</div>
-    <div class="ptype${hasDepot()?" p4":""}">
-      <button data-paytype="in">${ic('<path d="M12 4v13M6 11l6 6 6-6"/><path d="M5 20h14"/>')}Einnahme</button>
-      <button id="payOut" aria-expanded="false" aria-controls="payMore">${ic('<path d="M12 20V7M6 13l6-6 6 6"/><path d="M5 4h14"/>')}Ausgabe</button>
-      <button data-paytype="transfer">${ic('<path d="M4 8h14M14 4l4 4-4 4"/><path d="M20 16H6M10 12l-4 4 4 4"/>')}Umbuchung</button>
-      ${hasDepot()?`<button id="payInv">${ic('<path d="M4 17l5.5-5.5 4 4L20 9"/><path d="M15 9h5v5"/>')}Investiert</button>`:""}
-    </div>
-    ${rec.length ? `<div class="payrec"><span class="label">Zuletzt</span>${rec.map((x,k)=>`<button class="chip" data-payrec="${k}">${esc(x.p)}</button>`).join("")}</div>` : ""}
-    ${direct?"":`<div class="paymore" id="payMore"><div>
-      <div class="payq">Woraus zahlst du?</div><p class="payqs">Erst wählen, dann Betrag und Kategorie.</p>
+  let sug = quickSug(0, 3), busy = false; const has = sug.length>0, open0 = !has && !direct;
+  openSheet(`<h3 id="sheetTitle" class="pqh">Neuer Eintrag</h3>
+    <div class="sheet-head pqhead"><div class="seg pqtype" style="grid-template-columns:repeat(${hasDepot()?4:3},auto)"><button aria-pressed="true" id="pqOut">Ausgabe</button><button data-paytype="in">Einnahme</button><button data-paytype="transfer">Umbuchung</button>${hasDepot()?`<button id="payInv">Investiert</button>`:""}</div><button class="xbtn" id="cancel" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <label class="amount"><input id="pqAmt" inputmode="decimal" placeholder="0,00" aria-label="Betrag in Euro" autocomplete="off"><span>€</span></label>
+    ${has?`<div class="pqbox"><div class="label" id="pqCap" aria-live="polite"></div><div class="pqs" id="pqs"></div></div>`:""}
+    <button class="pqmore" id="payOut" aria-expanded="${open0}" aria-controls="payMore" ${open0?"hidden":""}><span>${has?"Mehr":"Weiter"}</span><small>${has?"Andere Kategorie, Konto oder Zip":"Kategorie und Ort wählen"}</small><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+    ${direct?"":`<div class="paymore${open0?" open":""}" id="payMore"><div>
+      <div class="payq">Woraus zahlst du?</div>
       <div class="label">Konten</div><div class="paytiles">${ks.concat(cards).map(a=>tile(a,false)).join("")}</div>
       ${zs.length?`<div class="label">Zips</div><div class="paytiles">${zs.map(a=>tile(a,true)).join("")}</div>`:""}
     </div></div>`}`);
+  const inp = $("#pqAmt"), amt = () => parseAmount(inp.value)||0;
+  const draw = () => { if(!has) return; const v = amt(); sug = quickSug(v, 3);
+    $("#pqCap").textContent = v ? "Antippen und fertig" : "Betrag eintippen, dann antippen";
+    $("#pqs").classList.toggle("on", v>0);
+    $("#pqs").innerHTML = sug.map((x,i) => { const c = catById(x.cat), a = accById(x.zip||x.acc), from = (a.kind==="umschlag" ? "Zip " : "") + accShort(a.id);
+      return `<button class="pqcard" data-pq="${i}">${catBadge(c)}<span class="pqt"><b>${esc(quickName(x))}</b><small>${esc([x.place || x.sub ? c.name : "", from].filter(Boolean).join(" · "))}</small></span><i class="pqgo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path class="p" d="M12 5v14M5 12h14"/><path class="c" d="M5 12.5l4.5 4.5L19 7.5"/></svg></i></button>`; }).join(""); };
+  const fit = () => { inp.style.width = ((inp.value||"0,00").length*.44+.08).toFixed(2)+"em"; };
+  draw(); fit(); inp.oninput = () => { fit(); draw(); };
+  // Direkt im Tipp auf „+“ fokussieren, sonst öffnet das iPhone die Tastatur nicht
+  try { inp.focus({preventScroll:true}); } catch(_){}
   $("#cancel").onclick = closeSheet;
+  $("#pqOut").onclick = () => inp.focus({preventScroll:true});
   $("#payOut").onclick = () => {
-    if(direct){ closeSheetNow(); entrySheet(null, {type:"out"}); return; }
-    const m = $("#payMore"), b = $("#payOut"), on = !m.classList.contains("open");
+    if(direct){ const v = amt(); closeSheetNow(); entrySheet(null, {type:"out", amount:v}); return; }
+    inp.blur(); const m = $("#payMore"), b = $("#payOut"), on = !m.classList.contains("open");
     m.classList.toggle("open", on); b.setAttribute("aria-expanded", on);
     m.querySelectorAll("button").forEach(x => x.tabIndex = on ? 0 : -1);
+    if(on) setTimeout(() => { if(b.isConnected) b.scrollIntoView({block:"start", behavior: calm()?"auto":"smooth"}); }, 330);
   };
-  if($("#payInv")) $("#payInv").onclick = () => { closeSheetNow(); investSheet(null, {once:true}); };
-  $("#sheet").querySelectorAll("#payMore button").forEach(x => x.tabIndex = -1);
-  $("#sheet").querySelectorAll("[data-payfrom]").forEach(b => b.onclick = () => { closeSheetNow(); entrySheet(null, {type:"out", account:b.dataset.payfrom}); });
-  $("#sheet").querySelectorAll("[data-paytype]").forEach(b => b.onclick = () => { closeSheetNow(); entrySheet(null, {type:b.dataset.paytype}); });
-  $("#sheet").querySelectorAll("[data-payrec]").forEach(b => b.onclick = () => { const x = rec[+b.dataset.payrec], mm = x.mm; closeSheetNow();
-    entrySheet(null, {type:"out", place:x.p, ...(mm.cat && OUT_CATS.some(c=>c.id===mm.cat) ? {cat:mm.cat, sub:mm.sub||null} : {}), ...(mm.acc ? {account:mm.acc} : {}), ...(mm.zip ? {zip:mm.zip, zipTouched:true} : {})}); });
+  if($("#payInv")) $("#payInv").onclick = () => { const v = amt(); closeSheetNow(); investSheet(null, {once:true, ...(v?{amount:v}:{})}); };
+  if(!open0) $("#sheet").querySelectorAll("#payMore button").forEach(x => x.tabIndex = -1);
+  $("#sheet").querySelectorAll("[data-payfrom]").forEach(b => b.onclick = () => { const v = amt(); closeSheetNow(); entrySheet(null, {type:"out", account:b.dataset.payfrom, amount:v}); });
+  $("#sheet").querySelectorAll("[data-paytype]").forEach(b => b.onclick = () => { const v = amt(); closeSheetNow(); entrySheet(null, {type:b.dataset.paytype, amount:v}); });
+  if(has) $("#pqs").onclick = e => { const b = e.target.closest("[data-pq]"); if(!b || busy) return; const v = amt(), x = sug[+b.dataset.pq];
+    if(!v){ const l = inp.closest(".amount"); l.classList.remove("nudge"); void l.offsetWidth; l.classList.add("nudge"); inp.focus({preventScroll:true}); return; }
+    busy = true; b.classList.add("done"); quickSave(x, v); };
+}
+// Speichert über das normale Eintragen-Blatt, damit Round-up, PayPal und Zip-Regeln genau gleich laufen.
+// Ist etwas unklar (Zip zu leer, Rest vom Tagesgeld, Landeswährung), bleibt das ausgefüllte Blatt zum Prüfen offen.
+function quickSave(x, v){
+  const s = $("#sheet"), sc = $("#scrim"), keep = [...s.childNodes];
+  entrySheet(null, {type:"out", amount:v, date:dayOffset(0), cat:x.cat, sub:x.sub, place:x.place, account:x.acc, quick:true, ...(x.zip ? {zip:x.zip, zipTouched:true} : {})});
+  const a = accById(x.acc), z = x.zip || (a.kind==="umschlag" ? a.id : null), pw = $('#fZip [data-pw][aria-pressed="true"]'), zs = $('#fZip [data-zipsel][aria-pressed="true"]');
+  let why = "";
+  if(z){ const zipOk = pw ? true : a.kind==="umschlag" ? true : !!zs && zs.dataset.zipsel===z;
+    const have = pw ? (pw.dataset.pw ? parkShare(z, pw.dataset.pw) : balance(accById(z))) : a.kind==="umschlag" ? balance(a) : parkShare(z, a.payFrom && !a.useBal ? a.payFrom : a.id);
+    if(!zipOk || have < v) why = `Im Zip ${accName(z)} ist dafür zu wenig Geld. Schau kurz drüber.`; }
+  if(!why && (!$("#tgPullBox").hidden || $("#fAmount").nextElementSibling.classList.contains("fxunit") || $("#ok").disabled)) why = "Schau kurz drüber, dann eintragen.";
+  if(why){ toast(why); return; }
+  $("#ok").click();
+  if(s.hidden) return;
+  clearTimeout(sheetT); s.classList.remove("closing","swap"); sc.classList.remove("closing"); s.style.animation = "none"; s.replaceChildren(...keep);
+  setTimeout(() => { s.style.animation = ""; if(keep[0].isConnected) closeSheet(); }, 420);
+}
+// Rückgängig nach dem Schnell-Eintragen: Eintrag samt Round-up und Nebenbuchungen wieder weg
+async function quickUndo(id){
+  const kids = [childOf(id), sbOf(id), topOf(id), ...state.entries.filter(x=>x.relTo===id)].filter(Boolean);
+  try { await store.del("entries", id); for(const k of kids) await store.del("entries", k.id); toast("Rückgängig gemacht"); } catch(_){}
 }
 $("#scrim").onclick = closeSheet;
 // Nach unten wischen schließt das Fenster
