@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-GD8a/JbH7KvPV/JwMFJKrR5lKaCdaPSzDjSoz+GAxUQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-R2qWKihbQZRxuv9/XX518GdjwZ2yFrVc7qyqstilHsU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Zip’s – Ausgaben im Überblick</title>
@@ -1838,6 +1838,41 @@ section:has(.bizadd)+.empty{display:none!important}
 .gform .gdue input[type=date]::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0}
 .sgl.label.sgadd{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .ptype.p4{grid-template-columns:repeat(2,minmax(0,1fr))}.ptype.p4 button{height:84px}
+
+/* ===== v3.47.6 Auswahl aus einem Guss ===== */
+#rCat{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 4px!important;overflow:visible!important;margin-inline:0!important;padding:2px 0!important;-webkit-mask-image:none!important;mask-image:none!important}
+#rCat .ctile{width:auto}
+#fCat .ctile[aria-pressed="true"] .badge:not(.bb),#rCat .ctile[aria-pressed="true"] .badge:not(.bb){box-shadow:0 0 0 2px var(--surface),0 0 0 3.5px var(--accent)}
+#rIv{flex-wrap:wrap;overflow:visible;margin-inline:0;padding:0;-webkit-mask-image:none;mask-image:none}
+.lrow>.label{margin-bottom:0!important}.lrow:has(>.linkbtn){margin-bottom:8px}
+.subcap{letter-spacing:0;text-transform:none;margin:14px 0 8px;font-weight:500}
+.chips>.subcap,.suball>.subcap{margin:8px 0 0}.chips>.subcap:first-child,.subcap:first-child{margin-top:0}
+.gcap,.gcap[hidden]{display:none}
+#sheet .allopen{flex-wrap:wrap;overflow:visible;-webkit-mask-image:none;mask-image:none}
+.allopen .gcap:not([hidden]){display:block}
+.placesug,#placeSug{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -18px;padding:2px 18px;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 18px,#000 calc(100% - 30px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 18px,#000 calc(100% - 30px),transparent)}
+#placeSug[hidden]{display:none}#placeSug::-webkit-scrollbar{display:none}
+.psug .chip{padding:7px 12px;font-size:.88rem}
+#placeBox{scroll-margin-top:70px}
+#pp .chip,#placeSug .chip{max-width:100%}
+.pseek{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:0 16px;height:44px;margin-bottom:16px;color:var(--muted)}
+.pseek:focus-within{border-color:var(--accent)}
+.pseek svg{width:18px;height:18px;flex:none}
+.pseek input{flex:1;min-width:0;border:0;background:none;font:inherit;font-size:1rem;color:var(--ink);outline:0;padding:0;height:100%}
+.pfolds{margin-top:18px;border-top:1px solid var(--line)}
+.pfold{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;border:0;border-bottom:1px solid var(--line);background:none;padding:0 2px;text-align:left;color:var(--ink);font-weight:500}
+.pfold span{flex:1}.pfold i{font-style:normal;color:var(--muted);font-size:.85rem}
+.pfold svg{width:16px;height:16px;color:var(--muted);transition:transform .2s}
+.pfold[aria-expanded="true"]{border-bottom-color:transparent}.pfold[aria-expanded="true"] svg{transform:rotate(90deg)}
+.pfold+.chips,.pfold+.prows{padding:2px 0 16px;border-bottom:1px solid var(--line)}
+.prows .prow{gap:0;min-height:46px}.prows .pname{font-weight:500;padding-inline:2px}
+.pbtn svg{width:19px;height:19px}.pstar[aria-pressed="true"]{color:var(--brass)}.pstar[aria-pressed="true"] svg{fill:currentColor}
+.ped{padding:0}.pedhint{margin:0 0 12px}.ped .pedhint{margin:0}.pnewrow{margin-top:8px}.pnewrow:first-child{margin-top:0}
+#ppEdit,.pstd{display:block;margin:16px auto 0}#ppEdit[hidden]{display:none}
+#splitAdd{margin-top:10px}#splitAdd[hidden]{display:none}
+#csList .cssubs{display:block}#csList .cssub{display:flex;align-items:center;width:100%;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:0;margin:0}
+#csList .cssub .input{flex:1;width:auto!important;max-width:none;min-width:0;background:none;border:0;border-radius:0;box-shadow:none;padding:12px 2px;height:auto;font-size:1rem;font-weight:500}
+#csList .csx{width:40px;height:40px;display:grid;place-items:center;line-height:0;padding:0;flex:none;background:none;color:var(--muted)}#csList .cssubs>.chip{margin-top:14px}
 </style>
 </head>
 <body>
@@ -1910,21 +1945,21 @@ const IN_CATS = [
   {id:"zinsen", i:"📈", name:"Zinsen", c:"--accent"},
   {id:"ow-back", i:"↩️", name:"Rückzahlung (Ausgelegtes zurück)", c:"--accent", ico:"giveback", ow:"back"},
   {id:"ow-borrow", i:"🤝", name:"Geld geliehen bekommen", c:"--accent", ico:"people", ow:"borrow"},
-  {id:"einnahme-sonst", i:"💰", name:"Sonstige Einnahme", c:"--accent"},
+  {id:"einnahme-sonst", i:"💰", name:"Sonstige Einnahme", c:"--accent", ico:"sonstiges"},
 ];
 // Vordefinierte Orte, gruppiert nach der Kategorie, die beim Auswählen vorgeschlagen wird
 const PLACES = {
-  lebensmittel: ["REWE","EDEKA","Lidl","Aldi Süd","Penny","Bäckerei","Metzgerei","Wochenmarkt"],
-  restaurant: ["Restaurant","Café","Imbiss","Lieferando","McDonald's","Burger King","Starbucks","Bar"],
-  mobilitaet: ["Deutsche Bahn","ÖPNV-Ticket","Parken","Taxi / Uber","Werkstatt"],
+  lebensmittel: ["REWE","EDEKA","Lidl","Aldi Süd","Penny","Bäckerei","Metzgerei","Wochenmarkt","Kaufland","Netto","Norma","tegut","V-Markt","Alnatura","Denns Biomarkt","Getränkemarkt","Flink"],
+  restaurant: ["Restaurant","Café","Imbiss","Lieferando","McDonald's","Burger King","Starbucks","Bar","KFC","Subway","L'Osteria","dean&david","Uber Eats","Wolt","Eisdiele","Biergarten"],
+  mobilitaet: ["Deutsche Bahn","ÖPNV-Ticket","Parken","Taxi / Uber","Werkstatt","MVG","FlixBus","Lufthansa","Sixt","Miles"],
   tanken: ["Aral","Shell","Esso","Jet","TotalEnergies","Avia","OMV","ENI / Agip","bft","Tankstelle"],
-  shopping: ["Amazon","dm","Rossmann","Müller","IKEA","MediaMarkt / Saturn","Decathlon","Otto"],
+  shopping: ["Amazon","dm","Rossmann","Müller","IKEA","MediaMarkt / Saturn","Decathlon","Otto","eBay","Vinted","Action","TEDi","Galeria","Apple","Douglas","Thalia","OBI","Bauhaus","Hornbach"],
   mode: ["Zara","Reserved","Uniqlo","H&M","Primark","Adidas","Nike","Zalando","About You","Snipes","Bershka","Pull&Bear","New Yorker","TK Maxx","C&A"],
-  freizeit: ["Kino","Fitnessstudio","Konzert / Event","Urlaub / Reise"],
-  gesundheit: ["Apotheke","Arzt","Konzept Weiß","Optiker","Friseur"],
-  wohnen: ["Miete","Strom","Gas / Heizung","Rundfunkbeitrag"],
+  freizeit: ["Kino","Fitnessstudio","Konzert / Event","Urlaub / Reise","Eventim","Booking.com","Airbnb","Schwimmbad","Museum"],
+  gesundheit: ["Apotheke","Arzt","Konzept Weiß","Optiker","Friseur","Zahnarzt","Fielmann","Apollo","DocMorris","Physiotherapie"],
+  wohnen: ["Miete","Strom","Gas / Heizung","Rundfunkbeitrag","Stadtwerke","Handwerker","Hausverwaltung"],
   versicherung: ["Allianz","HUK-COBURG","ADAC","AOK","Techniker Krankenkasse","Barmer","DAK","AXA","ERGO","Generali","R+V","DEVK","LVM","Debeka","Signal Iduna","Gothaer","Württembergische","Versicherungskammer Bayern","CosmosDirekt","HanseMerkur"],
-  abos: ["Netflix","Spotify","Disney+","Amazon Prime","Handyvertrag","Internet","Versicherung"],
+  abos: ["Netflix","Spotify","Disney+","Amazon Prime","Handyvertrag","Internet","Versicherung","Telekom","Vodafone","O2","1&1","Sky","DAZN","YouTube Premium","Audible","Apple iCloud","ChatGPT"],
 };
 // v3.45: eigene Orte für Geschäftsbuchungen (Selbstständigkeit); PL_BIZ schaltet alle Orts-Helfer auf diese Liste
 const BIZ_PLACES = {
@@ -1952,7 +1987,7 @@ const PRESET = {has: x => (PL_BIZ ? PRESET_B : PRESET_P).has(x)};
 const placePrefs = () => { try { const o = JSON.parse(localStorage.getItem(PL_BIZ ? "hhb.bizplaces" : "hhb.places")||"{}"); return {hidden:o.hidden||[], custom:o.custom||[], fav:o.fav||[], cats:o.cats||{}}; } catch(e){ return {hidden:[], custom:[], fav:[], cats:{}}; } };
 const savePlacePrefs = o => { try { localStorage.setItem(PL_BIZ ? "hhb.bizplaces" : "hhb.places", JSON.stringify(o)); } catch(e){} };
 const visPlaces = id => { const pr = placePrefs(); return (PLS()[id]||[]).filter(x=>!pr.hidden.includes(x)).concat(pr.custom.filter(x=>pr.cats[x]===id && !(PLS()[id]||[]).includes(x))); };
-const PGROUPS = () => PL_BIZ ? BIZ_OUT.filter(c=>BIZ_PLACES[c.id]).map(c=>[c.id, c.name]) : OUT_CATS.filter(c=>PLACES[c.id]).flatMap(c => [[c.id, c.name]].concat(c.id==="shopping" ? [["mode","Mode & Schuhe"]] : c.id==="mobilitaet" ? [["tanken","⛽ Tanken"]] : []));
+const PGROUPS = () => PL_BIZ ? BIZ_OUT.filter(c=>BIZ_PLACES[c.id]).map(c=>[c.id, c.name]) : OUT_CATS.filter(c=>PLACES[c.id]).flatMap(c => [[c.id, c.name]].concat(c.id==="shopping" ? [["mode","Mode & Schuhe"]] : c.id==="mobilitaet" ? [["tanken","Tanken"]] : []));
 function recentPlaces(){
   const seen = new Map();
   const pp = placePrefs();
@@ -2026,7 +2061,7 @@ const BIZ_OUT = [
   {id:"b-bildung", short:"Weiterbildung", name:"Weiterbildung", c:"--b11", ico:"cap"},
   {id:"b-sonst", name:"Sonstiges", c:"--b12", ico:"sonstiges"},
 ];
-const BIZ_IN = [{id:"b-umsatz", name:"Umsatz", c:"--accent", ico:"gehalt"}, {id:"b-in-sonst", name:"Sonstige Einnahme", c:"--accent", ico:"gehalt"}];
+const BIZ_IN = [{id:"b-umsatz", name:"Umsatz", c:"--accent", ico:"gehalt"}, {id:"b-in-sonst", name:"Sonstige Einnahme", c:"--accent", ico:"sonstiges"}];
 const bizOn = () => !!(state.settings && state.settings.biz && state.settings.biz.on);
 const bizName = () => ((state.settings||{}).biz||{}).name || "Selbstständig";
 // v3.09: eigene Geschäftskonten (acc.biz). Ihr Geld bleibt getrennt: nicht im Gesamtvermögen, nicht bei „Noch verfügbar“, nicht bei Zips/Round-up.
@@ -2131,6 +2166,17 @@ function pairPick(d, side, id){ const o = side==="from" ? "to" : "from"; d[side]
   if(side==="from"){ const pk = pairKonto(d.to); if(pk && pk.id!==d.from) d.to = null;
     // v3.19: Aus dem Depot (z. B. ETF verkauft) landet das Geld meist auf dem eigenen Konto
     const own = (accById(id)||{}).kind==="depot" && pairKonto(id); if(own && !d.to) d.to = own.id; } }
+const ACC_CAP = {konto:"Konten", bar:"Konten", depot:"Konten", umschlag:"Zips", ziel:"Sparziele"};
+const accCap = (a, i, L) => { const c = ACC_CAP[a.kind||"konto"]; return i && ACC_CAP[L[i-1].kind||"konto"]===c ? "" : `<span class="subcap gcap">${c}</span>`; };
+const accIco = a => a.kind==="umschlag" ? `<i class="zi">${zipSvg(a)}</i>` : a.kind==="ziel" ? `<i class="zi">${svgI("ziel")}</i>` : "";
+const moreRow = (label, id, attrs) => `<div class="lrow mrow"${attrs||""}><div class="label"${id==="fAcc"?' id="accLabel"':""}>${label}</div><button class="linkbtn" data-more="${id}" hidden>Alle anzeigen</button></div>`;
+// Nach jedem Zeichnen: Link nur zeigen, wenn die Zeile nicht ganz passt; leere Überschriften weg; Gewähltes sichtbar
+function moreFit(id){ const box = $("#"+id), b = document.querySelector(`[data-more="${id}"]`); if(!box || !b) return; const on = box.classList.contains("allopen");
+  box.querySelectorAll(".gcap").forEach(c => { let n = c.nextElementSibling, v = false; while(n && !n.classList.contains("gcap")){ if(!n.hidden && !n.classList.contains("ghost")) v = true; n = n.nextElementSibling; } c.hidden = !v; });
+  b.hidden = !on && box.scrollWidth <= box.clientWidth + 2; b.textContent = on ? "Weniger" : "Alle anzeigen";
+  const s = !on && box.querySelector('[aria-pressed="true"]'); if(s){ const l = s.offsetLeft - box.offsetLeft, r = l + s.offsetWidth; if(l < box.scrollLeft + 18 || r > box.scrollLeft + box.clientWidth - 30) box.scrollLeft = l - 18; } }
+document.addEventListener("click", e => { const m = e.target.closest("[data-more]"); if(m){ $("#"+m.dataset.more).classList.toggle("allopen"); moreFit(m.dataset.more); return; }
+  const c = e.target.closest(".allopen .chip:not(.ghost)"); if(c){ const box = c.closest(".allopen"); if(!box.querySelector("[data-delacc]")) box.classList.remove("allopen"); } }, true);
 function depChips(d, attr, side){ const sel = d[side], out = [];
   state.accounts.filter(a=>a.kind==="depot" && pairKonto(a.id)).forEach(dp => { const k = pairKonto(dp.id);
     if(side==="to" ? (k.id===d.from || dp.id===sel) : true) out.push(`<button class="chip depchip" data-${attr}="${esc(dp.id)}" aria-pressed="${dp.id===sel}">${svgI("invest")}${k.id===d.from && side==="to" ? "Ins Depot" : k.id===d.to && side==="from" ? "Aus dem Depot" : esc(k.name)+" · Depot"}</button>`); });
@@ -2554,6 +2600,8 @@ function boot(){
   try { if(!localStorage.getItem("hhb.mig.bleach341")){ const st = local.read("settings"), m = st.main; const L = m && m.subsList && m.subsList.gesundheit; if(L && !L.includes("Zähne bleachen")){ const i = L.indexOf("Arzt"); L.splice(i<0 ? L.length : i+1, 0, "Zähne bleachen"); local.write("settings", st); } localStorage.setItem("hhb.mig.bleach341","1"); } } catch(e){}
   // v3.47.5: neue Versicherungsarten auch in eine schon angepasste Liste
   try { if(!localStorage.getItem("hhb.mig.vers3475")){ const st = local.read("settings"), m = st.main, L = m && m.subsList && m.subsList.versicherung; if(L){ const k = x => String(x).toLowerCase().replace(/s?versicherung$/,"").trim(), have = new Set(L.map(k)); SUBS.versicherung.slice(9).forEach(n => { if(!have.has(k(n))) L.push(n); }); local.write("settings", st); } localStorage.setItem("hhb.mig.vers3475","1"); } } catch(e){}
+  // v3.47.6: neue Arten auch in schon angepasste Listen
+  try { if(!localStorage.getItem("hhb.mig.subs3476")){ const st = local.read("settings"), m = st.main, SL = m && m.subsList; if(SL){ const k = x => String(x).toLowerCase().trim(); let ch = false; for(const [c, n] of Object.entries({wohnen:7,mobilitaet:6,abos:7,lebensmittel:4,restaurant:4,freizeit:5,gesundheit:5,shopping:4,geschenke:4,sonstiges:3})){ const L = SL[c]; if(!L || !L.length) continue; const have = new Set(L.map(k)); SUBS[c].slice(n).forEach(x => { if(!have.has(k(x))){ L.push(x); ch = true; } }); } if(ch) local.write("settings", st); } localStorage.setItem("hhb.mig.subs3476","1"); } } catch(e){}
   try { if(!localStorage.getItem("hhb.mig.kf276")){ const st = local.read("settings"), m = st.main; if(m && m.subsList && m.subsList.abos && !m.subsList.abos.includes("Kontoführung")){ m.subsList.abos.splice(2, 0, "Kontoführung"); local.write("settings", st); } localStorage.setItem("hhb.mig.kf276","1"); } } catch(e){}
   try { if(!localStorage.getItem("hhb.mig.ask276")){ const recs = local.read("recurring"); let ch = false;
     for(const r of Object.values(recs)) if(r.type==="out" && !r.confirm){ r.confirm = true; ch = true; }
@@ -2751,6 +2799,8 @@ const ICO = {
   invest:'<path d="m3.5 16.5 5.5-5.5 4 4 7.5-7.5"/><path d="M15 7.5h5.5V13"/>',
   zip:'<rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="m3.5 7 8.5 6 8.5-6"/>',
   atm:'<rect x="2.5" y="6.5" width="19" height="11" rx="2"/><circle cx="12" cy="12" r="2.4"/><path d="M6 9.5v5M18 9.5v5"/>',
+  seek:'<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/>',
+  star:'<path d="m12 4 2.4 5 5.6.8-4 3.9.9 5.5-4.9-2.6-4.9 2.6.9-5.5-4-3.9 5.6-.8z"/>',
   ziel:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".6"/>',
   split:'<path d="M12 20v-6.5L6 7.5M12 13.5l6-6M6 11.5v-4h4M18 11.5v-4h-4"/>',
   transfer:'<path d="M4 8h14.5M15 4.5 18.5 8 15 11.5M20 16H5.5M9 12.5 5.5 16 9 19.5"/>',
@@ -2793,7 +2843,7 @@ const ICO = {
   bizout:'<path d="M12 13.5v-10m-4 4 4-4 4 4"/><path d="M4.5 14v3.5a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V14"/>',
 };
 const svgI = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[k]||ICO.sonstiges}</svg>`;
-const CAT_SHORT = {wohnen:"Wohnen", restaurant:"Essen & Café", abos:"Abos", versicherung:"Versicherung", taschengeld:"Taschengeld"};
+const CAT_SHORT = {wohnen:"Wohnen", restaurant:"Essen & Café", abos:"Abos", versicherung:"Versicherung", taschengeld:"Taschengeld", "ow-back":"Rückzahlung", "ow-borrow":"Geliehen", "einnahme-sonst":"Sonstiges", "b-in-sonst":"Sonstiges"};
 const catTile = (c, attr, sel) => `<button class="ctile" data-${attr}="${c.id}" aria-pressed="${c.id===sel}">${catBadge(c)}<span>${esc(!c.renamed && (CAT_SHORT[c.id] || c.short) || c.name)}</span></button>`;
 const catBadge = c => `<span class="badge${/^--b\d/.test(c.c)?" bb":""}" style="--bc:var(${c.c==="--accent"?"--c3":c.c})" aria-hidden="true">${svgI(c.ico || (ICO[c.id]?c.id:(c.c==="--accent"?"gehalt":"sonstiges")))}</span>`;
 
@@ -2802,19 +2852,30 @@ const SUBS = {
   versicherung:["KFZ","Haftpflicht","Hausrat","Kranken","Zahnzusatz","Leben","Berufsunfähigkeit","Rechtsschutz","Reise",
     "Motorrad","Schutzbrief","Fahrrad / E-Bike","Reiserücktritt","Auslandskranken","Wohngebäude","Elementarschäden","Glasbruch","Handy & Elektronik",
     "Krankenzusatz","Krankentagegeld","Pflege","Unfall","Risikoleben","Rente","Sterbegeld","Cyber","Hundehaftpflicht","Tierkranken"],
-  wohnen:["Miete","Strom","Gas / Heizung","Wasser","Internet","Rundfunk","Möbel"],
-  mobilitaet:["Tanken","ÖPNV","Bahn","Werkstatt","Parken","KFZ-Steuer"],
-  abos:["Handy","Streaming","Kontoführung","Musik","Fitnessstudio","Software","Zeitung"],
-  lebensmittel:["Supermarkt","Bäcker","Markt","Getränke"],
-  restaurant:["Restaurant","Café","Lieferdienst","Imbiss"],
-  freizeit:["Kino","Konzert","Sport","Urlaub","Hobby"],
-  gesundheit:["Apotheke","Arzt","Zähne bleachen","Drogerie","Friseur"],
-  shopping:["Kleidung","Schuhe","Elektronik","Haushalt"],
-  geschenke:["Geburtstag","Weihnachten","Hochzeit","Mitbringsel"],
-  sonstiges:["Gebühren","Spende","Bildung"],
+  wohnen:["Miete","Strom","Gas / Heizung","Wasser","Internet","Rundfunk","Möbel","Nebenkosten","Hausgeld","Baukredit","Kaution","Stellplatz / Garage","Müll","Grundsteuer","Schornsteinfeger","Haushaltsgeräte","Deko","Garten & Balkon","Handwerker","Renovierung","Umzug","Putzhilfe"],
+  mobilitaet:["Tanken","ÖPNV","Bahn","Werkstatt","Parken","KFZ-Steuer","Strom laden","Reifen","TÜV","Autowäsche","Leasing / Autokredit","Maut","Bußgeld","Deutschlandticket","Fernbus","Fahrrad","E-Scooter","Carsharing","Taxi","Flug","Mietwagen","Fähre"],
+  abos:["Handy","Streaming","Kontoführung","Musik","Fitnessstudio","Software","Zeitung","Hörbücher","Gaming","Cloud-Speicher","KI-Dienste","VPN","Verein","Mitgliedschaft","Kreditkarte","Lotterie"],
+  lebensmittel:["Supermarkt","Bäcker","Markt","Getränke","Discounter","Biomarkt","Lieferservice","Metzger","Obst & Gemüse","Fisch","Kaffee & Tee","Wein & Spirituosen","Süßes & Snacks","Feinkost","Babynahrung","Tierfutter"],
+  restaurant:["Restaurant","Café","Lieferdienst","Imbiss","Fast Food","Brunch","Biergarten","Coffee to go","Eisdiele","Abholen","Kantine","Mittagspause","Bar","Club"],
+  freizeit:["Kino","Konzert","Sport","Urlaub","Hobby","Festival","Theater","Museum","Party","Schwimmbad","Skifahren","Stadion","Hotel","Ausflug","Souvenirs","Bücher","Spiele","Basteln","Fotografie"],
+  gesundheit:["Apotheke","Arzt","Zähne bleachen","Drogerie","Friseur","Zahnarzt","Physiotherapie","Psychotherapie","Krankenhaus","Vitamine","Optiker","Kontaktlinsen","Hörgerät","Kosmetik","Nägel","Massage","Parfüm"],
+  shopping:["Kleidung","Schuhe","Elektronik","Haushalt","Sportkleidung","Taschen","Schmuck & Uhren","Accessoires","Handy & Zubehör","Computer","Spielekonsole","Küche","Bettwäsche","Werkzeug","Kinder","Haustier","Schreibwaren","Secondhand"],
+  geschenke:["Geburtstag","Weihnachten","Hochzeit","Mitbringsel","Geburt & Taufe","Jahrestag","Valentinstag","Muttertag","Ostern","Einzug","Abschied","Blumen","Gutschein","Geldgeschenk"],
+  sonstiges:["Gebühren","Spende","Bildung","Steuern","Ausweis & Ämter","Anwalt & Notar","Post & Versand","Kurs","Schule & Studium","Kinderbetreuung","Unterhalt","Tierarzt","Kredit","Zinsen"],
 };
 // v3.47.5: lange Listen zeigen erst die wichtigsten (Benutztes zuerst), „Alle“ klappt sie nach Themen auf
-const SUB_GROUPS = {versicherung:[["Auto & Unterwegs",["KFZ","Motorrad","Schutzbrief","Fahrrad / E-Bike","Reise","Reiserücktritt","Auslandskranken"]],["Zuhause",["Hausrat","Wohngebäude","Elementarschäden","Glasbruch","Handy & Elektronik"]],["Gesundheit",["Kranken","Krankenzusatz","Zahnzusatz","Krankentagegeld","Pflege","Unfall"]],["Vorsorge",["Berufsunfähigkeit","Leben","Risikoleben","Rente","Sterbegeld"]],["Haftung & Recht",["Haftpflicht","Rechtsschutz","Cyber"]],["Tiere",["Hundehaftpflicht","Tierkranken"]]]};
+const SUB_GROUPS = {
+  wohnen:[["Miete & Eigentum",["Miete","Nebenkosten","Hausgeld","Baukredit","Kaution","Stellplatz / Garage"]],["Energie & Wasser",["Strom","Gas / Heizung","Wasser"]],["Internet & Gebühren",["Internet","Rundfunk","Müll","Grundsteuer","Schornsteinfeger"]],["Einrichten",["Möbel","Haushaltsgeräte","Deko","Garten & Balkon"]],["Reparatur & Hilfe",["Handwerker","Renovierung","Umzug","Putzhilfe"]]],
+  mobilitaet:[["Auto",["Tanken","Strom laden","Parken","Werkstatt","Reifen","TÜV","Autowäsche","KFZ-Steuer","Leasing / Autokredit","Maut","Bußgeld"]],["Bus & Bahn",["ÖPNV","Bahn","Deutschlandticket","Fernbus"]],["Leihen & Fahrrad",["Fahrrad","E-Scooter","Carsharing","Taxi"]],["Auf Reisen",["Flug","Mietwagen","Fähre"]]],
+  abos:[["Schauen & Hören",["Streaming","Musik","Hörbücher","Zeitung","Gaming"]],["Handy & Digital",["Handy","Software","Cloud-Speicher","KI-Dienste","VPN"]],["Sport & Vereine",["Fitnessstudio","Verein","Mitgliedschaft"]],["Geld",["Kontoführung","Kreditkarte","Lotterie"]]],
+  lebensmittel:[["Einkaufen",["Supermarkt","Discounter","Biomarkt","Markt","Lieferservice"]],["Frisch",["Bäcker","Metzger","Obst & Gemüse","Fisch"]],["Trinken",["Getränke","Kaffee & Tee","Wein & Spirituosen"]],["Extras",["Süßes & Snacks","Feinkost","Babynahrung","Tierfutter"]]],
+  restaurant:[["Essen gehen",["Restaurant","Imbiss","Fast Food","Brunch","Biergarten"]],["Café & Süßes",["Café","Coffee to go","Eisdiele"]],["Nach Hause",["Lieferdienst","Abholen"]],["Arbeit",["Kantine","Mittagspause"]],["Abends",["Bar","Club"]]],
+  freizeit:[["Ausgehen",["Kino","Konzert","Festival","Theater","Museum","Party"]],["Sport",["Sport","Schwimmbad","Skifahren","Stadion"]],["Urlaub",["Urlaub","Hotel","Ausflug","Souvenirs"]],["Hobby & Zuhause",["Hobby","Bücher","Spiele","Basteln","Fotografie"]]],
+  gesundheit:[["Arzt & Therapie",["Arzt","Zahnarzt","Physiotherapie","Psychotherapie","Krankenhaus"]],["Apotheke",["Apotheke","Vitamine"]],["Augen & Ohren",["Optiker","Kontaktlinsen","Hörgerät"]],["Pflege & Schönheit",["Friseur","Drogerie","Zähne bleachen","Kosmetik","Nägel","Massage","Parfüm"]]],
+  shopping:[["Mode",["Kleidung","Schuhe","Sportkleidung","Taschen","Schmuck & Uhren","Accessoires"]],["Technik",["Elektronik","Handy & Zubehör","Computer","Spielekonsole"]],["Zuhause",["Haushalt","Küche","Bettwäsche","Werkzeug"]],["Weiteres",["Kinder","Haustier","Schreibwaren","Secondhand"]]],
+  geschenke:[["Anlässe",["Geburtstag","Weihnachten","Hochzeit","Geburt & Taufe","Jahrestag","Valentinstag","Muttertag","Ostern","Einzug","Abschied"]],["Was es ist",["Mitbringsel","Blumen","Gutschein","Geldgeschenk"]]],
+  sonstiges:[["Ämter & Gebühren",["Gebühren","Steuern","Ausweis & Ämter","Anwalt & Notar","Post & Versand"]],["Lernen",["Bildung","Kurs","Schule & Studium"]],["Familie & Tiere",["Kinderbetreuung","Unterhalt","Tierarzt"]],["Geld",["Spende","Kredit","Zinsen"]]],
+  versicherung:[["Auto & Unterwegs",["KFZ","Motorrad","Schutzbrief","Fahrrad / E-Bike","Reise","Reiserücktritt","Auslandskranken"]],["Zuhause",["Hausrat","Wohngebäude","Elementarschäden","Glasbruch","Handy & Elektronik"]],["Gesundheit",["Kranken","Krankenzusatz","Zahnzusatz","Krankentagegeld","Pflege","Unfall"]],["Vorsorge",["Berufsunfähigkeit","Leben","Risikoleben","Rente","Sterbegeld"]],["Haftung & Recht",["Haftpflicht","Rechtsschutz","Cyber"]],["Tiere",["Hundehaftpflicht","Tierkranken"]]]};
 const SUB_TOP = 9;
 const customSubs = cat => ((state.settings.subs||{})[cat]||[]);
 const subsOf = cat => { const L = ((state.settings||{}).subsList||{})[cat]; return L ? L.slice() : (SUBS[cat]||[]).concat(customSubs(cat).filter(x=>!(SUBS[cat]||[]).includes(x))); };
@@ -2829,7 +2890,7 @@ function subChips(cat, sel){
     const known = new Set(G.flatMap(g=>g[1]));
     const grp = G.map(([t,l])=>[t, l.filter(n=>L.includes(n))]).concat([["Eigene", L.filter(n=>!known.has(n))]]).filter(g=>g[1].length);
     return `<span class="subtop">${top.map(chip).join("")}</span>`
-      + `<span class="suball">${grp.map(([t,l])=>`<span class="subcap">${esc(t)}</span>${l.map(chip).join("")}`).join("")}<span class="subcap">Nicht dabei?</span><button class="chip ghost" data-subnew="1">+ Eigene</button><button class="chip ghost" data-suball="1">Weniger</button></span>`;
+      + `<span class="suball">${grp.map(([t,l])=>`<span class="subcap">${esc(t)}</span>${l.map(chip).join("")}`).join("")}<span class="subcap">Nicht dabei?</span><button class="chip ghost" data-subnew="1">+ Eigene</button></span>`;
   }
   return all.map(n=>`<button class="chip sub" data-sub="${esc(n)}" aria-pressed="${n===sel}">${esc(n)}</button>`).join("")
     + (sel && !subsOf(cat).includes(sel) ? `<button class="chip sub" data-sub="${esc(sel)}" aria-pressed="true">${esc(sel)}</button>` : "")
@@ -2841,7 +2902,7 @@ function subClick(e, box, d, redraw){
   if(b && box.contains(b)){ box.classList.remove("allsubs"); box.scrollLeft = 0; d.sub = d.sub===b.dataset.sub ? null : b.dataset.sub; redraw(); return true; }
   const nb = e.target.closest("[data-subnew]");
   if(nb && box.contains(nb)){
-    nb.outerHTML = `<span class="subadd"><input class="input" id="subIn" placeholder="z. B. Motorrad" autocomplete="off" aria-label="Eigene Unterkategorie"><button class="chip" data-subok="1">Hinzufügen</button></span>`;
+    nb.outerHTML = `<span class="subadd"><input class="input" id="subIn" placeholder="Eigener Name" autocomplete="off" aria-label="Eigene Unterkategorie"><button class="chip" data-subok="1">Hinzufügen</button></span>`;
     const inp = box.querySelector("#subIn"); inp.focus();
     inp.onkeydown = ev => { if(ev.key==="Enter"){ ev.preventDefault(); box.querySelector("[data-subok]").click(); } };
     return true;
@@ -3638,15 +3699,13 @@ function entrySheet(entry, preset){
         <div id="cpPanel" hidden><div class="lrow" style="margin-top:14px"><div class="label">Aufgeteilt</div><button class="linkbtn" id="cpOff">Nicht aufteilen</button></div>
           <div class="cprows" id="cpRows"></div>
           <div class="chips cppick" id="cpPick" hidden></div>
-          <p class="splitrest" id="cpRest" hidden></p></div></div>
-      <select class="input" id="fCatSel" aria-label="Art der Einnahme" hidden></select></div>
-    <div id="placeBox"><div class="label" style="margin-bottom:6px">Wo?</div>
+          <p class="splitrest" id="cpRest" hidden></p></div></div></div>
+    <div id="placeBox"><div class="lrow"><div class="label">Wo?</div><button class="linkbtn" id="fPlaceBtn" aria-expanded="false">Alle anzeigen</button></div>
       <div class="chips psug" id="placeSug" aria-label="Häufige Orte"></div>
-      <button class="input placebtn" id="fPlaceBtn" aria-label="Ort wählen" aria-expanded="false"><span id="fPlaceTxt"></span><span aria-hidden="true">⌄</span></button>
-      <div class="ppanel" id="pp" hidden>
-        <div class="pptop"><input class="input" id="ppSearch" placeholder="🔍 Ort suchen oder neu eintippen" autocomplete="off" enterkeyhint="done"><button class="ppedbtn" id="ppEditTop">Bearbeiten</button></div>
+      <div id="pp" hidden>
+        <label class="pseek">${svgI("seek")}<input id="ppSearch" placeholder="Suchen oder neu eintragen" autocomplete="off" enterkeyhint="done" aria-label="Ort suchen oder neu eintragen"></label>
         <div id="ppList"></div>
-        <div class="ppfoot"><button class="linkbtn" id="ppNone">Kein Ort</button><button class="linkbtn" id="ppEdit">Orte bearbeiten</button></div>
+        <button class="linkbtn" id="ppEdit">Orte bearbeiten</button>
       </div><p class="pmemo" id="placeMemo" hidden></p></div>
     <div id="destBox" hidden><div class="label" style="margin-bottom:6px">Wohin?</div>
       <div class="seg" id="fDest"><button data-dest="konto">Auf ein Konto</button><button data-dest="zips">Auf Zips verteilen</button></div></div>
@@ -3658,16 +3717,16 @@ function entrySheet(entry, preset){
           <button class="switch" id="owPart" role="switch" aria-checked="false" aria-label="Nur einen Teil ausgelegt"><i></i></button></div>
         <div id="owAmtBox" hidden><div class="label" style="margin:10px 0 6px">Davon für andere</div><input class="input num" id="owAmt" inputmode="decimal" placeholder="0,00" value="${esc(toInput(d.owAmt||0))}" autocomplete="off" aria-label="Davon ausgelegt in Euro"></div>
         <p class="hint" id="owHint" style="margin-top:10px"></p></div></div>
-    <div id="accBox"><div class="label" style="margin-bottom:6px" id="accLabel">Konto</div><div class="chips" id="fAcc"></div><div id="fAccSub"></div></div>
+    <div id="accBox">${moreRow("Konto","fAcc")}<div class="chips" id="fAcc"></div><div id="fAccSub"></div></div>
     <p class="hint" id="svcHint" hidden style="margin-top:-6px"></p>
     <div id="zipBox" hidden><div class="label" style="margin-bottom:6px" id="zipLabel">Aus Zip-Geld bezahlt?</div><div class="chips" id="fZip"></div></div>
     <div class="optrow" id="tgPullBox" hidden><div><b id="tgPullT">Rest vom Tagesgeld nehmen</b><p class="hint" id="tgPullH"></p></div><button class="switch" id="fTgPull" role="switch" aria-checked="true" aria-label="Rest vom Tagesgeld nehmen"><i></i></button></div>
     <div id="splitBox" hidden><div class="label" style="margin-bottom:6px">Verteilen auf</div>
       <div class="splits" id="splitRows"></div>
-      <select class="input" id="splitAdd" aria-label="Zip zum Verteilen hinzufügen" style="margin-top:8px"></select>
+      <div class="chips" id="splitAdd" aria-label="Zip zum Verteilen hinzufügen"></div>
       <p class="splitrest" id="splitRest"></p></div>
-    <div id="trBox"><div class="label" style="margin-bottom:6px">Von</div><div class="chips" id="fFrom"></div><div id="fFromSub"></div>
-      <div class="label" style="margin:12px 0 6px">Nach</div><div class="chips" id="fTo"></div><div id="fToSub"></div>
+    <div id="trBox">${moreRow("Von","fFrom")}<div class="chips" id="fFrom"></div><div id="fFromSub"></div>
+      ${moreRow("Nach","fTo",' style="margin-top:14px"')}<div class="chips" id="fTo"></div><div id="fToSub"></div>
       <div class="newacc" id="newAcc" hidden>
         <div class="label">Neu anlegen für „<span id="naSlot"></span>“</div>
         <input class="input" id="naName" placeholder="Name, z. B. PayPal oder Tagesgeld" autocomplete="off">
@@ -3696,9 +3755,8 @@ function entrySheet(entry, preset){
     if(!cats().some(c=>c.id===d.cat)) d.cat = d.type==="in" ? (d.biz ? "b-umsatz" : "gehalt") : null;
     if($("#fBiz")){ $("#fBiz").hidden = !((bizOn() && state.tab==="biz") || d.biz) || d.type==="transfer"; $("#fBizName").textContent = bizName(); document.querySelectorAll("#fBiz [data-biz]").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.biz==="1" ? !!d.biz : !d.biz))); }
     const isIn = d.type==="in";
-    $("#fCat").hidden = isIn; $("#fCatSel").hidden = !isIn; $("#catLabel").textContent = isIn ? "Was kommt rein?" : "Kategorie";
-    if(isIn){ $("#fCatSel").innerHTML = cats().filter(c=>(c.id!=="saveback" || d.cat==="saveback") && (!c.ow || owOn() || d.cat===c.id)).map(c=>`<option value="${c.id}">${c.i} ${esc(c.name)}</option>`).join(""); $("#fCatSel").value = d.cat; }
-    else $("#fCat").innerHTML = cats().filter(c=>!catHidden(c.id) || c.id===d.cat).map(c=>catTile(c, "cat", d.cat)).join("") + (!entry && !d.biz ? investTile("toinvest") : "");
+    $("#catLabel").textContent = isIn ? "Was kommt rein?" : "Kategorie";
+    $("#fCat").innerHTML = cats().filter(c => isIn ? (c.id!=="saveback" || d.cat==="saveback") && (!c.ow || owOn() || d.cat===c.id) : (!catHidden(c.id) || c.id===d.cat)).map(c=>catTile(c, "cat", d.cat)).join("") + (!isIn && !entry && !d.biz ? investTile("toinvest") : "");
     $("#catEdit").hidden = isIn || !!d.biz;
     drawSub();
   };
@@ -3709,7 +3767,7 @@ function entrySheet(entry, preset){
   let editAcc = false;
   const na = {slot:null, kind:"konto"};
   const accChips = (sel, attr) => state.accounts.filter(a=>(!a.closed || a.id===sel) && (!pairKonto(a.id) || (attr==="acc" && a.id===sel)) && (attr!=="acc" || !a.biz || d.biz || a.id===sel)).sort((a,b)=>(attr==="acc" && d.biz ? (!!b.biz - !!a.biz) : 0)||(KIND_ORDER[a.kind||"konto"]-KIND_ORDER[b.kind||"konto"])||(a.order||0)-(b.order||0))
-    .map(a=>`<button class="chip" data-${editAcc?"delacc":attr}="${esc(a.id)}" aria-pressed="${!editAcc && a.id===sel}" ${editAcc?`aria-label="${esc(a.name)} löschen"`:""}>${a.kind==="ziel"?"🎯 ":a.kind==="umschlag"?`<i class="zi">${zipSvg(a)}</i>`:""}${esc(a.name)}${editAcc?'<span class="x" aria-hidden="true">×</span>':""}</button>`).join("")
+    .map((a,i,L)=>`${accCap(a,i,L)}<button class="chip" data-${editAcc?"delacc":attr}="${esc(a.id)}" aria-pressed="${!editAcc && a.id===sel}" ${editAcc?`aria-label="${esc(a.name)} löschen"`:""}>${accIco(a)}${esc(a.name)}${editAcc?'<span class="x" aria-hidden="true">×</span>':""}</button>`).join("")
     + (attr==="acc" ? "" : editAcc ? `<button class="chip ghost" data-editdone="1">Fertig</button>` : `<button class="chip ghost" data-newfor="${attr}">+ Neu</button><button class="chip ghost" data-editacc="1">Bearbeiten</button>`);
   const drawAcc = () => {
     $("#fAcc").innerHTML = accChips(d.account, "acc");
@@ -3726,10 +3784,9 @@ function entrySheet(entry, preset){
     $("#accBox").hidden = d.type==="transfer" || state.accounts.length<2 || owMode()==="owe";
     if(d.type==="out" && (d.owk==="repay" || (d.owk==="lend" && !d.owPart))){ $("#catBox").hidden = true; }
     if(d.type==="out" && d.owk==="repay") $("#placeBox").hidden = true;
-    // v3.37: häufigste Läden der gewählten Kategorie
-    { const sg = d.type==="out" && d.cat ? withPL(d.biz, () => topPlaces(d.cat, d.biz, 4, d.place)) : [];
-      $("#placeSug").innerHTML = sg.map(p=>`<button class="chip" data-psug="${esc(p)}" aria-pressed="${p===d.place}">${esc(p)}</button>`).join(""); }
+    drawPS();
     $("#trBox").hidden = d.type!=="transfer";
+    ["fAcc","fFrom","fTo"].forEach(moreFit);
     drawZip(); drawPark(); drawTgPull();
   };
   // Zip-Geld, das auf dem gewählten Konto liegt: Ausgabe dem Zip zuordnen
@@ -3777,7 +3834,7 @@ function entrySheet(entry, preset){
     $("#splitRows").innerHTML = chosen.map(id => { const z = accById(id); if(!z) return ""; return `<div class="splitrow" style="grid-template-columns:1fr 7.5em auto"><span><i class="zi" style="color:var(${zipColor(z)})">${zipSvg(z)}</i>${esc(z.name)} <small class="num" style="color:var(--muted)">(${money(balance(z))})</small></span><input class="input num" inputmode="decimal" placeholder="0" data-split="${esc(id)}" value="${esc(keep[id]!==undefined ? keep[id] : (splitInit[id]||""))}" autocomplete="off" aria-label="Betrag für ${esc(z.name)}"><button class="chip" data-unsplit="${esc(id)}" aria-label="${esc(z.name)} entfernen" style="padding:6px 10px">×</button></div>`; }).join("");
     const left = umschlaege().filter(z=>!chosen.includes(z.id));
     $("#splitAdd").hidden = !left.length;
-    $("#splitAdd").innerHTML = `<option value="">＋ Zip hinzufügen …</option>` + (left.length>1 ? `<option value="__all">Alle Zips</option>` : "") + left.map(z=>`<option value="${esc(z.id)}">${zipIcon(z)} ${esc(z.name)}</option>`).join("");
+    $("#splitAdd").innerHTML = left.map(z=>`<button class="chip" data-sadd="${esc(z.id)}"><i class="zi">${zipSvg(z)}</i>${esc(z.name)}</button>`).join("") + (left.length>1 ? `<button class="chip ghost" data-sadd="__all">Alle Zips</button>` : "");
     document.querySelectorAll("[data-split]").forEach(i => i.oninput = sync);
   };
   const splits = () => splitOn() ? [...document.querySelectorAll("[data-split]")].map(i=>({to:i.dataset.split, amount:parseAmount(i.value)})).filter(x=>x.amount>0) : [];
@@ -3876,24 +3933,34 @@ function entrySheet(entry, preset){
   $("#fxAmt").oninput = sync;
   // Eigene Orts-Auswahl: Suche, Favoriten, zuletzt genutzt, eigene Orte, Standard-Orte
   let ppEdit = false;
-  const ppLabel = () => { $("#fPlaceTxt").textContent = d.place || "Ort wählen"; $("#fPlaceTxt").style.color = d.place ? "" : "var(--muted)"; };
+  // v3.47.6: Orte sehen aus wie „Genauer“: eine Zeile mit den häufigsten, „Alle anzeigen“ klappt Themen auf
+  let ppFold = new Set();
+  const ppOpen = () => !$("#pp").hidden;
+  function drawPS(){ const box = $("#placeSug"); if(!box) return;
+    const sg = d.type==="out" ? withPL(d.biz, () => topPlaces(d.cat, d.biz, 8, "")) : [];
+    if(d.place){ const i = sg.indexOf(d.place); if(i<0 || i>2){ if(i>0) sg.splice(i,1); sg.unshift(d.place); } }
+    box.innerHTML = sg.map(p=>`<button class="chip" data-psug="${esc(p)}" aria-pressed="${p===d.place}">${esc(p)}</button>`).join("") || `<button class="chip ghost" data-popen>+ Ort eintragen</button>`;
+    box.hidden = ppOpen(); }
+  const ppLabel = () => { $("#fPlaceBtn").textContent = ppOpen() ? "Weniger" : "Alle anzeigen"; drawPS(); };
+  const clearPlace = () => { d.place = ""; $("#placeMemo").hidden = true; ppLabel(); };
   let edItem = null;
-  const pRow = (x, pr) => `<div class="prow"><button class="pname" ${ppEdit?`data-ed="${esc(x)}"`:`data-pick="${esc(x)}"`} aria-pressed="${!ppEdit && x===d.place}">${esc(x)}${ppEdit?` <span style="color:var(--muted);font-size:.8rem">✎</span>`:""}</button>${ppEdit
-      ? `<button class="pbtn pdel" data-pdel="${esc(x)}" aria-label="${esc(x)} löschen">${svgI("trash")}</button>`
-      : `${PRESET.has(x)?"":`<button class="pbtn pdel" data-pdel="${esc(x)}" aria-label="${esc(x)} löschen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 7h15M10 11v6M14 11v6M6.5 7l.8 11.2A2 2 0 0 0 9.3 20h5.4a2 2 0 0 0 2-1.8L17.5 7M9.5 7V5.5a1.5 1.5 0 0 1 1.5-1.5h2a1.5 1.5 0 0 1 1.5 1.5V7"/></svg></button>`}<button class="pbtn pstar" data-star="${esc(x)}" aria-pressed="${pr.fav.includes(x)}" aria-label="${esc(x)} als Favorit">${pr.fav.includes(x)?"★":"☆"}</button>`}</div>`;
-  const pGroup = (title, list, pr) => list.length ? `<div class="pgroup">${esc(title)}</div>${list.map(x=>pRow(x, pr)).join("")}` : "";
+  const pRow = (x, pr) => `<div class="prow"><button class="pname" data-ed="${esc(x)}">${esc(x)}</button><button class="pbtn pstar" data-star="${esc(x)}" aria-pressed="${pr.fav.includes(x)}" aria-label="${esc(x)} als Favorit">${svgI("star")}</button><button class="pbtn pdel" data-pdel="${esc(x)}" aria-label="${esc(x)} löschen">${svgI("trash")}</button></div>`;
+  const pItems = (list, pr) => ppEdit ? `<div class="prows">${list.map(x=>pRow(x, pr)).join("")}</div>`
+    : `<div class="chips">${list.map(x=>`<button class="chip" data-pick="${esc(x)}" aria-pressed="${x===d.place}">${esc(x)}</button>`).join("")}</div>`;
+  const pGroup = (title, list, pr) => list.length ? `<p class="subcap">${esc(title)}</p>${pItems(list, pr)}` : "";
+  const pFold = (k, title, list, pr) => !list.length ? "" : `<button class="pfold" data-fold="${k}" aria-expanded="${ppFold.has(k)}"><span>${esc(title)}</span><i class="num">${list.length}</i>${svgI("chev")}</button>${ppFold.has(k) ? pItems(list, pr) : ""}`;
   const drawPP = () => withPL(d.biz, drawPP0);
   const drawPP0 = () => {
     const pr = {...placePrefs(), fav: (placePrefs().fav||[])};
     const q = $("#ppSearch").value.trim().toLowerCase();
-    const groups = PGROUPS().map(([k, n]) => [n, visPlaces(k)]);
-    $("#ppEditTop").setAttribute("aria-pressed", String(ppEdit)); $("#ppEditTop").textContent = ppEdit ? "Fertig" : "Bearbeiten";
+    const groups = PGROUPS().map(([k, n]) => [n, visPlaces(k), k]);
+    $("#ppEdit").hidden = edItem!==null; $("#ppEdit").textContent = ppEdit ? "Fertig" : "Orte bearbeiten";
     if(edItem!==null){
       const own = pr.cats[edItem] || (pr.custom.includes(edItem) ? "" : presetGroup(edItem) || "");
-      $("#ppList").innerHTML = `<div class="ped"><div class="pgroup" style="margin-top:4px">${edItem?"Ort bearbeiten":"Neuer Ort"}</div>
+      $("#ppList").innerHTML = `<div class="ped"><p class="subcap">${edItem?"Ort bearbeiten":"Neuer Ort"}</p>
         <input class="input" id="pedName" value="${esc(edItem)}" placeholder="Name des Orts" autocomplete="off">
-        <div class="pgroup">Gruppe</div><div class="chips" id="pedGrp">${[["","Meine Orte"], ...PGROUPS()].map(([k,n])=>`<button class="chip" data-pg="${k}" aria-pressed="${k===own}">${esc(n)}</button>`).join("")}</div>
-        <p class="pedhint">Die Gruppe bestimmt auch, welche Kategorie beim Auswählen vorgeschlagen wird. Alte Einträge behalten ihren Ort.</p>
+        <p class="subcap">Gehört zu</p><div class="chips" id="pedGrp">${[["","Meine Orte"], ...PGROUPS()].map(([k,n])=>`<button class="chip" data-pg="${k}" aria-pressed="${k===own}">${esc(n)}</button>`).join("")}</div>
+        <p class="pedhint">Diese Kategorie schlägt Zip’s dann beim Auswählen vor.</p>
         <div class="row"><button class="danger" style="color:var(--ink);flex:1" data-pedcancel>Abbrechen</button><button class="primary" style="flex:1" data-pedsave>Speichern</button></div></div>`;
       return;
     }
@@ -3901,22 +3968,24 @@ function entrySheet(entry, preset){
     let html = "";
     if(q){
       const all = [...new Set([...pr.fav, ...pr.custom, ...recentPlaces(), ...groups.flatMap(g=>g[1])])];
-      const hits = [...new Set([...all.filter(x => x.toLowerCase().includes(q)), ...groups.filter(g => g[0].toLowerCase().includes(q)).flatMap(g=>g[1])])];
-      html = hits.map(x=>pRow(x, pr)).join("");
-      if(!all.some(x=>x.toLowerCase()===q)) html += `<button class="pnew" data-new="${esc($("#ppSearch").value.trim())}">＋ „${esc($("#ppSearch").value.trim())}“ als neuen Ort verwenden</button>`;
+      const hits = [...new Set([...all.filter(x => x.toLowerCase().includes(q)), ...groups.filter(g => q.length>3 && g[0].toLowerCase().includes(q)).flatMap(g=>g[1])])];
+      const isNew = !all.some(x=>x.toLowerCase()===q), typed = $("#ppSearch").value.trim();
+      html = (hits.length ? pItems(hits, pr) : "") + (isNew && !ppEdit ? `<div class="chips pnewrow"><button class="chip ghost" data-new="${esc(typed)}">+ „${esc(typed)}“ neu</button></div>` : "");
     } else {
-      html = pGroup("★ Favoriten", pr.fav, pr) + pGroup("Zuletzt genutzt", recent.slice(0,6), pr) + pGroup("Meine Orte", pr.custom.filter(x=>!pr.fav.includes(x) && !pr.cats[x]), pr)
-        + groups.map(([t, l]) => pGroup(t, l.filter(x=>!pr.fav.includes(x)), pr)).join("");
-      if(!pr.fav.length && !ppEdit) html = `<p class="hint" style="padding:6px 4px">Tipp: Mit ☆ markierst du Favoriten, die stehen dann ganz oben. Eigene Orte löschst du mit dem Papierkorb.</p>` + html;
-      if(ppEdit) html = `<p class="pedhint" style="margin:8px 4px">Tippe auf einen Ort zum Umbenennen oder Verschieben, auf den Papierkorb zum Löschen.</p><button class="pnew" data-ed="">＋ Neuen Ort anlegen</button>` + html;
-      const hid = pr.hidden.filter(x=>!pr.custom.includes(x));
-      if(ppEdit) html += `<button class="pnew" data-restore style="margin-top:14px;background:var(--chip)">Standardliste wiederherstellen</button>`;
-      if(ppEdit && hid.length) html += `<div class="pgroup">Gelöscht</div>` + hid.map(x=>`<div class="prow"><span class="pname" style="color:var(--muted);text-decoration:line-through">${esc(x)}</span><button class="pbtn" data-unhide="${esc(x)}" style="width:auto;padding:0 10px;font-size:.8rem">Einblenden</button></div>`).join("");
+      const seen = new Set(), uniq = l => l.filter(x => !seen.has(x) && seen.add(x)); // jeder Ort steht nur einmal
+      const here = g => !!d.cat && grpCat(g[2])===d.cat;
+      html = pGroup("Deine Orte", uniq([...pr.fav, ...recent.slice(0,6), ...pr.custom.filter(x=>!pr.cats[x])]), pr)
+        + groups.filter(here).map(g => pGroup(g[0], uniq(g[1]), pr)).join("");
+      const rest = groups.filter(g=>!here(g)).map(g => pFold(g[2], g[0], uniq(g[1]), pr)).join("");
+      if(rest) html += `<div class="pfolds">${rest}</div>`;
+      if(ppEdit){ const hid = pr.hidden.filter(x=>!pr.custom.includes(x));
+        html = `<p class="pedhint">Antippen zum Umbenennen. Stern heißt: ganz oben.</p><div class="chips"><button class="chip ghost" data-ed="">+ Neuer Ort</button></div>` + html
+          + (hid.length ? `<p class="subcap">Gelöscht, antippen zum Zurückholen</p><div class="chips">${hid.map(x=>`<button class="chip ghost" data-unhide="${esc(x)}">${esc(x)}</button>`).join("")}</div>` : "")
+          + `<button class="linkbtn pstd" data-restore>Standardliste wiederherstellen</button>`; }
     }
-    $("#ppList").innerHTML = html || `<p class="hint" style="padding:8px 4px">Nichts gefunden.</p>`;
-    $("#ppEdit").textContent = ppEdit ? "Fertig" : "Orte bearbeiten";
+    $("#ppList").innerHTML = html || `<p class="pedhint">Nichts gefunden.</p>`;
   };
-  const openPP = open => { $("#pp").hidden = !open; $("#fPlaceBtn").setAttribute("aria-expanded", String(open)); if(open){ $("#ppSearch").value = ""; ppEdit = false; edItem = null; drawPP(); } };
+  const openPP = open => { $("#pp").hidden = !open; $("#fPlaceBtn").setAttribute("aria-expanded", String(open)); if(open){ $("#ppSearch").value = ""; ppEdit = false; edItem = null; ppFold = new Set(); drawPP(); } ppLabel(); $("#placeBox").scrollIntoView({block: open ? "start" : "nearest"}); };
   const pick = v => withPL(d.biz, () => pick0(v));
   const pick0 = v => { d.place = v; const pc = placeCat(v); if(pc && (!d.cat || !entry)){ if(d.cat!==pc) d.sub = null; d.cat = pc; drawSub(); }
     // v3.20: Händler merken – wie beim letzten Mal an diesem Ort: Kategorie, Genauer, Konto bzw. Zip
@@ -3925,19 +3994,19 @@ function entrySheet(entry, preset){
       if(mm.acc && !accPre && !d.payZip && d.owk!=="owe"){ d.account = mm.acc; if(mm.zip){ d.zip = mm.zip; d.zipTouched = true; } else if(d.zip){ d.zip = null; } if(!d.fxUser) d.fxCur = undefined; }
       drawCats(); memoTxt = [catById(d.cat).name + (d.sub ? " · "+d.sub : ""), (d.payZip ? "" : mm.zip && accById(mm.zip) ? "aus Zip "+accName(mm.zip) : !accPre && mm.acc ? ((accById(mm.acc)||{}).kind==="umschlag" ? "aus Zip " : "mit ")+accName(mm.acc) : "")].filter(Boolean).join(" · "); }
     $("#placeMemo").hidden = !memoTxt; if(memoTxt) $("#placeMemo").innerHTML = `${svgI("check")}<span>Wie zuletzt bei ${esc(v)}: <b>${esc(memoTxt)}</b></span>`;
-    ppLabel(); openPP(false); sync(); };
+    openPP(false); sync(); };
   ppLabel();
   $("#fPlaceBtn").onclick = () => openPP($("#pp").hidden);
-  $("#placeSug").onclick = e => { const b = e.target.closest("[data-psug]"); if(!b) return; if(b.dataset.psug===d.place){ d.place = ""; $("#placeMemo").hidden = true; ppLabel(); sync(); } else pick(b.dataset.psug); };
+  $("#placeSug").onclick = e => { if(e.target.closest("[data-popen]")){ openPP(true); $("#ppSearch").focus(); return; }
+    const b = e.target.closest("[data-psug]"); if(!b) return; if(b.dataset.psug===d.place){ clearPlace(); sync(); } else pick(b.dataset.psug); };
   $("#ppSearch").oninput = drawPP;
   $("#ppSearch").onkeydown = e => withPL(d.biz, () => { if(e.key==="Enter"){ e.preventDefault(); const v = $("#ppSearch").value.trim(); const first = $("#ppList [data-pick]"); if(first) pick(first.dataset.pick); else if(v){ const pr = placePrefs(); if(!pr.custom.includes(v)) savePlacePrefs({...pr, custom:[...pr.custom, v]}); pick(v); } } });
-  $("#ppNone").onclick = () => { d.place = ""; $("#placeMemo").hidden = true; ppLabel(); openPP(false); };
   $("#ppEdit").onclick = () => { ppEdit = !ppEdit; edItem = null; drawPP(); };
-  $("#ppEditTop").onclick = () => { ppEdit = !ppEdit; edItem = null; drawPP(); };
   $("#ppList").onclick = e => withPL(d.biz, () => ppClick(e));
   const ppClick = e => {
     const pr = placePrefs(); pr.fav = pr.fav || [];
-    const t = e.target.closest("[data-pick]"); if(t){ pick(t.dataset.pick); return; }
+    const t = e.target.closest("[data-pick]"); if(t){ if(t.dataset.pick===d.place){ clearPlace(); drawPP(); sync(); } else pick(t.dataset.pick); return; }
+    const fo = e.target.closest("[data-fold]"); if(fo){ const k = fo.dataset.fold; if(!ppFold.delete(k)) ppFold.add(k); drawPP(); return; }
     const st = e.target.closest("[data-star]"); if(st){ const x = st.dataset.star; savePlacePrefs({...pr, fav: pr.fav.includes(x) ? pr.fav.filter(y=>y!==x) : [...pr.fav, x]}); drawPP(); return; }
     const nw = e.target.closest("[data-new]"); if(nw){ const v = nw.dataset.new; if(!pr.custom.includes(v)) savePlacePrefs({...pr, custom:[...pr.custom, v]}); pick(v); return; }
     const ed = e.target.closest("[data-ed]"); if(ed){ edItem = ed.dataset.ed; drawPP(); setTimeout(()=>{ const i=$("#pedName"); if(i && !edItem) i.focus(); }, 50); return; }
@@ -4065,9 +4134,8 @@ function entrySheet(entry, preset){
   $("#fFromSub").onclick = e => { const b=e.target.closest("[data-from]"); if(b){ pairPick(d, "from", b.dataset.from, true); sync(); } };
   $("#fToSub").onclick = e => { const b=e.target.closest("[data-to]"); if(b){ pairPick(d, "to", b.dataset.to, true); sync(); } };
   const autoBar = () => { if(!entry && d.type==="in" && ["trinkgeld","taschengeld","geschenk"].includes(d.cat)){ const bar = konten().find(a=>a.kind==="bar"); if(bar) d.account = bar.id; } };
-  $("#fCatSel").onchange = e => { d.cat = e.target.value; autoBar(); sync(); };
   $("#fDest").onclick = e => { const b = e.target.closest("[data-dest]"); if(!b) return; dest = b.dataset.dest; if(dest==="zips" && (accById(d.account)||{}).kind==="umschlag"){ const bar = konten().find(a=>a.kind==="bar")||konten()[0]; if(bar) d.account = bar.id; } drawSplit(); sync(); };
-  $("#splitAdd").onchange = e => { const v = e.target.value; if(v==="__all") umschlaege().forEach(z=>{ if(!chosen.includes(z.id)) chosen.push(z.id); }); else if(v) chosen.push(v); drawSplit(); sync(); const ins = document.querySelectorAll("[data-split]"); if(ins.length && v && v!=="__all") ins[ins.length-1].focus(); };
+  $("#splitAdd").onclick = e => { const b = e.target.closest("[data-sadd]"); if(!b) return; const v = b.dataset.sadd; if(v==="__all") umschlaege().forEach(z=>{ if(!chosen.includes(z.id)) chosen.push(z.id); }); else if(v) chosen.push(v); drawSplit(); sync(); const ins = document.querySelectorAll("[data-split]"); if(ins.length && v && v!=="__all") ins[ins.length-1].focus(); };
   $("#splitRows").onclick = e => { const b = e.target.closest("[data-unsplit]"); if(b){ chosen.splice(chosen.indexOf(b.dataset.unsplit),1); drawSplit(); sync(); } };
   drawSplit();
   function drawSub(){ const box = $("#fSubBox"); if(!box) return; const show = d.type==="out" && !!d.cat; box.hidden = !show; if(show) $("#fSub").innerHTML = subChips(d.cat, d.sub); drawCp(); }
@@ -4106,7 +4174,7 @@ function entrySheet(entry, preset){
     const ins = document.querySelectorAll("#cpRows [data-cp]"); if(ins.length) ins[ins.length-1].focus(); };
   $("#fSub").onclick = e => { subClick(e, $("#fSub"), d, drawSub); };
   $("#catEdit").onclick = () => { const back = {...d, amount: parseAmount($("#fAmount").value)||d.amount, note: $("#fNote").value, ...(bon.changed ? {bonData: bon.data} : {})}; catSheet(() => entrySheet(entry, back)); };
-  $("#fCat").onclick = e => { if(e.target.closest("[data-toinvest]")){ investSheet(null, {once:true, from:d.account, amount:parseAmount($("#fAmount").value)||0, date:d.date, name:$("#fNote").value.trim()}); return; } const b=e.target.closest("[data-cat]"); if(b){ if(d.cat!==b.dataset.cat) d.sub = null; d.cat=b.dataset.cat; drawSub();
+  $("#fCat").onclick = e => { if(e.target.closest("[data-toinvest]")){ investSheet(null, {once:true, from:d.account, amount:parseAmount($("#fAmount").value)||0, date:d.date, name:$("#fNote").value.trim()}); return; } const b=e.target.closest("[data-cat]"); if(b){ if(d.cat!==b.dataset.cat) d.sub = null; d.cat=b.dataset.cat; autoBar(); drawSub();
     if(!entry && d.type==="in" && ["trinkgeld","taschengeld","geschenk"].includes(d.cat)){ const bar = konten().find(a=>a.kind==="bar"); if(bar) d.account = bar.id; }
     sync(); } };
   document.querySelectorAll("[data-split]").forEach(i => i.oninput = sync);
@@ -5573,8 +5641,8 @@ function recSheet(rec, preset){
     <label class="amount"><input id="rAmount" inputmode="decimal" placeholder="0,00" value="${esc(toInput(d.amount))}" aria-label="Betrag in Euro" autocomplete="off"><span>€</span></label>
     <input class="input" id="rName" placeholder="Name, z. B. Miete oder Netflix" value="${esc(d.name||"")}" autocomplete="off">
     <div id="rCatBox"><div class="label" style="margin-bottom:6px">Kategorie</div><div class="chips" id="rCat"></div><div id="rSubBox"><div class="lrow sublab"><div class="label">Genauer (optional)</div><button class="linkbtn" data-suball="1"><b class="sa">Alle anzeigen</b><b class="sw">Weniger</b></button></div><div class="chips" id="rSub"></div></div></div>
-    <div id="rAccBox"><div class="label" style="margin-bottom:6px">Konto</div><div class="chips" id="rAcc"></div></div>
-    <div id="rTrBox"><div class="label" style="margin-bottom:6px">Von</div><div class="chips" id="rFrom"></div><div id="rFromSub"></div><div class="label" style="margin:12px 0 6px">Nach</div><div class="chips" id="rTo"></div><div id="rToSub"></div></div>
+    <div id="rAccBox">${moreRow("Konto","rAcc")}<div class="chips" id="rAcc"></div></div>
+    <div id="rTrBox">${moreRow("Von","rFrom")}<div class="chips" id="rFrom"></div><div id="rFromSub"></div>${moreRow("Nach","rTo",' style="margin-top:14px"')}<div class="chips" id="rTo"></div><div id="rToSub"></div></div>
     <div><div class="label" style="margin-bottom:6px">Wie oft?</div><div class="chips" id="rIv">${Object.entries(IV).map(([k,v])=>`<button class="chip" data-iv="${k}">${v}</button>`).join("")}</div></div>
     <div id="rDayBox"><div class="label" style="margin-bottom:6px">Am Tag</div>
       <div style="display:flex;align-items:center;gap:10px"><input class="input num" id="rDay" inputmode="numeric" style="width:5.5em;text-align:center" value="${Number(d.start.slice(8,10))}" aria-label="Tag im Monat" autocomplete="off"><span class="hint" style="color:var(--ink)">.</span><span id="rToWrap" style="display:flex;align-items:center;gap:10px" ${recSpan(d)?"":"hidden"}><span class="hint" style="color:var(--ink)">bis</span><input class="input num" id="rDayTo" inputmode="numeric" style="width:5.5em;text-align:center" value="${recSpan(d)?new Date(addDays(d.start, recSpan(d))+"T12:00").getDate():""}" placeholder="–" aria-label="Spätester Tag im Monat" autocomplete="off"><span class="hint" style="color:var(--ink)">.</span></span><span class="hint" style="color:var(--ink)" id="rDomTxt">des Monats</span></div>
@@ -5586,7 +5654,7 @@ function recSheet(rec, preset){
     <p class="hint" id="rHint"></p>
     <div class="row">${rec?`<button class="danger" id="del">Löschen</button>`:""}<button class="primary" id="ok">Speichern</button></div>
   `);
-  const accChips = (sel, attr, list) => list.filter(a=>!pairKonto(a.id)).map(a=>`<button class="chip" data-${attr}="${esc(a.id)}" aria-pressed="${a.id===sel}">${a.kind==="umschlag"?`<i class="zi">${zipSvg(a)}</i>`:a.kind==="ziel"?"🎯 ":""}${esc(a.name)}</button>`).join("");
+  const accChips = (sel, attr, list) => list.filter(a=>!pairKonto(a.id)).map((a,i,L)=>`${accCap(a,i,L)}<button class="chip" data-${attr}="${esc(a.id)}" aria-pressed="${a.id===sel}">${accIco(a)}${esc(a.name)}</button>`).join("");
   const sync = () => {
     const tr = d.type==="transfer";
     document.querySelectorAll("#rType [data-rt]").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.rt===d.type)));
@@ -5602,6 +5670,7 @@ function recSheet(rec, preset){
     $("#rTo").innerHTML = accChips(d.to, "rto2", state.accounts.slice().sort((a,b)=>(KIND_ORDER[a.kind||"konto"]-KIND_ORDER[b.kind||"konto"])||(a.order||0)-(b.order||0)));
     $("#rTo").insertAdjacentHTML("afterbegin", depChips(d, "rto2", "to")); $("#rFrom").insertAdjacentHTML("afterbegin", depChips(d, "rf", "from"));
     $("#rFromSub").innerHTML = ""; $("#rToSub").innerHTML = (accById(d.to)||{}).kind==="depot" ? `<p class="pairhint">${svgI("invest")}Zählt als investiert.</p>` : "";
+    ["rAcc","rFrom","rTo"].forEach(moreFit);
     document.querySelectorAll("#rIv [data-iv]").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.iv===d.interval)));
     const wk = d.interval==="weekly"; $("#rDayBox").hidden = wk; $("#rWdBox").hidden = !wk;
     // v3.31: Zeitraum aus dem „bis“-Tag: nächster passender Tag nach dem ersten Tag
@@ -5916,7 +5985,7 @@ function budgetSheet(){
 
 // ---- backup reminder (every 14 days) ----
 const APP_NAME = "Zip’s";
-const APP_VERSION = "3.47.5 (27.12.2026)";
+const APP_VERSION = "3.47.6 (27.12.2026)";
 const REMIND_DAYS = 14, DAY = 864e5;
 function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
 function lockHintHtml(){
@@ -7316,11 +7385,11 @@ function placeMemo(place, biz){
 function topPlaces(cat, biz, n, cur){
   const pr = placePrefs(), from = iso(new Date(Date.now() - 365*864e5)), cnt = new Map();
   state.entries.forEach(e => { if(e.type!=="out" || e.auto || isKorr(e) || !!e.biz!==!!biz || !e.place || e.date<from) return;
-    if(e.cat!==cat && !(e.parts||[]).some(p=>p.cat===cat)) return;
+    if(cat && e.cat!==cat && !(e.parts||[]).some(p=>p.cat===cat)) return;
     const k = String(e.place).trim(); if(!k || pr.hidden.includes(k)) return;
     const c = cnt.get(k) || {n:0, last:""}; c.n++; if(e.date>c.last) c.last = e.date; cnt.set(k, c); });
   let out = [...cnt.entries()].sort((a,b)=> b[1].n-a[1].n || (a[1].last<b[1].last?1:-1)).map(x=>x[0]);
-  if(out.length<n) out = [...new Set([...out, ...pr.fav.filter(x=>placeCat(x)===cat), ...visPlaces(cat)])];
+  if(out.length<n) out = [...new Set([...out, ...pr.fav.filter(x=>!cat || placeCat(x)===cat), ...(cat ? visPlaces(cat).concat(cat==="mobilitaet" ? visPlaces("tanken") : cat==="shopping" ? visPlaces("mode") : []) : [])])];
   out = out.slice(0, n);
   if(cur && !out.includes(cur) && placeCat(cur)===cat) out[n-1] = cur; // gewählter Ort bleibt sichtbar
   return out.filter(Boolean);
