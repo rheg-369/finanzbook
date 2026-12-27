@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-5T+sqkfkwPH6mhBbbkshJC/QWIlUA4ZFQ96uTHGxRc8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-42WcBQY5YQUv9h6HhvwrcBehZQv291xQtWUDtUH4VFQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Zip’s – Ausgaben im Überblick</title>
@@ -1974,6 +1974,35 @@ section:has(.bizadd)+.empty{display:none!important}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]):not([data-theme="pink"]) .ovc{--c1:#3f9a74;--c2:#c08a4a;--c3:#b8483f;--c4:#a3cbaa;--c5:#5f82bd;--c6:#d6b568;--c7:#8f9a52;--c8:#b8708c;--c9:#a19d8c;--c10:#5f9fb0;--c11:#c9a291}}
 :root[data-theme="dark"] .ovc{--c1:#3f9a74;--c2:#c08a4a;--c3:#b8483f;--c4:#a3cbaa;--c5:#5f82bd;--c6:#d6b568;--c7:#8f9a52;--c8:#b8708c;--c9:#a19d8c;--c10:#5f9fb0;--c11:#c9a291}
 @media (max-width:350px){#monthTitle{font-size:1.7rem!important}.hero .trio .v,.hero .trio .v.pos{font-size:1.1rem!important}.ovc .cat .pc{display:none}.ovc .cat{grid-template-columns:minmax(0,1fr) auto}}
+/* ---- v3.47.10 Daueraufträge als Fahrplan ---- */
+.rphero{text-align:center;padding:2px 0 4px}
+.rphero p{margin:0;font-size:.84rem;color:var(--muted)}
+.rpbig{font-family:var(--f-om);font-weight:600;font-size:3.1rem;line-height:1.1;margin:4px 0 10px;font-variant-numeric:lining-nums proportional-nums}
+.rpbig .tc{font-size:.55em;color:var(--muted)}
+.rpbar{height:6px;border-radius:99px;background:var(--track);overflow:hidden;margin:4px 0 10px}
+.rpbar i{display:block;height:100%;border-radius:99px;background:var(--accent)}
+.rpname{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:48px;padding:10px 16px;border:0;border-radius:14px;background:none;box-shadow:inset 0 0 0 1px var(--line);color:var(--ink);font:inherit;font-size:.9rem;text-align:left}
+.rpname b{color:var(--accent);font-weight:600;flex:none}
+.rplist{display:flex;flex-direction:column}
+.rpday{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:22px 0 6px;border-bottom:1px solid var(--line)}
+.rplist>.rpday:first-child{padding-top:6px}
+.rpday h4,.rpsum h4{margin:0;font-family:var(--f-om);font-weight:600;font-size:1.2rem;line-height:1.2}
+.rpday small{font-family:var(--f-body);font-weight:400;font-size:.8rem;color:var(--muted);margin-left:9px;white-space:nowrap}
+.rpday>b{font-family:var(--f-om);font-weight:600;font-size:1.1rem;color:var(--muted);white-space:nowrap}
+.recs.rp{list-style:none;margin:0;padding:0;background:none}
+.recs.rp li+li{border-top:1px solid color-mix(in srgb,var(--line) 55%,transparent)}
+.recs.rp .acc{display:flex;align-items:center;gap:13px;width:100%;min-height:56px;padding:9px 0;border:0;background:none;text-align:left;color:var(--ink)}
+.recs .acc .mid{flex:1;min-width:0}.recs .acc .mid>span{display:block}
+.recs .acc .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.recs.rp .acc .s{font-size:.8rem;color:var(--muted);margin-top:1px}
+.recs.rp .acc .a{font-family:var(--f-om);font-weight:600;font-size:1.2rem;white-space:nowrap}
+.recs .bmark{background:var(--bm)!important;color:var(--bmt)!important;font-family:var(--f-om);font-weight:700;font-size:1.2rem;line-height:1;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)!important}
+.recs .bmark.b2{font-size:.95rem}
+.rpsep{display:flex;align-items:center;gap:12px;margin-top:28px;color:var(--brass);font-family:var(--f-omt);font-style:italic;font-size:1rem}
+.rpsep::before,.rpsep::after{content:"";flex:1;height:1px;background:color-mix(in srgb,var(--brass) 45%,transparent)}
+.rpsum{display:flex;flex-direction:column;gap:9px;margin-top:14px;padding:16px;border-radius:14px;box-shadow:inset 0 0 0 1px var(--line);font-size:.92rem}
+.rpsum div{display:flex;justify-content:space-between;gap:12px}.rpsum span{color:var(--muted)}.rpsum b{font-weight:600}
+.rpadd{display:flex;justify-content:center;gap:28px}.rpadd .linkbtn{min-height:44px}
 </style>
 </head>
 <body>
@@ -3038,7 +3067,7 @@ function delSub(d, n, redraw){ const cat = d.cat, was = d.sub, before = {subs:st
   if(subsList[cat] || (SUBS[cat]||[]).includes(n)) subsList[cat] = rest;
   if(d.sub===n) d.sub = null;
   put({subs, subsList}); toast(`„${n}“ entfernt`, () => { if(d.cat===cat && was===n) d.sub = was; put({subs:before.subs||{}, subsList:before.subsList||{}}); }); }
-document.addEventListener("click", e => { const al = e.target.closest("[data-suball]"), w = al && al.closest("#fSubBox,#rSubBox"), box = w && w.querySelector(".chips"); if(!box) return;
+document.addEventListener("click", e => { const al = e.target.closest("[data-suball]"), w = al && al.closest("#fSubBox,#rSubBox,#rnSubBox"), box = w && w.querySelector(".chips"); if(!box) return;
   box.classList.toggle("allsubs"); box.scrollLeft = 0; if(box.contains(al)) w.scrollIntoView({block:"nearest"}); });
 function subBreak(list){
   const g = {}; list.forEach(e=>{ const k = e.sub || "Ohne Unterkategorie"; g[k] = (g[k]||0) + e.amount; });
@@ -4537,7 +4566,7 @@ function depValSheet(a, back){
     <div id="dvSum">${depSumHtml(a)}</div>
     ${vals.length ? `<div class="sgroup dptot"><button class="srow wrow" id="pdOpen" aria-expanded="false" aria-controls="pdForm"><span><span class="wn">Gewinn insgesamt</span><small>${paid===null ? "Dafür fehlt, was du insgesamt eingezahlt hast" : `${money(paid)} eingezahlt`}</small></span>${paid===null ? `<b class="dpadd">Eintragen</b>` : `<b class="num ${tone(tot)}">${signed(tot)}${paid>0?`<small>${pctTxt(tot/paid*100)}</small>`:""}</b>`}</button>
       <div id="pdForm" hidden><div class="dvrow"><label class="dvin"><input id="pdAmt" class="num" inputmode="decimal" value="${paid===null?"":esc(toInput(paid))}" placeholder="0,00" aria-label="Insgesamt eingezahlt in Euro" autocomplete="off"><span>€</span></label><button class="primary" id="pdOk">Speichern</button></div><p class="hint">Alles, was du je ins Depot gesteckt hast. Rechne einfach: Depotwert minus der Gewinn, den dir die ${bank}-App insgesamt anzeigt. Neue Einzahlungen zählt ${APP_NAME} selbst dazu.</p></div></div>` : ""}
-    ${(() => { const L = state.recurring.filter(r=>isPlan(r) && r.to===a.id); return `<div class="sgl label sgadd"><span>Sparpläne</span><button class="linkbtn" data-planfor>+ Sparplan</button></div>${L.length ? `<ul class="accs recs">${L.map(recRow).join("")}</ul>` : `<p class="hint" style="margin:0 4px">Noch keiner hinterlegt.</p>`}`; })()}
+    ${(() => { const L = state.recurring.filter(r=>isPlan(r) && r.to===a.id); return `<div class="sgl label sgadd"><span>Sparpläne</span><button class="linkbtn" data-planfor>+ Sparplan</button></div>${L.length ? `<ul class="accs recs">${L.map(r=>recRow(r)).join("")}</ul>` : `<p class="hint" style="margin:0 4px">Noch keiner hinterlegt.</p>`}`; })()}
     ${hist.length ? `<div class="sgl label">Eingetragene Werte</div><div class="sgroup" id="dvHist">${hist.map((x,i)=>`<button class="srow wrow" data-dvedit="${esc(x.d)}"${i>3?" hidden":""} aria-label="Wert vom ${esc(fmtDM(x.d))} ändern"><span>${esc(x.d===today?"Heute":fmtDM(x.d))}</span><span class="wact">${x.ch!==null&&x.ch?`<small class="num ${tone(x.ch)}">${signed(x.ch)}</small>`:""}<b class="num">${money(x.v)}</b></span></button>`).join("")}${hist.length>4 ? `<button class="srow dpall" id="dvAll">Alle ${hist.length} Werte</button>` : ""}</div>` : ""}
     <p class="shint">Einzahlungen und Round-up zählen nicht als Gewinn, geschenktes Saveback schon.${ro ? ` Offener Round-up (${money(ro)}) ist noch nicht dabei.` : ""}</p>
   `);
@@ -4841,7 +4870,7 @@ function renderBiz(){
   { const {recs, fixOut, fixIn} = recParts(true);
     if(recs.length || !bizEmpty){
     html += `<section><h2><span>Daueraufträge</span><button class="linkbtn" id="addBizRec">+ Neu</button></h2>`;
-    html += recs.length ? `<button class="recsum" id="bizRecOpen"><span class="rl"><b>${recs.length} aktiv</b><span>Nächster: ${esc(recs[0].name || (recs[0].type==="transfer"?"Umbuchung":catById(recs[0].cat).name))} am ${esc(fmtShort(recs[0].next||recs[0].start))}</span></span>
+    html += recs.length ? `<button class="recsum" id="bizRecOpen"><span class="rl"><b>${recs.length} aktiv</b><span>Nächster: ${esc(recLabel(recs[0]))} am ${esc(fmtShort(recs[0].next||recs[0].start))}</span></span>
       <span class="rr"><b class="num">${money(fixOut)}</b><span>${fixIn?`+${money(fixIn)} rein`:"pro Monat"}</span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>`
       : `<p class="hint" style="margin:0 4px">Software, Telefon, Raummiete: einmal anlegen, Zip’s bucht sie von selbst.</p>`;
     html += `</section>`; } }
@@ -5702,12 +5731,6 @@ async function runRecurring(){
   } finally { recRunning = false; }
 }
 const fmtShort = d => { const x = new Date(d+"T12:00"); return x.getDate()+"."+(x.getMonth()+1)+"."+(x.getFullYear()!==new Date().getFullYear()?String(x.getFullYear()).slice(2):""); };
-function recRow(r){
-  const c = r.type==="transfer" ? null : catById(r.cat);
-  const sign = r.type==="in" ? "+" : r.type==="out" ? "−" : "";
-  const where = r.type==="transfer" ? trWhere(r.from, r.to) : accName(r.account);
-  return `<li><button class="acc" data-rec="${esc(r.id)}">${c?catBadge(c):`<span class="badge" style="--bc:var(${(accById(r.to)||{}).kind==="depot"?"--c4":"--c1"})" aria-hidden="true">${svgI((accById(r.to)||{}).kind==="depot"?"invest":"transfer")}</span>`}<span class="mid"><div class="t">${esc(r.name || (c?c.name:(accById(r.to)||{}).kind==="depot"?"Sparplan":"Umbuchung"))}</div><div class="s">${esc(IV[r.interval]||"")}${r.interval==="weekly"?" ("+WD[new Date((r.start||"")+"T12:00").getDay()]+")":r.start?" am "+Number(r.start.slice(8,10))+"."+(recSpan(r)?"–"+new Date(addDays(r.start, recSpan(r))+"T12:00").getDate()+".":""):""} · ${r.confirm && (r.next||r.start) <= iso(new Date()) ? (r.type==="in" ? "wartet auf „Ist es da?“" : "wartet auf „Ausgeführt?“")+(recSpan(r)?" ·":" seit") : "nächster"} ${esc(recSpan(r) ? recWin(r, r.next||r.start) : fmtShort(r.next||r.start))}${r.confirm && r.type!=="in" && (r.next||r.start) > iso(new Date()) ? " · fragt nach" : ""}</div><div class="s">${esc(where)}</div></span><span class="a num ${r.type==="in"?"pos":""}">${sign}${money(r.amount)}</span></button></li>`;
-}
 function recParts(biz){
   const recs = state.recurring.filter(r=>isBizRec(r)===!!biz).sort((a,b)=>(a.next||a.start||"").localeCompare(b.next||b.start||""));
   const pm = t => Math.round(recs.filter(r=>t(r)).reduce((s,r)=>s+r.amount*(IV_PER_MONTH[r.interval]||1),0));
@@ -5722,29 +5745,99 @@ function recSection(){
   if(!recs.length) return h + `<p class="hint" style="margin:0 4px">Einmal anlegen, Zip’s bucht sie von selbst.</p>${recTplChips([[7,"Gehalt"],[2,"Miete"],[0,"Handy"],[6,"Sparplan"]])}</section>`;
   const n = recs[0];
   return h + `<button class="recsum" id="recOpen">
-      <span class="rl"><b>${recs.length} aktiv</b><span>Nächster: ${esc(n.name || (n.type==="transfer"?"Umbuchung":catById(n.cat).name))} am ${esc(fmtShort(n.next||n.start))}</span></span>
+      <span class="rl"><b>${recs.length} aktiv</b><span>Nächster: ${esc(recLabel(n))} am ${esc(fmtShort(n.next||n.start))}</span></span>
       <span class="rr">${fixOut+fixInv || !fixIn ? `<b class="num">${money(fixOut+fixInv)}</b>` : `<b class="num pos">+${money(fixIn)}</b>`}<span>pro Monat</span></span>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
     </button></section>`;
 }
-function recGroups(recs){
-  const g = [["Einnahmen", recs.filter(r=>r.type==="in")], ["Ausgaben", recs.filter(r=>r.type==="out")], ["Sparpläne", recs.filter(isPlan)], ["Umbuchungen", recs.filter(r=>r.type==="transfer" && !isPlan(r))]].filter(x=>x[1].length || (x[0]==="Sparpläne" && hasDepot() && !recs.some(isBizRec)));
-  return g.map(([n,L])=>`${n==="Sparpläne"?`<div class="sgl label sgadd"><span>${n}</span><button class="linkbtn" data-addplan>+ Sparplan</button></div>`:g.length>1?`<div class="sgl label">${n}</div>`:""}${L.length?`<ul class="accs recs">${L.map(recRow).join("")}</ul>`:`<p class="hint" style="margin:0 4px">Noch keiner hinterlegt.</p>`}`).join("");
+// v3.47.10: Daueraufträge als Fahrplan nach Tagen (Wunsch G): echte Namen, Zeichen je Anbieter, eine Hauptzahl, ruhige Zeilen. Rhythmus und Konto stehen nach dem Antippen.
+// Zeichen je Anbieter: Anfangsbuchstabe in der Farbe des Anbieters, keine fremden Logos. [Suchwort, Zeichen, Farbe, Schrift]
+const BRANDS = [["vodafone","V","#c8102e"],["telekom","T","#d10a6c"],["magenta","T","#d10a6c"],["o2","O₂","#1b3a8c"],["1&1","1","#1d3f86"],["congstar","c","#2b2b2b"],["aldi talk","A","#1c4f8f"],["freenet","f","#5f9b1c"],["klarmobil","k","#c4501b"],["lebara","L","#1f5fa8"],
+  ["netflix","N","#b20710"],["spotify","S","#1a8f48"],["disney","D","#16307a"],["amazon","a","#c77a12"],["prime","p","#1a7ba6"],["audible","a","#c97c14"],["youtube","Y","#c4181a"],["google","G","#3b6fc4"],["apple","A","#4a4a4c"],["icloud","i","#3a7fc2"],["dazn","D","#2a2d1c"],["sky","s","#1b4f9c"],["wow","W","#5b2a86"],["rtl","R","#b8431f"],["joyn","J","#5a2c8f"],["paramount","P","#1c4fc0"],["deezer","D","#7a2fb0"],["rundfunk","R","#2c5b8a"],["gez","R","#2c5b8a"],
+  ["playstation","P","#1b4b9b"],["xbox","X","#1c7a2a"],["nintendo","N","#c4161c"],["microsoft","M","#2a6fb0"],["adobe","A","#b3201a"],["canva","C","#1a9aa6"],["chatgpt","C","#2b7a66"],["openai","C","#2b7a66"],["claude","C","#b8623f"],["notion","N","#333333"],["dropbox","D","#1f5fd0"],["shopify","S","#5f8a34"],["ionos","I","#1c3f80"],["strato","S","#c4691a"],
+  ["wellpass","W","#1f6f6b"],["urban sports","U","#2c49c9"],["mcfit","M","#c9a413","#1d1d1d"],["fitx","F","#c4501b"],["fitness first","F","#c4181a"],["clever fit","c","#c46a14"],["john reed","J","#262626"],
+  ["allianz","A","#1a4a8a"],["huk","H","#e3b505","#1d1d1d"],["ergo","E","#b01030"],["axa","A","#1f2f86"],["adac","A","#e8c410","#1d1d1d"],["devk","D","#1f7a45"],["lvm","L","#1c7a3c"],["debeka","D","#1c4f8c"],["generali","G","#b3261e"],["signal iduna","S","#1f3f86"],["gothaer","G","#1f6a55"],["hansemerkur","H","#1f7a50"],["cosmosdirekt","C","#1f4f9a"],["getsafe","g","#3a36b0"],["barmer","B","#5b8a1c"],["aok","A","#1f7a4f"],["dak","D","#c4581a"],["check24","C","#1f4a8c"],["r+v","R","#1f3f8c"],
+  ["e.on","e","#c4261c"],["eon","e","#c4261c"],["vattenfall","V","#c9a413","#1d1d1d"],["enbw","E","#1f3a86"],["stadtwerke","S","#1f5f9a"],["swm","S","#1f5f9a"],["octopus","O","#6a2fc0"],["tibber","t","#1f8a9a"],
+  ["paypal","P","#1f4a94"],["klarna","K","#e9a3bd","#1d1d1d"],["bahn","DB","#c4141c"],["bahncard","DB","#c4141c"],["deutschlandticket","D","#2a2a2a"],["mvv","M","#1f5f9a"],["mvg","M","#1f5f9a"]];
+const brandOf = n => { const t = " "+String(n||"").toLowerCase().replace(/[^a-z0-9äöüß&+.]+/g," ")+" "; return BRANDS.find(b => t.includes(" "+b[0]+" ") || (b[0].length>4 && t.includes(" "+b[0]))) || null; };
+const recIcon = r => {
+  const b = r.type==="out" ? brandOf(recLabel(r)) : null;
+  if(b) return `<span class="badge bmark${b[1].length>1?" b2":""}" style="--bm:${b[2]};--bmt:${b[3]||"#fff"}" aria-hidden="true">${esc(b[1])}</span>`;
+  if(r.type!=="transfer") return catBadge(catById(r.cat));
+  return `<span class="badge" style="--bc:var(${isPlan(r)?"--c4":"--c1"})" aria-hidden="true">${svgI(isPlan(r)?"invest":"transfer")}</span>`;
+};
+const recDay = (d, wd) => { const t = dayOffset(0), far = d.slice(0,4)!==t.slice(0,4) && d > addDays(t, 180); return new Date(d+"T12:00").toLocaleDateString("de-DE", {...(wd?{weekday:"short"}:{}), day:"numeric", month:"long", ...(far?{year:"numeric"}:{})}).replace(".,", ","); };
+const recIn = d => { const n = Math.round((new Date(d+"T12:00") - new Date(dayOffset(0)+"T12:00"))/864e5), m = Math.round(n/30.4); return n<0 ? "" : n===0 ? "heute" : n===1 ? "morgen" : n<=45 ? `in ${n} Tagen` : m<=1 ? "in 1 Monat" : `in ${m} Monaten`; };
+// Zusatzzeile nur, wenn sie etwas Besonderes sagt. lone = Zeile steht ohne Tagesüberschrift (Depot-Blatt, „Wartet auf dein Ja“)
+function recRow(r, d, lone){
+  d = typeof d==="string" ? d : r.next||r.start; if(lone===undefined) lone = true;
+  const L = recLabel(r), sub = [], wait = r.confirm && d <= dayOffset(0);
+  if(lone && !recSpan(r)) sub.push(wait ? (d===dayOffset(0) ? "Heute fällig" : "Fällig seit "+fmtShort(d)) : recDay(d));
+  if(recSpan(r)) sub.push(lone ? "Kommt "+recWin(r, d) : `Kommt bis ${recDay(recEnd(r, d))}`);
+  if(r.type==="transfer" && !isPlan(r)) sub.push(trWhere(r.from, r.to)); else if(isPlan(r) && r.name && !lone) sub.push("Sparplan"); else if(r.type==="out" && r.name && r.sub && r.sub.toLowerCase()!==r.name.trim().toLowerCase()) sub.push(r.sub);
+  if(r.interval!=="monthly" || (lone && !wait)) sub.push(IV[r.interval]||"");
+  return `<li><button class="acc" data-rec="${esc(r.id)}">${recIcon(r)}<span class="mid"><span class="t">${esc(L)}</span>${sub.length?`<span class="s">${esc(sub.join(" · "))}</span>`:""}</span><span class="a num ${r.type==="in"?"pos":""}">${r.type==="in"?"+":""}${money(r.amount)}</span></button></li>`;
 }
+const recCost = r => r.type==="out" || isPlan(r) || (isBizRec(r) && bizTrK(r) && bizTrK(r)!=="einlage"); // geht wirklich weg (Umbuchungen zwischen eigenen Konten nicht)
+// Alle Termine bis zum Ende des Zeitraums, danach von jedem übrigen Dauerauftrag der nächste
+function recPlan(biz){
+  const {recs} = recParts(biz), m = biz ? curMonth() : curPeriod(), t = dayOffset(0);
+  const P = biz ? {from:m+"-01", to:addDays(shiftMonth(m,1)+"-01", -1)} : periodRange(m), wait = [], now = [], later = [];
+  for(const r of recs){ if(!r.start) continue;
+    const day = Number(r.start.slice(8,10)); let d = r.next||r.start, g = 0, hit = false;
+    while(d <= P.to && g++ < 60){ if(!state.entries.some(e=>e.id==="rec-"+r.id+"-"+d)){ (r.confirm && d <= t ? wait : now).push({r, d}); hit = true; } d = addInterval(d, r.interval, day); }
+    if(!hit) (r.confirm && d <= t ? wait : later).push({r, d}); }
+  const by = (a,b) => a.d.localeCompare(b.d) || (b.r.type==="in") - (a.r.type==="in") || b.r.amount - a.r.amount; [wait, now, later].forEach(L=>L.sort(by));
+  const sum = L => L.reduce((s,x)=>s+(recCost(x.r)?x.r.amount:0),0);
+  const done = state.entries.filter(e => e.rec && !e.auto && e.date>=P.from && e.date<=P.to && !!biz===!!isBizRec(e) && recCost(e)).reduce((s,e)=>s+e.amount,0);
+  return {P, wait, now, later, sum, open: sum(wait)+sum(now), done};
+}
+function recDays(L, sum){
+  const g = []; for(const x of L){ const k = g[g.length-1]; if(k && k.d===x.d) k.l.push(x); else g.push({d:x.d, l:[x]}); }
+  return g.map(({d,l}) => { const n = l.filter(x=>recCost(x.r)).length; return `<div class="rpday"><h4>${esc(recDay(d, true))}<small>${recIn(d)}</small></h4>${n>1?`<b class="num">${money(sum(l))}</b>`:""}</div><ul class="recs rp">${l.map(x=>recRow(x.r, x.d, false)).join("")}</ul>`; }).join("");
+}
+const recNoName = biz => biz ? [] : state.recurring.filter(r => r.type==="out" && !isBizRec(r) && !r.name && !r.sub).sort((a,b)=>(a.next||a.start||"").localeCompare(b.next||b.start||""));
 function recListSheet(biz){
-  const {recs, fixOut, fixInv, fixIn, fixEin, fixEnt} = recParts(biz);
+  const {recs, fixOut, fixInv, fixIn, fixEin, fixEnt} = recParts(biz), {P, wait, now, later, sum, open, done} = recPlan(biz), nn = recNoName(biz), all = open + done;
+  const pay = !biz && PD() && state.recurring.some(r=>r.type==="in" && r.cat==="gehalt"), end = pay ? "bis zum Gehalt" : "bis zum "+fmtShort(P.to).replace(/\.\d\d$/,".");
+  const row = (n, v, c) => v ? `<div><span>${n}</span><b class="num ${c||""}">${c?"+":""}${money(v)}</b></div>` : "";
   openSheet(`
-    <div class="sheet-head"><span style="width:36px;flex:none"></span><h3 id="sheetTitle">Daueraufträge</h3><button class="xbtn" id="cancel" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <div class="inv"${recs.length?"":" hidden"}><div class="parts">
-      ${fixOut?`<div><span>Fixkosten pro Monat</span><b class="num">${money(fixOut)}</b></div>`:""}
-      ${fixInv?`<div><span>Sparpläne pro Monat</span><b class="num">${money(fixInv)}</b></div>`:""}
-      ${fixIn?`<div><span>Feste Einnahmen pro Monat</span><b class="num pos">${money(fixIn)}</b></div>`:""}
-      ${fixEin?`<div><span>Einlagen pro Monat</span><b class="num">${money(fixEin)}</b></div>`:""}${fixEnt?`<div><span>Entnahmen pro Monat</span><b class="num">${money(fixEnt)}</b></div>`:""}
-    </div>${recs.some(r=>r.interval!=="monthly")?`<p class="hint">Andere Intervalle sind auf den Monat umgerechnet.</p>`:""}</div>
-    ${recs.length?recGroups(recs):`<p class="hint">Noch keine Daueraufträge${biz?" für "+esc(bizName()):""}.${biz?"":" Fang mit einer Vorlage an:"}</p>${biz?"":recTplChips([[7,"Gehalt"],[2,"Miete"],[0,"Handy"],[3,"Strom"],[6,"Sparplan"]])}`}
-    <div class="row"><button class="danger" style="color:var(--ink)" data-addrecin="${biz?"1":""}">+ Einnahme</button><button class="primary" id="${biz?"addBizRec":"addRec"}">+ Dauerauftrag</button></div>
+    <div class="sheet-head"><span style="width:36px;flex:none"></span><h3 id="sheetTitle">Daueraufträge${biz?`<small class="bizsub">${esc(bizName())}</small>`:""}</h3><button class="xbtn" id="cancel" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    ${!recs.length ? `<p class="hint">Noch keine Daueraufträge${biz?" für "+esc(bizName()):""}.${biz?"":" Fang mit einer Vorlage an:"}</p>${biz?"":recTplChips([[7,"Gehalt"],[2,"Miete"],[0,"Handy"],[3,"Strom"],[6,"Sparplan"]])}` : `
+    ${all ? `<div class="rphero"><div class="label">${open ? `Geht noch ab ${esc(end)}` : `Alles bezahlt ${esc(end)}`}</div><div class="rpbig num">${moneyR(open)}</div>
+      <div class="rpbar" role="img" aria-label="${HIDE?"":Math.round(done/all*100)+" Prozent schon abgebucht"}"><i style="width:${(done/all*100).toFixed(1)}%"></i></div>
+      <p>${done ? `${money(done)} von ${money(all)} sind schon abgebucht` : "Noch nichts abgebucht"}</p></div>` : ""}
+    ${nn.length ? `<button class="rpname" id="rpName"><span>${nn.length===1 ? "1 Zahlung" : nn.length+" Zahlungen"} ohne Namen</span><b>Benennen</b></button>` : ""}
+    <div class="rplist">${wait.length ? `<div class="rpday"><h4>Wartet auf dein Ja</h4>${wait.filter(x=>recCost(x.r)).length>1?`<b class="num">${money(sum(wait))}</b>`:""}</div><ul class="recs rp">${wait.map(x=>recRow(x.r, x.d, true)).join("")}</ul>` : ""}
+    ${recDays(now, sum)}
+    ${later.length ? `${wait.length+now.length ? `<div class="rpsep"><span>${pay?"Ab dem Gehalt":"Danach"}</span></div>` : ""}${recDays(later, sum)}` : ""}</div>
+    <div class="rpsum"><h4>Im Schnitt pro Monat</h4>${row("Fixkosten", fixOut)}${row("Sparpläne", fixInv)}${row("Feste Einnahmen", fixIn, "pos")}${row("Einlagen", fixEin)}${row("Entnahmen", fixEnt)}</div>`}
+    <button class="primary" id="${biz?"addBizRec":"addRec"}">+ Dauerauftrag</button>
+    <div class="rpadd"><button class="linkbtn" data-addrecin="${biz?"1":""}">+ Einnahme</button>${!biz && hasDepot() ? `<button class="linkbtn" data-addplan>+ Sparplan</button>` : ""}</div>
   `);
   $("#cancel").onclick = closeSheet;
+  if($("#rpName")) $("#rpName").onclick = () => recNameSheet(nn.map(r=>r.id), 0);
+}
+// Zahlungen ohne Namen nacheinander benennen: Art antippen oder Namen schreiben
+function recNameSheet(ids, i){
+  const r = state.recurring.find(x=>x.id===ids[i]); if(!r){ if(i < ids.length) return recNameSheet(ids, i+1); recListSheet(); return; }
+  const c = catById(r.cat)||{}, d = {cat:r.cat, sub:null}, sh = $("#sheet"), end = i===ids.length-1, off = () => { sh.onclick = null; };
+  openSheet(`
+    <div class="sheet-head"><span style="width:36px;flex:none"></span><h3 id="sheetTitle">Was ist das?</h3><button class="xbtn" id="cancel" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="rphero"><div class="label">${ids.length>1?`${i+1} von ${ids.length} · `:""}${esc(c.name||"Ausgabe")}</div><div class="rpbig num">${moneyR(r.amount)}</div><p>${esc(IV[r.interval]||"")}, nächstes Mal am ${esc(recDay(r.next||r.start))}</p></div>
+    <div id="rnSubBox"><div class="lrow sublab"><div class="label">Art</div>${(SUB_GROUPS[r.cat]||[]).length?`<button class="linkbtn" data-suball="1"><b class="sa">Alle</b><b class="sw">Weniger</b></button>`:""}</div><div class="chips" id="rnSub"></div></div>
+    <input class="input" id="rnName" placeholder="Name oder Anbieter (wenn du magst)" autocomplete="off" enterkeyhint="done" aria-label="Name oder Anbieter">
+    <button class="primary" id="ok">${end?"Fertig":"Weiter"}</button>
+    <button class="linkbtn" id="rnSkip" style="align-self:center;color:var(--muted)">Überspringen</button>`);
+  const sync = () => { $("#rnSub").innerHTML = subChips(d.cat, d.sub); $("#ok").disabled = !d.sub && !$("#rnName").value.trim(); };
+  sync(); $("#rnName").oninput = () => { $("#ok").disabled = !d.sub && !$("#rnName").value.trim(); };
+  sh.onclick = e => { subClick(e, $("#rnSub"), d, sync); };
+  const go = () => { off(); recNameSheet(ids, i+1); };
+  $("#cancel").onclick = () => { off(); recListSheet(); };
+  $("#rnSkip").onclick = go;
+  let busy = false;
+  $("#ok").onclick = async () => { if(busy) return; busy = true; const cur = state.recurring.find(x=>x.id===r.id); if(!cur) return go();
+    const {id, ...o} = cur; await store.set("recurring", id, {...o, name:$("#rnName").value.trim(), ...(d.sub?{sub:d.sub}:{})}); go(); };
 }
 // v3.47.4: Investieren als eigenes Blatt (Wunsch G). Ein Sparplan ist intern weiter eine Umbuchung ins Depot, man sieht davon aber nichts mehr: Betrag, Name, wie oft, nächster Tag.
 const isPlan = r => r.type==="transfer" && (accById(r.to)||{}).kind==="depot" && (accById(r.from)||{}).kind!=="depot" && !isBizAcc(r.from);
@@ -6191,7 +6284,7 @@ function budgetSheet(){
 
 // ---- backup reminder (every 14 days) ----
 const APP_NAME = "Zip’s";
-const APP_VERSION = "3.47.9 (27.12.2026)";
+const APP_VERSION = "3.47.10 (27.12.2026)";
 const REMIND_DAYS = 14, DAY = 864e5;
 function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
 function lockHintHtml(){
@@ -6207,7 +6300,7 @@ function checkHtml(){
 // v2.74: Daueraufträge mit Nachfrage. Einnahmen fragen ab 2 Tage vorher „Ist es da?“, Ausgaben und Sparpläne am Ausführungstag „Ausgeführt?“.
 // „Noch nicht“ fragt am nächsten Tag wieder (hhb.recSnooze = {id: Datum}). v3.42: auch bei Einnahmen („Ist es da?“).
 const recOk = r => r.type==="transfer" ? accById(r.from) && accById(r.to) : accById(r.account);
-const recLabel = r => r.name || (r.type==="transfer" ? ((accById(r.to)||{}).kind==="depot" ? "Sparplan" : "Umbuchung") : (catById(r.cat)||{}).name || (r.type==="in" ? "Einnahme" : "Dauerauftrag"));
+const recLabel = r => r.name || (r.type==="out" && r.sub) || (r.type==="transfer" ? ((accById(r.to)||{}).kind==="depot" ? "Sparplan" : "Umbuchung") : (catById(r.cat)||{}).name || (r.type==="in" ? "Einnahme" : "Dauerauftrag"));
 // v3.31: Zeitraum statt festem Tag (r.span = Tage nach dem ersten Tag, z. B. 23. bis 26. = 3). Gilt nicht für wöchentlich.
 const recSpan = r => r && r.interval!=="weekly" && r.span > 0 ? r.span : 0;
 const recEnd = (r, due) => addDays(due, recSpan(r));
@@ -7215,7 +7308,7 @@ function aboRadar(){
   const items = [], other = [];
   for(const r of state.recurring){ if(r.type!=="out" || isBizRec(r)) continue;
     const it = {src:"rec", id:"r:"+r.id, rec:r, name:recLabel(r), amount:r.amount, interval:r.interval, perYear: Math.round(r.amount*(IV_PER_MONTH[r.interval]||1)*12), cat:r.cat, next:r.next||r.start};
-    recKeys.push({k: normS(recLabel(r)).replace(/[^a-z0-9äöü ]+/g," ").replace(/\s+/g," ").trim(), cat:r.cat, amount:r.amount});
+    recKeys.push({k: normS(r.name || recLabel({...r, sub:null})).replace(/[^a-z0-9äöü ]+/g," ").replace(/\s+/g," ").trim(), cat:r.cat, amount:r.amount});
     (ABO_CATS.has(r.cat) ? items : other).push(it); }
   const groups = {};
   for(const e of state.entries){ if(e.type!=="out" || e.auto || e.rec || e.biz || e.ow || isKorr(e) || e.parts) continue;
