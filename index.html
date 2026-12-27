@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-ToAvwGHqpcU6w/R9CSPMTdhJC8+F1ZhXIaSjAvk9H9k='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-yAhcCJhYNNSCq5JnsL209w/fHX8k4teEHLeghldVAUc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Zip’s – Ausgaben im Überblick</title>
@@ -1682,6 +1682,8 @@ body{font-weight:500;-webkit-font-smoothing:antialiased}
 .zgrid .zcard .zb .zc{font-size:.62em;opacity:.6;margin-left:1px}
 .dialw .dc .asub+.asub{display:none!important}
 .dialw .dmore{opacity:.55;font-size:.62rem!important}
+.dialw .dpay{margin-top:7px;font-size:.78rem;line-height:1.25;color:var(--ink);opacity:.82}
+html.gross .dialw .dmore{display:none}
 .hero .trio{gap:18px!important;margin-top:10px!important}
 .hero .trio>div{width:auto!important;height:auto!important;border-radius:0!important;box-shadow:none!important;background:none!important;flex-direction:row!important;align-items:baseline!important;gap:5px;padding:0!important}
 .hero .trio .label{font-size:.82rem!important;color:var(--muted)!important;letter-spacing:0!important;text-transform:none!important}
@@ -2547,6 +2549,13 @@ const inPer = (d, m) => { if(!d) return false; if(!PD()) return d.slice(0,7)===m
 const periodOf = d => { if(!PD()) return d.slice(0,7); const c = d.slice(0,7); return [c, shiftMonth(c,1), shiftMonth(c,-1)].find(m=>inPer(d,m)) || c; };
 function curPeriod(){ const c = curMonth(); if(!PD()) return c; const t = iso(new Date()); return [shiftMonth(c,-1), c, shiftMonth(c,1)].find(m=>inPer(t,m)) || c; }
 const perDaysLeft = m => { const r = periodRange(m), t = iso(new Date()); return Math.max(0, Math.round((new Date(r.to+"T12:00") - new Date(t+"T12:00"))/864e5) + 1); };
+// v3.59: Zeile im Zifferblatt. Der Gehaltstag ist der Tag nach dem Zeitraum, also genau perDaysLeft Tage entfernt.
+// Ist das Gehalt fällig, aber noch nicht eingetragen, schiebt payStart den Zeitraum täglich weiter: dann nicht „morgen“ versprechen.
+function payIn(m){
+  const n = perDaysLeft(m); if(!PD()) return n===1 ? "Letzter Tag im Monat" : `Noch ${n} Tage im Monat`;
+  const t = iso(new Date()), [y,mo] = shiftMonth(m, PD()>=16 ? 0 : 1).split("-").map(Number), exp = y+"-"+pad(mo)+"-"+pad(Math.min(PD(), new Date(y,mo,0).getDate()));
+  return t===exp ? "Heute ist Gehaltstag" : t>exp ? "Gehalt steht noch aus" : n===1 ? "Morgen kommt Gehalt" : `${n} Tage bis zum Gehalt`;
+}
 const perLabel = m => { const r = periodRange(m); return fmtShort(r.from)+" – "+fmtShort(r.to); };
 function monthName(m){ const [y,mo]=m.split("-").map(Number); const d=new Date(y,mo-1,1); const n=d.toLocaleDateString("de-DE",{month:"long"}); return y===new Date().getFullYear()? n : n+" "+y; }
 function fmtDay(s){
@@ -3774,7 +3783,7 @@ function availHtml(m, earned, spent, invM, owNet){
       <div class="dialw"><div class="face"></div>${dialSvg(day/tot)}
         <div class="dc"><div class="label">Noch frei</div><div class="abig num ${v<0?"neg":""}">${esc(w)}<span class="cents">,${esc(c)} €</span></div>
         <div class="asub">${v>0 && daysLeft>0 ? `≈ ${money(Math.floor(v/daysLeft)).replace(/,\d\d/,"")} am Tag` : v<0 ? "mehr raus als da ist" : ""}</div>
-        <div class="asub" style="font-size:.85rem!important">Tag ${day} von ${tot} · bis ${esc(fmtShort(r.to))}</div><span class="dmore" aria-hidden="true">Details <i>›</i></span></div></div>
+        <div class="dpay num">${esc(payIn(m))}</div><span class="dmore" aria-hidden="true">Details <i>›</i></span></div></div>
       <span class="achev" aria-hidden="true">›</span></summary>
     <div class="abrk">${rows.map(([a,b,k])=>`<div><span>${a}</span><b class="num ${k||""}">${b}</b></div>`).join("")}
       <div class="atot"><span>Noch verfügbar</span><b class="num">${sg(v)}</b></div>
@@ -6754,7 +6763,7 @@ function setHelp(){
 
 // ---- backup reminder (every 14 days) ----
 const APP_NAME = "Zip’s";
-const APP_VERSION = "3.58 (27.12.2026)";
+const APP_VERSION = "3.59 (27.12.2026)";
 const REMIND_DAYS = 14, DAY = 864e5;
 function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
 function lockHintHtml(){
