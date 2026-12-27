@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-uyVACa4D4X0vjHPFGiwriA0i9TQIbsrHd2yC6mHnEr8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-w78Y6nZoDHJkTXKQQCSNhO1bQh2ublkr00gcvxd26AQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Zip’s – Ausgaben im Überblick</title>
@@ -2219,6 +2219,36 @@ h2:has(#zipDone) #fillAll{display:none}
 .sgroup .optrow .switch{flex:none}
 .sgroup.setlast{margin-top:8px}
 .sgroup>.srow:not(:first-child),.sgroup>.srow+*{border-top:1px solid var(--line)}
+/* ===== v3.53 Für die Steuer merken ===== */
+#taxBox{display:flex;flex-direction:column;gap:10px}#taxBox[hidden]{display:none}
+.taxr{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 6px 8px 14px;border-radius:14px;background:var(--surface);box-shadow:0 0 0 1px var(--line)}
+.taxr.on{background:var(--accent-soft);box-shadow:none}
+.taxi{flex:none;color:var(--accent);display:grid}.taxi svg{width:20px;height:20px}
+.taxm,.tcn{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}.taxm b,.tcn b{font-weight:600;font-size:.92rem;line-height:1.25}.taxm small,.tcn small{font-size:.8rem;color:var(--muted)}
+.taxr .linkbtn,.taxa .linkbtn{align-self:center;white-space:nowrap}
+.tcout .txbtn{padding:12px 14px 12px 16px}
+@media (max-width:350px){.xtra button{font-size:.68rem}}
+.taxr .linkbtn{padding:10px 0;font-size:.86rem}
+.taxyes{flex:none;border:0;border-radius:999px;background:var(--accent);color:var(--surface);font-weight:600;font-size:.86rem;padding:0 14px;min-height:36px}
+.taxno{flex:none;width:40px;height:44px;border:0;background:none;color:var(--muted);display:grid;place-items:center;padding:0;margin-left:-6px}.taxno svg{width:14px;height:14px}
+.taxh{margin:0 2px;font-size:.84rem;line-height:1.4;color:var(--muted)}.taxh.warn{color:var(--warn)}
+.taxa{display:flex;align-items:center;justify-content:space-between;gap:12px}.taxa .linkbtn{padding:10px 2px;font-size:.86rem}
+.taxbtn,.taxb{display:inline-flex;align-items:center;gap:8px;font-size:.88rem;font-weight:600;color:var(--ink)}.taxbtn{border:0;border-radius:999px;background:var(--chip);padding:0 16px;min-height:42px}.taxbtn svg,.taxb svg{width:18px;height:18px;color:var(--accent)}
+.taxp{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:.92rem}.taxp .eurin{width:9em}
+.toast.two{flex-wrap:wrap;justify-content:center;gap:4px 20px}.toast.two span{flex-basis:100%}.toast.two button{min-height:34px}
+.tcbody{display:flex;flex-direction:column;gap:20px}.tcy{justify-content:center}
+.tchero{text-align:center}.tchero .big{margin:4px 0 2px}.tchero .hint{margin:0}
+.tcl{margin:0 2px 8px}
+.tcm,.tcg{list-style:none;margin:0;padding:0;border-radius:14px;background:var(--surface);box-shadow:0 0 0 1px var(--line);overflow:hidden}
+.tcm li{display:flex;align-items:center;gap:10px;padding:9px 6px 9px 14px;min-height:58px}.tcm li+li,.tcg>div+div{border-top:1px solid var(--line)}
+.tcn b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tcgh{width:100%;display:flex;align-items:center;gap:12px;border:0;background:none;color:var(--ink);text-align:left;padding:10px 12px 10px 14px;min-height:60px}.tcgh>b{font-weight:600}
+.tcbody .chv{width:16px;height:16px;flex:none;color:var(--muted);transition:transform .2s}.tcgh[aria-expanded="true"] .chv{transform:rotate(90deg)}
+.tcgb{padding:0 14px 10px}.tcgb .hint{margin:0 0 6px}.tcgb .entries{box-shadow:none!important;background:none!important;border-radius:0!important}
+.tcpart{font-size:.8rem;color:var(--muted);text-align:right;padding:0 0 8px;border:0!important}.tcpart b{color:var(--ink);font-weight:600}
+.tcout{display:flex;flex-direction:column;gap:10px}
+.tcq summary{font-size:.86rem;font-weight:600;color:var(--accent);cursor:pointer;padding:8px 2px;list-style:none;text-align:center}.tcq summary::-webkit-details-marker{display:none}.tcq .chips{margin-top:8px}
+.tcfoot{text-align:center;margin:0}
 </style>
 </head>
 <body>
@@ -3893,6 +3923,9 @@ function render(){
   { const abo = m===curPeriod() ? aboHtml() : "", rec = recSection(), k = rec.lastIndexOf("</button></section>"); // v3.47.9: Daueraufträge und Abos in einer Karte
     html += abo && rec.includes('id="recOpen"') && k > 0 ? rec.slice(0,k).replace("<section>", '<section class="ovfix">').replace('<button class="recsum"', '<div class="fixbox"><button class="recsum"') + "</button>" + abo.slice(abo.indexOf('<button class="recsum"'), abo.lastIndexOf("</section>")) + "</div></section>" : rec + abo; }
 
+  if(m===curPeriod()){ const tx = taxRowHtml(); // v3.53: Steuer-Sammlung
+    if(tx) html += `<section>${tx}</section>`; }
+
   // entries
   // v3.15: Die Liste in der Übersicht zeigt wirklich nur Ausgaben (keine Umbuchungen, Einnahmen, Korrekturen). Alles andere steht im Verlauf des Kontos.
   // v3.26: Wunsch G: Einnahmen auch sichtbar. Umschalter Alle / Ausgaben / Einnahmen (Umbuchungen + Korrekturen bleiben im Konto-Verlauf).
@@ -3988,12 +4021,13 @@ function entryRow(e, ctx, lite){
 
 // ---- toast ----
 let toastTimer;
-function toast(msg, undo){
+function toast(msg, undo, more){
   const el=$("#toast"); el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop");
-  el.innerHTML = `<span>${esc(msg)}</span>${undo?'<button id="undo">Rückgängig</button>':""}`;
+  el.innerHTML = `<span>${esc(msg)}</span>${undo?'<button id="undo">Rückgängig</button>':""}${more?`<button id="tMore">${esc(more.l)}</button>`:""}`; el.classList.toggle("two", !!(undo && more));
   el.hidden=false;
   if(undo) $("#undo").onclick = () => { undo(); el.hidden=true; };
-  clearTimeout(toastTimer); toastTimer=setTimeout(()=>el.hidden=true, Math.min(8000, 4000 + Math.max(0, String(msg).length-30)*60)); // v3.30: lange Meldungen bleiben länger
+  if(more) $("#tMore").onclick = () => { el.hidden=true; more.f(); };
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>el.hidden=true, Math.min(8000, (more ? 7000 : 4000) + Math.max(0, String(msg).length-30)*60)); // v3.30: lange Meldungen bleiben länger
 }
 async function save(col,id,data){
   try { await store.set(col,id,data); }
@@ -4116,6 +4150,7 @@ function entrySheet(entry, preset){
         <div id="ppList"></div>
         <button class="linkbtn" id="ppEdit">Orte bearbeiten</button>
       </div><p class="pmemo" id="placeMemo" hidden></p></div>
+    <div id="taxBox" hidden></div>
     <div id="destBox" hidden><div class="label" style="margin-bottom:6px">Wohin?</div>
       <div class="seg" id="fDest"><button data-dest="konto">Auf ein Konto</button><button data-dest="zips">Auf Zips verteilen</button></div></div>
     <div id="owBox" hidden><div id="owTop"><button class="linkbtn owopen" id="owOpen" hidden>Für jemanden ausgelegt?</button><div id="owPick"><div class="label" style="margin-bottom:6px">Ausgelegt?</div><div class="chips" id="fOw"></div></div></div>
@@ -4153,7 +4188,7 @@ function entrySheet(entry, preset){
     <div id="repBox" hidden><div class="label" style="margin-bottom:6px">Wiederholt sich?</div><div class="chips" id="fRep">${[["","Nein"],["monthly","Monatlich"],["weekly","Wöchentlich"],["quarterly","Vierteljährlich"],["halfyearly","Halbjährlich"],["yearly","Jährlich"]].map(([k,n])=>`<button class="chip" data-rep="${k}">${n}</button>`).join("")}</div>
       <div id="repMore" hidden><div class="optrow" style="margin-top:12px"><div><b>Vorher nachfragen</b><p class="hint" id="repAskH"></p></div><button class="switch" id="fRepAsk" role="switch" aria-checked="true" aria-label="Vorher nachfragen, ob das Geld da ist"><i></i></button></div>
         <p class="hint" id="repHint" style="margin-top:10px"></p></div></div>
-    <div class="xtra" id="xtra" role="group" aria-label="Mehr">${[["cp","split","Aufteilen"],["ow","people","Ausgelegt"],["note","edit","Notiz"],["bon","receipt","Beleg"]].map(([k,i,n])=>`<button data-x="${k}">${svgI(i)}<span>${n}</span></button>`).join("")}</div>
+    <div class="xtra" id="xtra" role="group" aria-label="Mehr">${[["cp","split","Aufteilen"],["ow","people","Ausgelegt"],["note","edit","Notiz"],["bon","receipt","Beleg"],["tax","bank","Steuer"]].map(([k,i,n])=>`<button data-x="${k}">${svgI(i)}<span>${n}</span></button>`).join("")}</div>
     <input class="input" id="fNote" placeholder="Notiz" value="${esc(d.note||"")}" autocomplete="off" enterkeyhint="done">
     <div id="bonBox" hidden><button class="bonadd" id="bonAdd"><span aria-hidden="true">${svgI("receipt")}</span><span><b>Beleg-Foto hinzufügen</b><small>Kassenbon fotografieren oder aus Fotos wählen</small></span></button>
       <div class="bonrow" id="bonRow" hidden><button class="bonthumb" id="bonThumb" aria-label="Beleg ansehen"><img alt=""></button><span><b>Beleg</b><small id="bonInfo">Antippen zum Ansehen</small></span><button class="linkbtn" id="bonChg">Ändern</button><button class="linkbtn" id="bonDel" style="color:var(--danger)">Entfernen</button></div>
@@ -4277,7 +4312,7 @@ function entrySheet(entry, preset){
     cpUpd();
     $("#ok").disabled = !valid();
     drawX();
-    if(repReady) drawRep();
+    if(repReady){ drawRep(); drawTax(); }
     $("#destBox").hidden = !canSplit();
     document.querySelectorAll("#fDest [data-dest]").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.dest===dest)));
     $("#accLabel").textContent = splitOn() ? "Geld kommt an auf" : "Konto";
@@ -4552,7 +4587,7 @@ function entrySheet(entry, preset){
   $("#splitAdd").onclick = e => { const b = e.target.closest("[data-sadd]"); if(!b) return; const v = b.dataset.sadd; if(v==="__all") umschlaege().forEach(z=>{ if(!chosen.includes(z.id)) chosen.push(z.id); }); else if(v) chosen.push(v); drawSplit(); sync(); const ins = document.querySelectorAll("[data-split]"); if(ins.length && v && v!=="__all") ins[ins.length-1].focus(); };
   $("#splitRows").onclick = e => { const b = e.target.closest("[data-unsplit]"); if(b){ chosen.splice(chosen.indexOf(b.dataset.unsplit),1); drawSplit(); sync(); } };
   drawSplit();
-  function drawSub(){ const box = $("#fSubBox"); if(!box) return; const show = d.type==="out" && !!d.cat; box.hidden = !show; if(show) $("#fSub").innerHTML = subChips(d.cat, d.sub); drawCp(); }
+  function drawSub(){ const box = $("#fSubBox"); if(!box) return; const show = d.type==="out" && !!d.cat; box.hidden = !show; if(show) $("#fSub").innerHTML = subChips(d.cat, d.sub); drawCp(); if(repReady){ drawTax(); drawX(); } }
   // Eine Zahlung, mehrere Kategorien: die oben gewählte Kategorie bekommt den Rest
   function drawCp(){ const box = $("#cpBox"); if(!box) return;
     const show = d.type==="out" && !!d.cat && !(d.owk==="lend" || d.owk==="repay"); box.hidden = !show;
@@ -4601,7 +4636,7 @@ function entrySheet(entry, preset){
   if(d.bonData !== undefined){ bon.data = d.bonData; bon.changed = true; }
   const drawBon = () => { $("#bonBox").hidden = d.type==="transfer" && !bon.data; $("#bonAdd").hidden = !!bon.data; $("#bonRow").hidden = !bon.data;
     if(bon.data){ $("#bonThumb img").src = bon.data; $("#bonInfo").textContent = bon.changed ? "Wird mit dem Eintrag gespeichert" : "Antippen zum Ansehen"; }
-    else if(entry && entry.photo && !PHOTO.get(entry.id) && !bon.changed){ $("#bonAdd").querySelector("small").textContent = PHOTO.ready() ? "Foto fehlt auf diesem Gerät" : "Wird geladen …"; $("#bonAdd").classList.add("keep"); } drawX(); };
+    else if(entry && entry.photo && !PHOTO.get(entry.id) && !bon.changed){ $("#bonAdd").querySelector("small").textContent = PHOTO.ready() ? "Foto fehlt auf diesem Gerät" : "Wird geladen …"; $("#bonAdd").classList.add("keep"); } drawX(); if(repReady) drawTax(); };
   drawBon(); $("#fType").addEventListener("click", () => setTimeout(drawBon, 0));
   $("#bonAdd").onclick = () => $("#bonFile").click(); $("#bonChg").onclick = () => $("#bonFile").click();
   $("#bonDel").onclick = () => { bon.data = null; bon.changed = true; drawBon(); };
@@ -4625,17 +4660,51 @@ function entrySheet(entry, preset){
   $("#fRep").onclick = e => { const b = e.target.closest("[data-rep]"); if(b){ d.rep = b.dataset.rep || null; sync(); } };
   $("#fRepAsk").onclick = () => { d.repAsk = d.repAsk===false; sync(); };
   holdBox($("#fSub"), n => delSub(d, n, drawSub)); holdBox($("#placeBox"), x => withPL(d.biz, () => delPlace(x)));
-  $("#fNote").oninput = drawRep;
+  $("#fNote").oninput = () => { drawRep(); drawTax(); drawX(); };
   // v3.47.7: Seltenes steht als leise Zeile unten und klappt erst nach dem Antippen auf
   function drawX(){ const x = $("#xtra"); if(!x) return; $("#fNote").hidden = !noteOn;
     const show = {cp: !$("#cpBox").hidden && !$("#cpOpen").hidden, ow: !$("#owBox").hidden && !$("#owOpen").hidden, note: !noteOn, bon: !$("#bonBox").hidden && !$("#bonAdd").hidden && !$("#bonAdd").classList.contains("keep")};
+    show.tax = repReady && taxOn() && d.type==="out" && !d.biz && !!d.cat && !owNoCat() && $("#taxBox").hidden;
     if($("#catBox").hidden) show.cp = false;
     $("#owBox").classList.toggle("quiet", show.ow); x.querySelectorAll("[data-x]").forEach(b => b.hidden = !show[b.dataset.x]); x.hidden = !Object.values(show).some(Boolean); }
   $("#xtra").onclick = e => { const b = e.target.closest("[data-x]"); if(!b) return; const k = b.dataset.x;
     if(k==="note"){ noteOn = true; drawX(); $("#fNote").focus(); return; }
     if(k==="bon"){ $("#bonAdd").click(); return; }
+    if(k==="tax"){ taxPick = true; if(d.tax==="no") d.tax = null; drawTax(); drawX(); $("#taxBox").scrollIntoView({block:"center", behavior:"smooth"}); return; }
     $(k==="cp" ? "#cpOpen" : "#owOpen").click(); drawX(); $(k==="cp" ? "#cpBox" : "#owBox").scrollIntoView({block:"center", behavior:"smooth"}); };
-  repReady = true; sync();
+  // v3.53: Für die Steuer merken
+  let taxReady = false, taxPick = false, taxPart = d.taxAmt>0, taxSig = null, taxK = null;
+  function drawTax(){ const box = $("#taxBox"); if(!box || !taxReady) return;
+    const c = {type:"out", cat:d.cat, sub:d.sub, place:d.place, note:$("#fNote").value.trim()}, k = [d.cat, d.sub||"", d.place||""].join("|");
+    if(taxK!==null && taxK!==k && (d.tax==="no" || (d.taxAuto && taxHint(c)!==d.tax))){ d.tax = null; d.taxAuto = false; }
+    taxK = k;
+    const ok = taxOn() && d.type==="out" && !d.biz && !!d.cat && !owNoCat(), t = taxT(d.tax), h = ok && !d.tax ? taxT(taxHint(c)) : null;
+    const cash = isCashAcc(effAcc()), amt = toEur(parseAmount($("#fAmount").value)||0), no = cash && (t||h) && (t||h).bar;
+    const sig = [ok, d.tax, h && h.id, cash, amt>30000, d.sub, taxPick, taxPart, !!bon.data].join(); if(sig===taxSig) return; taxSig = sig;
+    box.hidden = !ok || !(t || h || taxPick);
+    if(box.hidden){ box.innerHTML = ""; return; }
+    const X = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>`;
+    const barS = "Bar bezahlt zählt hier nicht. Lass dir eine Rechnung geben und überweise.";
+    const chips = taxPick ? `<div class="chips taxc">${TAXT.map(x=>`<button class="chip" data-taxt="${x.id}" aria-pressed="${!!t && t.id===x.id}">${esc(x.n)}</button>`).join("")}</div>` : "";
+    if(t) box.innerHTML = `<div class="taxr on"><span class="taxi" aria-hidden="true">${svgI("check")}</span><span class="taxm"><b>Für die Steuer gemerkt</b><small>${esc(t.n)}</small></span><button class="linkbtn" data-taxchg aria-expanded="${taxPick}">Ändern</button><button class="taxno" data-taxoff aria-label="Nicht mehr merken">${X}</button></div>${chips}
+      <p class="taxh${no?" warn":""}">${no ? barS : esc(taxTip(t, {sub:d.sub, cash, amount:amt}))}${entry && entry.rec ? " Gilt auch für die nächsten Male." : ""}</p>
+      ${taxPart ? `<label class="taxp"><span>Davon zählt</span><input class="input num" id="taxAmt" inputmode="decimal" placeholder="0,00" value="${esc(toInput(d.taxAmt||0))}" autocomplete="off" aria-label="Davon zählt für die Steuer in Euro"></label>` : ""}
+      <div class="taxa">${bon.data ? `<span class="taxb">${svgI("check")}Beleg ist dabei</span>` : `<button class="taxbtn" data-taxbon>${svgI("receipt")}Beleg-Foto</button>`}<button class="linkbtn" data-taxpart>${taxPart ? "Alles zählt" : "Nur ein Teil?"}</button></div>`;
+    else if(h && !taxPick) box.innerHTML = no ? `<div class="taxr"><span class="taxi" aria-hidden="true">${svgI("receipt")}</span><span class="taxm"><b>Bar zählt hier nicht</b><small>Für die Steuer brauchst du Rechnung und Überweisung.</small></span><button class="taxno" data-taxno aria-label="Hinweis ausblenden">${X}</button></div>`
+      : `<div class="taxr"><span class="taxi" aria-hidden="true">${svgI("receipt")}</span><span class="taxm"><b>Steuerlich relevant?</b><small>${esc(h.n)}</small></span><button class="taxyes" data-taxyes="${h.id}">Merken</button><button class="taxno" data-taxno aria-label="Nein, hier nicht mehr fragen">${X}</button></div>`;
+    else box.innerHTML = `<div class="label">Für die Steuer merken unter</div>${chips}`;
+    prepAmountInputs(box); if($("#taxAmt")) $("#taxAmt").oninput = e => { d.taxAmt = parseAmount(e.target.value)||0; }; }
+  $("#taxBox").onclick = e => { const q = s => e.target.closest(s); let b;
+    if(b = q("[data-taxyes]")){ d.tax = b.dataset.taxyes; d.taxAuto = true; }
+    else if(b = q("[data-taxt]")){ d.tax = b.dataset.taxt; d.taxAuto = false; taxPick = false; }
+    else if(q("[data-taxno]")) d.tax = "no";
+    else if(q("[data-taxoff]")){ d.tax = "no"; d.taxAuto = false; taxPick = taxPart = false; d.taxAmt = 0; }
+    else if(q("[data-taxchg]")) taxPick = !taxPick;
+    else if(q("[data-taxpart]")){ taxPart = !taxPart; if(!taxPart) d.taxAmt = 0; }
+    else if(q("[data-taxbon]")){ $("#bonFile").click(); return; }
+    else return;
+    drawTax(); drawX(); if(q("[data-taxpart]") && taxPart) $("#taxAmt").focus(); };
+  taxReady = true; repReady = true; sync();
   const submit = async () => {
     const raw = parseAmount($("#fAmount").value), fxr = fxRateOut(), fxOut = d.type==="out" && fxActive();
     const amount = fxOut ? Math.max(1, Math.round(raw / fxr)) : raw;
@@ -4661,6 +4730,7 @@ function entrySheet(entry, preset){
       if(om==="repay" || (om==="lend" && !(data.ow||{}).amt)){ data.cat = d.cat || "sonstiges"; delete data.parts; if(om==="repay"){ delete data.sub; delete data.place; } }
       if(om==="lend") delete data.parts; }
     if(d.type==="transfer" && fxTrOn() && d.fxOn && fxTValid()) data.fx = {cur:fxTCode(), amt:fxTAmt()};
+    if(data.type==="out" && !data.biz && (taxT(d.tax) || d.tax==="no")){ data.tax = d.tax; if(d.tax!=="no" && d.taxAmt>0 && d.taxAmt<amount) data.taxAmt = d.taxAmt; }
     const repR = d.rep && repOk() ? {id:newId(), next:repNext()} : null;
     if(d.type==="in" && entry && entry.recGot) data.recGot = entry.recGot;
     if(repR) data.recGot = repR.id;
@@ -4670,6 +4740,7 @@ function entrySheet(entry, preset){
     if(bon.changed){ if(bon.data) await PHOTO.put(id, bon.data); else await PHOTO.del(id); }
     if(data.fx && data.type==="transfer" && fxLast()!==data.fx.cur) try { await save("settings","main",{...settingsData(), fxLast:data.fx.cur}); } catch(_){}
     try { await save("entries", id, data); await syncRoundup(id, data);
+      if(entry && entry.rec && (data.tax||null)!==(entry.tax||null)){ const rr = state.recurring.find(x=>x.id===entry.rec); if(rr){ const {id:rid, tax, ...rd} = rr; await store.set("recurring", rid, data.tax ? {...rd, tax:data.tax} : rd); } }
       if(tp && data.account===tp.z.id) await save("entries", newId(), {type:"transfer", noRu:true, relTo:id, from:tp.t.id, to:tp.z.id, amount:tp.v, date:data.date, note:"Vom Tagesgeld für "+(data.place||data.note||catById(data.cat).name), createdAt:Date.now()});
       if(repR) await store.set("recurring", repR.id, {type:"in", amount, name:data.note, interval:d.rep, start:d.date, next:repR.next, cat:data.cat, account:data.account, ...(data.biz?{biz:true}:{}), ...(d.repAsk!==false?{confirm:true}:{})});
       for(const k of splitKids) await store.del("entries", k.id);
@@ -4682,7 +4753,7 @@ function entrySheet(entry, preset){
         else await save("entries", sid, {type:"transfer", amount:x.amount, from:data.account, to:x.to, date:data.date, note:"", split:id, createdAt:Date.now()}); }
       if(entry && (sp.length || splitKids.length)) toast(sp.length ? `Gespeichert, ${money(sp.reduce((s,x)=>s+x.amount,0))} auf ${sp.length} Zip${sp.length>1?"s":""} verteilt` : "Gespeichert, Aufteilung entfernt");
       if(!entry && data.ow){ toast(owTxt(data)+": "+money(data.ow.amt||amount)); if(periodOf(d.date)!==state.month){ state.month=periodOf(d.date); render(); } }
-      else if(d.quick && d.type==="out"){ toast(`${quickName(data)} eingetragen: ${money(amount)}`, () => quickUndo(id)); if(periodOf(d.date)!==state.month){ state.month=periodOf(d.date); render(); } }
+      else if(d.quick && d.type==="out"){ toast(`${quickName(data)} eingetragen: ${money(amount)}`, () => quickUndo(id), taxAfter(id, data)); if(periodOf(d.date)!==state.month){ state.month=periodOf(d.date); render(); } }
       else if(!entry){ toast(sp.length ? `Einnahme eingetragen, ${money(sp.reduce((s,x)=>s+x.amount,0))} auf ${sp.length} Zip${sp.length>1?"s":""} verteilt` : data.fx && d.type==="out" ? `Ausgabe eingetragen: ${fxFmt(raw, data.fx.cur)} = ${money(amount)}` : data.fx ? `Abgehoben: ${fxFmt(data.fx.amt, data.fx.cur)} für ${money(amount)}` : data.parts ? `Ausgabe eingetragen: ${money(amount)}, aufgeteilt` : ({in:"Einnahme",out:"Ausgabe",transfer:"Umbuchung"})[d.type]+" eingetragen: "+money(amount)); if(periodOf(d.date)!==state.month){ state.month=periodOf(d.date); render(); } }
       if(!entry && sp.length) envFill(sp.map(x=>({id:x.to, v:x.amount})));
       if(repR) toast(`${entry?"Gespeichert":"Eingetragen"}, nächstes Mal am ${fmtShort(repR.next)}`); } catch(e){}
@@ -5984,7 +6055,7 @@ async function runRecurring(){
         const eid = "rec-"+r.id+"-"+next;
         if(!state.entries.some(e=>e.id===eid)){
           const base = {amount:r.amount, date:next, note:r.name||"", createdAt:Date.now(), rec:r.id};
-          const data = r.type==="transfer" ? {...base, type:"transfer", from:r.from, to:r.to} : {...base, type:r.type, cat:r.cat, account:r.account, ...(r.sub?{sub:r.sub}:{}), ...(isBizRec(r)?{biz:true}:{})};
+          const data = r.type==="transfer" ? {...base, type:"transfer", from:r.from, to:r.to} : {...base, type:r.type, cat:r.cat, account:r.account, ...(r.sub?{sub:r.sub}:{}), ...(r.tax&&!isBizRec(r)?{tax:r.tax}:{}), ...(isBizRec(r)?{biz:true}:{})};
           await store.set("entries", eid, data); n++;
           // v3.06: Dauerauftrag über PayPal & Co.: fehlendes Guthaben kommt vom verknüpften Konto (wie bei einer normalen Zahlung)
           if(data.type==="out"){ const pa = accById(data.account); if(pa && pa.payFrom && pa.useBal) await syncRoundup(eid, data); }
@@ -6282,7 +6353,7 @@ function recSheet(rec, preset){
   $("#cancel").onclick = () => { $("#sheet").onclick = null; closeSheet(); };
   $("#ok").onclick = async () => {
     const start = $("#rStart").value;
-    const data = {type:d.type, amount:parseAmount($("#rAmount").value), name:$("#rName").value.trim(), interval:d.interval, start, ...(d.icon?{icon:d.icon}:{}),
+    const data = {type:d.type, amount:parseAmount($("#rAmount").value), name:$("#rName").value.trim(), interval:d.interval, start, ...(rec && rec.tax && d.cat===rec.cat && d.sub===rec.sub?{tax:rec.tax}:{}), ...(d.icon?{icon:d.icon}:{}),
       ...(d.span?{span:d.span}:{}), next: recNext(rec, start, d.interval, d.confirm)};
     if(d.type==="transfer"){ data.from = d.from; data.to = d.to; } else { data.cat = d.cat; data.account = d.account; if(d.type==="out" && d.sub) data.sub = d.sub; }
     if(biz && d.type!=="transfer") data.biz = true;
@@ -6486,6 +6557,7 @@ function budgetSheet(){
       ${setGo("zipSet", "Zips", zipsOn() ? "An" : "Aus")}
       ${setSw("tBiz", "Selbstständigkeit", "", bizOn())}
       ${bizOn()?`<label class="srow"><span>Name</span><input class="input" id="bizNameIn" value="${esc(bizName())}" maxlength="30" style="width:11em;text-align:right" autocomplete="off" aria-label="Name der Selbstständigkeit"></label>`:""}
+      ${setSw("tTax", "Steuer-Hinweise", "Fragt beim Eintragen, sammelt in der Übersicht.", taxOn())}
       ${setSw("tOw", "Ausgelegt &amp; zurückgezahlt", "Für andere zahlen und Geld leihen.", owOn())}
       ${setSw("tAch", "Erfolge", "Medaillen, Stufen und Tage-Serie.", achOn())}
     </div>
@@ -6531,6 +6603,7 @@ function budgetSheet(){
   $("#fBudget").onkeydown = e => { if(e.key==="Enter") e.target.blur(); };
   $("#tBiz").onclick = async () => { const on = !bizOn(); try { await setSave({biz:{...((state.settings||{}).biz||{}), on, name: bizName()}}); } catch(_){} again(); toast(on ? "Bereich eingeschaltet, unten neuer Reiter" : "Bereich ausgeblendet"); };
   if($("#bizNameIn")) $("#bizNameIn").onchange = async e => { const name = e.target.value.trim().slice(0,30) || "Selbstständig"; try { await setSave({biz:{...((state.settings||{}).biz||{}), on:true, name}}); } catch(_){} };
+  $("#tTax").onclick = async e => { const on = !taxOn(); setFlip(e, on); await setSave({taxOff:!on}); toast(on ? "Steuer-Hinweise sind an" : "Steuer-Hinweise aus, Gemerktes bleibt gespeichert"); };
   $("#tOw").onclick = async e => { const on = !owOn(); setFlip(e, on); try { await setSave({owOff:!on}); toast(on ? "Ausgelegt ist wieder im Eintrag" : "Ausgelegt ausgeblendet, alte Einträge bleiben"); } catch(_){} };
   $("#tAch").onclick = async e => { const on = !achOn(); setFlip(e, on); try { await setSave({gamify:on}); toast(on ? "Erfolge sind an" : "Erfolge ausgeblendet"); } catch(_){} };
 }
@@ -6585,7 +6658,7 @@ function setHelp(){
 
 // ---- backup reminder (every 14 days) ----
 const APP_NAME = "Zip’s";
-const APP_VERSION = "3.52 (27.12.2026)";
+const APP_VERSION = "3.53 (27.12.2026)";
 const REMIND_DAYS = 14, DAY = 864e5;
 function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
 function lockHintHtml(){
@@ -6653,7 +6726,7 @@ function payGotSheet(r, diff, back){
     const amount = parseAmount($("#pgAmt").value), d = $("#pgDate").value;
     closeSheet();
     const base = {amount, date:d, note:r.name||"", createdAt:Date.now(), rec:r.id, pay:1};
-    await store.set("entries", "rec-"+r.id+"-"+due, r.type==="transfer" ? {...base, type:"transfer", from:r.from, to:r.to} : {...base, type:r.type, cat:r.cat, account:r.account, ...(r.sub?{sub:r.sub}:{}), ...(isBizRec(r)?{biz:true}:{})});
+    await store.set("entries", "rec-"+r.id+"-"+due, r.type==="transfer" ? {...base, type:"transfer", from:r.from, to:r.to} : {...base, type:r.type, cat:r.cat, account:r.account, ...(r.sub?{sub:r.sub}:{}), ...(r.tax&&!isBizRec(r)?{tax:r.tax}:{}), ...(isBizRec(r)?{biz:true}:{})});
     await advance(keep && amount!==r.amount ? {amount} : {}, {due, d, a:amount}); unsnooze(r.id);
     if(!state.navMoved) state.month = curPeriod();
     render(); toast(`${money(amount)} eingetragen`); if(back) back();
@@ -7555,9 +7628,10 @@ function taxReportHtml(Y){
     ${ph.length ? `<div class="tr-bel"><div class="tr-t">Belege</div>${ph.map(({e,nr})=>`<figure><figcaption>Beleg ${nr} · ${esc(e.date.split("-").reverse().join("."))} · ${esc(e.place||e.note||catById(e.cat).name)} · ${e.type==="in"?"":"−"}${eu(e.amount)}</figcaption><img alt="Beleg ${nr}" src="${PHOTO.get(e.id)}"></figure>`).join("")}</div>` : ""}
     <p class="tr-s">Keine Steuerberatung. Bitte mit deinen Unterlagen abgleichen.</p>`;
 }
-function taxReport(Y){
+function taxReport(Y, P){ // P: privat {html, title, file}, sonst Geschäft
+  const html = P ? P.html : () => taxReportHtml(Y);
   const el = document.createElement("div"); el.className = "taxrep"; el.id = "taxrep"; el.setAttribute("role","dialog"); el.setAttribute("aria-modal","true"); el.setAttribute("aria-label","Steuer-Übersicht "+Y);
-  el.innerHTML = `<div class="tr-bar"><button class="linkbtn" data-trclose>Schließen</button><span>Steuer ${Y}</span><button class="linkbtn" data-trshare>Teilen</button><button class="tr-print" data-trprint>Drucken / PDF</button></div><div class="tr-doc">${taxReportHtml(Y)}</div>`;
+  el.innerHTML = `<div class="tr-bar"><button class="linkbtn" data-trclose>Schließen</button><span>Steuer ${Y}</span><button class="linkbtn" data-trshare>Teilen</button><button class="tr-print" data-trprint>Drucken / PDF</button></div><div class="tr-doc">${html()}</div>`;
   document.body.appendChild(el); document.body.classList.add("taxprint"); document.body.style.overflow = "hidden";
   const close = () => { el.remove(); document.body.classList.remove("taxprint"); document.body.style.overflow = ""; };
   el.addEventListener("click", e => {
@@ -7565,9 +7639,129 @@ function taxReport(Y){
     else if(e.target.closest("[data-trprint]")) { try { window.print(); } catch(_){ toast("Drucken geht hier nicht. Nimm „Teilen“."); } }
     else if(e.target.closest("[data-trshare]")){
       const css = [...document.querySelectorAll("style")].map(s=>s.textContent).join("\n").match(/\/\*TAXREP\*\/([\s\S]*?)\/\*\/TAXREP\*\//);
-      const doc = `<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(bizName())} Steuer ${Y}</title><style>${css?css[1]:""}</style></head><body style="margin:0;padding:20px;background:#f3f1ec"><div class="tr-doc">${taxReportHtml(Y)}</div></body></html>`;
-      saveFile(`Zips-Steuer-${Y}-${bizName().replace(/[^\wäöüÄÖÜß-]+/g,"-")}.html`, doc, "text/html"); }
+      const doc = `<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(P ? P.title : bizName())} Steuer ${Y}</title><style>${css?css[1]:""}</style></head><body style="margin:0;padding:20px;background:#f3f1ec"><div class="tr-doc">${html()}</div></body></html>`;
+      saveFile(P ? P.file : `Zips-Steuer-${Y}-${bizName().replace(/[^\wäöüÄÖÜß-]+/g,"-")}.html`, doc, "text/html"); }
   });
+}
+
+// v3.53: Privat für die Steuer merken. Eintrag: e.tax = Thema oder "no" (Nein gesagt), e.taxAmt = nur ein Teil zählt (Cent). Dauerauftrag: r.tax gilt für künftige Buchungen.
+// Regeln nachgelesen am 27.12.2026 (Stand Steuerjahr 2026). Zip’s sagt immer nur „könnte zählen“.
+const TAXT = [
+  {id:"beruf", n:"Beruf", ico:"cap", s:"Auch privat genutzt? Dann zählt nur der Arbeitsanteil.", tip:"Arbeitsmittel, Fachbücher, Fortbildung, Bewerbungen. 1.230 € im Jahr zieht das Finanzamt bei Angestellten automatisch ab. Es lohnt sich, wenn du mit Arbeitsweg und allem anderen darüber kommst."},
+  {id:"haus", n:"Handwerker & Haushalt", ico:"wohnen", bar:true, s:"Nur Arbeits- und Fahrtkosten zählen, kein Material.", tip:"20 % der Arbeits- und Fahrtkosten gehen direkt von der Steuer ab, Material zählt nicht. Du brauchst eine Rechnung und musst überweisen. Schau auch in deine Nebenkostenabrechnung, da steckt oft etwas drin."},
+  {id:"spende", n:"Spenden", ico:"geschenk", s:"Bis 300 € reicht meist der Kontoauszug.", tip:"Bis 300 € pro Spende reicht meist der Kontoauszug. Darüber oder bei Bargeld brauchst du eine Spendenbescheinigung. Der Empfänger muss gemeinnützig sein."},
+  {id:"vorsorge", n:"Versicherungen", ico:"versicherung", s:"Heb die Beitragsrechnung auf.", tip:"Haftpflicht, Unfall, Berufsunfähigkeit und Zusatzversicherungen können zählen, Hausrat und Kasko nicht. Bei Angestellten ist die Grenze von 1.900 € oft schon durch die Krankenversicherung voll."},
+  {id:"gesund", n:"Gesundheit", ico:"gesundheit", s:"Nur was dir niemand erstattet. Heb das Rezept auf.", tip:"Zählt erst ab einer eigenen Grenze, je nach Einkommen und Familie etwa 1 bis 7 % deiner Einkünfte. Nur was dir niemand erstattet. Heb Rezepte und Rechnungen auf."},
+  {id:"kind", n:"Kinderbetreuung", ico:"baby", bar:true, s:"Heb die Rechnung auf.", tip:"80 % der Kosten, höchstens 4.800 € pro Kind und Jahr, bis zum 14. Geburtstag. Du brauchst eine Rechnung und musst überweisen."},
+  {id:"mehr", n:"Sonstiges", ico:"receipt", s:"Frag im Zweifel beim Finanzamt nach.", tip:"Alles, was du selbst gemerkt hast und das in kein Thema passt."}];
+const TAX_SUB = {
+  beruf:{shopping:["Computer","Schreibwaren"], sonstiges:["Bildung","Kurs"]},
+  haus:{wohnen:["Handwerker","Renovierung","Putzhilfe","Schornsteinfeger","Umzug"]},
+  spende:{sonstiges:["Spende"]}, kind:{sonstiges:["Kinderbetreuung"]},
+  gesund:{gesundheit:["Apotheke","Arzt","Zahnarzt","Physiotherapie","Psychotherapie","Krankenhaus","Optiker","Kontaktlinsen","Hörgerät"]},
+  vorsorge:{versicherung:["KFZ","Haftpflicht","Kranken","Zahnzusatz","Berufsunfähigkeit","Motorrad","Auslandskranken","Krankenzusatz","Krankentagegeld","Pflege","Unfall","Risikoleben","Rente","Hundehaftpflicht"]}};
+// Wörter in Notiz oder Ort, ohne Umlaut-Punkte (normS)
+const TAX_RE = [["beruf", /\b(laptop|notebook|monitor|drucker|burostuhl|schreibtisch|fachbuch|fachbucher|fachliteratur|fortbildung|weiterbildung|arbeitskleidung|sicherheitsschuhe|bewerbung|bewerbungsfoto|gewerkschaft|steuerberater|steuerberatung|wiso|taxfix|smartsteuer)\b/],
+  ["haus", /\b(handwerker|klempner|installateur|elektriker|malerbetrieb|schornsteinfeger|putzhilfe|putzfrau|umzugsfirma|umzugsunternehmen|heizungswartung)\b/],
+  ["spende", /\b(spende|unicef|rotes kreuz|drk|caritas|arzte ohne grenzen|wwf|greenpeace|brot fur die welt|misereor|sos.kinderdorf)\b/],
+  ["kind", /\b(kita|kindergarten|kinderkrippe|tagesmutter|babysitter)\b/],
+  ["gesund", /\b(zahnersatz|zahnarzt|brille|zuzahlung|krankengymnastik)\b/]];
+const taxOn = () => !((typeof state!=="undefined" && state.settings) || {}).taxOff;
+const taxT = id => TAXT.find(t=>t.id===id) || null;
+const taxAble = e => e.type==="out" && !e.auto && !e.biz && !isKorr(e) && ownAmt(e)>0;
+const taxVal = e => Math.min(ownAmt(e), e.taxAmt>0 ? e.taxAmt : Infinity);
+const taxKey = e => [e.cat, e.sub||"", normS(e.place||e.note||"")].join("|");
+const taxCash = e => isCashAcc(accOf(e));
+// Letzte Antwort je Ort und Kategorie: wer „Nein“ sagt, wird dort nicht wieder gefragt
+function taxAnswers(){ const m = new Map(); for(const e of state.entries) if(e.tax){ const k = taxKey(e), o = m.get(k), at = e.date+String(e.createdAt||0).padStart(15,"0"); if(!o || at>o.at) m.set(k, {at, v:e.tax}); } return m; }
+function taxHint(e, ans){
+  if(!e.cat || e.cat==="geschenke" || e.cat==="lebensmittel" || e.cat==="restaurant") return null;
+  let t = null;
+  for(const [k, m] of Object.entries(TAX_SUB)) if((m[e.cat]||[]).includes(e.sub)) t = k;
+  if(!t){ const h = normS([e.note, e.place].filter(Boolean).join(" ")), r = h && TAX_RE.find(([,re])=>re.test(h)); t = r ? r[0] : null; }
+  if(!t || ((state.settings||{}).taxMute||[]).includes(t)) return null;
+  const a = (ans||taxAnswers()).get(taxKey(e)); return a && a.v==="no" ? null : t;
+}
+const taxTip = (t, e) => t.id==="vorsorge" && (e.sub==="KFZ" || e.sub==="Motorrad") ? "Nur der Haftpflicht-Teil zählt, nicht die Kasko."
+  : t.id==="spende" && e.cash ? "Bar gespendet? Dann brauchst du eine Spendenbescheinigung."
+  : t.id==="spende" && e.amount>30000 ? "Über 300 € brauchst du eine Spendenbescheinigung." : t.s;
+function taxData(Y){
+  const y = String(Y), ans = taxAnswers(), rows = [], G = new Map();
+  for(const e of state.entries){ if(!e.date.startsWith(y) || !taxAble(e)) continue;
+    if(taxT(e.tax)){ rows.push(e); continue; }
+    if(e.tax || (e.parts||[]).length || e.date>dayOffset(0)) continue;
+    const t = taxHint(e, ans); if(!t || (taxT(t).bar && taxCash(e))) continue;
+    const k = e.rec ? "r|"+e.rec : taxKey(e), g = G.get(k) || {t, l:[], rec:e.rec||null}; g.l.push(e); G.set(k, g); }
+  rows.sort((a,b)=> a.date===b.date ? (a.createdAt||0)-(b.createdAt||0) : (a.date<b.date?-1:1));
+  const groups = TAXT.map(t=>({t, l:rows.filter(e=>e.tax===t.id)})).filter(g=>g.l.length).map(g=>({...g, sum:g.l.reduce((s,e)=>s+taxVal(e),0)}));
+  const maybe = [...G.values()].map(g=>({...g, sum:g.l.reduce((s,e)=>s+ownAmt(e),0)})).sort((a,b)=>b.sum-a.sum);
+  return {Y, rows, groups, maybe, sum:groups.reduce((s,g)=>s+g.sum,0), ph:rows.filter(e=>e.photo).length};
+}
+const taxHas = D => D.rows.length + D.maybe.length > 0;
+function taxRowHtml(){
+  if(!taxOn()) return "";
+  const y = new Date().getFullYear(); let D = taxData(y); if(!taxHas(D)) D = taxData(y-1); if(!taxHas(D)) return "";
+  const s = [D.rows.length ? `${D.rows.length} gemerkt` : "", D.maybe.length ? `${D.maybe.length} ${D.maybe.length===1?"könnte":"könnten"} zählen` : ""].filter(Boolean).join(" · ");
+  return `<button class="recsum" id="taxOpen" data-y="${D.Y}"><span class="rl"><b>Für die Steuer ${D.Y}</b><span>${s}</span></span>${D.sum?`<span class="rr"><b class="num">${money(D.sum)}</b><span>gemerkt</span></span>`:""}
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>`;
+}
+// Mehrere Einträge auf einmal markieren, gibt eine Funktion zum Rückgängigmachen zurück
+async function taxSet(ids, v, recId){
+  const old = [], r = recId && state.recurring.find(x=>x.id===recId);
+  for(const id of ids){ const e = state.entries.find(x=>x.id===id); if(!e) continue; const {id:_, ...data} = e; old.push([id, data]); await save("entries", id, {...data, tax:v}); }
+  if(r){ const {id, ...rd} = r; await save("recurring", id, {...rd, tax:v}); }
+  return async () => { for(const [id, data] of old) await save("entries", id, data);
+    const n = r && state.recurring.find(x=>x.id===r.id); if(n){ const {id, tax, ...rd} = n; await save("recurring", id, r.tax ? {...rd, tax:r.tax} : rd); } };
+}
+// Nach dem Eintragen in zwei Tipps: leise Frage in der Meldung
+function taxAfter(id, data){
+  if(!taxOn() || data.tax) return null; const e = {...data, id}, t = taxAble(e) && taxHint(e); if(!t || (taxT(t).bar && taxCash(e))) return null;
+  return {l:"Für Steuer merken", f: async () => { await taxSet([id], t); toast("Für die Steuer gemerkt: "+taxT(t).n, null, {l:"Beleg dazu", f: () => { const x = state.entries.find(y=>y.id===id); if(x) entrySheet(x); }}); }};
+}
+function taxCollect(Y0){
+  const X = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>`, CH = `<svg class="chv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>`;
+  const now = new Date().getFullYear(), ys = [...new Set(state.entries.filter(e=>e.type==="out" && e.date).map(e=>+e.date.slice(0,4)))].filter(y=>y<=now).sort((a,b)=>b-a);
+  const years = ys.filter(y => y===now || y===Y0 || taxHas(taxData(y))).slice(0,6);
+  let Y = Y0 || now, all = false; const open = new Set();
+  openSheet(`<div class="sheet-head"><span style="width:36px;flex:none"></span><h3 id="sheetTitle">Für die Steuer</h3><button class="xbtn" id="cancel" aria-label="Schließen">${X}</button></div><div id="tcBody" class="tcbody"></div>`);
+  $("#cancel").onclick = closeSheet;
+  const nameOf = g => { const e = g.l[g.l.length-1]; return e.place || e.note || e.sub || catById(e.cat).name; };
+  const draw = () => { const box = $("#tcBody"); if(!box) return; const D = taxData(Y), [w,c] = money(D.sum).replace(/\s?€/,"").split(","), M = all ? D.maybe : D.maybe.slice(0,4), mute = (state.settings||{}).taxMute||[];
+    box.innerHTML = `${years.length>1?`<div class="chips tcy">${years.map(y=>`<button class="chip" data-tcy="${y}" aria-pressed="${y===Y}">${y}</button>`).join("")}</div>`:""}
+      <div class="tchero"><div class="label">Gemerkt ${Y}</div><div class="big num">${esc(w)}<span class="cents">,${esc(c||"00")} €</span></div><p class="hint">${D.rows.length ? `${D.rows.length} ${D.rows.length===1?"Ausgabe":"Ausgaben"}, ${D.ph===D.rows.length?"alle":D.ph||"keine"} mit Beleg-Foto` : "Noch nichts gemerkt."}</p></div>
+      ${D.maybe.length ? `<div><div class="label tcl">Könnte auch zählen</div><ul class="tcm">${M.map((g,i)=>`<li><span class="tcn"><b>${esc(nameOf(g))}</b><small>${esc(taxT(g.t).n)}${g.l.length>1?` · ${g.l.length}×`:` · ${esc(fmtShort(g.l[0].date))}`} · <span class="num">${money(g.sum)}</span></small></span><button class="taxyes" data-tcok="${i}">Merken</button><button class="taxno" data-tcno="${i}" aria-label="${esc(nameOf(g))}: nicht für die Steuer">${X}</button></li>`).join("")}</ul>${D.maybe.length>M.length?`<button class="morebtn" data-tcall>Alle ${D.maybe.length} anzeigen</button>`:""}</div>` : ""}
+      ${D.groups.length ? `<div><div class="label tcl">Gemerkt nach Thema</div><div class="tcg">${D.groups.map(g=>`<div><button class="tcgh" data-tcg="${g.t.id}" aria-expanded="${open.has(g.t.id)}"><span class="badge" aria-hidden="true">${svgI(g.t.ico)}</span><span class="tcn"><b>${esc(g.t.n)}</b><small>${g.l.length} ${g.l.length===1?"Ausgabe":"Ausgaben"}</small></span><b class="num">${money(g.sum)}</b>${CH}</button>${open.has(g.t.id) ? `<div class="tcgb"><p class="hint">${esc(g.t.tip)}</p><ul class="entries">${g.l.slice().reverse().map(e=>qRow(e)+(taxVal(e)<e.amount?`<li class="tcpart">Davon zählen <b class="num">${money(taxVal(e))}</b></li>`:"")).join("")}</ul></div>` : ""}</div>`).join("")}</div></div>
+      <div class="tcout"><button class="srow two txbtn" id="tcRep"><span>Übersicht mit Belegfotos<small>Zum Ansehen, Teilen oder als PDF sichern</small></span>${CH}</button><button class="srow two txbtn" id="tcCsv"><span>Tabelle (Excel, Numbers)<small>Jede Ausgabe eine Zeile, mit Beleg-Nummer</small></span>${CH}</button></div>` : ""}
+      <details class="tcq"><summary>Wonach soll Zip’s fragen?</summary><div class="chips">${TAXT.filter(t=>t.id!=="mehr").map(t=>`<button class="chip" data-tcmute="${t.id}" aria-pressed="${!mute.includes(t.id)}">${esc(t.n)}</button>`).join("")}</div></details>
+      <p class="hint tcfoot">Zip’s sammelt nur. Was wirklich zählt, entscheidet das Finanzamt.${bizOn()?` ${esc(bizName())} hat eine eigene Steuer-Übersicht im Reiter ${esc(bizName())}.`:""}</p>`;
+    const act = async (g, v) => { const undo = await taxSet(g.l.map(e=>e.id), v, g.rec); draw(); toast(v==="no" ? "Zip’s fragt hier nicht mehr" : `${nameOf(g)} gemerkt`, async () => { await undo(); draw(); }); };
+    box.onclick = async e => { const q = s => e.target.closest(s); let b;
+      if(b = q("[data-tcy]")){ Y = +b.dataset.tcy; all = false; open.clear(); draw(); }
+      else if(b = q("[data-tcok]")){ b.disabled = true; const g = M[+b.dataset.tcok]; await act(g, g.t); }
+      else if(b = q("[data-tcno]")){ b.disabled = true; await act(M[+b.dataset.tcno], "no"); }
+      else if(q("[data-tcall]")){ all = true; draw(); }
+      else if(b = q("[data-tcg]")){ const k = b.dataset.tcg; if(!open.delete(k)) open.add(k); draw(); }
+      else if(b = q("[data-edit]")){ const x = state.entries.find(y=>y.id===b.dataset.edit); if(x) entrySheet(x); }
+      else if(b = q("[data-tcmute]")){ const k = b.dataset.tcmute, m = ((state.settings||{}).taxMute||[]), on = m.includes(k); await save("settings","main",{...settingsData(), taxMute: on ? m.filter(x=>x!==k) : m.concat(k)}); draw(); const dt = $("#tcBody .tcq"); if(dt) dt.open = true; }
+      else if(q("#tcRep")){ closeSheet(); taxReport(Y, {html:() => taxPrivHtml(Y), title:"Privat", file:`Zips-Steuer-${Y}-Privat.html`}); }
+      else if(q("#tcCsv")) taxPrivCsv(Y); }; };
+  draw();
+}
+const taxDesc = e => [e.place, e.note, e.sub].filter(Boolean).join(" · ") || catById(e.cat).name;
+function taxPrivCsv(Y){
+  const D = taxData(Y), q = v => `"${String(v==null?"":v).replace(/"/g,'""')}"`, eu = c => (c/100).toFixed(2).replace(".",","), txt = s => /^[=+\-@]/.test(s) ? "'"+s : s;
+  const out = [["Beleg-Nr.","Datum","Thema","Beschreibung","Konto","Bezahlt","Davon für die Steuer","Belegfoto"]]; let nr = 0;
+  D.groups.forEach(g => { g.l.forEach(e => out.push([++nr, e.date.split("-").reverse().join("."), g.t.n, txt(taxDesc(e)), txt(accName(e.via||accOf(e))), eu(e.amount), eu(taxVal(e)), e.photo?"ja":""])); out.push(["","",g.t.n,"Summe","","",eu(g.sum),""]); });
+  out.push(["","","Alles zusammen","","","",eu(D.sum),""]);
+  saveFile(`Zips-Steuer-${Y}-Privat.csv`, "\ufeff"+out.map(r=>r.map(q).join(";")).join("\r\n"), "text/csv").then(ok => { if(ok) toast("Tabelle gespeichert"); });
+}
+function taxPrivHtml(Y){
+  const D = taxData(Y); let nr = 0; const L = D.groups.map(g=>({...g, l:g.l.map(e=>({e, nr:++nr}))})), ph = L.flatMap(g=>g.l).filter(x=>PHOTO.get(x.e.id)), day = e => e.date.split("-").reverse().join(".");
+  return `<div class="tr-h"><p class="tr-k">Private Ausgaben für die Steuererklärung</p><div class="tr-y">${Y}</div><p class="tr-s">Erstellt am ${new Date().toLocaleDateString("de-DE")} mit Zip’s. Beträge wie eingetragen.</p></div>
+    <div class="tr-sum">${L.map(g=>`<div><span>${esc(g.t.n)}</span><b>${money(g.sum)}</b></div>`).join("")}<div class="tot"><span>Gemerkt</span><b>${money(D.sum)}</b></div></div>
+    ${L.map(g=>`<div class="tr-sec"><div class="tr-t">${esc(g.t.n)}</div><p class="tr-s" style="margin-bottom:8px">${esc(g.t.tip)}</p><table class="tr-list"><thead><tr><th>Nr.</th><th>Datum</th><th>Beschreibung</th><th class="r">Betrag</th></tr></thead><tbody>${g.l.map(({e,nr})=>`<tr><td>${nr}${e.photo?" 📎":""}</td><td>${esc(day(e).slice(0,6))}</td><td>${esc(taxDesc(e))}<small class="tr-c">${esc(accName(e.via||accOf(e)))}${taxVal(e)<e.amount?" · bezahlt "+money(e.amount):""}</small></td><td class="r">${money(taxVal(e))}</td></tr>`).join("")}</tbody></table></div>`).join("")}
+    ${ph.length ? `<div class="tr-bel"><div class="tr-t">Belege</div>${ph.map(({e,nr})=>`<figure><figcaption>Beleg ${nr} · ${esc(day(e))} · ${esc(e.place||e.note||catById(e.cat).name)} · ${money(e.amount)}</figcaption><img alt="Beleg ${nr}" src="${PHOTO.get(e.id)}"></figure>`).join("")}</div>` : ""}
+    <p class="tr-s">Keine Steuerberatung. Was zählt, entscheidet das Finanzamt.</p>`;
 }
 
 // ---- v3.20: Schnell-Eintrag per Link (Vorbereitung für Siri/Kurzbefehle in der App) ----
@@ -7994,7 +8188,7 @@ function entryHay(e){
   const c = e.cat ? catById(e.cat) : null, d = new Date((e.date||"")+"T12:00");
   const ids = e.type==="transfer" ? [e.from, e.to] : [accOf(e), e.via, e.zip];
   return normS([e.note, e.place, e.sub, c && c.name, ...(e.parts||[]).map(p=>catById(p.cat).name), ...ids.filter(Boolean).map(id=>accName(id)),
-    e.ow && e.ow.p, e.ow && owTxt(e), e.type==="in"?"einnahme":e.type==="transfer"?"umbuchung":"ausgabe", e.biz ? bizName() : "", e.photo ? "beleg bon foto" : "",
+    e.ow && e.ow.p, e.ow && owTxt(e), e.type==="in"?"einnahme":e.type==="transfer"?"umbuchung":"ausgabe", e.biz ? bizName() : "", e.photo ? "beleg bon foto" : "", taxT(e.tax) ? "steuer "+taxT(e.tax).n : "",
     isNaN(d) ? "" : d.toLocaleDateString("de-DE",{day:"numeric",month:"long",year:"numeric"}), isNaN(d) ? "" : d.toLocaleDateString("de-DE"), e.fx ? e.fx.cur : ""].filter(Boolean).join(" · "));
 }
 function amtMatch(tok, e){
@@ -8123,6 +8317,7 @@ document.addEventListener("click", async e => {
   const mst = e.target.closest("[data-msstat]"); if(mst){ msInfoSheet(mst.dataset.msstat); return; }
   if(e.target.closest("#msLater")){ try { localStorage.setItem("hhb.msSnooze", String(Date.now()+DAY)); } catch(_){} render(); return; }
   if(e.target.closest("#aboOpen")){ aboSheet(); return; }
+  const txo = e.target.closest("#taxOpen"); if(txo){ taxCollect(+txo.dataset.y); return; }
   if(e.target.closest("#fixFills")){ fixFillsSheet(); return; }
   if(e.target.closest("#ksGo") || e.target.closest("#ksOpen")){ ksSheet(); return; }
   if(e.target.closest("#ksLater")){ try { localStorage.setItem("hhb.ksSnooze", String(Date.now()+3*DAY)); } catch(_){} render(); return; }
