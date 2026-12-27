@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-RSmbBz3mF8gU1KlCjpSAWJ21f+J5v747XU2PiwfBHWY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-89BniZP0l89KTF5CHbCpX5fiQWjQbFXXhIL7MZktvfA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Zip’s – Ausgaben im Überblick</title>
@@ -1912,7 +1912,7 @@ section:has(.bizadd)+.empty{display:none!important}
 .dprange{display:flex;justify-content:center;gap:4px}.dprange button{border:0;background:none;color:var(--muted);font:inherit;font-size:.84rem;font-weight:500;min-height:40px;padding:0 14px;border-radius:999px}.dprange button[aria-pressed="true"]{background:var(--chip);color:var(--ink)}
 .dpacts{display:flex;gap:10px}.dpacts>button{flex:1;margin:0;min-height:48px}.dpacts [hidden]{display:none}.dpsec{border:1px solid var(--line);background:none;color:var(--ink);border-radius:999px;font:inherit;font-weight:600}
 .dvform[hidden],#pdForm[hidden],#dvHist [hidden]{display:none}.dvdel{align-self:center;color:var(--danger)!important;min-height:40px}.dvdel[hidden]{display:none}
-.dptot b{text-align:right}.dptot b small{display:block;font-weight:500;color:var(--muted)}.dptot .dpadd{color:var(--brass)}#pdForm{border-top:0!important;padding-top:0}#pdForm .hint{margin:10px 0 0}
+.dptot b{text-align:right}.dptot b small{display:block;font-weight:500;color:var(--muted)}.dptot .dpadd{color:var(--brass)}#pdForm,#dnForm{border-top:0!important;padding-top:0}#pdForm .hint,#dnForm .hint{margin:10px 0 0}#dnOpen>span{flex:none}#dnOpen .dpadd{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#dnIn{text-align:left;font-size:1rem}.ptile .pt-l{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
 #dvHist .wact small{margin:0 6px 0 0}.dpall{justify-content:center!important;color:var(--muted)!important}
 /* ===== v3.47.9 Übersicht neu: Zifferblatt, eine Zahlenzeile, eine Karte Ausgaben ===== */
 #monthNav{flex:1;min-width:0}
@@ -2577,6 +2577,8 @@ const zipsOn = () => state.settings.zips !== false;
 const hasDepot = () => state.accounts.some(a=>a.kind==="depot");
 const pairOf = a => a && a.kind==="konto" && a.depot ? state.accounts.find(x=>x.id===a.depot && x.kind==="depot") : null;
 const depName = n => String(n||"").replace(/(\s+depot)+\s*$/i,"").trim()+" Depot";
+// v3.57: Depot mit eigenem Namen (named), sonst heißt es automatisch wie die Bank
+const depOwn = dp => dp && dp.kind==="depot" && dp.named ? dp.name : "";
 const isPairedDepot = id => state.accounts.some(k=>k.kind==="konto" && k.depot===id);
 // v2.87: Konto + Depot einer Bank erscheinen als EIN Ding. In Auswahl-Listen ein Chip, darunter „Guthaben | Depot“.
 const pairKonto = id => { const k = id && state.accounts.find(x=>x.kind==="konto" && x.depot===id); return k && pairOf(k) ? k : null; };
@@ -2585,7 +2587,7 @@ function pairSubHtml(sel, attr){ const k = accById(pairMain(sel)), dp = pairOf(k
   return `<div class="pairseg" role="group" aria-label="${esc(k.name)}: Guthaben oder Depot"><button type="button" data-${attr}="${esc(k.id)}" aria-pressed="${sel===k.id}">${svgI("bank")}<span>Guthaben<small class="num">${money(balance(k))}</small></span></button><button type="button" data-${attr}="${esc(dp.id)}" aria-pressed="${sel===dp.id}">${svgI("invest")}<span>Depot<small class="num">${money(depNow(dp))}</small></span></button></div>`; }
 // Auswahl in Von/Nach: Chip tippt die Bank an, die Unterauswahl entscheidet Guthaben oder Depot
 // v3.09: „Trade Republic → ins Depot“ statt „Trade Republic → Trade Republic Depot“
-const trWhere = (f, t) => { const pk = pairKonto(t); return pk && pk.id===f ? accName(f)+" → ins Depot" : accName(f)+" → "+accName(t); };
+const trWhere = (f, t) => { const pk = pairKonto(t); return pk && pk.id===f ? accName(f)+" → "+(depOwn(accById(t)) || "ins Depot") : accName(f)+" → "+accName(t); };
 // v3.08: Depot ist kein eigenes Konto mehr in Listen. Nach-Liste zeigt bei Von = Bank mit Depot einen Chip „Ins Depot“.
 function pairPick(d, side, id){ const o = side==="from" ? "to" : "from"; d[side] = id; if(d[o]===id) d[o] = null;
   if(side==="from"){ const pk = pairKonto(d.to); if(pk && pk.id!==d.from) d.to = null;
@@ -2604,7 +2606,7 @@ document.addEventListener("click", e => { const m = e.target.closest("[data-more
   const c = e.target.closest(".allopen .chip:not(.ghost)"); if(c){ const box = c.closest(".allopen"); if(!box.querySelector("[data-delacc]")) box.classList.remove("allopen"); } }, true);
 function depChips(d, attr, side){ const sel = d[side], out = [];
   state.accounts.filter(a=>a.kind==="depot" && pairKonto(a.id)).forEach(dp => { const k = pairKonto(dp.id);
-    if(side==="to" ? (k.id===d.from || dp.id===sel) : true) out.push(`<button class="chip depchip" data-${attr}="${esc(dp.id)}" aria-pressed="${dp.id===sel}">${svgI("invest")}${k.id===d.from && side==="to" ? "Ins Depot" : k.id===d.to && side==="from" ? "Aus dem Depot" : esc(k.name)+" · Depot"}</button>`); });
+    if(side==="to" ? (k.id===d.from || dp.id===sel) : true) out.push(`<button class="chip depchip" data-${attr}="${esc(dp.id)}" aria-pressed="${dp.id===sel}">${svgI("invest")}${k.id===d.from && side==="to" ? esc(depOwn(dp)) || "Ins Depot" : k.id===d.to && side==="from" ? esc(depOwn(dp)) || "Aus dem Depot" : esc(k.name)+" · "+(esc(depOwn(dp)) || "Depot")}</button>`); });
   return out.join(""); }
 const umschlaege = () => !zipsOn() ? [] : state.accounts.filter(a=>a.kind==="umschlag" && !a.closed).sort((a,b)=>(a.order||0)-(b.order||0));
 const konten = () => state.accounts.filter(a=>a.kind!=="ziel" && a.kind!=="umschlag" && !a.biz).sort((a,b)=>(a.order||0)-(b.order||0));
@@ -2975,9 +2977,9 @@ function boot(){
     if(ch) local.write("accounts", accs); if(che) local.write("entries", ents); } catch(e){}
   // Doppeltes Depot zusammenführen: lose Depot-Konten mit gleichem Namen wie das Depot eines Kontos gehen darin auf
   try { const accs = local.read("accounts"); let ch = false;
-    for(const [kid, k] of Object.entries(accs)){ const did = k.kind==="konto" && k.depot; const D = did && accs[did]; if(!D) continue;
+    for(const [kid, k] of Object.entries(accs)){ const did = k.kind==="konto" && k.depot; const D = did && accs[did]; if(!D || D.named) continue;
       const norm = n => String(n||"").toLowerCase().replace(/\s+/g," ").trim();
-      for(const [xid, x] of Object.entries(accs)){ if(xid===did || x.kind!=="depot" || Object.values(accs).some(o=>o.kind==="konto" && o.depot===xid)) continue;
+      for(const [xid, x] of Object.entries(accs)){ if(xid===did || x.kind!=="depot" || x.named || Object.values(accs).some(o=>o.kind==="konto" && o.depot===xid)) continue;
         if(norm(x.name)!==norm(D.name) && norm(x.name)!==norm(depName(k.name)) && norm(x.name)!==norm(k.name)) continue;
         const ents = local.read("entries"), recs = local.read("recurring"); let n = 0;
         const fix = o => { for(const f of ["from","to","account"]) if(o[f]===xid){ o[f] = did; n++; } };
@@ -4040,7 +4042,7 @@ function entryRow(e, ctx, lite){
     const label = e.topup ? "Aufgeladen" : bizTrK(e) ? BIZ_TR[bizTrK(e)] : e.auto && !e.parkRel ? "Round-up" : e.park ? (fromKind==="umschlag" ? "Zip-Geld aufs Konto" : "Abgehoben für Zip") : toKind==="umschlag" ? "In Zip gesteckt" : fromKind==="umschlag" ? "Aus Zip genommen" : ({ziel:"Zurückgelegt", bar:"Abgehoben", depot:"Investiert"})[toKind] || "Umbuchung";
     return `<li><button class="entry" data-edit="${esc(e.id)}">
       <span class="badge" style="--bc:var(${label==="Investiert"||label==="Round-up"?"--c4":(accById(e.to)||{}).kind==="umschlag"||(accById(e.from)||{}).kind==="umschlag"?"--c5":"--c1"})" aria-hidden="true">${svgI(label==="Investiert"||label==="Round-up"?"invest":(accById(e.to)||{}).kind==="umschlag"||(accById(e.from)||{}).kind==="umschlag"?"zip":label==="Abgehoben"?"atm":label==="Zurückgelegt"?"ziel":"transfer")}</span>
-      <span class="mid"><div class="t">${esc(e.note || label)}${e.fx ? ` <span class="fxt">${esc(fxFmt(e.fx.amt, e.fx.cur))}</span>` : ""}</div><div class="s">${dt}${esc(ctx && e.from===ctx && (accById(e.to)||{}).kind==="depot" ? "Ins Depot" : !ctx && pairKonto(e.to) && pairKonto(e.to).id===e.from ? accName(e.from)+" · ins Depot" : ctx && e.to===ctx ? "Von "+accName(e.from) : ctx ? "Nach "+accName(e.to) : accName(e.from)+" → "+accName(e.to))}${wru ? (wruOn ? ` · ${money(e.amount)} + ${money(wru.amount)} Round-up` : ` · Round-up ${money(wru.amount)}`) : ""}</div></span>
+      <span class="mid"><div class="t">${esc(e.note || label)}${e.fx ? ` <span class="fxt">${esc(fxFmt(e.fx.amt, e.fx.cur))}</span>` : ""}</div><div class="s">${dt}${esc(ctx && e.from===ctx && (accById(e.to)||{}).kind==="depot" ? (depOwn(accById(e.to)) ? "In "+depOwn(accById(e.to)) : "Ins Depot") : !ctx && pairKonto(e.to) && pairKonto(e.to).id===e.from ? accName(e.from)+(depOwn(accById(e.to)) ? " → "+depOwn(accById(e.to)) : " · ins Depot") : ctx && e.to===ctx ? "Von "+accName(e.from) : ctx ? "Nach "+accName(e.to) : accName(e.from)+" → "+accName(e.to))}${wru ? (wruOn ? ` · ${money(e.amount)} + ${money(wru.amount)} Round-up` : ` · Round-up ${money(wru.amount)}`) : ""}</div></span>
       <span class="a num ${ctx && !e.park && e.to===ctx ? "pos" : ""}" ${ctx && !e.park?"":`style="color:var(--muted)"`}>${ctx && !e.park ? (e.to===ctx?"+":minus) : ""}${money(e.amount + (wruOn && !e.park ? wru.amount : 0))}</span>
     </button></li>`;
   }
@@ -4435,7 +4437,7 @@ function entrySheet(entry, preset){
       const short = !fix && ((same && !!entry.ruSkip) || !ruCan(ra, ruBase, rv, entry && entry.id, {date:d.date, createdAt: entry ? entry.createdAt : null}));
       ruNo = short && !d.ruKeep; ruSame = !!same;
       if(ruNo) $("#ruHint").innerHTML = `<span class="ru-t">Kein Round-up, zu wenig Guthaben</span><button type="button" class="linkbtn ru-sw" data-rukeep="1">Trotzdem</button>`;
-      else      $("#ruHint").innerHTML = `<span class="ru-ic" aria-hidden="true">${svgI("invest")}</span><span class="ru-t"><b class="num">+${money(rv)}</b> Round-up <span class="ru-to">→ ${ra.roundupTo===ra.depot ? "Depot" : esc(accName(ra.roundupTo))}</span></span>${short ? `<button type="button" class="linkbtn ru-sw" data-rukeep="">Weglassen</button>` : `<span class="ru-calc num">${money(diff)} × ${ra.roundup}</span>`}`; $("#ruHint").classList.toggle("off", ruNo); }
+      else      $("#ruHint").innerHTML = `<span class="ru-ic" aria-hidden="true">${svgI("invest")}</span><span class="ru-t"><b class="num">+${money(rv)}</b> Round-up <span class="ru-to">→ ${ra.roundupTo===ra.depot ? esc(depOwn(accById(ra.depot))) || "Depot" : esc(accName(ra.roundupTo))}</span></span>${short ? `<button type="button" class="linkbtn ru-sw" data-rukeep="">Weglassen</button>` : `<span class="ru-calc num">${money(diff)} × ${ra.roundup}</span>`}`; $("#ruHint").classList.toggle("off", ruNo); }
   };
   $("#ruHint").onclick = e => { const b = e.target.closest("[data-rukeep]"); if(b){ d.ruKeep = !!b.dataset.rukeep; sync(); } };
   function drawFx(){
@@ -4971,8 +4973,8 @@ function depValSheet(a, back){
   const [w, c] = money(Math.abs(now)).replace(/\s?€/,"").split(",");
   const hist = vals.map((x,i)=>({...x, ch: i ? x.v - vals[i-1].v - balAt(a, x.d) + balAt(a, vals[i-1].d) : null})).reverse(), bank = esc(k ? k.name : "Bank");
   openSheet(`
-    <div class="sheet-head"><span style="width:36px;flex:none"></span><h3 id="sheetTitle">${esc(k ? k.name : a.name)}</h3><button class="xbtn" id="cancel" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <div class="ahero dhero"><div class="label">Depot${last && last.d<today ? ` · Stand ${esc(fmtDM(last.d))}` : ""}</div><div class="big num">${now<0?"−":""}${esc(w)}<span class="cents">,${esc(c)} €</span></div></div>
+    <div class="sheet-head"><span style="width:36px;flex:none"></span><h3 id="sheetTitle">${esc(k ? depOwn(a) || k.name : a.name)}</h3><button class="xbtn" id="cancel" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="ahero dhero"><div class="label">Depot${k && depOwn(a) ? ` bei ${bank}` : ""}${last && last.d<today ? ` · Stand ${esc(fmtDM(last.d))}` : ""}</div><div class="big num">${now<0?"−":""}${esc(w)}<span class="cents">,${esc(c)} €</span></div></div>
     <div id="dvPerf">${depPerfHtml(a)}</div>
     <div class="dpacts"><button class="primary" id="dvOpen" aria-expanded="false" aria-controls="dvForm">Wert eintragen</button>${k ? `<button class="dpsec" id="dvInv">Investieren</button>` : ""}</div>
     <div class="dvform" id="dvForm"${vals.length?" hidden":""}><div class="label" id="dvTitle">Was ist dein Depot wert?</div>
@@ -4984,6 +4986,8 @@ function depValSheet(a, back){
       <div id="pdForm" hidden><div class="dvrow"><label class="dvin"><input id="pdAmt" class="num" inputmode="decimal" value="${paid===null?"":esc(toInput(paid))}" placeholder="0,00" aria-label="Insgesamt eingezahlt in Euro" autocomplete="off"><span>€</span></label><button class="primary" id="pdOk">Speichern</button></div><p class="hint">Alles, was du je ins Depot gesteckt hast. Rechne einfach: Depotwert minus der Gewinn, den dir die ${bank}-App insgesamt anzeigt. Neue Einzahlungen zählt ${APP_NAME} selbst dazu.</p></div></div>` : ""}
     ${(() => { const L = state.recurring.filter(r=>isPlan(r) && r.to===a.id); return `<div class="sgl label sgadd"><span>Sparpläne</span><button class="linkbtn" data-planfor>+ Sparplan</button></div>${L.length ? `<ul class="accs recs">${L.map(r=>recRow(r)).join("")}</ul>` : `<p class="hint" style="margin:0 4px">Noch keiner hinterlegt.</p>`}`; })()}
     ${hist.length ? `<div class="sgl label">Eingetragene Werte</div><div class="sgroup" id="dvHist">${hist.map((x,i)=>`<button class="srow wrow" data-dvedit="${esc(x.d)}"${i>3?" hidden":""} aria-label="Wert vom ${esc(fmtDM(x.d))} ändern"><span>${esc(x.d===today?"Heute":fmtDM(x.d))}</span><span class="wact">${x.ch!==null&&x.ch?`<small class="num ${tone(x.ch)}">${signed(x.ch)}</small>`:""}<b class="num">${money(x.v)}</b></span></button>`).join("")}${hist.length>4 ? `<button class="srow dpall" id="dvAll">Alle ${hist.length} Werte</button>` : ""}</div>` : ""}
+    ${k ? `<div class="sgroup dptot"><button class="srow wrow" id="dnOpen" aria-expanded="false" aria-controls="dnForm"><span>Name des Depots</span><b class="dpadd">${esc(depOwn(a)) || "Ändern"}</b></button>
+      <div id="dnForm" hidden><div class="dvrow"><label class="dvin"><input id="dnIn" maxlength="40" value="${esc(depOwn(a))}" placeholder="${esc(depName(k.name))}" aria-label="Name des Depots" autocomplete="off"></label><button class="primary" id="dnOk">Speichern</button></div><p class="hint">Dein Konto heißt weiter „${esc(k.name)}“. Leer lassen: Das Depot heißt wie das Konto.</p></div></div>` : ""}
     <p class="shint">Einzahlungen und Round-up zählen nicht als Gewinn, geschenktes Saveback schon.${ro ? ` Offener Round-up (${money(ro)}) ist noch nicht dabei.` : ""}</p>
   `);
   const again = () => depValSheet(accById(a.id), back);
@@ -5000,6 +5004,9 @@ function depValSheet(a, back){
   $("#sheet [data-planfor]").onclick = () => investSheet(null, {...(k?{from:k.id}:{}), to:a.id});
   if($("#dvInv")) $("#dvInv").onclick = () => investSheet(null, {once:true, from:k.id, to:a.id});
   if($("#dvHist")) $("#dvHist").onclick = e => { const b = e.target.closest("[data-dvedit]"); if(b) return form(true, vals.find(x=>x.d===b.dataset.dvedit)); if(e.target.closest("#dvAll")){ $("#dvHist").querySelectorAll("[hidden]").forEach(x=>x.hidden=false); $("#dvAll").remove(); } };
+  if($("#dnOpen")){ $("#dnOpen").onclick = () => { const f = $("#dnForm"); f.hidden = !f.hidden; $("#dnOpen").setAttribute("aria-expanded", String(!f.hidden)); if(!f.hidden) $("#dnIn").focus(); };
+    $("#dnOk").onclick = async () => { const n = $("#dnIn").value.trim(), own = !!n && n!==depName(k.name); await put({name: own ? n : depName(k.name), named: own}); toast("Name gespeichert"); again(); };
+    $("#dnIn").onkeydown = e => { if(e.key==="Enter") $("#dnOk").click(); }; }
   if($("#pdOpen")){ $("#pdOpen").onclick = () => { const f = $("#pdForm"); f.hidden = !f.hidden; $("#pdOpen").setAttribute("aria-expanded", String(!f.hidden)); if(!f.hidden) $("#pdAmt").focus(); };
     $("#pdOk").onclick = async () => { const s = $("#pdAmt").value.trim(), v = s ? parseAmount(s) : null; if(v!==null && (isNaN(v) || v<0)){ $("#pdAmt").focus(); return; }
       const cur = accById(a.id) || a; await put({paidOff: v===null ? null : v - balance(cur)}); toast("Gespeichert"); again(); }; }
@@ -5035,7 +5042,7 @@ function renderKonten(){
     const b = accVal(a), dp = pairOf(a);
     const cco = ccOpen(a.id), ccSum = cco.reduce((s,x)=>s+x.open,0);
     const extra = a.kind==="bar" && umschlaege().length && !ccSum ? `frei verfügbar, ohne Zips` : ccSum ? `nach Kreditkarte <b class="num">${money(b - ccSum)}</b> (am ${fmtShort(cco[0].d)})` : a.cc && a.cc.from ? `${b<0?`offen ${money(-b)} · `:""}Abbuchung ${fmtShort(ccNext(a))} von ${esc(accName(a.cc.from))}` : `${a.roundup&&a.roundupTo?`Round-up ${a.roundup}×`:""}${a.roundup&&a.roundupTo&&a.roundupTo!==a.depot?` → ${esc(accName(a.roundupTo))}`:""}`;
-    if(dp) return `<li><button class="acc" data-account="${esc(a.id)}"><span class="badge" style="--bc:var(--c4)" aria-hidden="true">${svgI("invest")}</span><span class="mid"><div class="t">${esc(a.name)}</div><div class="s">Konto &amp; Depot${extra?" · "+extra:""}</div></span><span class="pr" aria-hidden="true">Depot</span><span class="a num pairsplit ${b<0?"neg":""}"><span>${zbMoney(b)}</span><span class="pdv" aria-label="Depot ${money(depNow(dp))}">${money(depNow(dp))}</span></span></button></li>`;
+    if(dp) return `<li><button class="acc" data-account="${esc(a.id)}"><span class="badge" style="--bc:var(--c4)" aria-hidden="true">${svgI("invest")}</span><span class="mid"><div class="t">${esc(a.name)}</div><div class="s">Konto &amp; ${esc(depOwn(dp)) || "Depot"}${extra?" · "+extra:""}</div></span><span class="pr" aria-hidden="true">Depot</span><span class="a num pairsplit ${b<0?"neg":""}"><span>${zbMoney(b)}</span><span class="pdv" aria-label="Depot ${money(depNow(dp))}">${money(depNow(dp))}</span></span></button></li>`;
     return `<li class="${dp?"paired":""}"><button class="acc" data-account="${esc(a.id)}"><span class="badge" style="--bc:var(${a.kind==="depot"||dp?"--c4":a.kind==="bar"?"--c3":a.cc?"--c6":"--c1"})" aria-hidden="true">${svgI(a.kind==="depot"?"invest":a.kind==="bar"?"atm":dp?"invest":a.cc?"card":"bank")}</span><span class="mid"><div class="t">${esc(a.name)}</div>${extra?`<div class="s">${extra}</div>`:""}</span><span class="a num ${b<0?"neg":""}"><span>${zbMoney(b)}</span></span></button>${dp?`<button class="acc dsub" data-account="${esc(dp.id)}"><span class="mid"><div class="t">Depot</div><div class="s">${esc(dp.name)}</div></span><span class="a num">${money(depNow(dp))}</span></button>`:""}</li>`;
   }).join("")}</ul></section>`;
 
@@ -5813,7 +5820,7 @@ function depChange(dp){ const v = depVals(dp); if(!v.length) return {txt:"Startw
   if(!prev) return {txt:`Stand ${fmtShort(last.d)}`, cls:""};
   const ch = now - prev.v - balance(dp) + balAt(dp, prev.d); return {txt:`${ch>=0?"+":"−"}${money(Math.abs(ch))} seit ${fmtShort(prev.d)}`, cls: ch>0?"up":ch<0?"dn":""}; }
 function pairTiles(acc, dp){ const ro = ruOpen(acc.id), ru = !!(acc.roundup && (acc.roundupTo||acc.depot)), c = depChange(dp);
-  return `<div class="ptiles">${ru ? `<button class="ptile" data-ruweek><span class="pt-l">Round-up</span><b class="num">${money(ro)}</b><small>${ro ? `geht am ${esc(WDL[Number.isInteger(acc.ruWd)?acc.ruWd:0])} ins Depot` : "Antippen zum Eintragen"}</small></button>` : ""}<button class="ptile" data-depot="${esc(dp.id)}"><span class="pt-l">Depot</span><b class="num">${money(depNow(dp))}</b><small class="${c.cls}">${esc(c.txt)}</small></button></div>`; }
+  return `<div class="ptiles">${ru ? `<button class="ptile" data-ruweek><span class="pt-l">Round-up</span><b class="num">${money(ro)}</b><small>${ro ? `geht am ${esc(WDL[Number.isInteger(acc.ruWd)?acc.ruWd:0])} ins Depot` : "Antippen zum Eintragen"}</small></button>` : ""}<button class="ptile" data-depot="${esc(dp.id)}"><span class="pt-l">${esc(depOwn(dp)) || "Depot"}</span><b class="num">${money(depNow(dp))}</b><small class="${c.cls}">${esc(c.txt)}</small></button></div>`; }
 function accHistHtml(acc){
   const dp = pairOf(acc), ids = new Set([acc.id]);
   const list = state.entries.filter(e => e.type==="transfer" ? (ids.has(e.from)||ids.has(e.to)) : (accOf(e)===acc.id || e.via===acc.id))
@@ -5884,7 +5891,7 @@ function accountSheet(acc, kind, presetName, tab, bizNew){
     </div><p class="gprev" id="aPrev"></p>`;
   openSheet(`
     <div class="sheet-head"><span style="width:36px;flex:none"></span><h3 id="sheetTitle">${acc?esc(acc.name):(isEnv?"Neuer ":"Neues ")+(biz?"Geschäftskonto":word)}${biz?`<small class="bizsub">${esc(bizName())}</small>`:""}</h3><button class="xbtn" id="cancel" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    ${acc && !isEnv ? `<div class="aseg" role="tablist"><button data-aseg="v" role="tab">Verlauf</button><button data-aseg="e" role="tab">Einstellungen</button></div><div id="aHist">${accHistHtml(acc)}</div><div id="aEdit" class="aedit">` : `<div>`}
+    ${acc && !isEnv ? `<div class="aseg" role="tablist"><button data-aseg="v" role="tab">Verlauf</button><button data-aseg="e" role="tab">Einstellungen</button></div><div id="aHist">${accHistHtml(acc)}</div><div id="aEdit" class="aedit">` : `<div class="aedit">`}
     ${gf ? gfHtml : `<input class="input" id="aName" placeholder="${isEnv?"Name, z. B. Auto oder Geschenke":isZiel?"Name, z. B. Urlaub":biz?"Name, z. B. Geschäftskonto oder Kasse":"Name, z. B. Trade Republic oder Tagesgeld"}" value="${esc(acc?acc.name:(presetName||""))}" autocomplete="off">`}
     ${isEnv?`<input class="input" id="aDesc" maxlength="80" placeholder="Kurze Beschreibung (optional), z. B. Für den Sommer in Bali" value="${esc(acc&&acc.desc||"")}" autocomplete="off">`:""}
     ${isEnv?`<div><div class="label" style="margin-bottom:6px">Symbol</div><div class="chips" id="aIcon">${ZIP_PICK.filter((i,k,arr)=>arr.findIndex(x=>(ZIP_SVG[x]||"zip")===(ZIP_SVG[i]||"zip"))===k).map(i=>`<button class="chip zpick" data-icon="${i}" aria-label="Symbol">${svgI(ZIP_SVG[i]||"zip")}</button>`).join("")}</div></div>`:""}
@@ -5892,7 +5899,7 @@ function accountSheet(acc, kind, presetName, tab, bizNew){
       <div><div class="label" style="margin-bottom:6px">Bis wann? (optional)</div><input class="input" type="month" id="aDue" value="${esc(acc&&acc.due||"")}" min="${esc(curMonth())}" aria-label="Zieldatum"><p class="sublabel" style="margin:6px 0 0">Dann sagt dir Zip’s, wie viel du pro Monat zurücklegen musst und ob du im Plan bist.</p></div>`:""}
     ${gf ? "" : `<div><div class="label" style="margin-bottom:6px">${isEnv?"Anfangsbestand":isZiel?"Schon angespart":acc?"Aktueller Kontostand":"Anfangsbestand (heutiger Kontostand)"}</div><input class="input num" id="aBal" inputmode="decimal" placeholder="0" value="${esc(toSigned(cur))}" autocomplete="off"></div>
     <p class="sublabel">${isEnv?`Geld, das schon im Zip steckt. Zählt nicht als Ausgabe und wird nicht vom Bargeld abgezogen.${acc?` Aktuell im Zip: <b class="num">${money(balance(acc))}</b> · danach <b class="num" id="aZipAfter">${money(balance(acc))}</b>. Vertan? Einfach den Anfangsbestand ändern, bis „danach“ stimmt. Taucht nicht in der Bilanz auf.`:" Neues Geld kommt später mit „Befüllen“ dazu."}`:isZiel?"Weiteres Geld legst du über „Zurücklegen“ dazu.":acc?`Änderst du den Stand hier, wird der Anfangsbestand angepasst. Für Abweichungen im Alltag lieber „Kontostände prüfen“ nutzen, dann bleibt die Differenz sichtbar.`:"Ab jetzt rechnet die App den Stand mit deinen Einträgen weiter. Minus für Dispo, z. B. -250."}</p>`}
-    ${acc && (pairOf(acc) || acc.kind==="depot") ? (() => { const dp = pairOf(acc) || acc, lv = depLast(dp); return `<button class="depinfo" data-depval="${esc(dp.id)}"><div><b>${pairOf(acc)?"Im Depot":"Depotwert"}</b><small>${lv ? `Wert vom ${esc(fmtShort(lv.d))} · antippen zum Ändern` : "Antippen, um den Wert jetzt einzutragen"}</small></div><span class="depv"><b class="num">${money(depNow(dp))}</b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span></button>`; })() : ""}
+    ${acc && (pairOf(acc) || acc.kind==="depot") ? (() => { const dp = pairOf(acc) || acc, lv = depLast(dp); return `<button class="depinfo" data-depval="${esc(dp.id)}"><div><b>${pairOf(acc) ? esc(depOwn(dp)) || "Im Depot" : "Depotwert"}</b><small>${lv ? `Wert vom ${esc(fmtShort(lv.d))} · antippen zum Ändern` : "Antippen, um den Wert jetzt einzutragen"}</small></div><span class="depv"><b class="num">${money(depNow(dp))}</b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span></button>`; })() : ""}
     ${acc && !isEnv ? (() => { const x = accBreak(acc.id); const row = (l,v,k) => `<div><span>${l}</span><b class="num ${k||""}">${v}</b></div>`;
       return `<details class="abrk2"><summary><span>So setzt sich der Stand zusammen</span><span class="achev" aria-hidden="true">›</span></summary><div class="abrk">
         ${row("Anfangsbestand", money(acc.start||0))}
@@ -5908,7 +5915,8 @@ function accountSheet(acc, kind, presetName, tab, bizNew){
     <div id="ccBox"><div class="optrow"><div><b>Kreditkarte</b><p class="hint">Käufe laufen auf die Karte. Am Abrechnungstag wird der offene Betrag vom Girokonto abgebucht. Als Ausgabe zählt der Kauf, nicht die Abbuchung.</p></div><button class="switch" id="aCc" role="switch" aria-checked="false" aria-label="Kreditkarte"><i></i></button></div>
       <div id="ccOpts" style="margin-top:12px;display:flex;flex-direction:column;gap:10px"><div><div class="label" style="margin-bottom:6px">Abbuchung am</div><div class="chips" id="ccDay">${[[0,"Monatsende"],[1,"1."],[15,"15."],[20,"20."],[25,"25."]].map(([d,l])=>`<button class="chip" data-ccd="${d}">${l}</button>`).join("")}</div></div>
         <div><div class="label" style="margin-bottom:6px">Abgebucht von</div><div class="chips" id="ccFrom"></div></div></div></div>
-    <div id="pairBox"><div class="optrow"><div><b>Mit Depot</b><p class="hint">Konto und Depot in einem, z. B. Trade Republic, Revolut, N26 oder Scalable.</p></div><button class="switch" id="aPair" role="switch" aria-checked="false" aria-label="Mit Depot"><i></i></button></div><div class="chips" id="aPairTo" style="margin-top:10px"></div></div>
+    <div id="pairBox"><div class="optrow"><div><b>Mit Depot</b><p class="hint">Konto und Depot in einem, z. B. Trade Republic, Revolut, N26 oder Scalable.</p></div><button class="switch" id="aPair" role="switch" aria-checked="false" aria-label="Mit Depot"><i></i></button></div><div class="chips" id="aPairTo" style="margin-top:10px"></div>
+      <div id="pairNmBox" style="margin-top:14px"><div class="label" style="margin-bottom:6px">Name des Depots</div><input class="input" id="aPairNm" maxlength="40" autocomplete="off" aria-label="Name des Depots"><p class="sublabel" style="margin:6px 0 0">Leer lassen: Das Depot heißt wie das Konto.</p></div></div>
     <div id="ruBox"><div class="label" style="margin-bottom:6px">Round-up</div>
       <p class="sublabel" style="margin:0 0 8px">Jede Ausgabe wird auf den nächsten vollen Euro aufgerundet, die Differenz mal Faktor geht aufs Depot. Beispiel bei 10×: 0,85 € ergibt 1,50 €, 15,00 € ergibt 10,00 €.</p>
       <div class="chips" id="aMult">${[0,1,2,3,5,10].map(m=>`<button class="chip" data-mult="${m}">${m?m+"×":"Aus"}</button>`).join("")}</div>
@@ -5928,9 +5936,15 @@ function accountSheet(acc, kind, presetName, tab, bizNew){
   document.querySelectorAll("[data-rufix],[data-bankchk]").forEach(b => b.onclick = () => bankSheet(acc.id));
   if($("#aHist")){ let t = tab || "v"; const seg = () => { document.querySelectorAll("[data-aseg]").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.aseg===t))); $("#aHist").hidden = t!=="v"; $("#aEdit").hidden = t!=="e"; };
     document.querySelector(".aseg").onclick = e => { const b = e.target.closest("[data-aseg]"); if(b){ t = b.dataset.aseg; seg(); } }; seg(); }
+  // v3.57: eigener Depot-Name. Leer = automatisch „<Konto> Depot“
+  const pairAuto = () => depName($("#aName").value.trim() || (acc ? acc.name : "")).trim();
+  const pairFill = () => { const dp = r.pair && r.pair!=="__new" && accById(r.pair), i = $("#aPairNm"); if(i) i.value = dp && (dp.named || dp.name!==depName(acc ? acc.name : "")) ? dp.name : ""; };
+  const pairNm = () => ($("#aPairNm") ? $("#aPairNm").value.trim() : "") || pairAuto();
+  pairFill();
   const sync = () => {
+    if(r.roundupTo==="__new" && r.pair!=="__new") r.roundupTo = r.pair || null;
     if(isEnv && acc && $("#aZipAfter")){ const w = parseSigned($("#aBal").value); if(!isNaN(w)) $("#aZipAfter").textContent = money(balance(acc) - (acc.start||0) + w); }
-    if(!isZiel && (r.roundup||r.saveback) && !r.roundupTo){ if(r.pair && r.pair!=="__new") r.roundupTo = r.pair; else { const ts0 = targets(); if(ts0.length===1) r.roundupTo = ts0[0].id; } }
+    if(!isZiel && (r.roundup||r.saveback) && !r.roundupTo){ if(r.pair) r.roundupTo = r.pair; else { const ts0 = targets(); if(ts0.length===1) r.roundupTo = ts0[0].id; } }
     $("#ok").disabled = !$("#aName").value.trim() || isNaN(parseSigned($("#aBal").value)) || (!isZiel && r.kind==="konto" && (r.roundup>0 || r.saveback) && !r.roundupTo && r.pair!=="__new");
     if($("#ccBox")){ $("#ccBox").hidden = r.kind!=="konto" || !!r.pair; $("#aCc").setAttribute("aria-checked", String(!!r.cc)); $("#ccOpts").hidden = !r.cc;
       if(r.cc){ document.querySelectorAll("#ccDay [data-ccd]").forEach(b=>b.setAttribute("aria-pressed", String(+b.dataset.ccd===r.ccDay)));
@@ -5940,7 +5954,9 @@ function accountSheet(acc, kind, presetName, tab, bizNew){
     if($("#avBox")){ $("#avBox").hidden = !(r.kind==="konto" || r.kind==="bar") || !!r.cc; $("#aAv").setAttribute("aria-checked", String(r.avail===null ? !r.tg : r.avail)); }
     if(!isZiel){ $("#pairBox").hidden = r.kind!=="konto"; $("#aPair").setAttribute("aria-checked", String(!!r.pair));
       const free = state.accounts.filter(x=>x.kind==="depot" && (!acc || x.id!==acc.id) && (!isPairedDepot(x.id) || (acc && acc.depot===x.id)));
-      $("#aPairTo").innerHTML = !r.pair ? "" : free.map(x=>`<button class="chip" data-pairto="${esc(x.id)}" aria-pressed="${r.pair===x.id}">${esc(x.name)}</button>`).join("") + `<button class="chip" data-pairto="__new" aria-pressed="${r.pair==="__new"}">+ Neues Depot</button>`; }
+      $("#pairNmBox").hidden = !r.pair; $("#aPairNm").placeholder = pairAuto()==="Depot" ? "Name, z. B. ETF-Depot" : pairAuto();
+      $("#aPairTo").hidden = !r.pair || !free.length;
+      $("#aPairTo").innerHTML = !r.pair ? "" : free.map(x=>`<button class="chip" data-pairto="${esc(x.id)}" aria-pressed="${r.pair===x.id}">${esc(r.pair===x.id ? pairNm() : x.name)}</button>`).join("") + `<button class="chip" data-pairto="__new" aria-pressed="${r.pair==="__new"}">+ Neues Depot</button>`; }
     if(isZiel) return;
     document.querySelectorAll("#aKind [data-kind]").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.kind===r.kind)));
     $("#ruBox").hidden = r.kind!=="konto";
@@ -5954,7 +5970,7 @@ function accountSheet(acc, kind, presetName, tab, bizNew){
       $("#aBal").closest("div").hidden = noBal;
       { const sl = $("#aBal").closest("div").nextElementSibling; if(sl && sl.classList.contains("sublabel")) sl.hidden = !!(pk && r.payFrom); } }
     if(biz) ["pairBox","ruBox","tgBox","avBox","payBox"].forEach(k=>{ const b = $("#"+k); if(b) b.hidden = true; });
-    const ts = targets();
+    const ts = targets().map(a => a.id===r.pair ? {...a, name: pairNm()} : a); if(r.kind==="konto" && r.pair==="__new") ts.unshift({id:"__new", name: pairNm()});
     $("#ruTo").innerHTML = !(r.roundup||r.saveback) ? "" : ts.length
       ? `<div class="label" style="margin-bottom:6px">Investieren auf</div><div class="chips">${ts.map(a=>`<button class="chip" data-rto="${esc(a.id)}" aria-pressed="${a.id===r.roundupTo}">${esc(a.name)}</button>`).join("")}</div>`
       : `<p class="warnmsg">Leg zuerst ein Konto der Art „Depot“ an, z. B. „Trade Republic Depot“.</p>`;
@@ -5978,12 +5994,12 @@ function accountSheet(acc, kind, presetName, tab, bizNew){
   const drawIcon = () => { if(!isEnv) return; const cur = zIcon || zipIcon({name:$("#aName").value}); document.querySelectorAll("#aIcon [data-icon]").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.icon===cur))); };
   if(isEnv) $("#aIcon").onclick = e => { const b = e.target.closest("[data-icon]"); if(b){ zIcon = b.dataset.icon; drawIcon(); } };
   drawIcon();
-  sync(); $("#aName").oninput = () => { sync(); drawIcon(); }; $("#aBal").oninput = sync;
+  sync(); $("#aName").oninput = () => { sync(); drawIcon(); }; if($("#aPairNm")) $("#aPairNm").oninput = sync; $("#aBal").oninput = sync;
   if(!isZiel){
     $("#aKind").onclick = e => { const b=e.target.closest("[data-kind]"); if(!b) return;
       // v3.09: Ein Konto mit Ausgaben wird nicht zum Depot, sondern bekommt sein Depot dazu (z. B. Trade Republic)
       if(b.dataset.kind==="depot" && acc && acc.kind==="konto" && state.entries.some(x=>x.type==="out" && accOf(x)===acc.id && !isKorr(x))){
-        r.kind = "konto"; if(!r.pair){ const free = state.accounts.find(x=>x.kind==="depot" && !isPairedDepot(x.id)); r.pair = (free||{}).id || "__new"; }
+        r.kind = "konto"; if(!r.pair){ const free = state.accounts.find(x=>x.kind==="depot" && !isPairedDepot(x.id)); r.pair = (free||{}).id || "__new"; pairFill(); }
         toast("Bleibt ein Konto, das Depot gehört jetzt dazu"); sync(); return; }
       r.kind=b.dataset.kind; sync(); };
     $("#aMult").onclick = e => { const b=e.target.closest("[data-mult]"); if(b){ r.roundup=+b.dataset.mult; sync(); } };
@@ -5997,8 +6013,8 @@ function accountSheet(acc, kind, presetName, tab, bizNew){
     if($("#aCc")){ $("#aCc").onclick = () => { r.cc = !r.cc; if(r.cc && !r.ccFrom){ const g = state.accounts.find(x=>x.kind==="konto" && !x.cc && !x.depot && !x.tg && (!acc || x.id!==acc.id)); r.ccFrom = g && g.id; } sync(); };
       $("#ccDay").onclick = e => { const b = e.target.closest("[data-ccd]"); if(b){ r.ccDay = +b.dataset.ccd; sync(); } };
       $("#ccFrom").onclick = e => { const b = e.target.closest("[data-ccf]"); if(b){ r.ccFrom = b.dataset.ccf; sync(); } }; }
-    $("#aPair").onclick = () => { if(r.pair) r.pair = null; else { const free = state.accounts.filter(x=>x.kind==="depot" && !isPairedDepot(x.id) && (!acc || x.id!==acc.id)); r.pair = acc ? ((free[0]||{}).id || "__new") : "__new"; } sync(); };
-    $("#aPairTo").onclick = e => { const b=e.target.closest("[data-pairto]"); if(b){ r.pair = b.dataset.pairto; if(r.roundupTo && r.roundupTo!==r.pair && (r.roundup||r.saveback)) {} sync(); } };
+    $("#aPair").onclick = () => { if(r.pair) r.pair = null; else { const free = state.accounts.filter(x=>x.kind==="depot" && !isPairedDepot(x.id) && (!acc || x.id!==acc.id)); r.pair = acc ? ((free[0]||{}).id || "__new") : "__new"; } pairFill(); sync(); };
+    $("#aPairTo").onclick = e => { const b=e.target.closest("[data-pairto]"); if(b){ if(r.pair!==b.dataset.pairto){ r.pair = b.dataset.pairto; pairFill(); } sync(); } };
   }
   $("#cancel").onclick = closeSheet;
   $("#ok").onclick = async () => {
@@ -6007,8 +6023,9 @@ function accountSheet(acc, kind, presetName, tab, bizNew){
     const id = acc ? acc.id : newId();
     const data = {name, kind: r.kind, start: isEnv ? want : want - (acc ? movement(acc.id) : 0), order: acc ? (acc.order||0) : Date.now(), ...(biz?{biz:true}:{})};
     if(r.kind==="konto" && r.pair){
-      if(r.pair==="__new"){ const did = newId(); await save("accounts", did, {name: depName(name), kind:"depot", start:0, order:(data.order||0)+0.5}); r.pair = did; }
-      else { const dp = accById(r.pair); if(dp && dp.name!==depName(name)){ const {id:did, ...dd} = dp; await save("accounts", did, {...dd, name: depName(name)}); } }
+      const dn = $("#aPairNm").value.trim() || depName(name), own = dn!==depName(name);
+      if(r.pair==="__new"){ const did = newId(); await save("accounts", did, {name: dn, ...(own?{named:true}:{}), kind:"depot", start:0, order:(data.order||0)+0.5}); if(r.roundupTo==="__new") r.roundupTo = did; r.pair = did; }
+      else { const dp = accById(r.pair); if(dp && (dp.name!==dn || !!dp.named!==own)){ const {id:did, ...dd} = dp; await save("accounts", did, {...dd, name: dn, named: own}); } }
       data.depot = r.pair; if((r.roundup||r.saveback) && !r.roundupTo) r.roundupTo = r.pair;
     }
     if(r.kind==="konto" && r.roundup && r.roundupTo){ data.roundup = r.roundup; data.roundupTo = r.roundupTo; data.ruWd = r.ruWd; }
@@ -6025,7 +6042,7 @@ function accountSheet(acc, kind, presetName, tab, bizNew){
     if(r.kind==="konto" && (r.tg || (acc && acc.tg && !$("#aTg")))) data.tg = true;
     if((r.kind==="konto" || r.kind==="bar") && r.avail!==null && r.avail !== !(data.tg)) data.avail = r.avail;
     if(acc && acc.lastFill) data.lastFill = acc.lastFill;
-    if(acc && acc.vals && r.kind==="depot") data.vals = acc.vals; if(acc && typeof acc.paidOff==="number" && r.kind==="depot") data.paidOff = acc.paidOff;
+    if(acc && acc.vals && r.kind==="depot") data.vals = acc.vals; if(acc && acc.named && r.kind==="depot") data.named = true; if(acc && typeof acc.paidOff==="number" && r.kind==="depot") data.paidOff = acc.paidOff;
     if(isEnv && zIcon) data.icon = zIcon;
     let moved = [];
     if(r.kind==="konto" && r.payFrom && !r.pair){ data.payFrom = r.payFrom; data.useBal = true; delete data.roundup; delete data.roundupTo; delete data.cc; delete data.tg; delete data.avail;
@@ -6310,10 +6327,10 @@ function investSheet(rec, preset){
     $("#ivDl").textContent = o ? "Datum" : "Nächste Ausführung"; $("#ivDv").textContent = !dt ? "–" : dt===today ? "Heute" : day(dt); if($("#ivDate").value!==dt) $("#ivDate").value = dt;
     $("#ivFl").textContent = deps.length ? "Von welchem Konto?" : "Bei welcher Bank ist dein Depot?";
     // Direkt vom Girokonto ins Depot einer anderen Bank geht in einem Schritt (Wunsch G)
-    $("#ivWhere").innerHTML = f && (t || !deps.length) ? `${svgI("invest")}${esc(f.name)} → ${esc(!t || (pairKonto(t.id)||{}).id===f.id ? "ins Depot" : t.name)}` : "";
+    $("#ivWhere").innerHTML = f && (t || !deps.length) ? `${svgI("invest")}${esc(f.name)} → ${esc(!t || (pairKonto(t.id)||{}).id===f.id ? depOwn(t) || "ins Depot" : t.name)}` : "";
     $("#ivFrom").innerHTML = srcs.map(x=>`<button class="chip" data-ivf="${esc(x.id)}" aria-pressed="${x.id===d.from}">${esc(x.name)}</button>`).join("");
     $("#ivToBox").hidden = deps.length<2;
-    $("#ivTo").innerHTML = deps.map(x=>`<button class="chip" data-ivt="${esc(x.id)}" aria-pressed="${x.id===d.to}">${esc((pairKonto(x.id)||x).name)}</button>`).join("");
+    $("#ivTo").innerHTML = deps.map(x=>`<button class="chip" data-ivt="${esc(x.id)}" aria-pressed="${x.id===d.to}">${esc(depOwn(x) || (pairKonto(x.id)||x).name)}</button>`).join("");
     $("#ivAskBox").hidden = o; $("#ivAsk").setAttribute("aria-checked", String(d.ask));
     $("#ivAskH").textContent = d.ask ? "Am Tag fragt Zip’s „Ausgeführt?“. Nach deinem Ja zählt es als investiert." : "Zip’s bucht den Betrag am Termin von selbst.";
     let h = "";
@@ -6741,7 +6758,7 @@ function setHelp(){
 
 // ---- backup reminder (every 14 days) ----
 const APP_NAME = "Zip’s";
-const APP_VERSION = "3.56 (27.12.2026)";
+const APP_VERSION = "3.57 (27.12.2026)";
 const REMIND_DAYS = 14, DAY = 864e5;
 function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
 function lockHintHtml(){
@@ -8120,7 +8137,7 @@ function msRow(a, kind){
   const sub = dep ? (depLast(a) ? `Zuletzt ${fmtShort(depLast(a).d)}: <span class="num">${money(depLast(a).v)}</span>` : "Noch kein Wert eingetragen")
     : z ? `Bar im Zip laut App <span class="num">${money(v)}</span>` : a.kind==="bar" ? `Bargeld laut App <span class="num">${money(v)}</span>`
     : `${a.cc ? "Offener Betrag" : a.payFrom ? "Guthaben" : a.roundup ? "Verfügbar" : a.tg ? "Tagesgeld" : "Kontostand"} laut App <span class="num">${money(v)}</span>`;
-  const name = dep && pk ? pk.name+" Depot" : a.name, ph = msShow(a, v) || "0";
+  const name = dep && pk ? depOwn(a) || pk.name+" Depot" : a.name, ph = msShow(a, v) || "0";
   return `<div class="ksrow" style="${z?`--zc:var(${zipColor(a)})`:""}"><span class="ksn"><i class="zi" aria-hidden="true">${z ? zipSvg(a) : svgI(dep||pk?"invest":a.kind==="bar"?"atm":a.cc?"card":"bank")}</i><span><b>${esc(name)}</b><small>${sub}</small><small class="ksd" id="msd-${esc(a.id)}"></small></span></span>
     <span class="ksin"><input class="input num" inputmode="decimal" placeholder="${esc(ph)}" data-msin="${esc(a.id)}" value="${MS.cnt[a.id]!==undefined ? esc(msShow(a, MS.cnt[a.id])||"0") : ""}" autocomplete="off" aria-label="${esc(name)} laut ${dep?"Bank-App":"Bank"}"><button class="ksok" data-msok="${esc(a.id)}" aria-label="${esc(name)} stimmt">${svgI("check")}</button></span></div>`;
 }
@@ -8149,7 +8166,7 @@ function msSheet(m, step){
       <div class="mssum"><div><span>Rein</span><b class="num pos">${money(st.earned)}</b></div><div><span>Raus</span><b class="num">${money(st.spent)}</b></div>${hasDepot()||st.inv.total?`<div><span>Investiert</span><b class="num">${money(st.inv.total)}</b></div>`:""}</div>
       <div class="sgl label">Abgleich</div><div class="sgroup">${rows.map(a=>{ const d = msDiff(a);
         return `<div class="srow msres"><span>${esc(a.name)}</span>${d===null ? `<small class="msq">nicht geprüft</small>` : !d ? `<small class="msok">${svgI("check")}stimmt</small>` : `<b class="num ${d<0?"neg":"pos"}">${d<0?"−":"+"}${money(Math.abs(d))}</b>`}</div>`; }).join("")}
-        ${deps.map(a=>`<div class="srow msres"><span>${esc(pairKonto(a.id) ? pairKonto(a.id).name+" Depot" : a.name)}</span><b class="num">${money(MS.cnt[a.id])}</b></div>`).join("")}</div>
+        ${deps.map(a=>`<div class="srow msres"><span>${esc(pairKonto(a.id) ? depOwn(a) || pairKonto(a.id).name+" Depot" : a.name)}</span><b class="num">${money(MS.cnt[a.id])}</b></div>`).join("")}</div>
       <p class="shint">${chk.length} von ${rows.length} geprüft. ${fx.length ? `${fx.length===1?"Ein Unterschied wird":fx.length+" Unterschiede werden"} als Korrektur gebucht${MS.asExp && fx.some(a=>msDiff(a)<0 && (a.kind==="bar"||a.kind==="umschlag")) ? ", fehlendes Bargeld als Ausgabe" : ", das zählt nicht als Ausgabe"}. Danach zeigt Zip’s genau, was auf deinen Konten ist.` : chk.length ? "Alles stimmt." : "Nichts eingetragen, dann wird nur der Stand gemerkt."}</p>
       ${chk.length < rows.length ? `<button class="linkbtn" id="msGoBack" style="align-self:center">Noch etwas prüfen</button>` : ""}`; }
   const last = s==="fertig";
