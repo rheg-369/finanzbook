@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-lwNaY1KUy6m1Dy8lZrKxl/VFtLl3k+DadgXxbQWEdks='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-NGau5nFQ45/+i4WqsdD762YaaQJVDIdiSEp7P/VGVfc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Zip’s – Ausgaben im Überblick</title>
@@ -1402,10 +1402,10 @@ section > h2,.sheet-head h3{font-family:var(--f-om)!important;font-weight:500!im
 .zgrid .zcard .zbar i{background:#e8d9b5!important;border-radius:0!important}
 .zgrid .zcard .zt{font-size:.82rem;margin-top:6px}
 .zgrid .zcard .zm{font-size:.88rem;margin-top:2px}
-.zgrid .zcard[data-zid]:not(:nth-last-child(2)) .open>*:not(.ztop):not(.zb){visibility:hidden}
+.zgrid .zcard[data-zid]:not(.zopen) .open>*:not(.ztop):not(.zb){visibility:hidden}
 .zgrid .zcard[data-zid]:nth-last-child(2){min-height:200px}
 .zgrid .zcard[data-zid]:nth-last-child(2) .open{min-height:200px;align-content:space-between}
-.zgrid .zcard[data-zid]:nth-last-child(2) .open::after{content:"S";position:absolute;left:50%;top:48px;transform:translateX(-50%);width:30px;height:30px;border-radius:50%;background:#a3824f;box-shadow:inset 0 0 0 3px rgba(0,0,0,.14);display:grid;place-items:center;font-family:var(--f-om);font-weight:600;color:#3a2a14;font-size:15px}
+.zgrid .zcard.zopen[data-zid] .open::after{content:"Z";position:absolute;left:50%;top:48px;transform:translateX(-50%);width:30px;height:30px;border-radius:50%;background:#a3824f;box-shadow:inset 0 0 0 3px rgba(0,0,0,.14);display:grid;place-items:center;font-family:var(--f-om);font-weight:600;color:#3a2a14;font-size:15px}
 .zgrid.zedit .zcard[data-zid]+.zcard[data-zid]{margin-top:10px}
 .zgrid.zedit .zcard[data-zid] .open>*{visibility:visible!important}
 .zgrid .zcard.addz{margin-top:14px!important;min-height:0!important;padding:16px!important;border-radius:14px!important;background:transparent!important;border:1px dashed var(--line)!important;color:var(--brass)!important;font-family:var(--f-omt);font-style:italic;font-size:1.05rem;box-shadow:none!important}
@@ -1456,9 +1456,9 @@ section > h2,.sheet-head h3{font-family:var(--f-om)!important;font-weight:500!im
 /* Zip-Beschreibung */
 .zdesc{font-family:var(--f-omt);font-style:italic;font-size:.95rem;color:var(--muted);line-height:1.3}
 .zgrid .zcard .zdesc{grid-column:1/-1;grid-row:2;color:rgba(247,241,228,.78);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;visibility:visible!important}
-.zgrid .zcard[data-zid]:nth-last-child(2) .zdesc{white-space:normal}
+.zgrid .zcard.zopen[data-zid] .zdesc{white-space:normal}
 .zgrid .zcard[data-zid]:nth-last-child(2) .open{align-content:start!important}
-.zgrid .zcard[data-zid]:nth-last-child(2) .open:has(.zdesc)::after{top:104px}
+.zgrid .zcard.zopen[data-zid] .open:has(.zdesc)::after{display:none}
 /* Ganzen Zip verschieben */
 .zall{display:flex;align-items:center;gap:10px;width:100%;border:0;border-radius:14px;background:var(--surface);box-shadow:0 0 0 1px var(--line);color:var(--ink);padding:13px 16px;font:500 .98rem/1.2 var(--f-body,inherit);text-align:left}
 /* v3.24: eine klare Hauptaktion im Zip, Seltenes erst auf Wunsch */
@@ -2088,6 +2088,48 @@ body[data-tab="monat"] #achBtn{display:none}
 .ap-t span{font-size:.86rem;opacity:.7}
 @keyframes achPop{0%{transform:scale(.4);opacity:0}100%{transform:none;opacity:1}}
 @media (prefers-reduced-motion: reduce){.achpop,.achpop.out{transition:none}.achpop.in .ap-seal .seal{animation:none}}
+/* v3.47.11 Umschlag aufklappen + Befüllen */
+.zgrid .zcard.zopen[data-zid]{min-height:0!important}
+.zgrid .zcard.zopen .open{min-height:112px!important;padding-bottom:14px!important}
+.zgrid:not(.zedit) .zcard.zopen+.zcard[data-zid]{margin-top:-16px}
+.zgrid .zcard.zopen:not(:nth-last-child(2)){padding-bottom:16px!important}
+.zgrid .zcard[data-zid]:nth-last-child(2):not(.zopen){min-height:104px}
+.zgrid .zcard[data-zid]:nth-last-child(2):not(.zopen) .open{min-height:104px}
+.zgrid .zcard.zopen .zb+.zm{margin-top:46px}
+.zacta{display:none;position:relative;z-index:1;gap:8px;padding:0 14px 14px}
+.zopen .zacta{display:flex}.zedit .zacta{display:none!important}
+.zacta button{flex:1;min-width:0;min-height:46px;border:0;border-radius:999px;font:500 .95rem/1 var(--f-sys,system-ui);color:#f7f1e4;background:rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;gap:7px;padding:0 10px;white-space:nowrap}
+.zacta button svg{width:18px;height:18px;flex:none}
+.zacta .zp{background:#f3ecdd;color:#26231d}
+.zacta .zi2{flex:0 0 46px;padding:0}
+.zacta button:active{transform:scale(.97)}
+h2:has(#zipDone) #fillAll{display:none}
+.envs{position:fixed;inset:0;z-index:56;display:flex;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top,0px) + 20px) 20px calc(env(safe-area-inset-bottom,0px) + 20px);background:color-mix(in srgb,var(--bg) 88%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);animation:fadeIn .2s ease both}
+.envs.bye{opacity:0;transition:opacity .22s ease;pointer-events:none}
+.envg{--w:264px;display:flex;flex-wrap:wrap;justify-content:center;gap:calc(var(--w)*.5) 20px;max-width:380px}
+.envs.m .envg{--w:146px}.envs.s .envg{--w:98px;gap:48px 14px}
+.env{width:var(--w);text-align:center;animation:envIn .34s cubic-bezier(.2,.8,.2,1) var(--d) both}
+.envn{font:500 .72rem/1.2 var(--f-sys,system-ui);letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-top:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.envs.m .envn{margin-top:12px}.envs.s .envn{margin-top:9px;font-size:.6rem;letter-spacing:.1em}
+.envv{font-family:var(--f-om);font-weight:600;font-size:2.7rem;line-height:1;color:var(--ink);margin-top:8px;white-space:nowrap}
+.envs.m .envv{font-size:1.6rem;margin-top:5px}.envs.s .envv{font-size:1.15rem;margin-top:4px}
+.envv .zc{font-size:.55em;color:var(--muted)}
+.envb{position:relative;height:calc(var(--w)*.64);perspective:900px}
+.envb>*{position:absolute}
+.eb,.ef{inset:0;border-radius:2px 2px calc(var(--w)*.05) calc(var(--w)*.05)}
+.eb{background:color-mix(in srgb,var(--zc) 62%,#000);box-shadow:0 24px 44px -22px rgba(0,0,0,.55)}
+.ef{z-index:3;background:linear-gradient(165deg,color-mix(in srgb,var(--zc) 90%,#fff),var(--zc) 55%,color-mix(in srgb,var(--zc) 84%,#000));clip-path:polygon(0 0,50% 54%,100% 0,100% 100%,0 100%)}
+.ebill{z-index:2;left:9%;right:9%;top:8%;height:78%;border-radius:calc(var(--w)*.025);background:#f4eedd;color:#2f4a3a;box-shadow:0 4px 14px rgba(0,0,0,.22);display:flex;justify-content:center;padding-top:calc(var(--w)*.07);font-family:var(--f-om);font-weight:600;font-size:calc(var(--w)*.1);line-height:1;white-space:nowrap;animation:envBill .56s cubic-bezier(.4,.05,.3,1) calc(var(--d) + 560ms) both}
+.ebill::before{content:"";position:absolute;inset:calc(var(--w)*.022);border:1px solid rgba(47,74,58,.35);border-radius:calc(var(--w)*.014)}
+.efl{z-index:4;left:0;right:0;top:0;height:60%;transform-origin:50% 0;transform-style:preserve-3d;animation:envFlap 1.36s linear var(--d) both}
+.efl i{position:absolute;inset:0;clip-path:polygon(0 0,100% 0,50% 100%);-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.efl .out{background:linear-gradient(180deg,color-mix(in srgb,var(--zc) 88%,#fff),color-mix(in srgb,var(--zc) 90%,#000))}
+.efl .in{clip-path:polygon(0 100%,100% 100%,50% 0);background:color-mix(in srgb,var(--zc) 74%,#000);transform:rotateX(180deg)}
+.es{z-index:5;left:50%;top:60%;width:calc(var(--w)*.13);height:calc(var(--w)*.13);margin:calc(var(--w)*-.075) 0 0 calc(var(--w)*-.065);border-radius:50%;background:#a3824f;box-shadow:inset 0 0 0 calc(var(--w)*.011) rgba(0,0,0,.14);display:grid;place-items:center;font:600 calc(var(--w)*.066)/1 var(--f-om);color:#3a2a14;animation:envSeal .26s cubic-bezier(.2,.9,.3,1.3) calc(var(--d) + 1360ms) both}
+@keyframes envIn{from{opacity:0;transform:translateY(14px) scale(.97)}}
+@keyframes envBill{0%{transform:translateY(-112%);opacity:0}22%{opacity:1}100%{transform:none}}
+@keyframes envFlap{0%,14%{transform:rotateX(0);z-index:4;animation-timing-function:cubic-bezier(.5,0,.3,1)}27%{z-index:1}40%,80%{transform:rotateX(180deg);z-index:1;animation-timing-function:cubic-bezier(.5,0,.3,1)}90%{z-index:4}100%{transform:rotateX(0);z-index:4}}
+@keyframes envSeal{from{opacity:0;transform:scale(1.7)}}
 </style>
 </head>
 <body>
@@ -4520,6 +4562,7 @@ function entrySheet(entry, preset){
       if(entry && (sp.length || splitKids.length)) toast(sp.length ? `Gespeichert, ${money(sp.reduce((s,x)=>s+x.amount,0))} auf ${sp.length} Zip${sp.length>1?"s":""} verteilt` : "Gespeichert, Aufteilung entfernt");
       if(!entry && data.ow){ toast(owTxt(data)+": "+money(data.ow.amt||amount)); if(periodOf(d.date)!==state.month){ state.month=periodOf(d.date); render(); } }
       else if(!entry){ toast(sp.length ? `Einnahme eingetragen, ${money(sp.reduce((s,x)=>s+x.amount,0))} auf ${sp.length} Zip${sp.length>1?"s":""} verteilt` : data.fx && d.type==="out" ? `Ausgabe eingetragen: ${fxFmt(raw, data.fx.cur)} = ${money(amount)}` : data.fx ? `Abgehoben: ${fxFmt(data.fx.amt, data.fx.cur)} für ${money(amount)}` : data.parts ? `Ausgabe eingetragen: ${money(amount)}, aufgeteilt` : ({in:"Einnahme",out:"Ausgabe",transfer:"Umbuchung"})[d.type]+" eingetragen: "+money(amount)); if(periodOf(d.date)!==state.month){ state.month=periodOf(d.date); render(); } }
+      if(!entry && sp.length) envFill(sp.map(x=>({id:x.to, v:x.amount})));
       if(repR) toast(`${entry?"Gespeichert":"Eingetragen"}, nächstes Mal am ${fmtShort(repR.next)}`); } catch(e){}
   };
   $("#ok").onclick = submit;
@@ -4799,7 +4842,7 @@ const MON = ["Jan","Feb","Mär","Apr","Mai","Jun","Jul","Aug","Sep","Okt","Nov",
 const zmWhen = m => PD() ? "Seit "+fmtShort(periodRange(m).from) : MON[Number(m.slice(5))-1];
 function renderSips(){
   const us = umschlaege();
-  const inEnv = us.reduce((s,a)=>s+zipTotal(a),0), inTg = us.reduce((s,a)=>s+tgShare(a.id),0), inPk = us.reduce((s,a)=>s+parkShare(a.id),0);
+  const zOpen = zipOpenId(), inEnv = us.reduce((s,a)=>s+zipTotal(a),0), inTg = us.reduce((s,a)=>s+tgShare(a.id),0), inPk = us.reduce((s,a)=>s+parkShare(a.id),0);
   const bar = konten().filter(a=>a.kind==="bar");
   const free = bar.reduce((s,a)=>s+balance(a),0);
   const m = curPeriod();
@@ -4807,23 +4850,23 @@ function renderSips(){
   const [whole, cents] = money(Math.abs(inEnv)).replace(/\s?€/,"").split(",");
   let html = reminderHtml() + `<div class="hero">
     <div><div class="label">In allen Zips</div><div class="big num">${inEnv<0?"−":""}${esc(whole)}<span class="cents">,${esc(cents)} €</span></div>${inTg||inPk?`<div class="asub">davon bar <b class="num">${money(inEnv-inTg-inPk)}</b>${inTg?` · Tagesgeld <b class="num">${money(inTg)}</b>`:""}${inPk?` · auf Konten <b class="num">${money(inPk)}</b>`:""}</div>`:""}</div>
-    ${us.length?`<div class="acts"><button class="main" id="fillAll">Zips befüllen</button>${inEnv>0?`<button id="payZip">Aus Zip bezahlen</button>`:""}</div>`:""}
   </div>` + ksHtml();
   if(free<0 && us.length) html += `<div class="fixcard"><div><b>Bargeld ohne Zip: ${money(free)}</b><p>Meist wurden Zips aus Bargeld befüllt, obwohl das Geld schon drin steckte.</p></div><button id="fixFills">Korrigieren</button></div>`;
-  html += `<section><h2><span>Deine Zips</span>${state.zipEdit && us.length?`<button class="linkbtn" id="zipDone">Fertig</button>`:""}</h2>`;
+  html += `<section><h2><span>Deine Zips</span>${state.zipEdit && us.length?`<button class="linkbtn" id="zipDone">Fertig</button>`:us.length>1?`<button class="linkbtn" id="fillAll">Alle befüllen</button>`:""}</h2>`;
   if(state.zipEdit && us.length) html += `<p class="zhint">Halten und ziehen zum Verschieben</p>`;
   if(!us.length) html += `<div class="empty" style="padding:20px 16px"><strong>Noch keine Zips</strong>Für dein Bargeld im Budgetplaner. Leg los mit einem Tipp:</div>
     <div class="chips" style="justify-content:center">${["Urlaub","Auto","Rückzahlung","Geschenke","Lebensmittel","Notgroschen"].map(n=>`<button class="chip" data-newenv="${n}">+ ${n}</button>`).join("")}</div>
     <div class="addrow" style="margin-top:14px"><button class="addbtn" id="addEnv">+ Eigenen Zip anlegen</button></div>`;
   else html += `<div class="zgrid${state.zipEdit?" zedit":""}" id="zgrid">${zipsSorted().map(a => {
     const b = zipTotal(a), tg = tgShare(a.id), t = a.target||0, pct = t ? Math.max(0,Math.min(1,b/t)) : 0, x = zipMonth(a.id, m);
-    return `<div class="zcard" data-zid="${esc(a.id)}" style="--zc:var(${zipColor(a)})">
-      <button class="open" data-zip="${esc(a.id)}" aria-label="${esc(a.name)} öffnen">
+    return `<div class="zcard${a.id===zOpen?" zopen":""}" data-zid="${esc(a.id)}" style="--zc:var(${zipColor(a)})">
+      <button class="open" data-zip="${esc(a.id)}" aria-expanded="${a.id===zOpen}" aria-label="${esc(a.name)}, ${money(b)}">
         <span class="ztop"><span class="ic" aria-hidden="true">${zipSvg(a)}</span><span class="zn">${esc(a.name)}</span></span>${a.desc?`<span class="zdesc">${esc(a.desc)}</span>`:""}
         <span class="zb num ${b<0?"neg":""}">${zbMoney(b)}</span>${tg?`<span class="ztg"><i aria-hidden="true">${svgI("bank")}</i>${money(tg)} auf Tagesgeld</span>`:""}${parkAccs(a.id).filter(x=>x.v>0).map(x=>`<span class="ztg"><i aria-hidden="true">${svgI("bank")}</i>${money(x.v)} auf ${esc(x.a.name)}</span>`).join("")}${balance(a)<0 && !fxCurs(a.id).length ? `<span class="ztg" style="color:var(--danger)"><i aria-hidden="true">${svgI("zip")}</i>Bar ${money(balance(a))}</span>` : ""}${fxHeld(a.id).map(x=>`<span class="ztg zfx"><i aria-hidden="true">${svgI("atm")}</i>${esc(fxFmt(x.have, x.cur))} bar</span>`).join("")}
         ${t?`<span class="zbar" role="img" aria-label="${Math.round(pct*100)} Prozent von ${money(t)}"><i style="width:${(pct*100).toFixed(1)}%"></i></span><span class="zt">${b>=t?"Ziel erreicht":`${Math.round(pct*100)} % von ${money(t)}`}</span>${(()=>{ const g = goalPlan(a, b); return g && !g.done ? `<span class="zt zdue ${g.over||g.behind?"warn":""}">${g.over?"Zieldatum vorbei":`${money(g.per)}/Monat bis ${esc(MON[+a.due.slice(5,7)-1])}${g.behind?" · hinterher":""}`}</span>` : ""; })()}`:""}
         <span class="zm">${x.out ? `${zmWhen(m)} ausgegeben ${money(x.out)}` : x.inn ? `${zmWhen(m)} befüllt ${money(x.inn)}` : ""}</span>
       </button>
+      <div class="zacta">${b>0?`<button class="zp" data-payzip="${esc(a.id)}">${svgI("pay")}Bezahlen</button>`:""}<button${b>0?"":' class="zp"'} data-fillzip="${esc(a.id)}">${svgI("plus")}Befüllen</button><button class="zi2" data-zipinfo="${esc(a.id)}" aria-label="${esc(a.name)}: Details">${svgI("dots")}</button></div>
     </div>`;
   }).join("")}<button class="zcard addz" id="addEnv">+ Neuer Zip</button></div><p class="quietlink" style="margin-top:10px"><button class="linkbtn" id="ksOpen">Kassensturz: Bargeld zählen</button></p>${(()=>{ const cl = state.accounts.filter(x=>x.kind==="umschlag" && x.closed); return cl.length ? `<div class="zclosedlist"><span class="label">Geschlossen</span>${cl.map(x=>`<button class="linkbtn" data-zip="${esc(x.id)}">${esc(x.name)}</button>`).join("")}</div>` : ""; })()}`;
   html += `</section>`;
@@ -4849,6 +4892,40 @@ function renderSips(){
     if(moves.length) html += `<section><h2><span>Letzte Bewegungen</span></h2><ul class="entries">${moves.map(e=>entryRow(e)).join("")}</ul></section>`;
   }
   $("#main").innerHTML = html;
+}
+
+// v3.47.11: Umschlag im Stapel aufklappen: Bezahlen, Befüllen und Details liegen direkt darauf
+const zipOpenId = us => { const l = us || zipsSorted(); return l.some(a=>a.id===state.zipOpen) ? state.zipOpen : (l[l.length-1]||{}).id; };
+function zipOpenCard(card){
+  const all = [...document.querySelectorAll("#zgrid .zcard")], old = all.find(c=>c.classList.contains("zopen"));
+  if(!card || card===old) return;
+  const R = () => all.map(c => ({t:c.offsetTop, h:c.offsetHeight})), a = R();
+  state.zipOpen = card.dataset.zid;
+  all.forEach(c => { if(!c.dataset.zid) return; const on = c===card; c.classList.toggle("zopen", on); c.querySelector(".open").setAttribute("aria-expanded", String(on)); });
+  HAPTIC.fire("light");
+  if(calm()) return;
+  const b = R(), o = {duration:340, easing:"cubic-bezier(.22,.8,.24,1)"};
+  all.forEach((c,i) => { const dy = a[i].t-b[i].t; if(dy) c.animate([{transform:`translateY(${dy}px)`},{transform:"none"}], o);
+    if(a[i].h!==b[i].h && c!==card) c.animate([{height:a[i].h+"px"},{height:b[i].h+"px"}], o); });
+  card.querySelectorAll(".open>*:not(.ztop):not(.zb):not(.zdesc),.zacta").forEach(x => x.animate([{opacity:0},{opacity:1}], {duration:260, delay:80, fill:"backwards", easing:"ease-out"}));
+}
+// Umschlag geht auf: Klappe hoch, Schein gleitet hinein, Klappe zu, Betrag zählt hoch. Läuft erst nach dem Speichern, Tippen überspringt.
+function envFill(list, done){
+  const L = list.map(x=>({a:accById(x.id), v:x.v})).filter(x=>x.a && x.v>0).slice(0,12).map(x=>{ const to = zipTotal(x.a); return {...x, to, from:to-x.v}; });
+  if(L.length) state.zipOpen = L[0].a.id;
+  const fin = () => { const c = L.length && state.tab==="sips" && document.querySelector(`#zgrid .zcard[data-zid="${CSS.escape(L[0].a.id)}"]`); if(c && !c.classList.contains("zopen")) render(); if(done) done(); };
+  if(!L.length || calm()){ fin(); return; }
+  const n = L.length, step = n>1 ? 110 : 0, el = document.createElement("div");
+  el.className = "envs"+(n===1?"":n<=4?" m":" s"); el.setAttribute("aria-hidden","true");
+  el.innerHTML = `<div class="envg">${L.map((x,i)=>`<div class="env" style="--zc:var(${zipColor(x.a)});--d:${i*step}ms"><div class="envb"><i class="eb"></i><div class="ebill num"><span>+${money(x.v)}</span></div><i class="ef"></i><div class="efl"><i class="in"></i><i class="out"></i></div><b class="es">Z</b></div>
+    <div class="envn">${esc(x.a.name)}</div><div class="envv num">${zbMoney(x.from)}</div></div>`).join("")}</div>`;
+  document.body.appendChild(el);
+  const vs = [...el.querySelectorAll(".envv")], t0 = performance.now(), D = 620, end = 2050+(n-1)*step; let over = false, t1, t2;
+  const tick = t => { if(over) return; let more = false; L.forEach((x,i) => { const k = Math.min(1, Math.max(0, (t-t0-760-i*step)/D)), e = 1-Math.pow(1-k,3); vs[i].innerHTML = zbMoney(k<1 ? Math.round(x.from+x.v*e) : x.to); if(k<1) more = true; }); if(more) requestAnimationFrame(tick); };
+  requestAnimationFrame(tick);
+  const close = () => { if(over) return; over = true; clearTimeout(t1); clearTimeout(t2); el.classList.add("bye"); setTimeout(()=>el.remove(), 230); fin(); };
+  t1 = setTimeout(()=>HAPTIC.fire("success"), 1420+(n-1)*step); t2 = setTimeout(close, end);
+  setTimeout(()=>{ el.onclick = close; }, 250); // Doppeltipp auf „Befüllen“ überspringt nicht aus Versehen
 }
 
 // Zips umsortieren wie Apps auf dem iPhone: lange drücken → wackeln, ziehen, loslassen. „Fertig“ beendet.
@@ -5188,13 +5265,13 @@ function zipFillDests(a){
   parkAccs(a.id).filter(x=>x.v>0).forEach(x=>ds.push({id:x.a.id, name:x.a.name, acc:x.a, v:x.v}));
   return ds;
 }
-function zipFillSheet(a){
+function zipFillSheet(a, page){
   const ds = zipFillDests(a), srcs = konten().filter(x=>x.kind!=="depot");
   let dest = (ds.slice(1).filter(x=>x.v>0).sort((x,y)=>y.v-x.v)[0] || (ds[0].v<=0 && ds.find(x=>x.tg)) || ds[0]).id;
   const defSrc = dId => { const last = (a.fillFrom||{})[dId]; if(last && srcs.some(x=>x.id===last)) return last;
     if(dId==="bar") return (srcs.find(x=>x.kind==="bar")||srcs[0]||{}).id;
     return (srcs.find(x=>x.kind==="konto" && !x.tg && x.id!==dId)||srcs.find(x=>x.id!==dId)||{}).id; };
-  let src = defSrc(dest);
+  let src = defSrc(dest), busy = false;
   const D = () => ds.find(x=>x.id===dest);
   openSheet(`
     <div class="sheet-head"><span style="width:36px;flex:none"></span><h3 id="sheetTitle">${esc(a.name)} befüllen</h3><button class="xbtn" id="cancel" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
@@ -5218,9 +5295,9 @@ function zipFillSheet(a){
   $("#zfAmt").oninput = sync;
   $("#zfDest").onclick = e => { const b = e.target.closest("[data-zfd]"); if(b && b.dataset.zfd!==dest){ dest = b.dataset.zfd; src = defSrc(dest); sync(); } };
   $("#zfSrc").onclick = e => { const b = e.target.closest("[data-zfs]"); if(b){ src = b.dataset.zfs; sync(); } };
-  $("#cancel").onclick = () => zipSheet(accById(a.id));
+  $("#cancel").onclick = () => page===true ? closeSheet() : zipSheet(accById(a.id));
   $("#ok").onclick = async () => {
-    const v = parseAmount($("#zfAmt").value), d = D(), today = iso(new Date()), now = Date.now(), ids = []; if(!(v>0) || !src) return;
+    const v = parseAmount($("#zfAmt").value), d = D(), today = iso(new Date()), now = Date.now(), ids = []; if(!(v>0) || !src || busy) return; busy = true;
     closeSheetNow();
     const i1 = newId(), i2 = newId();
     if(dest==="bar"){ const data = {type:"transfer", from:src, to:a.id, amount:v, date:today, note:"", createdAt:now};
@@ -5231,7 +5308,7 @@ function zipFillSheet(a){
       await save("entries", i2, {type:"transfer", parkRel:true, relTo:i1, ...(d.tg ? {} : {park:true}), from:a.id, to:dest, amount:v, date:today, note:a.name+(d.tg ? " aufs Tagesgeld" : " liegt auf "+d.name), createdAt:now+1});
       ids.push(i1, i2); }
     const {id:aid, ...ad} = accById(a.id); await store.set("accounts", aid, {...ad, lastFill:v, fillFrom:{...(ad.fillFrom||{}), [dest]:src}});
-    zipSheet(accById(a.id)); toast(`${money(v)} in ${a.name}`, async () => { for(const id of ids) await store.del("entries", id); if(state.entries.some(e=>e.id===i1+"-ru")) await store.del("entries", i1+"-ru"); });
+    if(page!==true) zipSheet(accById(a.id)); envFill([{id:a.id, v}], () => toast(`${money(v)} in ${a.name}`, async () => { for(const id of ids) await store.del("entries", id); if(state.entries.some(e=>e.id===i1+"-ru")) await store.del("entries", i1+"-ru"); }));
   };
 }
 
@@ -5445,7 +5522,7 @@ function fillAllSheet(){
       await save("entries", eid, ed); await syncRoundup(eid, ed);
       const {id, ...d} = a; await store.set("accounts", id, {...d, lastFill:v});
     }
-    toast(`${vs.length} Zip${vs.length>1?"s":""} befüllt`);
+    envFill(vs.map(x=>({id:x.a.id, v:x.v})), () => toast(`${vs.length} Zip${vs.length>1?"s":""} befüllt`));
   };
 }
 
@@ -6376,7 +6453,7 @@ function budgetSheet(){
 
 // ---- backup reminder (every 14 days) ----
 const APP_NAME = "Zip’s";
-const APP_VERSION = "3.48 (27.12.2026)";
+const APP_VERSION = "3.49 (27.12.2026)";
 const REMIND_DAYS = 14, DAY = 864e5;
 function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
 function lockHintHtml(){
@@ -7910,8 +7987,10 @@ document.addEventListener("click", async e => {
   if(ne){ accountSheet(null,"umschlag",ne.dataset.newenv); return; }
   if(e.target.closest("#zipDone")){ state.zipEdit = false; render(); return; }
   if(state.zipEdit && e.target.closest("#zgrid")) return;
-  const zo = e.target.closest("[data-zip]");
-  if(zo){ const a = accById(zo.dataset.zip); if(a) zipSheet(a); return; }
+  const zf = e.target.closest("[data-fillzip]"); if(zf){ const a = accById(zf.dataset.fillzip); if(a) zipFillSheet(a, true); return; }
+  const zo = e.target.closest("[data-zip],[data-zipinfo]");
+  if(zo && zo.dataset.zip){ const c = zo.closest("#zgrid .zcard"); if(c && !c.classList.contains("zopen")){ zipOpenCard(c); return; } }
+  if(zo){ const a = accById(zo.dataset.zip||zo.dataset.zipinfo); if(a) zipSheet(a); return; }
   const pz = e.target.closest("[data-payzip]");
   if(pz){ entrySheet(null, {type:"out", account:pz.dataset.payzip}); return; }
   if(e.target.closest("#openWrapped")){ openWrapped(); return; }
@@ -7925,7 +8004,6 @@ document.addEventListener("click", async e => {
   if(e.target.closest("#ksLater")){ try { localStorage.setItem("hhb.ksSnooze", String(Date.now()+3*DAY)); } catch(_){} render(); return; }
   if(e.target.closest("#zipStarts")){ zipStartSheet(); return; }
   if(e.target.closest("#emptyAdd")){ const k = e.target.closest("#emptyAdd").dataset.k; k==="in" ? entrySheet(null,{type:"in"}) : k==="out" ? entrySheet(null,{type:"out"}) : paySheet(); return; }
-  if(e.target.closest("#payZip")){ const z = zipsSorted().find(x=>zipTotal(x)>0) || umschlaege()[0]; entrySheet(null, {type:"out", account:z&&z.id}); return; }
   if(e.target.closest("#fillAll")){ fillAllSheet(); return; }
   const fl = e.target.closest("[data-fill]");
   if(fl){ const bar = konten().find(a=>a.kind==="bar") || konten()[0]; entrySheet(null, {type:"transfer", from:bar&&bar.id, to:fl.dataset.fill}); return; }
