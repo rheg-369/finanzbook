@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-w78Y6nZoDHJkTXKQQCSNhO1bQh2ublkr00gcvxd26AQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-2tKvd7LGLm0p6AtlxlF8QDoJlGm3VvPB0YAZ/OcZOh4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Zip’s – Ausgaben im Überblick</title>
@@ -2249,6 +2249,26 @@ h2:has(#zipDone) #fillAll{display:none}
 .tcout{display:flex;flex-direction:column;gap:10px}
 .tcq summary{font-size:.86rem;font-weight:600;color:var(--accent);cursor:pointer;padding:8px 2px;list-style:none;text-align:center}.tcq summary::-webkit-details-marker{display:none}.tcq .chips{margin-top:8px}
 .tcfoot{text-align:center;margin:0}
+/* Sicherheitsfragen: ein Fenster für Löschen, Zurücksetzen, Ersetzen */
+.ask{position:fixed;left:0;top:0;width:100%;height:100%;z-index:40;display:flex;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top,0px) + 16px) 20px calc(env(safe-area-inset-bottom,0px) + 16px);background:rgba(12,14,12,.5);animation:fadeIn .18s ease;overflow-y:auto}
+.lock>.ask{z-index:2}
+.askbox{width:100%;max-width:350px;margin:auto;background:var(--surface);color:var(--ink);border-radius:26px;padding:24px 20px 18px;text-align:center;box-shadow:0 30px 70px -20px rgba(0,0,0,.55);animation:askIn .26s var(--ease)}
+@keyframes askIn{from{opacity:0;transform:scale(.94)}}
+.askbox:focus{outline:none}
+.askbox h3{font-family:var(--f-om);font-weight:700;font-size:1.55rem;line-height:1.15;margin:0 0 10px;overflow-wrap:anywhere;text-wrap:balance}
+.askbox p{margin:0 0 10px;font-size:.98rem;line-height:1.42;overflow-wrap:anywhere}
+.askbox p.asknote{color:var(--muted);font-size:.88rem}
+.askbox .input{text-align:center;background:var(--bg)}
+.askbox .asklab{display:block;margin:14px 0 6px;font-size:.88rem;color:var(--muted)}
+.askbox .linkbtn{min-height:44px;padding:0 10px}
+.askrow{display:flex;gap:10px;margin-top:18px}
+.askrow button{flex:1 1 0;min-width:0;min-height:50px;border:0;border-radius:999px;padding:8px 10px;font-weight:600;font-size:.98rem;line-height:1.15;transition:opacity .2s ease,transform .18s var(--spring)}
+.askrow button:active{transform:scale(.975)}
+.askno{background:var(--chip);color:var(--ink)}
+.askyes{background:var(--danger);color:var(--surface)}
+.askyes:disabled{opacity:.4}
+@media (max-width:350px){.askbox{padding:22px 14px 14px}.askrow{gap:8px}.askrow button{padding:8px 4px;font-size:.92rem}}
+@media (prefers-reduced-motion:reduce){.ask,.askbox{animation:none}}
 </style>
 </head>
 <body>
@@ -3014,7 +3034,8 @@ function boot(){
   store.sub("entries", rows => { setTimeout(runCards, 0); setTimeout(fxSettle, 0); ruSettleSoon(); const was = state.ready ? curPeriod() : null; state.entries=rows; state.ready=true; if(!state.navMoved && was!==null && state.month===was) state.month = curPeriod(); render(); });
   store.sub("recurring", rows => { const was = state.ready ? curPeriod() : null; state.recurring=rows; if(!state.navMoved && was!==null && state.month===was) state.month = curPeriod(); render(); }); // v3.19: Gehalt-Dauerauftrag kann den Gehaltsmonat verschieben
   runRecurring();
-  if(localStorage.getItem("hhb.needSetup")) setTimeout(()=>openOnboarding(true), 300);
+  if(resetUndoHtml()) setTimeout(()=>window.scrollTo(0,0), 300); // „Rückgängig“ steht ganz oben
+  else if(localStorage.getItem("hhb.needSetup")) setTimeout(()=>openOnboarding(true), 300);
   else { quickLink(); setTimeout(maybeTour, 900); }
   store.sub("settings", rows => { const m = rows.find(r=>r.id==="main"); state.settings = m ? m : {budget:0}; applyCats(); if(!state.navMoved) state.month = curPeriod(); render(); });
   // v3.20: Belegfotos laden; verwaiste Fotos (Eintrag seit über 60 Tagen weg) aufräumen
@@ -4033,6 +4054,40 @@ async function save(col,id,data){
   try { await store.set(col,id,data); }
   catch(e){ toast(e && e.code==="quota_exceeded" ? "Speicher voll. Lösche alte Einträge." : "Speichern fehlgeschlagen. Versuch es nochmal."); throw e; }
 }
+
+// ---- Sicherheitsfragen ----
+// Ein Fenster für alles, was etwas löscht oder ersetzt: Die Überschrift nennt die Aktion, der Text sagt, was weg ist, die Knöpfe sagen, was passiert.
+// o = {title, text (HTML), note (HTML), yes, id, word, link:{l,f}, host, go}
+function askSheet(o){
+  const old = $("#ask"); if(old) old.remove();
+  const el = document.createElement("div"), from = document.activeElement, vv = window.visualViewport;
+  el.className = "ask"; el.id = "ask"; el.setAttribute("role","alertdialog"); el.setAttribute("aria-modal","true"); el.setAttribute("aria-labelledby","askT"); el.setAttribute("aria-describedby","askD");
+  el.innerHTML = `<div class="askbox" tabindex="-1"><h3 id="askT">${esc(o.title)}</h3><div id="askD"><p>${o.text}</p>${o.note?`<p class="asknote">${o.note}</p>`:""}</div>
+    ${o.link?`<button class="linkbtn" data-asklink>${esc(o.link.l)}</button>`:""}
+    ${o.word?`<label class="asklab" for="rsWord">Zum Bestätigen „${esc(o.word)}“ eintippen</label><input class="input" id="rsWord" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20" placeholder="${esc(o.word)}">`:""}
+    <div class="askrow"><button class="askno" id="askNo">Abbrechen</button><button class="askyes" id="${o.id||"askYes"}"${o.word?" disabled":""}>${esc(o.yes)}</button></div></div>`;
+  const yes = el.querySelector(".askyes"), inp = el.querySelector("input");
+  // Tastatur offen: Fenster rutscht in den sichtbaren Bereich, damit die Knöpfe nicht verdeckt sind
+  const fit = () => { if(vv && vv.scale<1.05){ el.style.top = vv.offsetTop+"px"; el.style.height = vv.height+"px"; } };
+  const close = () => { el.remove(); document.removeEventListener("keydown", onKey, true); if(vv){ vv.removeEventListener("resize", fit); vv.removeEventListener("scroll", fit); } try { if(from && from.isConnected) from.focus({preventScroll:true}); } catch(_){} };
+  const onKey = e => {
+    if(!el.isConnected){ document.removeEventListener("keydown", onKey, true); return; }
+    if(document.documentElement.classList.contains("locked") && !el.closest(".lock")) return; // gesperrt: Tasten gehören dem Code-Feld
+    e.stopImmediatePropagation();
+    if(e.key==="Escape"){ e.preventDefault(); close(); }
+    else if(e.key==="Tab"){ const f = [...el.querySelectorAll("button:not(:disabled),input")], i = f.indexOf(document.activeElement); e.preventDefault(); f[(i + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus(); }
+  };
+  if(inp) inp.oninput = () => { const v = inp.value.trim().toUpperCase(); yes.disabled = !(v===o.word || v===o.word.replace("Ö","OE")); };
+  el.onclick = e => { e.stopPropagation(); // liegt es über dem Code-Feld, soll das nichts davon merken
+    if(e.target===el || e.target.closest(".askno")) close();
+    else if(e.target.closest("[data-asklink]")){ close(); o.link.f(); }
+    else if(e.target.closest(".askyes")){ close(); o.go(); } };
+  document.addEventListener("keydown", onKey, true);
+  if(vv){ vv.addEventListener("resize", fit); vv.addEventListener("scroll", fit); }
+  (o.host || document.body).appendChild(el); HAPTIC.fire("warn");
+  el.querySelector(".askbox").focus({preventScroll:true});
+}
+const cntTxt = (n, one, many) => `${n.toLocaleString("de-DE")} ${n===1?one:many}`;
 
 // ---- sheets ----
 let sheetT = null;
@@ -5950,10 +6005,9 @@ function accountSheet(acc, kind, presetName, tab, bizNew){
     const w = $("#aWarn");
     if(usedBy(acc.id) && (isEnv || isZiel)){
       // Zip/Sparziel samt Buchungen löschen: Umbuchungen weg, andere Konten behalten ihren Stand, Ausgaben bleiben in der Statistik
-      const bal = isEnv ? zipTotal(acc) : balance(acc), btn = $("#del");
-      if(!btn.dataset.sure){ btn.dataset.sure = "1"; btn.textContent = "Endgültig löschen";
-        w.innerHTML = `<b>${esc(acc.name)} wirklich löschen?</b><br>${bal ? `Die <b class="num">${money(bal)}</b> darin verschwinden aus der App. Liegt das Geld noch woanders, nimm es vorher mit „Rausnehmen“ raus. ` : ""}Umbuchungen mit ${isEnv?"diesem Zip":"diesem Sparziel"} werden entfernt, deine anderen Konten behalten ihren Stand. Ausgaben bleiben in der Monatsübersicht.`;
-        w.hidden = false; return; }
+      const bal = isEnv ? zipTotal(acc) : balance(acc), word = isEnv ? "Zip" : "Sparziel";
+      askSheet({title:`${word} „${acc.name}“ löschen?`, text:`${bal ? `Die <b class="num">${money(bal)}</b> darin verschwinden aus der App. ` : ""}Umbuchungen mit ${isEnv?"diesem Zip":"diesem Sparziel"} werden entfernt. Deine anderen Konten und deine Ausgaben bleiben.`,
+        note: bal>0 ? "Liegt das Geld noch woanders? Dann nimm es vorher mit „Rausnehmen“ raus." : "", yes:`${word} löschen`, go: async () => {
       closeSheet();
       try {
         try { await SAFE.save("vor-loeschen", true); } catch(_){}
@@ -5968,6 +6022,7 @@ function accountSheet(acc, kind, presetName, tab, bizNew){
         await store.del("accounts", acc.id);
         toast(`„${acc.name}“ gelöscht`);
       } catch(e){ toast("Löschen fehlgeschlagen."); }
+      }});
       return;
     }
     if(usedBy(acc.id)){ w.textContent = "Hier hängen noch Buchungen dran. Lösch oder ändere sie zuerst, dann kannst du "+(isEnv?"den Zip":isZiel?"das Sparziel":"das Konto")+" löschen."; w.hidden=false; return; }
@@ -6461,22 +6516,12 @@ function korrSheet(x){
 const RESET_KEYS = ["gold","entries","accounts","settings","recurring","lastCheck","checkSnooze","snooze","mig.paypal","mig.union","mig.pair","mig.nosb","mig.park249","mig.rel253","mig.ru255","mig.ru267","mig.wd265","ruAsk","ruSnooze","recSnooze","mig.ask274","mig.ask276","mig.kf276","mig.gift255","mig.split328"];
 const RESET_WORD = "LÖSCHEN";
 function resetSheet(){
-  const nE = state.entries.length, nA = state.accounts.length, nR = state.recurring.length;
-  openSheet(`
-    <div class="sheet-head"><span style="width:36px;flex:none"></span><h3 id="sheetTitle">Zurücksetzen</h3><button class="xbtn" id="cancel" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <p class="warnmsg" style="font-size:.95rem;font-weight:600">Damit löschst du alles auf diesem iPhone: ${nE} ${nE===1?"Eintrag":"Einträge"}, alle Konten, Zips und Sparziele, ${nR} ${nR===1?"Dauerauftrag":"Daueraufträge"} und dein Budget.</p>
-    <p class="hint">Tipp: Speichere vorher eine Sicherung, dann kannst du alles später über „Daten wiederherstellen“ zurückholen.</p>
-    <button class="danger" style="color:var(--ink)" id="rsBackup">Erst Daten sichern</button>
-    <div><div class="label" style="margin-bottom:6px">Zum Bestätigen „${RESET_WORD}“ eintippen</div>
-      <input class="input" id="rsWord" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="${RESET_WORD}" aria-label="Bestätigungswort eintippen"></div>
-    <button class="primary" id="rsGo" style="background:var(--danger)" disabled>Endgültig zurücksetzen</button>
-  `);
-  const ok = () => { const v = $("#rsWord").value.trim().toUpperCase(); return v===RESET_WORD || v==="LOESCHEN"; };
-  $("#rsWord").oninput = () => { $("#rsGo").disabled = !ok(); };
-  $("#cancel").onclick = closeSheet;
-  $("#rsBackup").onclick = exportBackup;
-  $("#rsGo").onclick = () => {
-    if(!ok()) return;
+  const A = state.accounts, nZ = A.filter(a=>a.kind==="umschlag").length, nG = A.filter(a=>a.kind==="ziel").length, nR = state.recurring.length;
+  const l = [cntTxt(state.entries.length, "Eintrag", "Einträge"), cntTxt(A.length-nZ-nG, "Konto", "Konten")];
+  if(nZ) l.push(cntTxt(nZ, "Zip", "Zips")); if(nG) l.push(cntTxt(nG, "Sparziel", "Sparziele")); if(nR) l.push(cntTxt(nR, "Dauerauftrag", "Daueraufträge"));
+  askSheet({title:"Alle Daten löschen?", text:`${l.join(", ")} und deine Einstellungen werden von diesem iPhone gelöscht.`,
+    note:"Du kannst es danach 10 Minuten lang rückgängig machen.", link:{l:"Erst Daten sichern", f:exportBackup},
+    word:RESET_WORD, id:"rsGo", yes:"Daten löschen", go:() => {
     try {
       // Notfall-Kopie für 10 Minuten, falls es doch ein Versehen war
       const snap = {at: Date.now(), data: Object.fromEntries(RESET_KEYS.map(k=>[k, localStorage.getItem("hhb."+k)]))};
@@ -6486,7 +6531,7 @@ function resetSheet(){
       sessionStorage.setItem("hhb.importMsg", "Alle Daten wurden zurückgesetzt");
     } catch(e){}
     closeSheet(); location.reload();
-  };
+  }});
 }
 function resetUndoHtml(){
   try {
@@ -6658,7 +6703,7 @@ function setHelp(){
 
 // ---- backup reminder (every 14 days) ----
 const APP_NAME = "Zip’s";
-const APP_VERSION = "3.53 (27.12.2026)";
+const APP_VERSION = "3.54 (27.12.2026)";
 const REMIND_DAYS = 14, DAY = 864e5;
 function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
 function lockHintHtml(){
@@ -7113,8 +7158,10 @@ function catSheet(back){
     else if(t.dataset.csdel!=null){ work.splice(+t.dataset.csdel,1); open = null; draw(); later(); } };
   $("#csNew").onclick = () => { const id = "k"+newId().slice(-8); work.splice(work.findIndex(w=>w.id==="sonstiges"), 0, {id, base:null, name:"", c:CAT_COLS[work.length % CAT_COLS.length], custom:true, hide:false, subs:[]}); open = work.findIndex(w=>w.id===id); draw(); box.querySelector(`[data-csn="${open}"]`).focus(); };
   $("#cancel").onclick = close;
-  $("#csReset").onclick = () => { if(!$("#csReset").dataset.sure){ $("#csReset").dataset.sure = "1"; $("#csReset").textContent = "Wirklich zurücksetzen? Nochmal tippen"; $("#csReset").style.color = "var(--danger)"; return; }
-    const {catNames, catHide, subsList, ...rest} = settingsData(); save("settings","main",{...rest, catCustom: st.catCustom||[]}).catch(()=>{}); toast("Standard-Kategorien wiederhergestellt"); clearTimeout(tmr); tmr = null; dirty = false; close(); };
+  $("#csReset").onclick = () => askSheet({title:"Kategorien zurücksetzen?", text:"Geänderte Namen, ausgeschaltete Kategorien und deine Unterkategorien sind wieder wie am Anfang.", note:"Eigene Kategorien und alle Einträge bleiben.", yes:"Zurücksetzen", go: async () => {
+    try { if(tmr){ clearTimeout(tmr); await persist(); }
+      const {catNames, catHide, subsList, ...rest} = settingsData(); await save("settings","main",rest); toast("Standard-Kategorien wiederhergestellt"); } catch(_){}
+    clearTimeout(tmr); tmr = null; dirty = false; close(); }});
   const persist = async () => { tmr = null;
     const catNames = {}, catHide = [], catCustom = [], subsList = {}, ren = [];
     for(const w of work){ const nm = w.name.trim();
@@ -7137,7 +7184,9 @@ async function snapSheet(){
     ${l.length ? `<ul class="snaps">${l.map((x,k)=>`<li><span><b>${esc(snapWhen(x))}</b><small>${x.n} Einträge${x.key==="vor-update"?" · vor dem letzten Update":""}</small></span><button class="linkbtn" data-snap="${k}">Laden</button></li>`).join("")}</ul>` : `<p class="hint">Noch keine Kopie vorhanden.</p>`}
   `);
   $("#cancel").onclick = closeSheet;
-  document.querySelectorAll("[data-snap]").forEach(b => b.onclick = () => { if(!b.dataset.sure){ b.dataset.sure = "1"; b.textContent = "Ersetzt alles. Sicher?"; return; } SAFE.restore(l[+b.dataset.snap]); });
+  document.querySelectorAll("[data-snap]").forEach(b => b.onclick = () => { const x = l[+b.dataset.snap], d = new Date(x.at);
+    askSheet({title:`Stand vom ${d.toLocaleDateString("de-DE",{day:"numeric",month:"long"})} laden?`, text:`Alles, was du seit ${esc(snapWhen(x))} eingetragen oder geändert hast, geht verloren.`,
+      note:`Danach hast du ${cntTxt(x.n,"Eintrag","Einträge")}, jetzt sind es ${state.entries.length.toLocaleString("de-DE")}.`, yes:"Stand laden", go:() => SAFE.restore(x)}); });
 }
 function pickBackup(){
   const i = document.createElement("input"); i.type = "file"; i.hidden = true;
@@ -7160,10 +7209,6 @@ function importBackup(file){
       <p class="sublabel" style="margin:0">${b.part ? `Nur ${esc(bkList(b.parts))} auf diesem iPhone werden durch die Sicherung ersetzt, alles andere bleibt, wie es ist.` : "Alles auf diesem iPhone wird durch die Sicherung ersetzt. Gut für ein neues Handy oder wenn etwas schiefgelaufen ist."}</p>
       <button class="danger" style="color:var(--ink)" id="impMerge">Nur Fehlendes ergänzen</button>
       <p class="sublabel" style="margin:0">Deine jetzigen Einträge bleiben, nur was in der Sicherung zusätzlich ist, kommt dazu (${nNew} ${nNew===1?"Eintrag":"Einträge"}).</p>
-      <div id="impConfirm" hidden style="display:flex;flex-direction:column;gap:10px">
-        <p class="warnmsg">Sicher? ${b.part ? `Was du seit dieser Sicherung bei ${esc(bkList(b.parts))} geändert hast, geht verloren.` : "Einträge, die du seit dieser Sicherung gemacht hast, gehen verloren."}</p>
-        <div class="row"><button class="danger" id="impNo" style="flex:1;color:var(--ink)">Nein</button><button class="primary" id="impYes" style="background:var(--danger)">Ja, ersetzen</button></div>
-      </div>
     `);
     const done = async (msg, merge) => { closeSheet();
       if(b.photos) for(const [id, v] of Object.entries(b.photos)){ if(!(merge && PHOTO.has(id))) try { await PHOTO.put(id, v); } catch(_){} } // v3.20: Belegfotos
@@ -7172,10 +7217,9 @@ function importBackup(file){
       localStorage.setItem("hhb.lastBackup", String(Math.min(Date.now(), Date.parse(b.at) || Date.now()))); localStorage.setItem("hhb.lastCheck", curMonth());
       if(!lockCfg()) localStorage.setItem("hhb.lockHint", "1"); } catch(e){} location.reload(); };
     $("#cancel").onclick = closeSheet;
-    $("#impConfirm").hidden = true;
-    $("#impReplace").onclick = () => { $("#impConfirm").hidden = false; $("#impConfirm").style.display = "flex"; };
-    $("#impNo").onclick = () => { $("#impConfirm").hidden = true; $("#impConfirm").style.display = "none"; };
-    $("#impYes").onclick = () => {
+    $("#impReplace").onclick = () => askSheet({title:b.at ? `Sicherung vom ${new Date(b.at).toLocaleDateString("de-DE",{day:"numeric",month:"long"})} laden?` : "Diese Sicherung laden?",
+      text: b.part ? `Was du seitdem bei ${esc(bkList(b.parts))} geändert hast, geht verloren. Alles andere bleibt.` : "Alles auf diesem iPhone wird ersetzt. Was du seit dieser Sicherung eingetragen hast, geht verloren.",
+      note: b.part ? "" : `Danach hast du ${cntTxt(nE,"Eintrag","Einträge")}, jetzt sind es ${Object.keys(cur).length.toLocaleString("de-DE")}.`, yes:"Daten ersetzen", go:() => {
       if(b.part){ // v3.15: Teil-Sicherung ersetzt nur ihre Teile
         const P = new Set(b.parts), A0 = local.read("accounts"), E0 = local.read("entries");
         const E = {}; for(const [id,e] of Object.entries(E0)) if(!(P.has("zips")||P.has("konten")) || !entParts(e, A0).some(p=>P.has(p))) E[id] = e;
@@ -7194,7 +7238,7 @@ function importBackup(file){
       if(b.places) savePlacePrefs(b.places);
       if(b.bizPlaces) withPL(true, () => savePlacePrefs(b.bizPlaces));
       done("Sicherung wiederhergestellt: " + nE + " Einträge");
-    };
+    }});
     $("#impMerge").onclick = () => {
       const all = Object.assign({}, b.entries, cur);
       local.write("entries", all);
@@ -7342,9 +7386,9 @@ function forgotPin(api){
   const f = api.el.querySelector(".lock-foot"), old = f.innerHTML;
   f.innerHTML = `<p class="hint">Den Code kann niemand zurückholen. Du kannst nur alle Daten auf diesem Gerät löschen, auch die automatischen Kopien, und danach deine gespeicherte Sicherungsdatei laden.</p><button class="linkbtn wipe" data-wipe>Alles löschen und neu starten</button><button class="linkbtn" data-back>Doch nicht</button>`;
   f.querySelector("[data-back]").onclick = () => { f.innerHTML = old; };
-  f.querySelector("[data-wipe]").onclick = e => { const b = e.currentTarget; if(!b.dataset.sure){ b.dataset.sure = "1"; b.textContent = "Wirklich alles löschen? Nochmal tippen"; return; }
+  f.querySelector("[data-wipe]").onclick = () => askSheet({host:api.el, title:"Alle Daten löschen?", text:"Alle Einträge, Konten und Zips auf diesem iPhone werden gelöscht, auch die automatischen Sicherungen. Das lässt sich nicht rückgängig machen.", note:"Eine gespeicherte Sicherungsdatei kannst du danach laden.", yes:"Daten löschen", go:() => {
     // v3.07: Auch die automatischen Kopien löschen, sonst käme man ohne Code an die Daten
-    SAFE.clear().finally(() => { try { Object.keys(localStorage).filter(k=>k.startsWith("hhb.")).forEach(k=>localStorage.removeItem(k)); sessionStorage.setItem("hhb.importMsg", "Alles gelöscht. Lade jetzt deine Sicherungsdatei, falls du eine hast."); } catch(_){} location.reload(); }); };
+    SAFE.clear().finally(() => { try { Object.keys(localStorage).filter(k=>k.startsWith("hhb.")).forEach(k=>localStorage.removeItem(k)); sessionStorage.setItem("hhb.importMsg", "Alles gelöscht. Lade jetzt deine Sicherungsdatei, falls du eine hast."); } catch(_){} location.reload(); }); }});
 }
 // v3.07: Codes, die jeder zuerst probiert (1111, 1234, 4321, 1212, Geburtsjahre wie 1990 …)
 function weakPin(p){
@@ -8276,7 +8320,7 @@ document.addEventListener("click", async e => {
   const pd = e.target.closest("[data-paydiff]"); if(pd){ const r = state.recurring.find(x=>x.id===pd.dataset.paydiff); if(r) payGotSheet(r, true); return; }
   const pg = e.target.closest("[data-paygot]"); if(pg){ const r = state.recurring.find(x=>x.id===pg.dataset.paygot); if(r) payGotSheet(r); return; }
   if(e.target.closest("#undoReset")){ try { localStorage.removeItem("hhb.photoWipe"); const u = JSON.parse(localStorage.getItem("hhb.resetUndo")); Object.entries(u.data).forEach(([k,v]) => { if(v===null) localStorage.removeItem("hhb."+k); else localStorage.setItem("hhb."+k, v); }); localStorage.removeItem("hhb.resetUndo"); sessionStorage.setItem("hhb.importMsg", "Daten wiederhergestellt"); } catch(_){} location.reload(); return; }
-  if(e.target.closest("#undoResetNo")){ try { localStorage.removeItem("hhb.resetUndo"); } catch(_){} render(); return; }
+  if(e.target.closest("#undoResetNo")){ try { localStorage.removeItem("hhb.resetUndo"); } catch(_){} render(); if(lsGet("hhb.needSetup")) openOnboarding(true); return; }
   const kr = e.target.closest("[data-korr]");
   if(kr){ const x = state.entries.find(y=>y.id===kr.dataset.korr); if(x) korrSheet(x); return; }
   if(e.target.closest("#checkNow") || e.target.closest("#checkAcc")){ checkSheet(); return; }
