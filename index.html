@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-2tKvd7LGLm0p6AtlxlF8QDoJlGm3VvPB0YAZ/OcZOh4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-xvhMPLT/w5H9Hs8eByTDwzugWDMOG0cXdZCo7Q69jsE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Zip’s – Ausgaben im Überblick</title>
@@ -2269,6 +2269,34 @@ h2:has(#zipDone) #fillAll{display:none}
 .askyes:disabled{opacity:.4}
 @media (max-width:350px){.askbox{padding:22px 14px 14px}.askrow{gap:8px}.askrow button{padding:8px 4px;font-size:.92rem}}
 @media (prefers-reduced-motion:reduce){.ask,.askbox{animation:none}}
+/* v3.55: Nur bei großer Schrift (html.gross, siehe unten im Skript): umbrechen statt aus dem Bild ragen. Normale Schrift bleibt genau wie vorher. */
+html.gross #sheet .seg:not(.pqtype){display:flex;flex-wrap:wrap;border-radius:22px}
+html.gross #sheet .seg:not(.pqtype)>button{flex:1 1 0;min-width:min-content;border-radius:19px}
+html.gross .seg[hidden]{display:none!important}
+html.gross .qacts{display:flex!important;flex-wrap:wrap}
+html.gross .qacts>button{flex:1 1 0;min-width:min-content}
+html.gross .xtra{display:flex;flex-wrap:wrap}
+html.gross .xtra>button{flex:1 1 0;min-width:min-content}
+html.gross .xtra[hidden]{display:none}
+html.gross #fCat,html.gross #rCat{grid-template-columns:repeat(auto-fill,minmax(max(4.2rem,22%),1fr))!important}
+html.gross .achgrid{grid-template-columns:repeat(auto-fill,minmax(max(5.4rem,30%),1fr))}
+html.gross .hrow{flex-wrap:wrap;min-width:0}
+html.gross .hrow>*{min-width:0;max-width:100%}
+html.gross .goal .top,html.gross .goal .foot{flex-wrap:wrap}
+html.gross .mini,html.gross .aseg{flex-wrap:wrap;max-width:100%}
+html.gross .mini>button,html.gross .aseg>button{flex:1 1 auto}
+html.gross .pqtype{display:flex!important;flex-wrap:wrap;border-radius:22px}
+html.gross .pqtype>button{flex:1 1 auto}
+html.gross .sheet-head h3,html.gross .achhero h4{overflow-wrap:anywhere;min-width:0}
+html.gross .goal .of{white-space:normal}
+html.gross .askrow{flex-wrap:wrap}
+html.gross .askrow>button{flex:1 1 0;min-width:min-content}
+html.gross .fixcard,html.gross .h2row,html.gross .rechd,html.gross details.more summary,html.gross .abrk>div,html.gross .tr{flex-wrap:wrap}
+html.gross section>h2,html.gross .lrow,html.gross .atot,html.gross .asubrow,html.gross .rpsum>div{flex-wrap:wrap}
+html.gross .optrow>div{min-width:0;overflow-wrap:anywhere;hyphens:auto}
+html.gross .optrow .switch{flex:none}
+html.gross .ahrows .arow{display:flex!important;flex-wrap:wrap}
+.asub .linkbtn[data-bankchk]{color:var(--ink)!important}
 </style>
 </head>
 <body>
@@ -2859,16 +2887,26 @@ const SAFE = (() => {
 const snapWhen = x => new Date(x.at).toLocaleDateString("de-DE",{day:"numeric",month:"numeric"})+", "+new Date(x.at).toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})+" Uhr";
 const local = {
   read(col){ try { return JSON.parse(localStorage.getItem("hhb."+col)||"{}"); } catch(e){ return {}; } },
-  write(col,o){ try { localStorage.setItem("hhb."+col, JSON.stringify(o)); } catch(e){} SAFE.later(); },
+  // v3.55: sagt, ob es geklappt hat (voller Speicher)
+  write(col,o){ try { localStorage.setItem("hhb."+col, JSON.stringify(o)); } catch(e){ return false; } SAFE.later(); return true; },
+  // mehrere Bereiche zusammen: ganz oder gar nicht
+  writeAll(run){ const K = ["entries","accounts","recurring","settings","places","bizplaces"], old = K.map(k => localStorage.getItem("hhb."+k)), w = local.write; let ok = true;
+    local.write = (c,o) => { const r = w(c,o); if(!r) ok = false; return r; };
+    try { run(); } finally { local.write = w; }
+    if(ok) return true;
+    K.forEach(k => localStorage.removeItem("hhb."+k)); K.forEach((k,i) => { if(old[i]!==null) localStorage.setItem("hhb."+k, old[i]); });
+    toast("Zu wenig Speicher für diese Sicherung. Deine Daten sind unverändert."); return false; },
 };
+const FULL = () => { const e = new Error("Speicher voll"); e.code = "quota_exceeded"; return e; };
 function localStore(){
   const subs = {};
   const emit = col => { const o = local.read(col); (subs[col]||[]).forEach(cb => cb(Object.entries(o).map(([id,d])=>({id,...d})))); };
   return { kind:"local",
     sub(col,cb){ (subs[col] ||= []).push(cb); emit(col); },
-    async set(col,id,data){ const o=local.read(col); o[id]=data; local.write(col,o); emit(col); },
-    async del(col,id){ const o=local.read(col); delete o[id]; local.write(col,o); emit(col); } };
+    async set(col,id,data){ const o=local.read(col); o[id]=data; if(!local.write(col,o)){ fullToast(); throw FULL(); } emit(col); },
+    async del(col,id){ const o=local.read(col); delete o[id]; if(!local.write(col,o)){ fullToast(); throw FULL(); } emit(col); } };
 }
+const fullToast = () => toast("Nicht gespeichert: Der Speicher ist voll. Sichere deine Daten und lösche dann alte Einträge.");
 const newId = () => Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 function status(msg){ const el=$("#status"); el.textContent=msg||""; el.hidden=!msg; }
 
@@ -3349,8 +3387,7 @@ function subBreak(list){
 const isStandalone = () => { try { return !!(navigator.standalone || matchMedia("(display-mode: standalone)").matches); } catch(_){ return false; } };
 const isIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent||"") || (navigator.platform==="MacIntel" && navigator.maxTouchPoints>1);
 const nextDayOf = n => { const t = new Date(); let y = t.getFullYear(), m = t.getMonth(); const cl = (yy,mm) => Math.min(n, new Date(yy,mm+1,0).getDate()); if(cl(y,m) <= t.getDate()){ m++; if(m>11){ m=0; y++; } } return iso(new Date(y, m, cl(y,m))); };
-function openOnboarding(fresh){
-  try { localStorage.removeItem("hhb.needSetup"); } catch(e){}
+function openOnboarding(fresh){ // v3.55: hhb.needSetup verschwindet erst in close(), sonst kommt die Einrichtung nach einem Abbruch nie wieder
   const has = re => state.accounts.some(a=>re.test(a.name||""));
   const ACC = [["giro","bank","Girokonto","Für Gehalt, Miete und Karte"],["bargeld","atm","Bargeld","Das Portemonnaie"],["paypal","pay","PayPal","Online bezahlen"],["tagesgeld","piggy","Tagesgeld","Rücklagen mit Zinsen"],["neo","invest","Konto + Depot","Trade Republic, Revolut, N26, Scalable …"]];
   const NEOS = ["Trade Republic","Revolut","N26","Scalable Capital","Bitpanda"];
@@ -3512,7 +3549,7 @@ function openOnboarding(fresh){
   const addZip = () => { const v = ((el.querySelector("#obZNew")||{}).value||"").trim().slice(0,24); st.zAdd = false;
     if(v){ const ex = [...ZIPS.map(z=>z[0]), ...st.zipCustom].find(x=>x.toLowerCase()===v.toLowerCase()); if(!ex) st.zipCustom.push(v); st.zipSel.add(ex || v); }
     draw(); };
-  const close = () => { el.classList.add("out"); document.body.style.overflow = ""; setTimeout(()=>el.remove(), 260); };
+  const close = () => { try { localStorage.removeItem("hhb.needSetup"); } catch(e){} el.classList.add("out"); document.body.style.overflow = ""; setTimeout(()=>el.remove(), 260); };
   const finish = async (then) => {
     const accs = local.read("accounts"); const ents = Object.keys(local.read("entries")).length;
     const make = (k,n,kind,o) => ({name:n, kind, start:0, order:o});
@@ -4052,7 +4089,7 @@ function toast(msg, undo, more){
 }
 async function save(col,id,data){
   try { await store.set(col,id,data); }
-  catch(e){ toast(e && e.code==="quota_exceeded" ? "Speicher voll. Lösche alte Einträge." : "Speichern fehlgeschlagen. Versuch es nochmal."); throw e; }
+  catch(e){ if(e && e.code==="quota_exceeded") fullToast(); else toast("Speichern fehlgeschlagen. Versuch es nochmal."); throw e; }
 }
 
 // ---- Sicherheitsfragen ----
@@ -6703,7 +6740,7 @@ function setHelp(){
 
 // ---- backup reminder (every 14 days) ----
 const APP_NAME = "Zip’s";
-const APP_VERSION = "3.54 (27.12.2026)";
+const APP_VERSION = "3.55 (27.12.2026)";
 const REMIND_DAYS = 14, DAY = 864e5;
 function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
 function lockHintHtml(){
@@ -7226,25 +7263,25 @@ function importBackup(file){
         Object.assign(E, b.entries);
         const A = {}; for(const [id,x] of Object.entries(A0)) if(!P.has(accPart(x))) A[id] = x;
         Object.assign(A, b.accounts); for(const [id,x] of Object.entries(b.refAccounts)) if(!A[id]) A[id] = x;
-        local.write("entries", E); local.write("accounts", fixAccounts(A, E));
+        if(!local.writeAll(() => { local.write("entries", E); local.write("accounts", fixAccounts(A, E));
         if(P.has("dauer") && b.hasRec) local.write("recurring", b.recurring);
-        if(P.has("einst")){ if(b.settings) local.write("settings", b.settings); if(b.places) savePlacePrefs(b.places); if(b.bizPlaces) withPL(true, () => savePlacePrefs(b.bizPlaces)); }
+        if(P.has("einst")){ if(b.settings) local.write("settings", b.settings); if(b.places) savePlacePrefs(b.places); if(b.bizPlaces) withPL(true, () => savePlacePrefs(b.bizPlaces)); } })) return;
         done(bkList(b.parts) + " wiederhergestellt"); return;
       }
-      local.write("entries", b.entries);
+      if(!local.writeAll(() => { local.write("entries", b.entries);
       local.write("accounts", fixAccounts(b.accounts, b.entries));
       if(b.settings) local.write("settings", b.settings);
       local.write("recurring", b.recurring);
       if(b.places) savePlacePrefs(b.places);
-      if(b.bizPlaces) withPL(true, () => savePlacePrefs(b.bizPlaces));
+      if(b.bizPlaces) withPL(true, () => savePlacePrefs(b.bizPlaces)); })) return;
       done("Sicherung wiederhergestellt: " + nE + " Einträge");
     }});
     $("#impMerge").onclick = () => {
       const all = Object.assign({}, b.entries, cur);
-      local.write("entries", all);
+      if(!local.writeAll(() => { local.write("entries", all);
       local.write("accounts", fixAccounts(Object.assign({}, b.refAccounts||{}, b.accounts, local.read("accounts")), all));
       if(b.settings && !local.read("settings").main) local.write("settings", b.settings);
-      if(b.hasRec) local.write("recurring", Object.assign({}, b.recurring, local.read("recurring")));
+      if(b.hasRec) local.write("recurring", Object.assign({}, b.recurring, local.read("recurring"))); })) return;
       done(nNew + " Einträge ergänzt", true);
     };
   };
@@ -7778,11 +7815,11 @@ function taxCollect(Y0){
       <div class="tcout"><button class="srow two txbtn" id="tcRep"><span>Übersicht mit Belegfotos<small>Zum Ansehen, Teilen oder als PDF sichern</small></span>${CH}</button><button class="srow two txbtn" id="tcCsv"><span>Tabelle (Excel, Numbers)<small>Jede Ausgabe eine Zeile, mit Beleg-Nummer</small></span>${CH}</button></div>` : ""}
       <details class="tcq"><summary>Wonach soll Zip’s fragen?</summary><div class="chips">${TAXT.filter(t=>t.id!=="mehr").map(t=>`<button class="chip" data-tcmute="${t.id}" aria-pressed="${!mute.includes(t.id)}">${esc(t.n)}</button>`).join("")}</div></details>
       <p class="hint tcfoot">Zip’s sammelt nur. Was wirklich zählt, entscheidet das Finanzamt.${bizOn()?` ${esc(bizName())} hat eine eigene Steuer-Übersicht im Reiter ${esc(bizName())}.`:""}</p>`;
-    const act = async (g, v) => { const undo = await taxSet(g.l.map(e=>e.id), v, g.rec); draw(); toast(v==="no" ? "Zip’s fragt hier nicht mehr" : `${nameOf(g)} gemerkt`, async () => { await undo(); draw(); }); };
+    const act = async (g, v) => { if(!g || Date.now() - (state.taxTap||0) < 600) return; state.taxTap = Date.now(); const undo = await taxSet(g.l.map(e=>e.id), v, g.rec); draw(); toast(v==="no" ? "Zip’s fragt hier nicht mehr" : `${nameOf(g)} gemerkt`, async () => { await undo(); draw(); }); };
     box.onclick = async e => { const q = s => e.target.closest(s); let b;
       if(b = q("[data-tcy]")){ Y = +b.dataset.tcy; all = false; open.clear(); draw(); }
-      else if(b = q("[data-tcok]")){ b.disabled = true; const g = M[+b.dataset.tcok]; await act(g, g.t); }
-      else if(b = q("[data-tcno]")){ b.disabled = true; await act(M[+b.dataset.tcno], "no"); }
+      else if(b = q("[data-tcok]")){ const g = M[+b.dataset.tcok]; await act(g, g.t); }
+      else if(b = q("[data-tcno]")){ await act(M[+b.dataset.tcno], "no"); }
       else if(q("[data-tcall]")){ all = true; draw(); }
       else if(b = q("[data-tcg]")){ const k = b.dataset.tcg; if(!open.delete(k)) open.add(k); draw(); }
       else if(b = q("[data-edit]")){ const x = state.entries.find(y=>y.id===b.dataset.edit); if(x) entrySheet(x); }
@@ -8764,6 +8801,14 @@ function achSheet(focus){
 }
 
 $("#achBtn").onclick = () => achSheet();
+// v3.55: Große Schrift erkennen (Handy-Einstellung oder Browser-Zoom), auch wenn sie sich später ändert
+(() => {
+  const m = document.createElement("i"); m.setAttribute("aria-hidden","true"); m.style.cssText = "position:fixed;left:0;top:0;width:1rem;height:0;visibility:hidden;pointer-events:none";
+  document.body.appendChild(m);
+  const check = () => document.documentElement.classList.toggle("gross", m.getBoundingClientRect().width > 18 || innerWidth < 300);
+  check(); addEventListener("resize", check);
+  if(window.ResizeObserver) new ResizeObserver(check).observe(m);
+})();
 boot();
 try { const m = sessionStorage.getItem("hhb.importMsg"); if(m){ sessionStorage.removeItem("hhb.importMsg"); toast(m); } } catch(e){}
 })();
