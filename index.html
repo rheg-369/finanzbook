@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-R2qWKihbQZRxuv9/XX518GdjwZ2yFrVc7qyqstilHsU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-2Ow8dGrS+/fa9yW/pq0X6my4MVWm0PUkmqcjWpD4or0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Zip’s – Ausgaben im Überblick</title>
@@ -1873,6 +1873,26 @@ section:has(.bizadd)+.empty{display:none!important}
 #csList .cssubs{display:block}#csList .cssub{display:flex;align-items:center;width:100%;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:0;margin:0}
 #csList .cssub .input{flex:1;width:auto!important;max-width:none;min-width:0;background:none;border:0;border-radius:0;box-shadow:none;padding:12px 2px;height:auto;font-size:1rem;font-weight:500}
 #csList .csx{width:40px;height:40px;display:grid;place-items:center;line-height:0;padding:0;flex:none;background:none;color:var(--muted)}#csList .cssubs>.chip{margin-top:14px}
+
+#sheet button,#sheet .chip,#sheet .label,#sheet .subcap{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#sheet .chip.rm{background:var(--danger)!important;color:#fff!important}.chip.rm::after{content:"×";font-size:1.15em;line-height:1}
+.holdhint{flex:0 0 100%;font-size:.78rem;color:var(--muted);margin:12px 0 0}
+/* ===== v3.47.7 noch ruhiger ===== */
+#sheet .chip{border-color:transparent;box-shadow:none}
+#sheet .chip.ghost{background:none;border:1px solid transparent;color:var(--brass)}
+#sheet .chip.ghost[data-unhide]{color:var(--muted);text-decoration:line-through}
+#sheet .lrow>.linkbtn{color:var(--muted)!important;font-weight:500;font-size:.82rem;min-height:32px;padding:0 0 0 24px;margin:-6px 0}
+#ppEdit,.pstd{color:var(--muted)!important;font-weight:500;font-size:.82rem}
+.pseek{border-color:transparent}
+#cpOpen,#bonAdd:not(.keep),#owBox.quiet{display:none!important}
+.xtra{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;border-top:1px solid var(--line);padding-top:14px}
+.xtra[hidden],.xtra [hidden]{display:none}
+.xtra button{border:0;background:none;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:6px;min-height:48px;padding:4px 0;font-size:.76rem;font-weight:500}
+.xtra svg{width:20px;height:20px;color:var(--ink)}
+#fNote[hidden]{display:none}
+.pfolds{border-top:0;margin-top:14px}.pfold{border-bottom:0}
+.pmore .pfold{border-top:1px solid var(--line)}.pfold+.chips,.pfold+.prows{border-bottom:0}
+.prows .prow{border-bottom-color:color-mix(in srgb,var(--line) 60%,transparent)}
 </style>
 </head>
 <body>
@@ -2169,11 +2189,11 @@ function pairPick(d, side, id){ const o = side==="from" ? "to" : "from"; d[side]
 const ACC_CAP = {konto:"Konten", bar:"Konten", depot:"Konten", umschlag:"Zips", ziel:"Sparziele"};
 const accCap = (a, i, L) => { const c = ACC_CAP[a.kind||"konto"]; return i && ACC_CAP[L[i-1].kind||"konto"]===c ? "" : `<span class="subcap gcap">${c}</span>`; };
 const accIco = a => a.kind==="umschlag" ? `<i class="zi">${zipSvg(a)}</i>` : a.kind==="ziel" ? `<i class="zi">${svgI("ziel")}</i>` : "";
-const moreRow = (label, id, attrs) => `<div class="lrow mrow"${attrs||""}><div class="label"${id==="fAcc"?' id="accLabel"':""}>${label}</div><button class="linkbtn" data-more="${id}" hidden>Alle anzeigen</button></div>`;
+const moreRow = (label, id, attrs) => `<div class="lrow mrow"${attrs||""}><div class="label"${id==="fAcc"?' id="accLabel"':""}>${label}</div><button class="linkbtn" data-more="${id}" hidden>Alle</button></div>`;
 // Nach jedem Zeichnen: Link nur zeigen, wenn die Zeile nicht ganz passt; leere Überschriften weg; Gewähltes sichtbar
 function moreFit(id){ const box = $("#"+id), b = document.querySelector(`[data-more="${id}"]`); if(!box || !b) return; const on = box.classList.contains("allopen");
   box.querySelectorAll(".gcap").forEach(c => { let n = c.nextElementSibling, v = false; while(n && !n.classList.contains("gcap")){ if(!n.hidden && !n.classList.contains("ghost")) v = true; n = n.nextElementSibling; } c.hidden = !v; });
-  b.hidden = !on && box.scrollWidth <= box.clientWidth + 2; b.textContent = on ? "Weniger" : "Alle anzeigen";
+  b.hidden = !on && box.scrollWidth <= box.clientWidth + 2; b.textContent = on ? "Weniger" : "Alle";
   const s = !on && box.querySelector('[aria-pressed="true"]'); if(s){ const l = s.offsetLeft - box.offsetLeft, r = l + s.offsetWidth; if(l < box.scrollLeft + 18 || r > box.scrollLeft + box.clientWidth - 30) box.scrollLeft = l - 18; } }
 document.addEventListener("click", e => { const m = e.target.closest("[data-more]"); if(m){ $("#"+m.dataset.more).classList.toggle("allopen"); moreFit(m.dataset.more); return; }
   const c = e.target.closest(".allopen .chip:not(.ghost)"); if(c){ const box = c.closest(".allopen"); if(!box.querySelector("[data-delacc]")) box.classList.remove("allopen"); } }, true);
@@ -2890,7 +2910,7 @@ function subChips(cat, sel){
     const known = new Set(G.flatMap(g=>g[1]));
     const grp = G.map(([t,l])=>[t, l.filter(n=>L.includes(n))]).concat([["Eigene", L.filter(n=>!known.has(n))]]).filter(g=>g[1].length);
     return `<span class="subtop">${top.map(chip).join("")}</span>`
-      + `<span class="suball">${grp.map(([t,l])=>`<span class="subcap">${esc(t)}</span>${l.map(chip).join("")}`).join("")}<span class="subcap">Nicht dabei?</span><button class="chip ghost" data-subnew="1">+ Eigene</button></span>`;
+      + `<span class="suball">${grp.map(([t,l])=>`<span class="subcap">${esc(t)}</span>${l.map(chip).join("")}`).join("")}<span class="subcap">Nicht dabei?</span><button class="chip ghost" data-subnew="1">+ Eigene</button><span class="holdhint">Zum Entfernen einen Knopf gedrückt halten.</span></span>`;
   }
   return all.map(n=>`<button class="chip sub" data-sub="${esc(n)}" aria-pressed="${n===sel}">${esc(n)}</button>`).join("")
     + (sel && !subsOf(cat).includes(sel) ? `<button class="chip sub" data-sub="${esc(sel)}" aria-pressed="true">${esc(sel)}</button>` : "")
@@ -2917,6 +2937,26 @@ function subClick(e, box, d, redraw){
   return false;
 }
 
+// Knopf gedrückt halten: er wird rot, nochmal tippen entfernt ihn. Alte Einträge behalten ihren Text.
+const holdBox = (box, del) => { if(box) box._del = del; };
+(() => { const Q = "[data-sub],[data-psug],[data-pick]"; let t = null, x0 = 0, y0 = 0, held = false;
+  const hit = e => { const b = e.target.closest && e.target.closest(Q); for(let n = b; n; n = n.parentElement) if(n._del) return {b, del:n._del}; return null; };
+  const unmark = () => document.querySelectorAll(".chip.rm").forEach(b => { b.classList.remove("rm"); b.removeAttribute("aria-label"); });
+  const stop = () => { clearTimeout(t); t = null; };
+  document.addEventListener("pointerdown", e => { stop(); held = false; const h = hit(e); if(!h || h.b.classList.contains("rm")) return; x0 = e.clientX; y0 = e.clientY;
+    t = setTimeout(() => { held = true; unmark(); h.b.classList.add("rm"); h.b.setAttribute("aria-label", h.b.textContent+" entfernen"); HAPTIC.fire("light"); }, 450); });
+  document.addEventListener("pointermove", e => { if(t && Math.hypot(e.clientX-x0, e.clientY-y0) > 8) stop(); });
+  for(const n of ["pointerup","pointercancel"]) document.addEventListener(n, () => { stop(); if(held) setTimeout(() => { held = false; }, 350); });
+  document.addEventListener("click", e => { if(held){ held = false; e.preventDefault(); e.stopImmediatePropagation(); return; }
+    const rm = e.target.closest(".chip.rm"); if(!rm){ unmark(); return; }
+    e.preventDefault(); e.stopImmediatePropagation(); const h = hit(e); if(h) h.del(rm.dataset.sub || rm.dataset.psug || rm.dataset.pick); }, true); })();
+function delSub(d, n, redraw){ const cat = d.cat, was = d.sub, before = {subs:state.settings.subs, subsList:state.settings.subsList};
+  const put = o => { state.settings = {...state.settings, ...o}; save("settings","main",{...settingsData(), ...o}).catch(()=>{}); redraw(); };
+  const subs = {...(before.subs||{})}, subsList = {...(before.subsList||{})}, rest = subsOf(cat).filter(x=>x!==n);
+  if(subs[cat]) subs[cat] = subs[cat].filter(x=>x!==n);
+  if(subsList[cat] || (SUBS[cat]||[]).includes(n)) subsList[cat] = rest;
+  if(d.sub===n) d.sub = null;
+  put({subs, subsList}); toast(`„${n}“ entfernt`, () => { if(d.cat===cat && was===n) d.sub = was; put({subs:before.subs||{}, subsList:before.subsList||{}}); }); }
 document.addEventListener("click", e => { const al = e.target.closest("[data-suball]"), w = al && al.closest("#fSubBox,#rSubBox"), box = w && w.querySelector(".chips"); if(!box) return;
   box.classList.toggle("allsubs"); box.scrollLeft = 0; if(box.contains(al)) w.scrollIntoView({block:"nearest"}); });
 function subBreak(list){
@@ -3694,13 +3734,13 @@ function entrySheet(entry, preset){
         <div class="fxrow"><select class="input" id="fxCur" aria-label="Währung"></select><label class="fxamt"><input class="input num" id="fxAmt" inputmode="decimal" placeholder="0,00" style="width:100%" aria-label="Bekommen in Landeswährung" autocomplete="off"><span id="fxCode"></span></label></div>
         <input class="input" id="fxOther" maxlength="3" placeholder="Währungscode, z. B. MAD" autocomplete="off" autocapitalize="characters" hidden>
         <p class="fxrate" id="fxRate"></p></div></div>
-    <div id="catBox"><div class="lrow"><div class="label" id="catLabel">Kategorie</div><button class="linkbtn" id="catEdit">Bearbeiten</button></div><div class="chips" id="fCat"></div><div id="fSubBox"><div class="lrow sublab"><div class="label">Genauer (optional)</div><button class="linkbtn" data-suball="1"><b class="sa">Alle anzeigen</b><b class="sw">Weniger</b></button></div><div class="chips" id="fSub"></div></div>
+    <div id="catBox"><div class="lrow"><div class="label" id="catLabel">Kategorie</div><button class="linkbtn" id="catEdit">Bearbeiten</button></div><div class="chips" id="fCat"></div><div id="fSubBox"><div class="lrow sublab"><div class="label">Genauer</div><button class="linkbtn" data-suball="1"><b class="sa">Alle</b><b class="sw">Weniger</b></button></div><div class="chips" id="fSub"></div></div>
       <div id="cpBox" hidden><button class="cpopen" id="cpOpen"><span aria-hidden="true">${svgI("split")}</span>Auf mehrere Kategorien aufteilen</button>
         <div id="cpPanel" hidden><div class="lrow" style="margin-top:14px"><div class="label">Aufgeteilt</div><button class="linkbtn" id="cpOff">Nicht aufteilen</button></div>
           <div class="cprows" id="cpRows"></div>
           <div class="chips cppick" id="cpPick" hidden></div>
           <p class="splitrest" id="cpRest" hidden></p></div></div></div>
-    <div id="placeBox"><div class="lrow"><div class="label">Wo?</div><button class="linkbtn" id="fPlaceBtn" aria-expanded="false">Alle anzeigen</button></div>
+    <div id="placeBox"><div class="lrow"><div class="label">Wo?</div><button class="linkbtn" id="fPlaceBtn" aria-expanded="false" aria-label="Alle Orte">Alle</button></div>
       <div class="chips psug" id="placeSug" aria-label="Häufige Orte"></div>
       <div id="pp" hidden>
         <label class="pseek">${svgI("seek")}<input id="ppSearch" placeholder="Suchen oder neu eintragen" autocomplete="off" enterkeyhint="done" aria-label="Ort suchen oder neu eintragen"></label>
@@ -3744,7 +3784,8 @@ function entrySheet(entry, preset){
     <div id="repBox" hidden><div class="label" style="margin-bottom:6px">Wiederholt sich?</div><div class="chips" id="fRep">${[["","Nein"],["monthly","Monatlich"],["weekly","Wöchentlich"],["quarterly","Vierteljährlich"],["halfyearly","Halbjährlich"],["yearly","Jährlich"]].map(([k,n])=>`<button class="chip" data-rep="${k}">${n}</button>`).join("")}</div>
       <div id="repMore" hidden><div class="optrow" style="margin-top:12px"><div><b>Vorher nachfragen</b><p class="hint" id="repAskH"></p></div><button class="switch" id="fRepAsk" role="switch" aria-checked="true" aria-label="Vorher nachfragen, ob das Geld da ist"><i></i></button></div>
         <p class="hint" id="repHint" style="margin-top:10px"></p></div></div>
-    <input class="input" id="fNote" placeholder="Notiz (optional)" value="${esc(d.note||"")}" autocomplete="off" enterkeyhint="done">
+    <div class="xtra" id="xtra" role="group" aria-label="Mehr">${[["cp","split","Aufteilen"],["ow","people","Ausgelegt"],["note","edit","Notiz"],["bon","receipt","Beleg"]].map(([k,i,n])=>`<button data-x="${k}">${svgI(i)}<span>${n}</span></button>`).join("")}</div>
+    <input class="input" id="fNote" placeholder="Notiz" value="${esc(d.note||"")}" autocomplete="off" enterkeyhint="done">
     <div id="bonBox" hidden><button class="bonadd" id="bonAdd"><span aria-hidden="true">${svgI("receipt")}</span><span><b>Beleg-Foto hinzufügen</b><small>Kassenbon fotografieren oder aus Fotos wählen</small></span></button>
       <div class="bonrow" id="bonRow" hidden><button class="bonthumb" id="bonThumb" aria-label="Beleg ansehen"><img alt=""></button><span><b>Beleg</b><small id="bonInfo">Antippen zum Ansehen</small></span><button class="linkbtn" id="bonChg">Ändern</button><button class="linkbtn" id="bonDel" style="color:var(--danger)">Entfernen</button></div>
       <input type="file" id="bonFile" accept="image/*" hidden></div>
@@ -3866,6 +3907,7 @@ function entrySheet(entry, preset){
     { const own = !dateChips.some(([,v])=>v===d.date); $("#fDateTxt").textContent = own && d.date ? new Date(d.date+"T12:00").toLocaleDateString("de-DE",{weekday:"short", day:"numeric", month:"short"}) : "Anderes Datum"; }
     cpUpd();
     $("#ok").disabled = !valid();
+    drawX();
     if(repReady) drawRep();
     $("#destBox").hidden = !canSplit();
     document.querySelectorAll("#fDest [data-dest]").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.dest===dest)));
@@ -3941,14 +3983,14 @@ function entrySheet(entry, preset){
     if(d.place){ const i = sg.indexOf(d.place); if(i<0 || i>2){ if(i>0) sg.splice(i,1); sg.unshift(d.place); } }
     box.innerHTML = sg.map(p=>`<button class="chip" data-psug="${esc(p)}" aria-pressed="${p===d.place}">${esc(p)}</button>`).join("") || `<button class="chip ghost" data-popen>+ Ort eintragen</button>`;
     box.hidden = ppOpen(); }
-  const ppLabel = () => { $("#fPlaceBtn").textContent = ppOpen() ? "Weniger" : "Alle anzeigen"; drawPS(); };
+  const ppLabel = () => { $("#fPlaceBtn").textContent = ppOpen() ? "Weniger" : "Alle"; drawPS(); };
   const clearPlace = () => { d.place = ""; $("#placeMemo").hidden = true; ppLabel(); };
   let edItem = null;
   const pRow = (x, pr) => `<div class="prow"><button class="pname" data-ed="${esc(x)}">${esc(x)}</button><button class="pbtn pstar" data-star="${esc(x)}" aria-pressed="${pr.fav.includes(x)}" aria-label="${esc(x)} als Favorit">${svgI("star")}</button><button class="pbtn pdel" data-pdel="${esc(x)}" aria-label="${esc(x)} löschen">${svgI("trash")}</button></div>`;
   const pItems = (list, pr) => ppEdit ? `<div class="prows">${list.map(x=>pRow(x, pr)).join("")}</div>`
     : `<div class="chips">${list.map(x=>`<button class="chip" data-pick="${esc(x)}" aria-pressed="${x===d.place}">${esc(x)}</button>`).join("")}</div>`;
   const pGroup = (title, list, pr) => list.length ? `<p class="subcap">${esc(title)}</p>${pItems(list, pr)}` : "";
-  const pFold = (k, title, list, pr) => !list.length ? "" : `<button class="pfold" data-fold="${k}" aria-expanded="${ppFold.has(k)}"><span>${esc(title)}</span><i class="num">${list.length}</i>${svgI("chev")}</button>${ppFold.has(k) ? pItems(list, pr) : ""}`;
+  const pFold = (k, title, list, pr) => !list.length ? "" : `<button class="pfold" data-fold="${k}" aria-expanded="${ppFold.has(k)}"><span>${esc(title)}</span>${svgI("chev")}</button>${ppFold.has(k) ? pItems(list, pr) : ""}`;
   const drawPP = () => withPL(d.biz, drawPP0);
   const drawPP0 = () => {
     const pr = {...placePrefs(), fav: (placePrefs().fav||[])};
@@ -3976,13 +4018,15 @@ function entrySheet(entry, preset){
       const here = g => !!d.cat && grpCat(g[2])===d.cat;
       html = pGroup("Deine Orte", uniq([...pr.fav, ...recent.slice(0,6), ...pr.custom.filter(x=>!pr.cats[x])]), pr)
         + groups.filter(here).map(g => pGroup(g[0], uniq(g[1]), pr)).join("");
+      const here0 = groups.some(here);
       const rest = groups.filter(g=>!here(g)).map(g => pFold(g[2], g[0], uniq(g[1]), pr)).join("");
-      if(rest) html += `<div class="pfolds">${rest}</div>`;
+      if(rest) html += here0 ? `<div class="pfolds"><button class="pfold" data-fold="__more" aria-expanded="${ppFold.has("__more")}"><span>Andere Kategorien</span>${svgI("chev")}</button>${ppFold.has("__more") ? `<div class="pmore">${rest}</div>` : ""}</div>` : `<div class="pfolds">${rest}</div>`;
       if(ppEdit){ const hid = pr.hidden.filter(x=>!pr.custom.includes(x));
         html = `<p class="pedhint">Antippen zum Umbenennen. Stern heißt: ganz oben.</p><div class="chips"><button class="chip ghost" data-ed="">+ Neuer Ort</button></div>` + html
           + (hid.length ? `<p class="subcap">Gelöscht, antippen zum Zurückholen</p><div class="chips">${hid.map(x=>`<button class="chip ghost" data-unhide="${esc(x)}">${esc(x)}</button>`).join("")}</div>` : "")
           + `<button class="linkbtn pstd" data-restore>Standardliste wiederherstellen</button>`; }
     }
+    if(!q && !ppEdit) html += `<p class="holdhint">Zum Entfernen einen Knopf gedrückt halten.</p>`;
     $("#ppList").innerHTML = html || `<p class="pedhint">Nichts gefunden.</p>`;
   };
   const openPP = open => { $("#pp").hidden = !open; $("#fPlaceBtn").setAttribute("aria-expanded", String(open)); if(open){ $("#ppSearch").value = ""; ppEdit = false; edItem = null; ppFold = new Set(); drawPP(); } ppLabel(); $("#placeBox").scrollIntoView({block: open ? "start" : "nearest"}); };
@@ -3990,7 +4034,7 @@ function entrySheet(entry, preset){
   const pick0 = v => { d.place = v; const pc = placeCat(v); if(pc && (!d.cat || !entry)){ if(d.cat!==pc) d.sub = null; d.cat = pc; drawSub(); }
     // v3.20: Händler merken – wie beim letzten Mal an diesem Ort: Kategorie, Genauer, Konto bzw. Zip
     const mm = !entry && d.type==="out" ? placeMemo(v, d.biz) : null; let memoTxt = "";
-    if(mm){ if(mm.cat && cats().some(c=>c.id===mm.cat)){ if(d.cat!==mm.cat) d.sub = null; d.cat = mm.cat; if(mm.sub) d.sub = mm.sub; }
+    if(mm){ if(mm.cat && cats().some(c=>c.id===mm.cat)){ if(d.cat!==mm.cat) d.sub = null; d.cat = mm.cat; if(mm.sub && (d.biz || subsOf(mm.cat).includes(mm.sub))) d.sub = mm.sub; }
       if(mm.acc && !accPre && !d.payZip && d.owk!=="owe"){ d.account = mm.acc; if(mm.zip){ d.zip = mm.zip; d.zipTouched = true; } else if(d.zip){ d.zip = null; } if(!d.fxUser) d.fxCur = undefined; }
       drawCats(); memoTxt = [catById(d.cat).name + (d.sub ? " · "+d.sub : ""), (d.payZip ? "" : mm.zip && accById(mm.zip) ? "aus Zip "+accName(mm.zip) : !accPre && mm.acc ? ((accById(mm.acc)||{}).kind==="umschlag" ? "aus Zip " : "mit ")+accName(mm.acc) : "")].filter(Boolean).join(" · "); }
     $("#placeMemo").hidden = !memoTxt; if(memoTxt) $("#placeMemo").innerHTML = `${svgI("check")}<span>Wie zuletzt bei ${esc(v)}: <b>${esc(memoTxt)}</b></span>`;
@@ -4000,15 +4044,19 @@ function entrySheet(entry, preset){
   $("#placeSug").onclick = e => { if(e.target.closest("[data-popen]")){ openPP(true); $("#ppSearch").focus(); return; }
     const b = e.target.closest("[data-psug]"); if(!b) return; if(b.dataset.psug===d.place){ clearPlace(); sync(); } else pick(b.dataset.psug); };
   $("#ppSearch").oninput = drawPP;
-  $("#ppSearch").onkeydown = e => withPL(d.biz, () => { if(e.key==="Enter"){ e.preventDefault(); const v = $("#ppSearch").value.trim(); const first = $("#ppList [data-pick]"); if(first) pick(first.dataset.pick); else if(v){ const pr = placePrefs(); if(!pr.custom.includes(v)) savePlacePrefs({...pr, custom:[...pr.custom, v]}); pick(v); } } });
+  $("#ppSearch").onkeydown = e => withPL(d.biz, () => { if(e.key==="Enter"){ e.preventDefault(); const v = $("#ppSearch").value.trim(); const first = $("#ppList [data-pick]"); if(first) pick(first.dataset.pick); else if(v){ const pr = placePrefs(); if(!pr.custom.includes(v)) savePlacePrefs({...pr, custom:[...pr.custom, v], hidden:pr.hidden.filter(y=>y!==v)}); pick(v); } } });
   $("#ppEdit").onclick = () => { ppEdit = !ppEdit; edItem = null; drawPP(); };
   $("#ppList").onclick = e => withPL(d.biz, () => ppClick(e));
+  const delPlace = x => { const pr = placePrefs(), before = {...pr}, was = d.place, nc = {...pr.cats}; delete nc[x];
+    savePlacePrefs({...pr, cats:nc, fav: pr.fav.filter(y=>y!==x), custom: pr.custom.filter(y=>y!==x), hidden: [...new Set([...pr.hidden, x])]});
+    if(was===x) clearPlace(); else drawPS(); if(ppOpen()) drawPP();
+    toast(`„${x}“ entfernt`, () => withPL(d.biz, () => { savePlacePrefs(before); if(was===x) d.place = x; if(!$("#pp")) return; ppLabel(); if(ppOpen()) drawPP(); })); };
   const ppClick = e => {
     const pr = placePrefs(); pr.fav = pr.fav || [];
     const t = e.target.closest("[data-pick]"); if(t){ if(t.dataset.pick===d.place){ clearPlace(); drawPP(); sync(); } else pick(t.dataset.pick); return; }
     const fo = e.target.closest("[data-fold]"); if(fo){ const k = fo.dataset.fold; if(!ppFold.delete(k)) ppFold.add(k); drawPP(); return; }
     const st = e.target.closest("[data-star]"); if(st){ const x = st.dataset.star; savePlacePrefs({...pr, fav: pr.fav.includes(x) ? pr.fav.filter(y=>y!==x) : [...pr.fav, x]}); drawPP(); return; }
-    const nw = e.target.closest("[data-new]"); if(nw){ const v = nw.dataset.new; if(!pr.custom.includes(v)) savePlacePrefs({...pr, custom:[...pr.custom, v]}); pick(v); return; }
+    const nw = e.target.closest("[data-new]"); if(nw){ const v = nw.dataset.new; if(!pr.custom.includes(v)) savePlacePrefs({...pr, custom:[...pr.custom, v], hidden:pr.hidden.filter(y=>y!==v)}); pick(v); return; }
     const ed = e.target.closest("[data-ed]"); if(ed){ edItem = ed.dataset.ed; drawPP(); setTimeout(()=>{ const i=$("#pedName"); if(i && !edItem) i.focus(); }, 50); return; }
     const pg = e.target.closest("[data-pg]"); if(pg){ document.querySelectorAll("#pedGrp [data-pg]").forEach(b=>b.setAttribute("aria-pressed", String(b===pg))); return; }
     if(e.target.closest("[data-pedcancel]")){ edItem = null; drawPP(); return; }
@@ -4016,21 +4064,18 @@ function entrySheet(entry, preset){
       const old = edItem, nu = $("#pedName").value.trim(), grp = (document.querySelector('#pedGrp [aria-pressed="true"]')||{dataset:{pg:""}}).dataset.pg;
       if(!nu){ $("#pedName").focus(); return; }
       const np = {...pr, hidden:[...pr.hidden], custom:pr.custom.filter(y=>y!==old), cats:{...pr.cats}, fav:[...pr.fav]};
-      if(old){ delete np.cats[old]; if(PRESET.has(old)) np.hidden.push(old); np.fav = np.fav.map(y=>y===old?nu:y); }
+      if(old){ delete np.cats[old]; if(old!==nu) np.hidden.push(old); np.hidden = np.hidden.filter(y=>y!==nu); np.fav = np.fav.map(y=>y===old?nu:y); }
       if(PRESET.has(nu) && presetGroup(nu)===grp){ np.hidden = np.hidden.filter(y=>y!==nu); np.custom = np.custom.filter(y=>y!==nu); delete np.cats[nu]; }
       else { if(!np.custom.includes(nu)) np.custom.push(nu); if(grp) np.cats[nu] = grp; else delete np.cats[nu]; if(PRESET.has(nu)) np.hidden.push(nu); }
       np.hidden = [...new Set(np.hidden)]; np.fav = [...new Set(np.fav)];
       savePlacePrefs(np); if(old && d.place===old) { d.place = nu; ppLabel(); }
       edItem = null; drawPP(); toast(old ? (old===nu ? "Ort gespeichert" : `„${old}“ heißt jetzt „${nu}“`) : `„${nu}“ angelegt`); return; }
     if(e.target.closest("[data-restore]")){ const before = {...pr};
-      const np = {...pr, hidden:[], custom: pr.custom.filter(y=>!PRESET.has(y)), cats: Object.fromEntries(Object.entries(pr.cats).filter(([k])=>!PRESET.has(k)))};
+      const np = {...pr, hidden: pr.hidden.filter(y=>!PRESET.has(y)), custom: pr.custom.filter(y=>!PRESET.has(y)), cats: Object.fromEntries(Object.entries(pr.cats).filter(([k])=>!PRESET.has(k)))};
       savePlacePrefs(np); drawPP(); toast("Standardliste wiederhergestellt", () => withPL(d.biz, () => { savePlacePrefs(before); if(!$("#pp").hidden) drawPP(); })); return; }
-    const pd = e.target.closest("[data-pdel]"); if(pd){ const x = pd.dataset.pdel, before = {...pr};
-      const nc = {...pr.cats}; delete nc[x];
-      savePlacePrefs({...pr, cats:nc, fav: pr.fav.filter(y=>y!==x), custom: pr.custom.filter(y=>y!==x), hidden: pr.custom.includes(x) && !PRESET.has(x) ? pr.hidden : [...new Set([...pr.hidden, x])]}); drawPP();
-      toast(`„${x}“ gelöscht`, () => withPL(d.biz, () => { savePlacePrefs(before); if(!$("#pp").hidden) drawPP(); })); return; }
+    const pd = e.target.closest("[data-pdel]"); if(pd){ delPlace(pd.dataset.pdel); return; }
     const hd = e.target.closest("[data-hide]"); if(hd){ const x = hd.dataset.hide; const np = {...pr, fav: pr.fav.filter(y=>y!==x)}; if(pr.custom.includes(x)) np.custom = pr.custom.filter(y=>y!==x); else np.hidden = [...new Set([...pr.hidden, x])]; savePlacePrefs(np); drawPP(); return; }
-    const uh = e.target.closest("[data-unhide]"); if(uh){ savePlacePrefs({...pr, hidden: pr.hidden.filter(y=>y!==uh.dataset.unhide)}); drawPP(); return; }
+    const uh = e.target.closest("[data-unhide]"); if(uh){ const x = uh.dataset.unhide; savePlacePrefs({...pr, hidden: pr.hidden.filter(y=>y!==x), custom: PRESET.has(x) || pr.custom.includes(x) ? pr.custom : [...pr.custom, x]}); drawPP(); return; }
   };
   // Ausgelegt & zurückgezahlt
   const inOw = () => d.type==="in" && !d.biz ? (IN_CATS.find(c=>c.id===d.cat)||{}).ow || null : null;
@@ -4061,7 +4106,7 @@ function entrySheet(entry, preset){
       borrow: "Zählt nicht als Einnahme. "})[m] + (amt && name ? after : "");
     $("#owAmt").closest("#owAmtBox").hidden = !(m==="lend" && d.owPart);
   }
-  var owShown = false;
+  var owShown = false, noteOn = !!$("#fNote").value;
   function drawOw(){
     const box = $("#owBox"), m = owMode();
     const show = !d.biz && ((d.type==="out" && (owOn() || d.owk)) || !!inOw());
@@ -4187,15 +4232,15 @@ function entrySheet(entry, preset){
   if(d.bonData !== undefined){ bon.data = d.bonData; bon.changed = true; }
   const drawBon = () => { $("#bonBox").hidden = d.type==="transfer" && !bon.data; $("#bonAdd").hidden = !!bon.data; $("#bonRow").hidden = !bon.data;
     if(bon.data){ $("#bonThumb img").src = bon.data; $("#bonInfo").textContent = bon.changed ? "Wird mit dem Eintrag gespeichert" : "Antippen zum Ansehen"; }
-    else if(entry && entry.photo && !PHOTO.get(entry.id) && !bon.changed){ $("#bonAdd").querySelector("small").textContent = PHOTO.ready() ? "Foto fehlt auf diesem Gerät" : "Wird geladen …"; } };
+    else if(entry && entry.photo && !PHOTO.get(entry.id) && !bon.changed){ $("#bonAdd").querySelector("small").textContent = PHOTO.ready() ? "Foto fehlt auf diesem Gerät" : "Wird geladen …"; $("#bonAdd").classList.add("keep"); } drawX(); };
   drawBon(); $("#fType").addEventListener("click", () => setTimeout(drawBon, 0));
   $("#bonAdd").onclick = () => $("#bonFile").click(); $("#bonChg").onclick = () => $("#bonFile").click();
   $("#bonDel").onclick = () => { bon.data = null; bon.changed = true; drawBon(); };
   $("#bonThumb").onclick = () => { if(!bon.data) return; const el = document.createElement("div"); el.className = "bonview"; el.innerHTML = `<div class="bv-top"><span>Beleg</span><button class="wr-x" data-bvclose aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="bv-img"><img alt="Beleg" src="${bon.data}"></div>`; document.body.appendChild(el); el.onclick = e => { if(e.target.closest("[data-bvclose]") || e.target.closest(".bv-img")) el.remove(); }; };
   $("#bonFile").onchange = async e => { const f = e.target.files && e.target.files[0]; e.target.value = ""; if(!f) return;
-    $("#bonAdd").querySelector("b").textContent = "Foto wird vorbereitet …";
+    $("#bonAdd").querySelector("b").textContent = "Foto wird vorbereitet …"; $("#xtra [data-x=bon] span").textContent = "Lädt …";
     try { bon.data = await shrinkImage(f); bon.changed = true; } catch(_){ toast("Das Foto konnte nicht gelesen werden."); }
-    $("#bonAdd").querySelector("b").textContent = "Beleg-Foto hinzufügen"; drawBon(); };
+    $("#bonAdd").querySelector("b").textContent = "Beleg-Foto hinzufügen"; $("#xtra [data-x=bon] span").textContent = "Beleg"; drawBon(); };
   // v3.47.3: Einnahme beim Eintragen gleich als Dauerauftrag anlegen. Dieser Eintrag ist der erste Termin, der nächste liegt immer in der Zukunft.
   const isRecEntry = !!(entry && (entry.rec || entry.recGot || entry.id.startsWith("rec-")));
   const repOk = () => d.type==="in" && !isRecEntry && !inOw() && d.cat!=="saveback";
@@ -4210,7 +4255,17 @@ function entrySheet(entry, preset){
     $("#repHint").innerHTML = `Nächster Termin: <b>${esc(n)}</b>${splits().length ? " Die Aufteilung auf Zips gilt nur für dieses Mal." : ""}${dup ? `<br><span class="neg">„${esc(recLabel(dup))}“ gibt es schon als Dauerauftrag auf ${esc(accName(acc))}. Leg ihn nur an, wenn es eine weitere Einnahme ist.</span>` : ""}`; }
   $("#fRep").onclick = e => { const b = e.target.closest("[data-rep]"); if(b){ d.rep = b.dataset.rep || null; sync(); } };
   $("#fRepAsk").onclick = () => { d.repAsk = d.repAsk===false; sync(); };
+  holdBox($("#fSub"), n => delSub(d, n, drawSub)); holdBox($("#placeBox"), x => withPL(d.biz, () => delPlace(x)));
   $("#fNote").oninput = drawRep;
+  // v3.47.7: Seltenes steht als leise Zeile unten und klappt erst nach dem Antippen auf
+  function drawX(){ const x = $("#xtra"); if(!x) return; $("#fNote").hidden = !noteOn;
+    const show = {cp: !$("#cpBox").hidden && !$("#cpOpen").hidden, ow: !$("#owBox").hidden && !$("#owOpen").hidden, note: !noteOn, bon: !$("#bonBox").hidden && !$("#bonAdd").hidden && !$("#bonAdd").classList.contains("keep")};
+    if($("#catBox").hidden) show.cp = false;
+    $("#owBox").classList.toggle("quiet", show.ow); x.querySelectorAll("[data-x]").forEach(b => b.hidden = !show[b.dataset.x]); x.hidden = !Object.values(show).some(Boolean); }
+  $("#xtra").onclick = e => { const b = e.target.closest("[data-x]"); if(!b) return; const k = b.dataset.x;
+    if(k==="note"){ noteOn = true; drawX(); $("#fNote").focus(); return; }
+    if(k==="bon"){ $("#bonAdd").click(); return; }
+    $(k==="cp" ? "#cpOpen" : "#owOpen").click(); drawX(); $(k==="cp" ? "#cpBox" : "#owBox").scrollIntoView({block:"center", behavior:"smooth"}); };
   repReady = true; sync();
   const submit = async () => {
     const raw = parseAmount($("#fAmount").value), fxr = fxRateOut(), fxOut = d.type==="out" && fxActive();
@@ -5640,7 +5695,7 @@ function recSheet(rec, preset){
     <div class="seg seg3" id="rType"><button data-rt="out">Ausgabe</button><button data-rt="in">Einnahme</button><button data-rt="transfer">Umbuchung</button></div>
     <label class="amount"><input id="rAmount" inputmode="decimal" placeholder="0,00" value="${esc(toInput(d.amount))}" aria-label="Betrag in Euro" autocomplete="off"><span>€</span></label>
     <input class="input" id="rName" placeholder="Name, z. B. Miete oder Netflix" value="${esc(d.name||"")}" autocomplete="off">
-    <div id="rCatBox"><div class="label" style="margin-bottom:6px">Kategorie</div><div class="chips" id="rCat"></div><div id="rSubBox"><div class="lrow sublab"><div class="label">Genauer (optional)</div><button class="linkbtn" data-suball="1"><b class="sa">Alle anzeigen</b><b class="sw">Weniger</b></button></div><div class="chips" id="rSub"></div></div></div>
+    <div id="rCatBox"><div class="label" style="margin-bottom:6px">Kategorie</div><div class="chips" id="rCat"></div><div id="rSubBox"><div class="lrow sublab"><div class="label">Genauer</div><button class="linkbtn" data-suball="1"><b class="sa">Alle</b><b class="sw">Weniger</b></button></div><div class="chips" id="rSub"></div></div></div>
     <div id="rAccBox">${moreRow("Konto","rAcc")}<div class="chips" id="rAcc"></div></div>
     <div id="rTrBox">${moreRow("Von","rFrom")}<div class="chips" id="rFrom"></div><div id="rFromSub"></div>${moreRow("Nach","rTo",' style="margin-top:14px"')}<div class="chips" id="rTo"></div><div id="rToSub"></div></div>
     <div><div class="label" style="margin-bottom:6px">Wie oft?</div><div class="chips" id="rIv">${Object.entries(IV).map(([k,v])=>`<button class="chip" data-iv="${k}">${v}</button>`).join("")}</div></div>
@@ -5692,6 +5747,7 @@ function recSheet(rec, preset){
     $("#ok").disabled = !(parseAmount($("#rAmount").value)>0) || !start || spBad || (tr ? !(d.from && d.to && d.from!==d.to) : !(d.cat && d.account));
   };
   sync();
+  holdBox($("#rSub"), n => delSub(d, n, sync));
   $("#rAmount").oninput = sync; $("#rStart").onchange = sync; $("#rStart").oninput = sync; $("#rDayTo").oninput = sync;
   $("#rSpanBtn").onclick = () => { $("#rToWrap").hidden = false; $("#rSpanBtn").hidden = true; sync(); $("#rDayTo").focus(); };
   // Tag im Monat: nächster passender Termin ab heute
@@ -5985,7 +6041,7 @@ function budgetSheet(){
 
 // ---- backup reminder (every 14 days) ----
 const APP_NAME = "Zip’s";
-const APP_VERSION = "3.47.6 (27.12.2026)";
+const APP_VERSION = "3.47.7 (27.12.2026)";
 const REMIND_DAYS = 14, DAY = 864e5;
 function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
 function lockHintHtml(){
