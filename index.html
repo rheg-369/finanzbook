@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-xvhMPLT/w5H9Hs8eByTDwzugWDMOG0cXdZCo7Q69jsE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-RSmbBz3mF8gU1KlCjpSAWJ21f+J5v747XU2PiwfBHWY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Zip’s – Ausgaben im Überblick</title>
@@ -2397,7 +2397,7 @@ const BIZ_PLACES = {
   "b-raum": ["Lager","Ladenmiete","Marktstand"],
   "b-telefon": ["Handyvertrag","Internetanschluss"],
   "b-versich": ["Betriebshaftpflicht","Berufshaftpflicht","Inhaltsversicherung","Firmenrechtsschutz","Warentransport","Betriebsunterbrechung","Elektronik","Cyber","Firmen-KFZ"],
-  "b-steuer": ["Finanzamt","Steuerberater","IHK"],
+  "b-steuer": ["Gemeinde / Stadt","Finanzamt","Steuerberater","IHK"],
   "b-bildung": ["Kurs","Fachbuch","Messe"],
 };
 let PL_BIZ = false;
@@ -2482,7 +2482,7 @@ const BIZ_OUT = [
   {id:"b-raum", short:"Raum", name:"Miete & Raum", c:"--b7", ico:"wohnen"},
   {id:"b-telefon", short:"Telefon", name:"Telefon & Internet", c:"--b8", ico:"wifi"},
   {id:"b-versich", short:"Versicherung", name:"Versicherungen", c:"--b9", ico:"versicherung"},
-  {id:"b-steuer", short:"Steuern", name:"Steuern & Beiträge", c:"--b10", ico:"bank"},
+  {id:"b-steuer", short:"Steuer & Amt", name:"Steuern & Ämter", c:"--b10", ico:"bank"},
   {id:"b-bildung", short:"Weiterbildung", name:"Weiterbildung", c:"--b11", ico:"cap"},
   {id:"b-sonst", name:"Sonstiges", c:"--b12", ico:"sonstiges"},
 ];
@@ -3285,6 +3285,7 @@ const catBadge = c => `<span class="badge${/^--b\d/.test(c.c)?" bb":""}" style="
 
 // ---- Unterkategorien ----
 const SUBS = {
+  "b-steuer":["Gewerbeanmeldung","Gewerbesteuer","Umsatzsteuer","Steuerberater","IHK-Beitrag","Genehmigung"],
   versicherung:["KFZ","Haftpflicht","Hausrat","Kranken","Zahnzusatz","Leben","Berufsunfähigkeit","Rechtsschutz","Reise",
     "Motorrad","Schutzbrief","Fahrrad / E-Bike","Reiserücktritt","Auslandskranken","Wohngebäude","Elementarschäden","Glasbruch","Handy & Elektronik",
     "Krankenzusatz","Krankentagegeld","Pflege","Unfall","Risikoleben","Rente","Sterbegeld","Cyber","Hundehaftpflicht","Tierkranken"],
@@ -4062,7 +4063,7 @@ function entryRow(e, ctx, lite){
   }
   if(lite && !ctx){ // v3.40: Übersicht: Titel + höchstens Kategorie · Konto, Round-up & Ort nur noch im Eintrag
     const where = e.zip&&accById(e.zip) ? "aus "+accName(e.zip) : multi ? (e.via&&accById(e.via) ? accShort(e.via) : accShort(accOf(e))) : "";
-    const sub = [dt && e.note && e.place ? e.place : "", (e.note||e.place||e.sub) ? (pn || c.name) : "", where, e.fx?fxFmt(e.fx.amt, e.fx.cur):""].filter((x,i,l)=>x && x!==title && l.indexOf(x)===i).join(" · ");
+    const sub = [dt && e.note && e.place ? e.place : "", (e.note||e.place||e.sub) ? (pn || (e.biz && e.sub && (e.note||e.place) ? e.sub : c.name)) : "", where, e.fx?fxFmt(e.fx.amt, e.fx.cur):""].filter((x,i,l)=>x && x!==title && l.indexOf(x)===i).join(" · ");
     return `<li><button class="entry" data-edit="${esc(e.id)}">${catBadge(c)}<span class="mid"><div class="t">${esc(title)}${e.photo?`<i class="bonclip" aria-label="mit Beleg">${svgI("receipt")}</i>`:""}</div>${sub||dt?`<div class="s">${sub?dt:dt.slice(0,-3)}${esc(sub)}</div>`:""}</span>
     <span class="a num ${isIn?"pos":""}">${isIn?"+":""}${money(e.amount)}</span></button></li>`;
   }
@@ -6740,7 +6741,7 @@ function setHelp(){
 
 // ---- backup reminder (every 14 days) ----
 const APP_NAME = "Zip’s";
-const APP_VERSION = "3.55 (27.12.2026)";
+const APP_VERSION = "3.56 (27.12.2026)";
 const REMIND_DAYS = 14, DAY = 864e5;
 function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
 function lockHintHtml(){
@@ -7200,7 +7201,7 @@ function catSheet(back){
       const {catNames, catHide, subsList, ...rest} = settingsData(); await save("settings","main",rest); toast("Standard-Kategorien wiederhergestellt"); } catch(_){}
     clearTimeout(tmr); tmr = null; dirty = false; close(); }});
   const persist = async () => { tmr = null;
-    const catNames = {}, catHide = [], catCustom = [], subsList = {}, ren = [];
+    const catNames = {}, catHide = [], catCustom = [], subsList = Object.fromEntries(Object.entries((state.settings||{}).subsList||{}).filter(([k])=>k.startsWith("b-"))), ren = [];
     for(const w of work){ const nm = w.name.trim();
       if(w.custom){ if(!nm) continue; catCustom.push({id:w.id, name:nm.slice(0,30), c:w.c}); }
       else if(nm && nm!==w.base) catNames[w.id] = nm.slice(0,30);
@@ -7705,7 +7706,7 @@ function taxReportHtml(Y){
     <div class="tr-sec"><div class="tr-t">Einnahmen nach Art</div><table>${byCat(D.ins).map(([n,v])=>`<tr><td>${esc(n)}</td><td class="r">${eu(v)}</td></tr>`).join("") || `<tr><td>Keine</td><td></td></tr>`}</table></div>
     <div class="tr-sec"><div class="tr-t">Ausgaben nach Art</div><table>${byCat(D.outs).map(([n,v])=>`<tr><td>${esc(n)}</td><td class="r">${eu(v)}</td></tr>`).join("") || `<tr><td>Keine</td><td></td></tr>`}</table></div>
     ${D.ein||D.ent ? `<div class="tr-sec"><div class="tr-t">Privat</div><table><tr><td>Einlagen</td><td class="r">${eu(D.ein)}</td></tr><tr><td>Entnahmen</td><td class="r">${eu(D.ent)}</td></tr></table></div>` : ""}
-    <div class="tr-sec"><div class="tr-t">Alle Buchungen</div><table class="tr-list"><thead><tr><th>Nr.</th><th>Datum</th><th>Beschreibung</th><th class="r">Betrag</th></tr></thead><tbody>${rows.map(({e,nr})=>`<tr><td>${nr}${e.photo?" 📎":""}</td><td>${esc(e.date.slice(8,10)+"."+e.date.slice(5,7)+".")}</td><td>${esc([e.place, e.note].filter(Boolean).join(" · ") || (e.type==="in"?"Einnahme":"Ausgabe"))}<small class="tr-c">${esc(catParts([e]).map(p=>catById(p.cat).name).join(" + "))}</small></td><td class="r ${e.type==="in"?"":"neg"}">${e.type==="in"?"":"−"}${eu(e.amount)}</td></tr>`).join("")}</tbody></table></div>
+    <div class="tr-sec"><div class="tr-t">Alle Buchungen</div><table class="tr-list"><thead><tr><th>Nr.</th><th>Datum</th><th>Beschreibung</th><th class="r">Betrag</th></tr></thead><tbody>${rows.map(({e,nr})=>`<tr><td>${nr}${e.photo?" 📎":""}</td><td>${esc(e.date.slice(8,10)+"."+e.date.slice(5,7)+".")}</td><td>${esc([e.place, e.note, e.biz && e.sub].filter(Boolean).join(" · ") || (e.type==="in"?"Einnahme":"Ausgabe"))}<small class="tr-c">${esc(catParts([e]).map(p=>catById(p.cat).name).join(" + "))}</small></td><td class="r ${e.type==="in"?"":"neg"}">${e.type==="in"?"":"−"}${eu(e.amount)}</td></tr>`).join("")}</tbody></table></div>
     ${ph.length ? `<div class="tr-bel"><div class="tr-t">Belege</div>${ph.map(({e,nr})=>`<figure><figcaption>Beleg ${nr} · ${esc(e.date.split("-").reverse().join("."))} · ${esc(e.place||e.note||catById(e.cat).name)} · ${e.type==="in"?"":"−"}${eu(e.amount)}</figcaption><img alt="Beleg ${nr}" src="${PHOTO.get(e.id)}"></figure>`).join("")}</div>` : ""}
     <p class="tr-s">Keine Steuerberatung. Bitte mit deinen Unterlagen abgleichen.</p>`;
 }
