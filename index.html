@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-42WcBQY5YQUv9h6HhvwrcBehZQv291xQtWUDtUH4VFQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-lwNaY1KUy6m1Dy8lZrKxl/VFtLl3k+DadgXxbQWEdks='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Zip’s – Ausgaben im Überblick</title>
@@ -2003,6 +2003,91 @@ section:has(.bizadd)+.empty{display:none!important}
 .rpsum{display:flex;flex-direction:column;gap:9px;margin-top:14px;padding:16px;border-radius:14px;box-shadow:inset 0 0 0 1px var(--line);font-size:.92rem}
 .rpsum div{display:flex;justify-content:space-between;gap:12px}.rpsum span{color:var(--muted)}.rpsum b{font-weight:600}
 .rpadd{display:flex;justify-content:center;gap:28px}.rpadd .linkbtn{min-height:44px}
+/* ---- v3.48 Erfolge (Apple-Stil: klare Medaillen, SF-Schrift, ruhige Flächen) ---- */
+#achBtn.streak{width:auto;min-width:40px;padding:0 10px 0 8px;border-radius:20px;display:inline-flex;gap:2px;align-items:center;justify-content:center}
+#achBtn.streak .achfl{width:17px;height:17px;margin:0}
+#achBtn.streak b{font:600 .95rem/1 var(--f-sys);color:var(--ink);font-variant-numeric:tabular-nums}
+body[data-tab="monat"] #achBtn{display:none}
+.achsh,.achpop{font-family:var(--f-sys)}
+.seal{position:relative;display:inline-grid;place-items:center;width:64px;height:64px;color:var(--muted);flex:none}
+.seal svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.seal i{position:relative;width:27px;height:27px;display:grid;place-items:center}
+.seal i svg{position:static;width:100%;height:100%}
+.seal .trk{stroke:var(--track);stroke-width:2.2}
+.seal .lk{fill:var(--chip)}
+.seal.off i{opacity:.55}
+.seal.on{color:#fff;filter:drop-shadow(0 3px 8px rgba(0,0,0,.16))}
+.seal .hl{stroke:rgba(255,255,255,.45);stroke-width:1}
+.seal .in{stroke:rgba(255,255,255,.22);stroke-width:1}
+.seal.one .md{fill:url(#achOne)}.seal.bronze .md{fill:url(#achBronze)}.seal.silver .md{fill:url(#achSilver)}.seal.gold .md{fill:url(#achGold)}
+.seal.silver{color:#fff}.seal.silver i{filter:drop-shadow(0 1px 1px rgba(60,64,72,.35))}
+.seal.big{width:132px;height:132px}.seal.big i{width:54px;height:54px}.seal.big.on{filter:drop-shadow(0 10px 24px rgba(0,0,0,.18))}
+.achsh .sheet-head h3{font-family:var(--f-sys)!important;font-weight:600!important;font-size:1.06rem!important}
+.achhero{display:flex;flex-direction:column;align-items:center;padding:8px 0 2px}
+.achring{position:relative;width:132px;height:132px}
+.achring svg{position:absolute;inset:0;width:100%;height:100%}
+.achring .rt{fill:none;stroke:var(--track);stroke-width:10}
+.achring .rv{fill:none;stroke:var(--accent);stroke-width:10;stroke-linecap:round;transition:stroke-dasharray .9s cubic-bezier(.2,.7,.2,1)}
+.achring>div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.achring b{font:700 2.6rem/1 var(--f-sys);letter-spacing:-.02em;color:var(--ink)}
+.achring small{font-size:.74rem;color:var(--muted);margin-top:2px}
+.achhero h4{margin:14px 0 0;font:700 1.55rem/1.15 var(--f-sys);letter-spacing:-.02em;color:var(--ink)}
+.achhero p{margin:4px 0 0;font-size:.9rem;color:var(--muted)}
+.achstats{display:grid;grid-template-columns:repeat(3,1fr);margin:20px 0 0;background:var(--surface);border-radius:16px}
+.achstats>div{padding:13px 4px 12px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px}
+.achstats>div+div{box-shadow:inset 1px 0 0 var(--line)}
+.achstats b{font:700 1.3rem/1.1 var(--f-sys);letter-spacing:-.01em;color:var(--ink);display:inline-flex;align-items:center;gap:2px}
+.achstats b span{font-size:.95rem;font-weight:600;color:var(--muted)}
+.achstats small{font-size:.74rem;color:var(--muted)}
+.achfl{display:inline-block;width:18px;height:18px;color:var(--muted)}.achfl svg{width:100%;height:100%;display:block}
+.achfl.lit{color:#ff8a1f}
+.achweek{margin:12px 0 4px;padding:15px 16px 14px;border-radius:16px;background:var(--surface)}
+.aw-h{display:flex;justify-content:space-between;align-items:center;font-size:.78rem;color:var(--muted)}
+.aw-h small{font-size:.78rem;font-weight:600;color:var(--muted)}
+.aw-ok{display:inline-flex;align-items:center;gap:4px;color:var(--accent);font-weight:600}.aw-ok svg{width:14px;height:14px}
+.achweek>b{display:block;font:600 1.06rem/1.25 var(--f-sys);margin-top:4px;color:var(--ink)}
+.achweek>p{margin:2px 0 0;font-size:.86rem;color:var(--muted);line-height:1.35}
+.aw-bar{display:flex;align-items:center;gap:10px;margin-top:12px}
+.aw-bar .achbar{flex:1;margin:0;max-width:none}
+.aw-bar span{font-size:.8rem;color:var(--muted);white-space:nowrap}
+.achbar{height:6px;border-radius:3px;background:var(--track);overflow:hidden;margin:12px auto 0;max-width:240px}
+.achbar i{display:block;height:100%;border-radius:3px;background:var(--accent);transition:width .8s cubic-bezier(.2,.7,.2,1)}
+.achgl{font:700 1.15rem/1.2 var(--f-sys);letter-spacing:-.01em;color:var(--ink);margin:26px 2px 6px}
+.achgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-bottom:2px}
+.achc{background:none;border:0;padding:10px 2px 8px;display:flex;flex-direction:column;align-items:center;gap:7px;color:var(--ink);font:inherit;border-radius:14px;transition:transform .15s}
+.achc:active{transform:scale(.96)}
+.achc b{font-size:.8rem;font-weight:600;line-height:1.15;text-align:center}
+.achc small{font-size:.72rem;color:var(--muted);margin-top:-5px}
+.achc:not(.got) b{color:var(--muted);font-weight:500}
+.achdet{text-align:center;padding:12px 0 4px;display:flex;flex-direction:column;align-items:center}
+.achdet>small{margin-top:16px;font-size:.8rem;color:var(--muted);font-weight:600}
+.achdet h4{margin:2px 0 0;font:700 1.6rem/1.15 var(--f-sys);letter-spacing:-.02em}
+.achdet p{margin:4px 18px 0;color:var(--muted);font-size:.92rem}
+.achdet .ad-when{font-size:.8rem;margin-top:6px}
+.adtiers{display:grid;grid-template-columns:repeat(3,1fr);margin:20px 0 4px;background:var(--surface);border-radius:16px}
+.adtiers>div{display:flex;flex-direction:column;align-items:center;gap:2px;padding:14px 0 12px}
+.adtiers>div+div{box-shadow:inset 1px 0 0 var(--line)}
+.adtiers .seal{width:40px;height:40px}.adtiers .seal i{width:17px;height:17px}
+.adtiers b{font-size:.8rem;margin-top:6px;font-weight:600}.adtiers small{font-size:.76rem;color:var(--muted)}.adtiers em{font-style:normal;font-size:.72rem;color:var(--muted)}
+.adtiers>div:not(.on) b{color:var(--muted);font-weight:500}
+.adprog{text-align:center;margin:8px 0 8px}.adprog p{margin:8px 0 0;font-size:.86rem;color:var(--muted)}.adprog p b{color:var(--ink)}
+.achsh .primary{font-family:var(--f-sys)!important}
+.achpop{position:fixed;z-index:120;left:10px;right:10px;top:calc(env(safe-area-inset-top,0px) + 8px);max-width:460px;margin:0 auto;display:flex;align-items:center;gap:12px;text-align:left;padding:11px 16px 11px 11px;border:0;border-radius:24px;color:#1c1c1e;
+  background:rgba(250,250,252,.78);-webkit-backdrop-filter:saturate(180%) blur(24px);backdrop-filter:saturate(180%) blur(24px);box-shadow:0 10px 34px -8px rgba(0,0,0,.25),inset 0 0 0 .5px rgba(0,0,0,.06);
+  transform:translateY(-140%) scale(.96);opacity:0;transition:transform .55s cubic-bezier(.2,1,.3,1),opacity .3s}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]):not([data-theme="pink"]) .achpop{background:rgba(44,44,46,.78);color:#f2f2f7;box-shadow:0 10px 34px -8px rgba(0,0,0,.6),inset 0 0 0 .5px rgba(255,255,255,.1)}}
+:root[data-theme="dark"] .achpop{background:rgba(44,44,46,.78);color:#f2f2f7;box-shadow:0 10px 34px -8px rgba(0,0,0,.6),inset 0 0 0 .5px rgba(255,255,255,.1)}
+.achpop.in{transform:none;opacity:1}
+.achpop.out{transform:translateY(-140%) scale(.96);opacity:0;transition:transform .35s ease-in,opacity .3s}
+.ap-seal{flex:none;width:46px;height:46px;display:grid;place-items:center}
+.ap-seal .seal{width:46px;height:46px}.ap-seal .seal i{width:20px;height:20px}
+.achpop.in .ap-seal .seal{animation:achPop .6s .15s cubic-bezier(.3,1.5,.5,1) both}
+.ap-t{display:flex;flex-direction:column;min-width:0}
+.ap-t small{font-size:.74rem;font-weight:500;opacity:.6}
+.ap-t b{font-weight:600;font-size:.98rem;line-height:1.25}
+.ap-t span{font-size:.86rem;opacity:.7}
+@keyframes achPop{0%{transform:scale(.4);opacity:0}100%{transform:none;opacity:1}}
+@media (prefers-reduced-motion: reduce){.achpop,.achpop.out{transition:none}.achpop.in .ap-seal .seal{animation:none}}
 </style>
 </head>
 <body>
@@ -2017,7 +2102,7 @@ section:has(.bizadd)+.empty{display:none!important}
       <button class="icon" id="next" aria-label="Nächster Monat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
     </div>
     <h1 class="ptitle" id="pageTitle" hidden>Konten</h1>
-    <div class="hbtns"><button class="icon" id="searchBtn" aria-label="Suchen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg></button><button class="icon" id="eye" aria-label="Beträge verbergen" aria-pressed="false"></button><button class="icon" id="settings" aria-label="Einstellungen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button></div>
+    <div class="hbtns"><button class="icon" id="achBtn" aria-label="Erfolge" hidden></button><button class="icon" id="searchBtn" aria-label="Suchen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg></button><button class="icon" id="eye" aria-label="Beträge verbergen" aria-pressed="false"></button><button class="icon" id="settings" aria-label="Einstellungen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button></div>
     </div>
   </header>
   <main id="main"></main>
@@ -2036,6 +2121,7 @@ section:has(.bizadd)+.empty{display:none!important}
 <div class="scrim" id="scrim" hidden></div>
 <div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sheetTitle"></div>
 <div class="toast" id="toast" hidden></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="achOne" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3f7a5e"/><stop offset="1" stop-color="#1d3a2d"/></linearGradient><linearGradient id="achBronze" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#dba57a"/><stop offset=".5" stop-color="#b07445"/><stop offset="1" stop-color="#7f4d29"/></linearGradient><linearGradient id="achSilver" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e9ebef"/><stop offset=".5" stop-color="#b4b8c0"/><stop offset="1" stop-color="#80858f"/></linearGradient><linearGradient id="achGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6dc93"/><stop offset=".5" stop-color="#d4a94a"/><stop offset="1" stop-color="#9c7424"/></linearGradient></defs></svg>
 
 <script>
 (function(){
@@ -3557,6 +3643,7 @@ document.addEventListener("pointerdown", e => {
   document.addEventListener("pointermove", mv); document.addEventListener("pointerup", up); document.addEventListener("pointercancel", up);
 });
 function render(){
+  achSoon();
   const m = state.month;
   if(!zipsOn() && state.tab==="sips") state.tab = "monat";
   $('#tabs [data-tab="sips"]').hidden = !zipsOn();
@@ -6200,6 +6287,8 @@ function budgetSheet(){
       <div class="optrow"><div><b>Zips</b><p class="hint">Bargeld-Umschläge.</p></div>
         <button class="switch" id="tZips" role="switch" aria-checked="${zipsOn()}" aria-label="Zips verwenden"><i></i></button></div>
       ${zipsOn()?`<label class="srow"><span>Zips sortieren</span><select class="input" id="zipSortSel" style="width:auto;max-width:12em" aria-label="Zips sortieren">${[["betrag","Nach Betrag"],["az","Von A bis Z"],["eigen","Eigene Reihenfolge"]].map(([k,n])=>`<option value="${k}" ${zipSort()===k?"selected":""}>${n}</option>`).join("")}</select></label>`:""}
+      <div class="optrow"><div><b>Erfolge</b><p class="hint">Medaillen, Stufen und Tage-Serie.</p></div>
+        <button class="switch" id="tAch" role="switch" aria-checked="${achOn()}" aria-label="Erfolge"><i></i></button></div>
       <div class="optrow"><div><b>Ausgelegt &amp; zurückgezahlt</b><p class="hint">Für andere zahlen und Geld leihen.</p></div>
         <button class="switch" id="tOw" role="switch" aria-checked="${owOn()}" aria-label="Ausgelegt und zurückgezahlt"><i></i></button></div>
       <div class="optrow"><div><b>Selbstständigkeit</b><p class="hint">Eigener Bereich für dein Geschäft.</p></div>
@@ -6223,6 +6312,7 @@ function budgetSheet(){
       <button class="srow two" id="msBtn"><span>Monatsabschluss<small>Konten, Bargeld und Depots abgleichen</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
       <button class="srow" id="wrBtn"><span>Jahresrückblick ${wrYear()}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
       <button class="srow" id="obBtn"><span>Einrichtung erneut durchgehen</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+      ${achOn()?`<button class="srow" id="achRow"><span>Erfolge</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>`:""}
       <button class="srow" id="tourBtn"><span>Rundgang: Das kann Zip’s</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
     </div>
     <div class="sgl label">Aussehen</div>
@@ -6246,6 +6336,8 @@ function budgetSheet(){
   $("#msBtn").onclick = () => { MS = null; msSheet(msTarget() || curPeriod(), 0); };
   $("#obBtn").onclick = () => { closeSheet(); openOnboarding(false); };
   $("#tourBtn").onclick = () => { closeSheet(); setTimeout(openTour, 230); };
+  if($("#achRow")) $("#achRow").onclick = () => achSheet();
+  $("#tAch").onclick = async e => { const on = !achOn(); e.currentTarget.setAttribute("aria-checked", String(on)); try { await save("settings","main",{...settingsData(), gamify:on}); toast(on ? "Erfolge sind an" : "Erfolge ausgeblendet"); } catch(_){} };
   if($("#tZipTg")) $("#tZipTg").onclick = async e => {
     const on = !zipTgOn(); e.currentTarget.setAttribute("aria-checked", String(on));
     await save("settings","main",{...settingsData(), zipTg:on});
@@ -6284,7 +6376,7 @@ function budgetSheet(){
 
 // ---- backup reminder (every 14 days) ----
 const APP_NAME = "Zip’s";
-const APP_VERSION = "3.47.10 (27.12.2026)";
+const APP_VERSION = "3.48 (27.12.2026)";
 const REMIND_DAYS = 14, DAY = 864e5;
 function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
 function lockHintHtml(){
@@ -7488,6 +7580,7 @@ function ksSheet(only){
         : asExp ? {type:"out", cat:"sonstiges", account:x.a.id, amount:-x.d, date:today, note:"Kassensturz: nicht eingetragen", createdAt:now+i}
         : {type:"out", cat:"korrektur", account:x.a.id, amount:-x.d, date:today, note:"Kassensturz", createdAt:now+i}); }
     if(!only) try { localStorage.setItem("hhb.kassensturz", curPeriod()); } catch(_){}
+    achKs();
     render();
     toast(ds.length ? `Ausgeglichen: ${ds.map(x=>x.a.name).join(", ")}` : "Kassensturz erledigt, alles stimmt", ds.length ? async () => { for(const id of ids) await store.del("entries", id); } : null);
   };
@@ -7914,6 +8007,275 @@ document.addEventListener("keydown", e => { if(e.key==="Escape" && !$("#sheet").
 let visHiddenAt = 0;
 document.addEventListener("visibilitychange", () => { if(document.hidden){ visHiddenAt = Date.now(); return; } if(!document.hidden){ runCards(); if(visHiddenAt && Date.now()-visHiddenAt > 30*60000) state.navMoved = false; if(!state.navMoved) state.month = curPeriod(); runRecurring(); render(); } });
 
+// ---- v3.48: Erfolge – Siegel, Stufen, Serie und Wochen-Aufgabe ----
+// Alles wird aus den vorhandenen Daten berechnet. Gespeichert wird nur: an welchen Tagen Zip’s offen war (settings.ach.days, kommt mit in die Sicherung),
+// wie oft Kassensturz gemacht wurde (settings.ach.ks) und welche Siegel dieses Gerät schon gefeiert hat (localStorage hhb.ach.seen / hhb.ach.at / hhb.ach.lvl).
+const achOn = () => state.settings.gamify !== false;
+const ACH_LV = [[0,"Neuling"],[50,"Kassenwart"],[150,"Schatzmeister"],[300,"Kämmerer"],[500,"Bankier"],[750,"Privatier"]];
+const ACH_PTS = [10,20,40], ACH_ONE = 20, ACH_TIER = ["Bronze","Silber","Gold"];
+const ACH_IC = {
+  flame:'<path d="M12 21c-3.6 0-6-2.4-6-5.6 0-3.1 2.2-4.7 3.3-7.4.4 1.6 1.2 2.6 2.2 3.1C11.6 8 12.4 5.4 14.6 3c.3 3.3 3.4 5.5 3.4 9.9C18 18.3 15.6 21 12 21Z"/><path d="M12 21c-1.5 0-2.6-1.1-2.6-2.6 0-1.7 1.4-2.5 2.1-4 .9 1.1 3.1 2.1 3.1 4 0 1.5-1.1 2.6-2.6 2.6Z"/>',
+  quill:'<path d="M12 3 7 9l1.5 8h7L17 9l-5-6Z"/><path d="M12 3v8"/><circle cx="12" cy="12" r="1.3"/><path d="M8.5 20h7"/>',
+  cup:'<path d="M8 4h8v5a4 4 0 0 1-8 0V4Z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7M10 17h4"/>',
+  receipt:'<path d="M6 3h12v18l-2.2-1.4-1.9 1.4-1.9-1.4-1.9 1.4-1.9-1.4L6 21V3Z"/><path d="M9 8h6M9 12h6M9 16h3"/>',
+  spark:'<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6.3 6.3l2.5 2.5M15.2 15.2l2.5 2.5M17.7 6.3l-2.5 2.5M8.8 15.2l-2.5 2.5"/>',
+  book:'<path d="M5 4.5h10a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3V4.5Z"/><path d="M5 17a3 3 0 0 1 3-3h10M9 8.5h5"/>',
+  coins:'<ellipse cx="10" cy="7" rx="5.5" ry="2.5"/><path d="M4.5 7v4c0 1.4 2.5 2.5 5.5 2.5M4.5 11v4c0 1.4 2.5 2.5 5.5 2.5"/><ellipse cx="15" cy="14" rx="5" ry="2.3"/><path d="M10 14v3.6c0 1.3 2.2 2.4 5 2.4s5-1.1 5-2.4V14"/>',
+  cloud:'<path d="M7 18a4.5 4.5 0 0 1-.6-9A6 6 0 0 1 18 9.5a4.3 4.3 0 0 1-.5 8.5H7Z"/><path d="m9.5 13.5 2 2 3.5-3.5"/>',
+  lock:'<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5M12 14.5v2.5"/>',
+  piggy:'<path d="M5 11.5C5 8.5 8 6.5 12 6.5c1.2 0 2.3.2 3.3.6L18 5.5v3.3c.9.8 1.5 1.7 1.8 2.7H21v3h-1.5c-.5 1.1-1.3 2-2.5 2.7V20h-3v-1.6c-.6.1-1.3.1-2 .1s-1.4 0-2-.1V20H7v-2.6c-1.3-1.1-2-2.4-2-3.9Z"/><path d="M9 6.8c.2-1.6 1.4-2.8 3-2.8s2.8 1.2 3 2.8"/><circle cx="15.5" cy="11" r=".4"/>',
+  frame:'<rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 10h16M9 14h6"/>',
+  leaf:'<path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14Z"/><path d="M5 19 13 11"/>',
+  chart:'<path d="M4 20h16"/><path d="M7 16v-4M11 16V9M15 16v-6M19 16V5"/>',
+  flag:'<path d="M6 21V4"/><path d="M6 4h11l-2.5 4L17 12H6"/>',
+  target:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/>',
+  env:'<rect x="3.5" y="6.5" width="17" height="12" rx="2"/><path d="m4 7.5 8 6 8-6"/>',
+  sun:'<circle cx="12" cy="14" r="4"/><path d="M3 18h18M12 4v3M5.6 7.6l1.8 1.8M18.4 7.6l-1.8 1.8"/>',
+  moon:'<path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5Z"/>',
+  key:'<circle cx="8" cy="15" r="4"/><path d="m11 12 8-8M16 7l2 2M14 9l2 2"/>',
+  case:'<rect x="3.5" y="7.5" width="17" height="12" rx="2"/><path d="M9 7.5V5.8a1.3 1.3 0 0 1 1.3-1.3h3.4A1.3 1.3 0 0 1 15 5.8v1.7M3.5 12.5h17"/>',
+  q:'<path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6"/><circle cx="12" cy="17" r=".5"/>'
+};
+const achIco = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ACH_IC[k]||ACH_IC.spark}</svg>`;
+// v3.48b: Medaillen im Apple-Stil – klarer Kreis, feiner Metallverlauf, weißes Symbol
+// tier: 0 = noch nicht, 1–3 = Bronze/Silber/Gold, "one" = einfache Medaille (Waldgrün)
+function sealSvg(a, tier, prog, big){
+  const met = !tier ? "" : tier==="one" ? "one" : ["","bronze","silver","gold"][tier];
+  const locked = !tier;
+  const ring = locked && prog>0 && !a.hidden ? `<circle cx="32" cy="32" r="30" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round" pathLength="100" stroke-dasharray="${(prog*100).toFixed(1)} 100" transform="rotate(-90 32 32)"/>` : "";
+  return `<span class="seal ${locked?"off":"on "+met}${big?" big":""}"><svg viewBox="0 0 64 64" aria-hidden="true">
+    ${locked ? `<circle cx="32" cy="32" r="30" fill="none" class="trk"/>${ring}<circle cx="32" cy="32" r="25" class="lk"/>`
+      : `<circle cx="32" cy="32" r="30" class="md"/><circle cx="32" cy="32" r="29.2" fill="none" class="hl"/><circle cx="32" cy="32" r="24.5" fill="none" class="in"/>`}
+  </svg><i>${achIco(locked && a.hidden ? "q" : a.ic)}</i></span>`;
+}
+const achWeekStart = d => { const x = new Date(d+"T12:00"); const wd = (x.getDay()+6)%7; x.setDate(x.getDate()-wd); return iso(x); };
+const achAddD = (d, n) => { const x = new Date(d+"T12:00"); x.setDate(x.getDate()+n); return iso(x); };
+// Wochen-Aufgabe: wechselt jede Woche (montags), alles aus den Daten nachprüfbar
+const ACH_WEEK = [
+  {k:"spar", t:"Drei sparsame Tage", d:"An drei Tagen dieser Woche gar nichts ausgeben. Daueraufträge zählen nicht.", goal:3, unit:"Tage"},
+  {k:"open", t:"Jeden Tag reinschauen", d:"Öffne Zip’s an allen sieben Tagen dieser Woche.", goal:7, unit:"Tage"},
+  {k:"log", t:"Fleißig eintragen", d:"Trag an fünf verschiedenen Tagen dieser Woche etwas ein.", goal:5, unit:"Tage"}
+];
+function achData(){
+  const S = state.settings||{}, A = S.ach||{}, today = iso(new Date());
+  const E = state.entries.filter(e => !isKorr(e));
+  const hand = E.filter(e => !e.rec && !e.auto && !e.split && !e.relTo);
+  const priv = E.filter(e => !e.biz);
+  const days = new Set((A.days||[]).filter(Boolean));
+  days.add(today);
+  // Serie
+  let cur = 0; for(let d = today; days.has(d); d = achAddD(d,-1)) cur++;
+  let best = 0; { const ds = [...days].sort(); let run = 0, prev = null; for(const d of ds){ run = prev && achAddD(prev,1)===d ? run+1 : 1; best = Math.max(best, run); prev = d; } }
+  // Tage ohne Ausgaben (ab dem ersten Eintrag bis gestern, höchstens 400 Tage zurück)
+  const outDays = new Set(priv.filter(e => e.type==="out" && !e.rec).map(e => e.date));
+  const logDays = new Set(hand.map(e => e.date));
+  const first = E.reduce((m,e) => e.date && e.date < m ? e.date : m, today);
+  const from = first < achAddD(today,-400) ? achAddD(today,-400) : first;
+  let noSpend = 0; for(let d = from; d < today; d = achAddD(d,1)) if(!outDays.has(d)) noSpend++;
+  // Monate im Plus / im Budget (nur abgeschlossene Gehaltsmonate)
+  const curP = curPeriod(), budget = S.budget||0; let plus = 0, inBud = 0;
+  const firstP = E.length ? E.reduce((m,e)=> e.date && e.date < m ? e.date : m, "9999").slice(0,7) : curP;
+  for(let m = shiftMonth(firstP,-1), g = 0; m < curP && g < 60; m = shiftMonth(m,1), g++){
+    const inM = priv.filter(e => inPer(e.date, m)); if(!inM.length) continue;
+    const out = mine(inM.filter(e => e.type==="out")).reduce((s,e)=>s+(e.amount||0),0);
+    const inn = mine(inM.filter(e => e.type==="in" && !isSb(e))).reduce((s,e)=>s+(e.amount||0),0);
+    if(inn>0 && out>0 && inn>out) plus++;
+    if(budget && out>0 && out<=budget) inBud++;
+  }
+  // Wochen-Aufgaben: geschaffte Wochen seit dem ersten Eintrag
+  const wkOf = ws => ACH_WEEK[Math.floor(new Date(ws+"T12:00").getTime()/(7*DAY)) % ACH_WEEK.length];
+  const wkVal = (ws, c) => { let n = 0; for(let i=0;i<7;i++){ const d = achAddD(ws,i); if(d > today) break;
+      if(c.k==="spar" ? d < today && d >= first && !outDays.has(d) : c.k==="open" ? days.has(d) : logDays.has(d)) n++; }
+    return Math.min(n, c.goal); };
+  const thisW = achWeekStart(today); let wins = 0;
+  for(let ws = achWeekStart(first), g = 0; ws <= thisW && g < 60; ws = achAddD(ws,7), g++){ const c = wkOf(ws); if(wkVal(ws, c) >= c.goal) wins++; }
+  const wc = wkOf(thisW), week = {...wc, val: wkVal(thisW, wc), left: 7 - Math.round((new Date(today+"T12:00") - new Date(thisW+"T12:00"))/DAY) - 1};
+  const hours = hand.filter(e => e.createdAt).map(e => new Date(e.createdAt).getHours());
+  const goals = ziele();
+  const V = {
+    serie: best, eintr: hand.filter(e=>!e.biz).length, wochen: wins, beleg: E.filter(e=>e.photo).length,
+    start: E.length ? 1 : 0, abschl: Object.keys(S.closed||{}).length, ks: Math.max(A.ks||0, lsGet("hhb.kassensturz") ? 1 : 0),
+    sich: lsGet("hhb.lastBackup") ? 1 : 0, sperre: lockCfg() ? 1 : 0,
+    plus, budget: inBud, spar: noSpend, inv: investedYear(() => true).total, ziel: goals.length ? 1 : 0,
+    zielok: goals.filter(a => a.target>0 && balance(a) >= a.target).length,
+    zfill: E.filter(e => (e.type==="transfer" && !e.parkRel && !e.tgRel && (accById(e.to)||{}).kind==="umschlag" && (accById(e.from)||{}).kind!=="umschlag") || (e.type==="in" && (accById(e.account)||{}).kind==="umschlag")).length,
+    biz: hand.filter(e=>e.biz).length,
+    frueh: hours.some(h => h>=4 && h<7) ? 1 : 0, nacht: hours.some(h => h>=23 || h<2) ? 1 : 0, stamm: days.size
+  };
+  return {V, cur, best, week, days};
+}
+function achList(){
+  const L = [
+    {id:"serie", g:"Gewohnheit", ic:"flame", t:"Am Ball", d:"Tage am Stück in Zip’s reingeschaut", tiers:[3,7,30]},
+    {id:"eintr", g:"Gewohnheit", ic:"quill", t:"Buchführung", d:"Einträge selbst gemacht", tiers:[10,100,500]},
+    {id:"wochen", g:"Gewohnheit", ic:"cup", t:"Wochensieg", d:"Wochen-Aufgaben geschafft", tiers:[1,4,12]},
+    {id:"beleg", g:"Gewohnheit", ic:"receipt", t:"Belegsammler", d:"Belege fotografiert", tiers:[1,10,50]},
+    {id:"start", g:"Überblick", ic:"spark", t:"Erster Schritt", d:"Den ersten Eintrag gemacht"},
+    {id:"abschl", g:"Überblick", ic:"book", t:"Abgeschlossen", d:"Monate abgeschlossen", tiers:[1,3,12]},
+    {id:"ks", g:"Überblick", ic:"coins", t:"Kassensturz", d:"Bargeld nachgezählt", tiers:[1,5,12]},
+    {id:"sich", g:"Überblick", ic:"cloud", t:"Gut gesichert", d:"Die Daten zum ersten Mal gesichert"},
+    {id:"sperre", g:"Überblick", ic:"lock", t:"Hinter Schloss", d:"Die App-Sperre eingerichtet"},
+    {id:"plus", g:"Sparen", ic:"piggy", t:"Im Plus", d:"Monate mit mehr rein als raus", tiers:[1,3,6]},
+    ...((state.settings||{}).budget ? [{id:"budget", g:"Sparen", ic:"frame", t:"Im Rahmen", d:"Monate im Budget geblieben", tiers:[1,3,6]}] : []),
+    {id:"spar", g:"Sparen", ic:"leaf", t:"Sparsame Tage", d:"Tage ganz ohne Ausgaben", tiers:[1,10,30]},
+    ...(hasDepot() ? [{id:"inv", g:"Sparen", ic:"chart", t:"Investor", d:"Insgesamt investiert", tiers:[10000,100000,1000000], money:true}] : []),
+    {id:"ziel", g:"Sparen", ic:"flag", t:"Zielstrebig", d:"Ein Sparziel angelegt"},
+    {id:"zielok", g:"Sparen", ic:"target", t:"Ziel erreicht", d:"Sparziele ganz angespart", tiers:[1,2,5]},
+    ...(zipsOn() ? [{id:"zfill", g:"Zips", ic:"env", t:"Umschlag-Profi", d:"Zips befüllt", tiers:[1,12,50]}] : []),
+    ...(bizOn() ? [{id:"biz", g:bizName(), ic:"case", t:"Unternehmer", d:"Geschäftliche Einträge gemacht", tiers:[1,25,100]}] : []),
+    {id:"frueh", g:"Geheim", ic:"sun", t:"Frühaufsteher", d:"Vor 7 Uhr morgens etwas eingetragen", hidden:true},
+    {id:"nacht", g:"Geheim", ic:"moon", t:"Nachteule", d:"Nach 23 Uhr noch etwas eingetragen", hidden:true},
+    {id:"stamm", g:"Geheim", ic:"key", t:"Stammgast", d:"An 100 verschiedenen Tagen in Zip’s gewesen", hidden:true, tiers:[100], one:true}
+  ];
+  return L;
+}
+function achState(){
+  const D = achData(), L = achList();
+  let pts = 0; const earned = [];
+  const items = L.map(a => {
+    const v = D.V[a.id]||0, T = a.tiers || [1];
+    const tier = T.filter(x => v >= x).length;
+    const one = !a.tiers || a.one;
+    if(one){ if(tier){ pts += ACH_ONE; earned.push(a.id+":1"); } }
+    else for(let i=0;i<tier;i++){ pts += ACH_PTS[i]; earned.push(a.id+":"+(i+1)); }
+    const next = T[tier], prev = tier ? T[tier-1] : 0;
+    return {...a, v, tier, one, next, prog: next ? Math.max(0, Math.min(1, v/next)) : 1, full: tier===T.length};
+  });
+  let lv = 0; ACH_LV.forEach(([p],i) => { if(pts >= p) lv = i; });
+  const nextLv = ACH_LV[lv+1];
+  return {...D, items, pts, lv, lvName: ACH_LV[lv][1], nextLv, earned};
+}
+const achFmt = (a, n) => a.money ? money(n).replace(/,00\s?€/," €") : String(n).replace(/\B(?=(\d{3})+(?!\d))/g,".");
+function achBtnHtml(){ return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9.5" r="5.5"/><path d="M8.6 13.8 7 21l5-2.6 5 2.6-1.6-7.2"/></svg>`; }
+function achHead(){
+  const b = $("#achBtn"); if(!b) return;
+  b.hidden = !achOn() || !state.ready || lsGet("hhb.needSetup")==="1";
+  if(b.hidden) return;
+  const D = achData();
+  b.classList.toggle("streak", D.cur >= 2);
+  b.innerHTML = D.cur >= 2 ? `<span class="achfl lit">${achIco("flame")}</span><b class="num">${D.cur}</b>` : achBtnHtml();
+  b.setAttribute("aria-label", "Erfolge" + (D.cur>=2 ? `, ${D.cur} Tage in Folge` : ""));
+}
+// Tage merken, an denen Zip’s offen war (für Serie und Wochen-Aufgabe), höchstens 800 Tage
+let achSaving = false;
+async function achLogDay(){
+  if(achSaving || !state.ready || lsGet("hhb.needSetup")==="1" || lockApi || document.hidden || !state.settings) return;
+  const A = state.settings.ach||{}, today = iso(new Date()), days = A.days||[];
+  if(days.includes(today)) return;
+  achSaving = true;
+  try { await save("settings","main",{...settingsData(), ach:{...A, days: days.concat(today).slice(-800)}}); } catch(_){}
+  achSaving = false;
+}
+async function achKs(){ const A = (state.settings||{}).ach||{}; try { await save("settings","main",{...settingsData(), ach:{...A, ks:(A.ks||0)+1}}); } catch(_){} }
+let achT = null;
+function achSoon(){ clearTimeout(achT); achT = setTimeout(achCheck, 700); }
+function achCheck(){
+  achHead();
+  if(!achOn() || !state.ready || lsGet("hhb.needSetup")==="1") return;
+  achLogDay();
+  if(lockApi || document.hidden || document.querySelector(".wr,.ob,.lock,.achpop")) return;
+  const S = achState();
+  let seen; try { seen = new Set(JSON.parse(localStorage.getItem("hhb.ach.seen")||"[]")); } catch(_){ seen = new Set(); }
+  const fresh = S.earned.filter(k => !seen.has(k));
+  const at = (() => { try { return JSON.parse(localStorage.getItem("hhb.ach.at")||"{}"); } catch(_){ return {}; } })();
+  const store = () => { try { localStorage.setItem("hhb.ach.seen", JSON.stringify(S.earned.concat([...seen].filter(k=>!S.earned.includes(k))))); localStorage.setItem("hhb.ach.at", JSON.stringify(at)); localStorage.setItem("hhb.ach.lvl", String(S.lv)); } catch(_){} };
+  const today = iso(new Date());
+  if(!lsGet("hhb.ach.init")){
+    // Erstes Mal: alles Bisherige still merken, einmal begrüßen
+    try { localStorage.setItem("hhb.ach.init","1"); } catch(_){}
+    fresh.forEach(k => at[k] = today); store();
+    if(S.earned.length) achPop({intro:true, n: new Set(S.earned.map(k=>k.split(":")[0])).size, S});
+    return;
+  }
+  if(!fresh.length) return;
+  fresh.forEach(k => at[k] = today);
+  const lvUp = S.lv > +(lsGet("hhb.ach.lvl")||0);
+  store();
+  // das wertvollste neue Siegel zeigen
+  const k = fresh.sort((a,b) => +b.split(":")[1] - +a.split(":")[1])[0], [id, t] = k.split(":");
+  const it = S.items.find(x => x.id===id); if(!it) return;
+  achPop({it, tier:+t, more: fresh.length-1, lvUp, S});
+}
+function achPop(o){
+  const el = document.createElement("button"); el.className = "achpop"; el.type = "button";
+  if(o.intro){
+    el.innerHTML = `<span class="ap-seal">${sealSvg({id:"intro", ic:"cup"}, 3, 1)}</span><span class="ap-t"><small>Neu in Zip’s</small><b>Erfolge sind da</b><span>Du hast schon ${o.n} Medaillen verdient.</span></span>`;
+  } else {
+    const it = o.it, tier = it.one ? "one" : o.tier;
+    el.innerHTML = `<span class="ap-seal">${sealSvg(it, tier, 1)}</span><span class="ap-t"><small>${o.lvUp ? "Neue Stufe · "+esc(o.S.lvName) : "Neue Medaille"}</small><b>${esc(it.t)}${it.one?"":" · "+ACH_TIER[o.tier-1]}</b><span>+${it.one?ACH_ONE:ACH_PTS[o.tier-1]} Punkte${o.more>0?` · und ${o.more} weitere`:""}</span></span>`;
+  }
+  document.body.appendChild(el);
+  requestAnimationFrame(() => el.classList.add("in"));
+  if(!navigator.userActivation || navigator.userActivation.hasBeenActive) HAPTIC.fire("success");
+  let gone = false;
+  const close = () => { if(gone) return; gone = true; el.classList.remove("in"); el.classList.add("out"); setTimeout(() => el.remove(), calm() ? 0 : 380); };
+  el.onclick = () => { close(); achSheet(o.it ? o.it.id : null); };
+  setTimeout(close, 5200);
+  let ty = null; el.addEventListener("touchstart", e => { ty = e.touches[0].clientY; }, {passive:true});
+  el.addEventListener("touchmove", e => { if(ty!==null && e.touches[0].clientY - ty < -20) close(); }, {passive:true});
+}
+function achSheet(focus){
+  const S = achState();
+  const at = (() => { try { return JSON.parse(localStorage.getItem("hhb.ach.at")||"{}"); } catch(_){ return {}; } })();
+  const groups = [...new Set(S.items.map(a=>a.g))];
+  const nEarn = S.items.filter(a=>a.tier).length;
+  const lvP = S.nextLv ? (S.pts - ACH_LV[S.lv][0]) / (S.nextLv[0] - ACH_LV[S.lv][0]) : 1;
+  const w = S.week, wdone = w.val >= w.goal;
+  const cell = a => {
+    const tier = a.tier ? (a.one ? "one" : a.tier) : 0;
+    const name = a.hidden && !a.tier ? "Geheim" : a.t;
+    const sub = a.tier ? (a.one ? "Verdient" : ACH_TIER[a.tier-1]) : a.hidden ? "Noch verborgen" : a.one ? "Offen" : achFmt(a, a.v)+" / "+achFmt(a, a.next);
+    return `<button class="achc${a.tier?" got":""}" data-ach="${esc(a.id)}">${sealSvg(a, tier, a.prog)}<b>${esc(name)}</b><small>${esc(sub)}</small></button>`;
+  };
+  openSheet(`
+    <div class="sheet-head"><span style="width:36px;flex:none"></span><h3 id="sheetTitle">Erfolge</h3><button class="xbtn" id="cancel" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="achhero">
+      <div class="achring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" class="rt"/><circle cx="60" cy="60" r="52" class="rv" pathLength="100" stroke-dasharray="${Math.max(.5,lvP*100).toFixed(1)} 100" transform="rotate(-90 60 60)"/></svg>
+        <div><b class="num">${S.lv+1}</b><small>Stufe</small></div></div>
+      <h4>${esc(S.lvName)}</h4>
+      <p>${S.nextLv ? `Noch ${S.nextLv[0]-S.pts} Punkte bis ${esc(S.nextLv[1])}` : `Höchste Stufe · ${S.pts} Punkte`}</p>
+    </div>
+    <div class="achstats">
+      <div><b class="num"><span class="achfl${S.cur>=2?" lit":""}">${achIco("flame")}</span>${S.cur}</b><small>${S.cur===1?"Tag":"Tage"} in Folge</small></div>
+      <div><b class="num">${nEarn}<span>/${S.items.length}</span></b><small>Medaillen</small></div>
+      <div><b class="num">${S.pts}</b><small>Punkte</small></div>
+    </div>
+    <div class="achweek${wdone?" done":""}">
+      <div class="aw-h"><small>Diese Woche</small>${wdone?`<span class="aw-ok">${svgI("check")} Geschafft</span>`:`<span>${w.left<=0?"Letzter Tag":"Noch "+w.left+" "+(w.left===1?"Tag":"Tage")}</span>`}</div>
+      <b>${esc(w.t)}</b><p>${esc(w.d)}</p>
+      <div class="aw-bar"><div class="achbar"><i style="width:${(w.val/w.goal*100).toFixed(1)}%"></i></div><span class="num">${w.val} von ${w.goal}</span></div>
+    </div>
+    ${groups.map(g => `<div class="achgl">${esc(g)}</div><div class="achgrid">${S.items.filter(a=>a.g===g).map(cell).join("")}</div>`).join("")}
+    <p class="shint">Medaillen gibt es in Bronze, Silber und Gold.</p>
+  `);
+  $("#sheet .sheet-inner").classList.add("achsh");
+  $("#cancel").onclick = closeSheet;
+  $("#sheet").querySelectorAll("[data-ach]").forEach(b => b.onclick = () => achDetail(b.dataset.ach));
+  if(focus) setTimeout(() => achDetail(focus), 60);
+  function achDetail(id){
+    const a = S.items.find(x=>x.id===id); if(!a) return;
+    const T = a.tiers || [1], tier = a.tier ? (a.one ? "one" : a.tier) : 0, sec = a.hidden && !a.tier;
+    const when = a.tier ? at[a.id+":"+(a.one?1:a.tier)] : null;
+    openSheet(`
+      <div class="sheet-head"><button class="xbtn" id="achBack" aria-label="Zurück"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h3 id="sheetTitle">${esc(a.g)}</h3><span style="width:36px;flex:none"></span></div>
+      <div class="achdet">
+        ${sealSvg(a, tier, a.prog, true)}
+        <small>${a.tier ? (a.one ? "Verdient" : ACH_TIER[a.tier-1]) : "Noch nicht verdient"}</small>
+        <h4>${esc(sec ? "Geheime Medaille" : a.t)}</h4>
+        <p>${esc(sec ? "Wird verraten, sobald du es verdient hast." : a.d)}</p>
+        ${when ? `<p class="ad-when">Verdient am ${esc(when.split("-").reverse().join("."))}</p>` : ""}
+      </div>
+      ${!a.one && !sec ? `<div class="adtiers">${T.map((x,i)=>`<div class="${a.tier>i?"on":""}">${sealSvg(a, a.tier>i ? i+1 : 0, a.tier===i ? a.prog : 0)}<b>${ACH_TIER[i]}</b><small>${achFmt(a,x)}</small><em>+${ACH_PTS[i]}</em></div>`).join("")}</div>
+        ${a.full ? "" : `<div class="adprog"><div class="achbar"><i style="width:${(a.prog*100).toFixed(1)}%"></i></div><p><b class="num">${achFmt(a,a.v)}</b> von ${achFmt(a,a.next)} für ${ACH_TIER[a.tier]}</p></div>`}` : ""}
+      ${a.id==="budget" || a.id==="plus" ? `<p class="shint">Zählt, sobald ein Monat vorbei ist.</p>` : a.id==="serie" ? `<p class="shint">Einmal am Tag öffnen reicht. Gerade ${S.cur} ${S.cur===1?"Tag":"Tage"} in Folge.</p>` : ""}
+      <div class="row"><button class="primary" id="achBack2">Alle Erfolge</button></div>
+    `);
+    $("#sheet .sheet-inner").classList.add("achsh");
+    $("#achBack").onclick = $("#achBack2").onclick = () => achSheet();
+  }
+}
+
+$("#achBtn").onclick = () => achSheet();
 boot();
 try { const m = sessionStorage.getItem("hhb.importMsg"); if(m){ sessionStorage.removeItem("hhb.importMsg"); toast(m); } } catch(e){}
 })();
