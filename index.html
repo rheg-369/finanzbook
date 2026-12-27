@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-mv0xH6jPlxxS6+T/SgHJ9hZKBL6ENhCsUMgASQAjCu4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-5T+sqkfkwPH6mhBbbkshJC/QWIlUA4ZFQ96uTHGxRc8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Zip’s – Ausgaben im Überblick</title>
@@ -1914,6 +1914,66 @@ section:has(.bizadd)+.empty{display:none!important}
 .dvform[hidden],#pdForm[hidden],#dvHist [hidden]{display:none}.dvdel{align-self:center;color:var(--danger)!important;min-height:40px}.dvdel[hidden]{display:none}
 .dptot b{text-align:right}.dptot b small{display:block;font-weight:500;color:var(--muted)}.dptot .dpadd{color:var(--brass)}#pdForm{border-top:0!important;padding-top:0}#pdForm .hint{margin:10px 0 0}
 #dvHist .wact small{margin:0 6px 0 0}.dpall{justify-content:center!important;color:var(--muted)!important}
+/* ===== v3.47.9 Übersicht neu: Zifferblatt, eine Zahlenzeile, eine Karte Ausgaben ===== */
+#monthNav{flex:1;min-width:0}
+#monthTitle{white-space:nowrap;min-width:0!important;padding:0 2px;font-size:2.1rem!important}
+#monthTitle small{font-size:.84rem!important;white-space:nowrap}
+.dialw{width:min(264px,70vw)}
+.avail .abig .cents,.hero.fc .abig .cents{font-family:var(--f-om)!important;letter-spacing:0!important;margin-left:0!important}
+.dialw .abig .cents{font-size:.46em!important}
+.avail:not(.dial) summary{justify-content:center;text-align:center;position:relative}
+.avail:not(.dial) .achev{position:absolute;right:0;top:50%}
+.hero .trio{display:grid!important;grid-auto-flow:column;grid-auto-columns:1fr;gap:0!important;margin:20px 0 0!important}
+.hero .trio>div{flex-direction:column!important;align-items:center!important;gap:3px!important;padding:2px 4px!important;min-width:0}
+.hero .trio>div+div{border-left:1px solid var(--line)!important}
+.hero .trio .label{font-size:.78rem!important}
+.hero .trio .v,.hero .trio .v.pos{font-size:1.28rem!important;color:var(--ink)!important;font-weight:600!important;line-height:1.1}
+.hero .trio .v .tc{font-size:.68em;color:var(--muted);font-weight:500}
+.ovc{background:var(--surface);border-radius:14px;box-shadow:0 0 0 1px var(--line);padding:18px 16px 8px}
+.ovday .dchead{align-items:flex-start;margin-bottom:18px}
+.ovday .dchead b{font-size:1.5rem!important;line-height:1.1}
+.ovday .dchead>div>.label{margin-bottom:5px}
+.ovday .dctop{gap:4px}.ovday .dctop b{font-size:1rem!important;line-height:1.1}
+.ovday .dbars{height:92px;gap:3px;border-bottom:1px solid var(--line)}
+.ovday .dbars i{background:color-mix(in srgb,var(--accent) 62%,var(--surface))!important;border-radius:3px 3px 0 0!important;min-width:0}
+.ovday .dbars i.td{outline:0;background:var(--accent)!important}
+.ovday .dbars i.sel{background:var(--accent)!important}
+.ovday .dbars i.nul{height:0!important;min-height:0!important}
+.ovday .dbars i.fut{height:2px!important;min-height:0!important;background:var(--line)!important;border-radius:0!important}
+.ovday .dbars.has-sel i.nul.sel{min-height:3px!important}
+.ovday .dbars i.cut{-webkit-mask:linear-gradient(#000 0 0) top/100% 12px no-repeat,linear-gradient(#000 0 0) bottom/100% calc(100% - 16px) no-repeat;mask:linear-gradient(#000 0 0) top/100% 12px no-repeat,linear-gradient(#000 0 0) bottom/100% calc(100% - 16px) no-repeat}
+.ovday .dlab{position:relative}
+.ovday .dnow{position:absolute;transform:translateX(-50%);color:var(--accent)}
+.dcmp{margin:14px 0 0;font-size:.86rem;color:var(--muted)}.dcmp b{color:var(--ink);font-weight:600}
+.otabs.mini{display:flex!important;gap:0;width:auto!important;background:none!important;border-radius:0!important;padding:0!important;border-bottom:1px solid var(--line);font-family:var(--f-body)}
+.ovday+.otabs{margin-top:20px}
+.otabs.mini button{flex:1;position:relative;background:none!important;box-shadow:none!important;border-radius:0!important;padding:13px 2px!important;font-size:.84rem;color:var(--muted)}
+.otabs.mini button[aria-pressed="true"]{color:var(--ink)!important}
+.otabs.mini button[aria-pressed="true"]::after{content:"";position:absolute;left:18%;right:18%;bottom:-1px;height:2px;border-radius:2px;background:var(--accent)}
+.lsec h2.pieh .otabs{width:100%!important}
+.ovbar{display:flex;gap:2px;height:10px;margin:20px 0 8px}
+.ovbar i{flex:1 1 0;min-width:3px;position:relative;transition:opacity .2s}
+.ovbar i::after{content:"";position:absolute;inset:-12px 0}
+.ovbar i:first-child{border-radius:5px 0 0 5px}.ovbar i:last-child{border-radius:0 5px 5px 0}.ovbar i:only-child{border-radius:5px}.ovbar i.off{opacity:.25}
+.ovc .cats,.ovc .accov{background:none!important;box-shadow:none!important;border:0!important;border-radius:0!important;padding:0!important}
+.ovc .cat{grid-template-columns:minmax(0,1fr) auto auto;gap:0 8px;padding:12px 0;align-items:baseline;border-bottom:1px solid color-mix(in srgb,var(--line) 60%,transparent)}
+.ovc .cats li:last-child .cat{border-bottom:0}
+.ovc .cat .name{align-items:center;gap:9px;font-size:1.02rem!important}.ovc .cat .nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ovc .cat .pc{font-size:.74rem;color:var(--muted)}
+.ovc .cat .amt{min-width:4.3em;text-align:right}
+.ovc .cat[aria-pressed="true"] .nm{color:var(--accent)}
+.ovc .cat[aria-pressed="true"]{background:none!important}
+.ovc .aov .badge{display:none}.ovc .aov-n{font-family:var(--f-omt);font-size:1.02rem;font-weight:400}.ovc .aov-a{font-family:var(--f-om)!important;font-size:1.15rem!important}
+.ovday .dcday .entry{padding-left:0!important;padding-right:0!important}
+.hero.fc>div:first-child{text-align:center}
+.lmore{margin-top:14px}
+.fixbox{background:var(--surface);border-radius:14px;box-shadow:0 0 0 1px var(--line);overflow:hidden}
+.fixbox .recsum{background:none!important;box-shadow:none!important;border-radius:0!important;border:0!important}
+.fixbox .recsum+.recsum{border-top:1px solid var(--line)!important}
+/* Dunkel: hellere Töne derselben Farben, damit sich Punkte und Balken vom Grün abheben */
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]):not([data-theme="pink"]) .ovc{--c1:#3f9a74;--c2:#c08a4a;--c3:#b8483f;--c4:#a3cbaa;--c5:#5f82bd;--c6:#d6b568;--c7:#8f9a52;--c8:#b8708c;--c9:#a19d8c;--c10:#5f9fb0;--c11:#c9a291}}
+:root[data-theme="dark"] .ovc{--c1:#3f9a74;--c2:#c08a4a;--c3:#b8483f;--c4:#a3cbaa;--c5:#5f82bd;--c6:#d6b568;--c7:#8f9a52;--c8:#b8708c;--c9:#a19d8c;--c10:#5f9fb0;--c11:#c9a291}
+@media (max-width:350px){#monthTitle{font-size:1.7rem!important}.hero .trio .v,.hero .trio .v.pos{font-size:1.1rem!important}.ovc .cat .pc{display:none}.ovc .cat{grid-template-columns:minmax(0,1fr) auto}}
 </style>
 </head>
 <body>
@@ -3289,7 +3349,7 @@ function forecastHtml(m){
   const noIncome = !state.recurring.some(r=>r.type==="in");
   let h = `<div class="hero fc">
     <div><div class="label">Prognose · übrig im ${mon}</div><div class="abig num ${f.net<0?"neg":""}">${esc(w)}<span class="cents">,${esc(c)} €</span></div>
-      <div class="asub">Mit Übertrag aus den Vormonaten: <b class="num">${sg(carry+f.net)}</b></div>${PD()?`<div class="asub">Gehaltsmonat ${esc(perLabel(m))}</div>`:""}</div>
+      <div class="asub">Mit Übertrag aus den Vormonaten: <b class="num">${sg(carry+f.net)}</b></div></div>
     <div class="abrk">
       <div><span>Feste Einnahmen</span><b class="num pos">+${money(f.inn)}</b></div>
       <div><span>Fixkosten</span><b class="num">−${money(f.out)}</b></div>
@@ -3362,7 +3422,7 @@ function availHtml(m, earned, spent, invM, owNet){
       <p class="hint">${live?`Dein Geld auf den Konten und freies Bargeld, minus offene Kreditkarte und was ${PD()?"bis zum Gehalt":"diesen Monat"} noch abgebucht wird. Zips und Depot zählen nicht mit.`:`Einnahmen minus Ausgaben und Investiertes, abzüglich der Daueraufträge, die ${PD()?"bis zum nächsten Gehalt":"diesen Monat"} noch abgebucht werden.`} Der Ring zeigt, wie viel vom ${PD()?"Gehaltsmonat":"Monat"} schon vorbei ist.</p>
     </div></details>`; }
   return `<details class="avail"><summary>
-      <div><div class="label">${PD() ? (cur ? "Noch verfügbar bis "+esc(fmtShort(periodRange(m).to)) : "Übrig · "+esc(perLabel(m))) : cur?"Noch verfügbar im "+esc(monthName(m).split(" ")[0]):"Übrig im "+esc(monthName(m).split(" ")[0])}</div>
+      <div><div class="label">${PD() ? (cur ? "Noch verfügbar bis "+esc(fmtShort(periodRange(m).to)) : "Übrig") : cur?"Noch verfügbar im "+esc(monthName(m).split(" ")[0]):"Übrig im "+esc(monthName(m).split(" ")[0])}</div>
         <div class="abig num ${v<0?"neg":""}">${esc(w)}<span class="cents">,${esc(c)} €</span></div>
         ${cur && v>0 && daysLeft>0 ? `<div class="asub">≈ <b class="num">${money(Math.floor(v/daysLeft))}</b> pro Tag · noch ${daysLeft===1?"heute":daysLeft+" Tage"}</div>` : cur && v<0 ? `<div class="asub">${live?"Weniger auf den Konten als noch abgeht":"Mehr ausgegeben als reingekommen"}</div>` : ""}
         ${cur && ccOpen().length ? `<div class="asub">Kreditkarte: <b class="num">${money(ccOpen().reduce((s,x)=>s+x.open,0))}</b> gehen am ${esc(fmtShort(ccOpen()[0].d))} vom ${esc(accName(ccOpen()[0].a.cc.from))} ab</div>` : ""}
@@ -3402,22 +3462,37 @@ function accOverview(inMonth, m, bare){
 // v2.78: Ausgaben pro Tag als Säulen (Tage über dem Schnitt farbig betont)
 function dayChart(m, outs){
   const r = periodRange(m), today = iso(new Date()), end = r.to < today ? r.to : today;
-  const days = []; for(let d = r.from; d <= end && days.length < 45; d = addDays(d, 1)) days.push(d);
-  if(days.length < 2) return "";
-  const sums = days.map(d => outs.filter(e=>e.date===d).reduce((s,e)=>s+(e.amount||0),0));
-  const tot = sums.reduce((a,b)=>a+b,0), avg = tot/days.length, mx = Math.max(...sums, 1);
-  const top = sums.indexOf(Math.max(...sums));
-  DC = { days, sums, outs, top };
+  const all = []; for(let d = r.from; d <= r.to && all.length < 45; d = addDays(d, 1)) all.push(d);
+  const days = all.filter(d => d <= end); if(!days.length) return "";
+  const by = {}; outs.forEach(e => { by[e.date] = (by[e.date]||0) + (e.amount||0); });
+  const sums = days.map(d => by[d]||0), tot = sums.reduce((a,b)=>a+b,0), avg = tot/days.length;
+  const srt = sums.slice().sort((a,b)=>b-a), top = sums.indexOf(srt[0]);
+  // Ein einzelner Riesentag (z. B. Miete) wird gekappt und bekommt eine Kerbe, sonst wären alle anderen Tage Striche
+  const cut = srt[1] > 0 && srt[0] > srt[1]*2.5 ? srt[1]*1.7 : 0, mx = Math.max(cut || srt[0], 1);
+  DC = { days, sums, outs, top, n: all.length };
   const si = days.indexOf(state.dSel); if(si < 0) state.dSel = null;
-  const mxI = si < 0 && sums[top] > 0 ? top : -1; // v3.35: nur der teuerste Tag kräftig, der Rest gedeckt
-  return `<section class="dchart"><div class="dchead"><div><div class="label">Pro Tag</div><b class="num">Ø ${esc(money(Math.round(avg)))}</b></div>${dcTop(si)}</div>
-    <div class="dbars${si>=0?" has-sel":""}" role="group" aria-label="Ausgaben pro Tag, Schnitt ${esc(money(Math.round(avg)))}. Tippe auf einen Tag für Details.">${sums.map((v,i)=>`<i class="${v>avg?"hi":""}${days[i]===today?" td":""}${i===si?" sel":""}${i===mxI?" mx":""}" data-dday="${i}" style="height:${v?Math.max(4,v/mx*100).toFixed(1):0}%" title="${esc(fmtShort(days[i]))}: ${esc(money(v))}"></i>`).join("")}<span class="davg" style="bottom:${(avg/mx*100).toFixed(1)}%"></span></div>
-    <div class="dlab"><span>${esc(fmtShort(days[0]))}</span><span>${days[days.length-1]===today?"Heute":esc(fmtShort(days[days.length-1]))}</span></div><div class="dcday" id="dcDay"${si>=0?"":" hidden"}>${si>=0?dcDayHtml(si):""}</div></section>`;
+  const few = days.length < 5, run = days[days.length-1]===today && m===curPeriod();
+  return `<div class="ovday"><div class="dchead"><div><div class="label">${few ? "Bisher" : "Pro Tag"}</div><b class="num">${few ? "" : "Ø "}${esc(money(Math.round(few ? tot : avg)))}</b></div>${dcTop(si)}</div>
+    <div class="dbars${si>=0?" has-sel":""}" role="group" aria-label="Ausgaben pro Tag, Schnitt ${esc(money(Math.round(avg)))}. Tippe auf einen Tag für Details.">${all.map((d,i)=>{ const v = sums[i]||0;
+      return i >= days.length ? `<i class="fut"></i>` : `<i class="${v?"":"nul"}${d===today?" td":""}${i===si?" sel":""}${cut && i===top?" cut":""}" data-dday="${i}" style="height:${v?Math.max(5,Math.min(100,v/mx*100)).toFixed(1):0}%" title="${esc(fmtShort(d))}: ${esc(money(v))}"></i>`; }).join("")}</div>
+    <div class="dlab"><span>${esc(fmtShort(all[0]))}</span>${run && days.length>4 && all.length-days.length>4 ? `<span class="dnow" style="left:${((days.length-.5)/all.length*100).toFixed(1)}%">Heute</span>` : ""}<span>${esc(fmtShort(all[all.length-1]))}</span></div>
+    ${dayCmp(m, tot, days.length)}<div class="dcday" id="dcDay"${si>=0?"":" hidden"}>${si>=0?dcDayHtml(si):""}</div></div>`;
+}
+// Vergleich mit dem Vormonat bis zum selben Tag. Nur, wenn der Vormonat von Anfang an geführt wurde.
+function dayCmp(m, tot, n){
+  const pm = shiftMonth(m,-1), r = periodRange(pm), cur = m===curPeriod(); if(cur && n < 5) return "";
+  const lim = cur ? addDays(r.from, n-1) : r.to, start = addDays(r.from, 3);
+  if(!state.entries.some(e => e.date && e.date <= start && !isKorr(e) && e.type!=="transfer")) return "";
+  const pv = mine(state.entries.filter(e => inPer(e.date, pm) && e.date <= lim && !e.biz && e.type!=="in" && e.type!=="transfer" && !isKorr(e))).reduce((s,e)=>s+(e.amount||0),0);
+  if(!pv) return "";
+  const d = tot - pv, nm = esc(monthName(pm));
+  return `<p class="dcmp">${Math.abs(d) < 100 ? `Etwa so viel wie im ${nm}` : `<b class="num">${esc(money(Math.abs(d)))}</b> ${d<0?"weniger":"mehr"} als im ${nm}`}${cur ? " bis zum selben Tag" : ""}</p>`;
 }
 // v3.32: Tages-Säulen antippbar – Tippen (oder Wischen über die Säulen) zeigt den Tag mit seinen Ausgaben
 let DC = null;
 function dcTop(i){
   if(!DC) return "";
+  if(i<0 && DC.sums.filter(Boolean).length<2) return `<div class="dctop" id="dcTop"></div>`; // ein einziger Tag: stünde doppelt da
   const k = i>=0 ? i : DC.top, d = DC.days[k];
   const lab = i>=0 ? (d===iso(new Date()) ? "Heute" : new Date(d+"T12:00").toLocaleDateString("de-DE",{weekday:"long"})) : "Teuerster Tag";
   return `<div class="dctop${i>=0?" sel":""}" id="dcTop"><span>${esc(lab)}</span><b class="num">${esc(fmtShort(d))} · ${esc(money(DC.sums[k]))}</b></div>`;
@@ -3425,7 +3500,7 @@ function dcTop(i){
 function dcDayHtml(i){
   const d = DC.days[i], es = DC.outs.filter(e=>e.date===d).sort((a,b)=>(b.amount||0)-(a.amount||0));
   return `<div class="dcdh"><span>${esc(fmtDay(d))}${es.length?` · ${es.length} ${es.length===1?"Ausgabe":"Ausgaben"}`:""}</span><button type="button" id="dcClose">Schließen</button></div>`
-    + (es.length ? `<ul class="entries">${es.map(e=>entryRow(e)).join("")}</ul>` : `<p class="dcnone">An diesem Tag hast du nichts ausgegeben.</p>`);
+    + (es.length ? `<ul class="entries">${es.map(e=>entryRow(e, null, true)).join("")}</ul>` : `<p class="dcnone">An diesem Tag hast du nichts ausgegeben.</p>`);
 }
 function dcSelect(i, keep){
   if(!DC) return;
@@ -3442,7 +3517,7 @@ function dcSelect(i, keep){
 function dcIndexAt(bars, x){
   const r = bars.getBoundingClientRect(), n = DC ? DC.days.length : 0;
   if(!n || !r.width) return null;
-  return Math.max(0, Math.min(n-1, Math.floor((x - r.left) / r.width * n)));
+  return Math.max(0, Math.min(n-1, Math.floor((x - r.left) / r.width * (DC.n||n))));
 }
 document.addEventListener("pointerdown", e => {
   const bars = e.target.closest && e.target.closest("#main .dbars"); if(!bars || !DC) return;
@@ -3465,7 +3540,8 @@ function render(){
   if(state.tab==="konten" && state.ready){ renderKonten(); return; }
   if(state.tab==="sips" && state.ready){ renderSips(); return; }
   if(state.tab==="biz" && state.ready){ renderBiz(); return; }
-  $("#monthTitle").innerHTML = esc(monthName(m)) + (PD() ? `<small>Gehaltsmonat · ${esc(perLabel(m))}</small>` : ""); // v3.34: sagt, warum Ende November schon zu „Dezember“ zählt
+  { const [mn, yr] = monthName(m).split(" "); // v3.47.9: Monat bleibt einzeilig, das Jahr steht klein darunter
+    $("#monthTitle").innerHTML = `<span>${esc(mn)}</span>` + (PD() ? `<small aria-label="Gehaltsmonat ${esc(perLabel(m))}">${esc(perLabel(m))}</small>` : yr ? `<small>${esc(yr)}</small>` : ""); } // v3.34: sagt, warum Ende November schon zu „Dezember“ zählt
   $("#next").disabled = m >= shiftMonth(curPeriod(), 12);
   const main = $("#main");
   if(!state.ready){ main.innerHTML = `<div class="empty">Daten werden geladen …</div>`; return; }
@@ -3504,13 +3580,12 @@ function render(){
     </div>
   </div>`;
 
-  if(spent>0) html += dayChart(m, outs);
-  if(m===curPeriod()) html += wrappedBanner();
-  html += monthBanner(m);
+  const dayH = spent>0 ? dayChart(m, outs) : "";
   // categories + Kuchendiagramm
   const couts = catParts(outs);
   const byCat = OUT_CATS.map(c => ({...c, sum: couts.filter(e=>e.cat===c.id).reduce((s,e)=>s+e.amount,0), n: couts.filter(e=>e.cat===c.id).length}))
     .filter(c=>c.sum>0).sort((a,b)=>b.sum-a.sum);
+  if(!byCat.length) html += dayH ? `<section class="ov"><h2><span>Ausgaben</span></h2><div class="ovc">${dayH}</div></section>` : "";
   if(byCat.length){
     const hasZips = umschlaege().length>0;
     const accL = accOverview(inMonth, m, true);
@@ -3528,26 +3603,20 @@ function render(){
       if(rest.length) top.push({name:"Andere Orte", sum:rest.reduce((s,x)=>s+x.sum,0), n:rest.reduce((s,x)=>s+x.n,0)});
       segs = top.map((x,i)=>({...x, col:"--c"+(i+1), i:"📍"}));
     }
-    let cum = 0; const gap = segs.length>1 ? .7 : 0;
-    const arcs = segs.map(x => { const len = x.sum/spent*100; const o = `<circle r="15.915" cx="21" cy="21" fill="none" stroke="var(${x.col})" stroke-width="5.2" stroke-dasharray="${Math.max(.01,len-gap).toFixed(3)} ${(100-Math.max(.01,len-gap)).toFixed(3)}" stroke-dashoffset="${(25-cum).toFixed(3)}" ${mode==="cat"?`data-pcat="${x.k}"`:""} style="opacity:${mode==="cat"&&state.cat&&state.cat!==x.k?.25:1}"><title>${esc(x.name)}: ${money(x.sum)}</title></circle>`; cum += len; return o; }).join("");
-    const sel = mode==="cat" && state.cat ? segs.find(x=>x.k===state.cat) : null;
-    const max = (segs[0]||{sum:1}).sum;
-    html += `<section><h2 class="pieh"><span>Wofür ging's raus?</span><span class="mini" role="group" aria-label="Ansicht"><button data-pie="cat" aria-pressed="${mode==="cat"}">Kategorien</button>${hasZips?`<button data-pie="zip" aria-pressed="${mode==="zip"}">Zips</button>`:""}<button data-pie="place" aria-pressed="${mode==="place"}">Orte</button>${accL?`<button data-pie="acc" aria-pressed="${mode==="acc"}">Konten</button>`:""}</span></h2>
-    ${mode==="acc" ? accL : `<div class="pie"><svg class="donut" viewBox="0 0 42 42" role="img" aria-label="Kuchendiagramm der Ausgaben">${arcs}
-      <text x="21" y="20.2" text-anchor="middle" font-size="2.6" fill="var(--muted)">${esc(sel ? sel.name.split(" ")[0] : "Ausgaben")}</text>
-      <text class="ctr" x="21" y="25" text-anchor="middle" font-size="4.6" fill="var(--ink)">${esc(money(sel?sel.sum:spent).replace(/,\d\d\s?€/," €"))}</text></svg>
-    <ul class="cats">${segs.map((x,ix) => mode==="cat" ? `
-      <li${ix>=3 && !state.pieAll && !(state.cat===x.k) ?' hidden':''}><button class="cat" data-cat="${x.k}" aria-pressed="${state.cat===x.k}" title="${esc(x.name)}: ${money(x.sum)}, ${x.n} Einträge">
-        <span class="name"><span class="dot" style="background:var(${x.col})"></span>${esc(x.name)}</span>
-        <span class="amt num">${money(x.sum)}<small>${Math.round(x.sum/spent*100)} %</small></span>
-        <span class="track"><i style="width:${(x.sum/max*100).toFixed(1)}%;background:var(${x.col})"></i></span>
-      </button>${state.cat===x.k ? subBreak(couts.filter(e=>e.cat===x.k)) : ""}</li>` : `
-      <li${ix>=3 && !state.pieAll ?' hidden':''}><div class="cat"><span class="name"><span class="dot" style="background:var(${x.col})"></span>${esc(x.name)}${x.n>1?` <small style="color:var(--muted)">${x.n}×</small>`:""}</span>
-        <span class="amt num">${money(x.sum)}<small>${Math.round(x.sum/spent*100)} %</small></span>
-        <span class="track"><i style="width:${(x.sum/max*100).toFixed(1)}%;background:var(${x.col})"></i></span></div></li>`).join("")}</ul>${segs.length>3?`<button class="morebtn" data-pieall>${state.pieAll?"Weniger anzeigen":`Alle ${segs.length} anzeigen`}</button>`:""}</div>`}</section>`;
-  } else html += accOverview(inMonth, m);
-  html += recSection();
-  if(m===curPeriod()) html += aboHtml();
+    const T = [["cat","Kategorien"], ...(hasZips?[["zip","Zips"]]:[]), ["place","Orte"], ...(accL?[["acc","Konten"]]:[])], top = 5;
+    const strip = mode==="acc" ? "" : `<div class="ovbar" role="img" aria-label="Aufteilung der Ausgaben">${segs.map(x=>`<i ${mode==="cat"?`data-pcat="${x.k}" `:""}class="${mode==="cat"&&state.cat&&state.cat!==x.k?"off":""}" style="flex-grow:${x.sum};background:var(${x.col})" title="${esc(x.name)}: ${esc(money(x.sum))}"></i>`).join("")}</div>`;
+    const pct = x => { const p = Math.round(x.sum/spent*100); return p ? p+" %" : "< 1 %"; };
+    const row = x => `<span class="name"><span class="dot" style="background:var(${x.col})"></span><span class="nm">${esc(x.name)}</span></span><span class="pc num">${pct(x)}</span><span class="amt num">${money(x.sum)}</span>`;
+    html += `<section class="ov"><h2><span>Ausgaben</span></h2><div class="ovc">${dayH}
+      <div class="mini otabs" role="group" aria-label="Ausgaben aufteilen nach">${T.map(([k,n])=>`<button data-pie="${k}" aria-pressed="${mode===k}">${n}</button>`).join("")}</div>
+      ${mode==="acc" ? accL : `${strip}<ul class="cats">${segs.map((x,ix) => `<li${ix>=top && !state.pieAll && state.cat!==x.k ? " hidden" : ""}>${mode==="cat"
+        ? `<button class="cat" data-cat="${x.k}" aria-pressed="${state.cat===x.k}" title="${esc(x.name)}: ${money(x.sum)}, ${x.n} Einträge">${row(x)}</button>${state.cat===x.k ? subBreak(couts.filter(e=>e.cat===x.k)) : ""}`
+        : `<div class="cat" title="${esc(x.name)}: ${money(x.sum)}, ${x.n} Einträge">${row(x)}</div>`}</li>`).join("")}</ul>${segs.length>top?`<button class="morebtn" data-pieall>${state.pieAll?"Weniger":`Alle ${segs.length}`}</button>`:""}`}</div></section>`;
+  }
+  html += monthBanner(m);
+  if(m===curPeriod()) html += wrappedBanner();
+  { const abo = m===curPeriod() ? aboHtml() : "", rec = recSection(), k = rec.lastIndexOf("</button></section>"); // v3.47.9: Daueraufträge und Abos in einer Karte
+    html += abo && rec.includes('id="recOpen"') && k > 0 ? rec.slice(0,k).replace("<section>", '<section class="ovfix">').replace('<button class="recsum"', '<div class="fixbox"><button class="recsum"') + "</button>" + abo.slice(abo.indexOf('<button class="recsum"'), abo.lastIndexOf("</section>")) + "</div></section>" : rec + abo; }
 
   // entries
   // v3.15: Die Liste in der Übersicht zeigt wirklich nur Ausgaben (keine Umbuchungen, Einnahmen, Korrekturen). Alles andere steht im Verlauf des Kontos.
@@ -3560,9 +3629,7 @@ function render(){
   list.sort((a,b)=> a.date===b.date ? (b.createdAt||0)-(a.createdAt||0) : (a.date<b.date?1:-1));
   const lfT = {all:"Einträge", out:"Ausgaben", in:"Einnahmen"}[lf];
   const anyM = inMonth.some(e => !e.auto && !isKorr(e) && (isOutE(e)||isInE(e)));
-  html += `<section class="lsec"><h2 class="pieh"><span>${lfT}</span><span class="num">${list.length}</span>${state.cat||!anyM?"":`<span class="mini" role="group" aria-label="Welche Einträge?"><button data-lf="all" aria-pressed="${lf==="all"}">Alle</button><button data-lf="out" aria-pressed="${lf==="out"}">Ausgaben</button><button data-lf="in" aria-pressed="${lf==="in"}">Einnahmen</button></span>`}</h2>`;
-  if(lf==="all" && !state.cat && list.length){ const sIn = list.filter(isInE).reduce((s,e)=>s+ownAmt(e),0), sOut = list.filter(isOutE).reduce((s,e)=>s+ownAmt(e),0); // v3.30: wie Rein/Raus oben, Auslagen zählen nicht
-    html += `<div class="lsum"><span>Rein <b class="num pos">+${money(sIn)}</b></span><span>Raus <b class="num">−${money(sOut)}</b></span></div>`; }
+  html += `<section class="lsec"><h2 class="pieh"><span>${lfT}</span><span class="num">${list.length}</span>${state.cat||!anyM?"":`<span class="mini otabs" role="group" aria-label="Welche Einträge?"><button data-lf="all" aria-pressed="${lf==="all"}">Alle</button><button data-lf="out" aria-pressed="${lf==="out"}">Ausgaben</button><button data-lf="in" aria-pressed="${lf==="in"}">Einnahmen</button></span>`}</h2>`;
   if(state.cat) html += `<div class="filter">Nur ${esc(catById(state.cat).name)} <button id="clearCat">Alle zeigen</button></div>`;
   if(state.accF) html += `<div class="filter">Nur ${esc(state.accF==="__zips" ? "Zips" : accName(state.accF))} <button id="clearAcc">Alle zeigen</button></div>`;
   if(!list.length){
@@ -3570,12 +3637,14 @@ function render(){
   } else {
     const days = {};
     list.forEach(e => (days[e.date] ||= []).push(e));
-    html += Object.keys(days).sort().reverse().map(d => {
+    const dk = Object.keys(days).sort().reverse(); let shown = 0, cutAt = dk.length;
+    if(state.listAll!==m) for(let i=0;i<dk.length;i++){ shown += days[dk[i]].length; if(shown>=12 && list.length-shown>=4){ cutAt = i+1; break; } }
+    html += dk.slice(0, cutAt).map(d => {
       const daySum = days[d].reduce((s,e)=> s + (isKorr(e) || e.biz ? 0 : isOutE(e) ? -ownAmt(e) : isInE(e) ? e.amount : 0),0);
       const many = days[d].length > 1; // v3.40: bei einem Eintrag steht der Betrag schon in der Zeile
       return `<div class="day"><h3><span>${esc(fmtDay(d))}</span><span class="num ${daySum>0?"pos":""}">${many && daySum?(daySum>0?"+":"−")+money(Math.abs(daySum)):""}</span></h3>
         <ul class="entries">${days[d].map(e=>entryRow(e, null, true)).join("")}</ul></div>`;
-    }).join("");
+    }).join("") + (cutAt < dk.length ? `<button class="morebtn lmore" data-listall>Alle ${list.length} anzeigen</button>` : "");
   }
   html += `</section>`;
   main.innerHTML = html;
@@ -6122,7 +6191,7 @@ function budgetSheet(){
 
 // ---- backup reminder (every 14 days) ----
 const APP_NAME = "Zip’s";
-const APP_VERSION = "3.47.8 (27.12.2026)";
+const APP_VERSION = "3.47.9 (27.12.2026)";
 const REMIND_DAYS = 14, DAY = 864e5;
 function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
 function lockHintHtml(){
@@ -7593,6 +7662,7 @@ document.addEventListener("click", async e => {
   const af = e.target.closest("[data-accf]"); if(af){ state.accF = state.accF===af.dataset.accf ? null : af.dataset.accf; render(); if(state.accF) setTimeout(()=>{ const f = document.querySelector("#clearAcc"); if(f) f.closest(".filter").scrollIntoView({behavior:"smooth", block:"center"}); }, 50); return; }
   const pc = e.target.closest("[data-pcat]");
   if(pc){ state.cat = state.cat===pc.dataset.pcat ? null : pc.dataset.pcat; render(); return; }
+  if(e.target.closest("[data-listall]")){ state.listAll = state.month; render(); return; }
   if(e.target.closest("[data-pieall]")){ state.pieAll = !state.pieAll; render(); return; }
   if(e.target.closest("#recOpen")){ recListSheet(); return; }
   if(e.target.closest("#bizRecOpen")){ recListSheet(true); return; }
