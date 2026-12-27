@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-mzqliSBreH9XpT7jZ8SX/h+KGVc1a0A/SF++VWy7KNM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-uyVACa4D4X0vjHPFGiwriA0i9TQIbsrHd2yC6mHnEr8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Zip’s – Ausgaben im Überblick</title>
@@ -2212,6 +2212,13 @@ h2:has(#zipDone) #fillAll{display:none}
 .pqmore{scroll-margin-top:12px}
 .amount.nudge{animation:pqn .36s}@keyframes pqn{25%{transform:translateX(-7px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
 @media (prefers-reduced-motion:reduce){.amount.nudge{animation:none}}
+/* v3.52 Einstellungen: Wert rechts in der Zeile, wie in den iPhone-Einstellungen */
+.srow .sval{margin-left:auto;font-style:normal;color:var(--muted);font-size:.95rem;white-space:nowrap}
+.srow .sval+svg{margin-left:-6px}
+.srow>span:first-child{min-width:0}
+.sgroup .optrow .switch{flex:none}
+.sgroup.setlast{margin-top:8px}
+.sgroup>.srow:not(:first-child),.sgroup>.srow+*{border-top:1px solid var(--line)}
 </style>
 </head>
 <body>
@@ -5554,26 +5561,6 @@ function zipEndSheet(a){
 }
 
 // Anfangsbestände aller Zips (ohne Buchung, ohne Bargeld-Abzug)
-function zipStartSheet(){
-  const us = umschlaege();
-  openSheet(`
-    <div class="sheet-head"><span style="width:36px;flex:none"></span><h3 id="sheetTitle">Anfangsbestände</h3><button class="xbtn" id="cancel" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <p class="hint" style="margin-top:0">Wie viel steckte schon im Zip, bevor ihr mit der App angefangen habt? Das zählt nicht als Ausgabe und wird nicht vom Bargeld abgezogen.</p>
-    <div class="splits">${us.map(a=>`<label class="splitrow" style="--zc:var(${zipColor(a)})"><span><i class="zi" style="color:var(${zipColor(a)})">${zipSvg(a)}</i>${esc(a.name)}</span><input class="input num" inputmode="decimal" placeholder="0" value="${esc(toInput(a.start||0))}" data-zs="${esc(a.id)}" autocomplete="off" aria-label="Anfangsbestand ${esc(a.name)}"></label>`).join("")}</div>
-    <p class="splitrest" id="zsSum"></p>
-    <div class="row"><button class="primary" id="ok">Speichern</button></div>
-  `);
-  const vals = () => us.map(a=>({a, v: parseAmount(document.querySelector(`[data-zs="${a.id}"]`).value)}));
-  const sync = () => { const vs = vals(), bad = vs.some(x=>isNaN(x.v)||x.v<0); $("#zsSum").innerHTML = bad ? `<span style="color:var(--danger)">Bitte nur Zahlen eingeben</span>` : `Zusammen <b class="num">${money(vs.reduce((s,x)=>s+x.v,0))}</b>`; $("#ok").disabled = bad; };
-  sync(); document.querySelectorAll("[data-zs]").forEach(i=>i.oninput = sync);
-  $("#cancel").onclick = closeSheet;
-  $("#ok").onclick = async () => {
-    const vs = vals().filter(x=>x.v!==(x.a.start||0)); closeSheet();
-    for(const {a,v} of vs){ const {id, ...d} = a; await store.set("accounts", id, {...d, start:v}); }
-    toast(vs.length ? "Anfangsbestände gespeichert" : "Nichts geändert");
-  };
-}
-
 // Befüllungen aus Bargeld nachträglich als Anfangsbestand werten
 function fixFillsSheet(){
   const bars = new Set(konten().filter(a=>a.kind==="bar").map(a=>a.id)), zips = new Set(umschlaege().map(a=>a.id));
@@ -6467,108 +6454,138 @@ function setupSheet(){
     toast("Fertig eingerichtet. Startbestände trägst du unter Konten ein.");
   };
 }
-function budgetSheet(){
-  openSheet(`
-    <div class="sheet-head"><span style="width:36px;flex:none"></span><h3 id="sheetTitle">Einstellungen</h3><button class="xbtn" id="cancel" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <div class="sgl label">Funktionen</div>
-    <div class="sgroup">
-      <div class="optrow"><div><b>Beträge in Cent tippen</b><p class="hint">1800 wird zu 18,00 €.</p></div>
-        <button class="switch" id="tCent" role="switch" aria-checked="${centMode()}" aria-label="Beträge in Cent tippen"><i></i></button></div>
-      <div class="optrow"><div><b>Haptisches Feedback</b><p class="hint">Leichtes Klicken beim Tippen.</p></div>
-        <button class="switch" id="tHap" role="switch" aria-checked="${HAPTIC.on()}" aria-label="Haptisches Feedback"><i></i></button></div>
-      <div class="optrow"><div><b>Zips</b><p class="hint">Bargeld-Umschläge.</p></div>
-        <button class="switch" id="tZips" role="switch" aria-checked="${zipsOn()}" aria-label="Zips verwenden"><i></i></button></div>
-      ${zipsOn()?`<label class="srow"><span>Zips sortieren</span><select class="input" id="zipSortSel" style="width:auto;max-width:12em" aria-label="Zips sortieren">${[["betrag","Nach Betrag"],["az","Von A bis Z"],["eigen","Eigene Reihenfolge"]].map(([k,n])=>`<option value="${k}" ${zipSort()===k?"selected":""}>${n}</option>`).join("")}</select></label>`:""}
-      <div class="optrow"><div><b>Erfolge</b><p class="hint">Medaillen, Stufen und Tage-Serie.</p></div>
-        <button class="switch" id="tAch" role="switch" aria-checked="${achOn()}" aria-label="Erfolge"><i></i></button></div>
-      <div class="optrow"><div><b>Ausgelegt &amp; zurückgezahlt</b><p class="hint">Für andere zahlen und Geld leihen.</p></div>
-        <button class="switch" id="tOw" role="switch" aria-checked="${owOn()}" aria-label="Ausgelegt und zurückgezahlt"><i></i></button></div>
-      <div class="optrow"><div><b>Selbstständigkeit</b><p class="hint">Eigener Bereich für dein Geschäft.</p></div>
-        <button class="switch" id="tBiz" role="switch" aria-checked="${bizOn()}" aria-label="Selbstständigkeit"><i></i></button></div>
-      ${bizOn()?`<label class="srow"><span>Name</span><input class="input" id="bizNameIn" value="${esc(bizName())}" maxlength="30" style="width:11em;text-align:right" autocomplete="off" aria-label="Name der Selbstständigkeit"></label>`:""}
-      ${zipsOn()?`<div class="optrow"><div><b>Zips mit Tagesgeld</b><p class="hint">Ein Teil der Zips darf auf Tagesgeld liegen.</p></div>
-        <button class="switch" id="tZipTg" role="switch" aria-checked="${zipTgOn()}" aria-label="Zips mit Tagesgeld"><i></i></button></div>`:""}
-      <div class="optrow"><div><b>Monat beginnt am Gehaltstag</b><p class="hint">Von Gehalt zu Gehalt statt vom 1. bis 31.</p></div>
-        <button class="switch" id="tPay" role="switch" aria-checked="${!!PD()}" aria-label="Monat beginnt am Gehaltstag"><i></i></button></div>
-      ${PD()?`<label class="srow"><span>Gehalt kommt um den</span><select class="input" id="payDay" style="width:5.5em" aria-label="Gehaltstag">${Array.from({length:31},(_,i)=>i+1).map(n=>`<option value="${n}" ${n===PD()?"selected":""}>${n}.</option>`).join("")}</select></label>`:""}
-    </div>
-    <div class="sgl label">Budget</div>
-    <div class="sgroup">
-      <label class="srow"><span>Monatsbudget</span><span class="sbud"><input id="fBudget" class="num" style="width:7.5em" inputmode="decimal" placeholder="Keins" value="${esc(toInput(state.settings.budget||0))}" aria-label="Monatsbudget in Euro" autocomplete="off" enterkeyhint="done"><span>€</span></span></label>
-    </div>
-    <p class="shint">Leer lassen für kein Budget.</p>
-    <div class="sgl label">Anpassen</div>
-    <div class="sgroup">
-      <button class="srow" id="catsBtn"><span>Kategorien bearbeiten</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
-      ${zipsOn() && umschlaege().length ? `<button class="srow" id="zipStarts"><span>Anfangsbestände der Zips</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>` : ""}
-      <button class="srow two" id="msBtn"><span>Monatsabschluss<small>Konten, Bargeld und Depots abgleichen</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
-      <button class="srow" id="wrBtn"><span>Jahresrückblick ${wrYear()}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
-      <button class="srow" id="obBtn"><span>Einrichtung erneut durchgehen</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
-      ${achOn()?`<button class="srow" id="achRow"><span>Erfolge</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>`:""}
-      <button class="srow" id="tourBtn"><span>Rundgang: Das kann Zip’s</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
-    </div>
-    <div class="sgl label">Aussehen</div>
-    <div class="sgroup"><div class="theme" id="themePick">${Object.entries(THEMES).map(([k,v])=>`<button data-theme-pick="${k}" aria-pressed="${(lsGet("hhb.theme")||"auto")===k}"><i style="background:${v.sw}"></i>${v.n}</button>`).join("")}</div></div>
-    ${securityHtml()}
-    <div class="sgl label">Sicherung</div>
-    <div class="sgroup">
-      <button class="srow two" id="exp"><span>Daten sichern<small>Als Datei speichern, z. B. in iCloud Drive</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
-      <button class="srow two" id="imp"><span>Daten wiederherstellen<small>Aus einer gesicherten Datei zurückholen</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
-      <button class="srow two" id="snaps"><span>Automatische Sicherungen<small>Täglich von selbst, nur auf diesem iPhone</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
-    </div>
-    <p class="shint">Deine Daten liegen nur auf diesem iPhone.${lastBackupText()}</p>
-    <div class="sgroup" style="margin-top:8px"><button class="srow red" id="resetAll">Alle Daten zurücksetzen</button></div>
-    <p class="hint" style="text-align:center;margin-top:6px">Zip’s · Ausgaben im Überblick<br>Version ${APP_VERSION}</p>
-  `);
+// v3.52: Einstellungen aufgeräumt. Eine kurze Hauptseite, Details liegen auf Unterseiten (Zips, Sperre, Sicherung, Bedienung).
+const setChev = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>`;
+const setGo = (id, t, val, sub) => `<button class="srow${sub?" two":""}" id="${id}"><span>${t}${sub?`<small>${sub}</small>`:""}</span>${val?`<em class="sval">${val}</em>`:""}${setChev}</button>`;
+const setSw = (id, t, hint, on, dis) => `<div class="optrow"><div><b>${t}</b>${hint?`<p class="hint">${hint}</p>`:""}</div>
+        <button class="switch" id="${id}" role="switch" aria-checked="${!!on}" aria-label="${t}"${dis?" disabled":""}><i></i></button></div>`;
+const setSel = (id, t, opts, cur) => `<label class="srow"><span>${t}</span><select class="input" id="${id}" aria-label="${t}">${opts.map(([k,n])=>`<option value="${k}" ${String(k)===String(cur)?"selected":""}>${n}</option>`).join("")}</select></label>`;
+const setX = `<button class="xbtn" id="cancel" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`;
+let setScroll = 0;
+const setSave = o => save("settings","main",{...settingsData(), ...o});
+const setFlip = (e, on) => e.currentTarget.setAttribute("aria-checked", String(on));
+function setSub(title, html){
+  openSheet(`<div class="sheet-head"><button class="xbtn" id="setBack" aria-label="Zurück"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><h3 id="sheetTitle">${title}</h3>${setX}</div>${html}`);
   $("#cancel").onclick = closeSheet;
-  $("#exp").onclick = exportBackup;
-  $("#resetAll").onclick = resetSheet;
-  bindSecurity();
+  $("#setBack").onclick = () => { budgetSheet(); $("#sheet").scrollTop = setScroll; };
+}
+function budgetSheet(){
+  const cfg = lockCfg(), pd = PD(), bk = lsGet("hhb.lastBackup");
+  openSheet(`
+    <div class="sheet-head"><span style="width:36px;flex:none"></span><h3 id="sheetTitle">Einstellungen</h3>${setX}</div>
+    <div class="sgroup"><div class="theme" id="themePick">${Object.entries(THEMES).map(([k,v])=>`<button data-theme-pick="${k}" aria-pressed="${(lsGet("hhb.theme")||"auto")===k}"><i style="background:${v.sw}"></i>${v.n}</button>`).join("")}</div></div>
+    <div class="sgl label">Dein Monat</div>
+    <div class="sgroup">
+      ${setSw("tPay", "Monat beginnt am Gehaltstag", "", !!pd)}
+      ${pd ? setSel("payDay", "Gehalt kommt um den", Array.from({length:31},(_,i)=>[i+1, (i+1)+"."]), pd) : ""}
+      <label class="srow"><span>Monatsbudget</span><span class="sbud"><input id="fBudget" class="num" style="width:7.5em" inputmode="decimal" placeholder="Keins" value="${esc(toInput(state.settings.budget||0))}" aria-label="Monatsbudget in Euro" autocomplete="off" enterkeyhint="done"><span>€</span></span></label>
+      ${setGo("catsBtn", "Kategorien")}
+    </div>
+    <div class="sgl label">Bereiche</div>
+    <div class="sgroup">
+      ${setGo("zipSet", "Zips", zipsOn() ? "An" : "Aus")}
+      ${setSw("tBiz", "Selbstständigkeit", "", bizOn())}
+      ${bizOn()?`<label class="srow"><span>Name</span><input class="input" id="bizNameIn" value="${esc(bizName())}" maxlength="30" style="width:11em;text-align:right" autocomplete="off" aria-label="Name der Selbstständigkeit"></label>`:""}
+      ${setSw("tOw", "Ausgelegt &amp; zurückgezahlt", "Für andere zahlen und Geld leihen.", owOn())}
+      ${setSw("tAch", "Erfolge", "Medaillen, Stufen und Tage-Serie.", achOn())}
+    </div>
+    <div class="sgl label">Rückblick</div>
+    <div class="sgroup">
+      ${setGo("msBtn", "Monatsabschluss")}
+      ${setGo("wrBtn", `Jahresrückblick ${wrYear()}`)}
+    </div>
+    <div class="sgl label">Sicherheit &amp; Daten</div>
+    <div class="sgroup">
+      ${setGo("lockSet", "App-Sperre", cfg ? (cfg.bio ? "Face ID" : "An") : "Aus")}
+      ${setGo("dataSet", "Sicherung", bk ? new Date(+bk).toLocaleDateString("de-DE",{day:"numeric",month:"short"}) : "Noch keine")}
+      ${setGo("pvBtn", "Datenschutz")}
+    </div>
+    <div class="sgroup setlast">${setGo("helpSet", "Bedienung &amp; Hilfe")}</div>
+    <p class="hint" style="text-align:center;margin-top:6px">Zip’s · Version ${APP_VERSION}</p>
+  `);
+  const go = f => () => { setScroll = $("#sheet").scrollTop; f(); };
+  const again = () => { const sc = $("#sheet").scrollTop; budgetSheet(); $("#sheet").scrollTop = sc; };
+  $("#cancel").onclick = closeSheet;
+  $("#zipSet").onclick = go(setZips);
+  $("#lockSet").onclick = go(setLock);
+  $("#dataSet").onclick = go(setData);
+  $("#helpSet").onclick = go(setHelp);
+  $("#pvBtn").onclick = go(() => privacySheet(true));
+  $("#catsBtn").onclick = () => catSheet();
   $("#wrBtn").onclick = () => { closeSheet(); openWrapped(); };
   $("#msBtn").onclick = () => { MS = null; msSheet(msTarget() || curPeriod(), 0); };
-  $("#obBtn").onclick = () => { closeSheet(); openOnboarding(false); };
-  $("#tourBtn").onclick = () => { closeSheet(); setTimeout(openTour, 230); };
-  if($("#achRow")) $("#achRow").onclick = () => achSheet();
-  $("#tAch").onclick = async e => { const on = !achOn(); e.currentTarget.setAttribute("aria-checked", String(on)); try { await save("settings","main",{...settingsData(), gamify:on}); toast(on ? "Erfolge sind an" : "Erfolge ausgeblendet"); } catch(_){} };
-  if($("#tZipTg")) $("#tZipTg").onclick = async e => {
-    const on = !zipTgOn(); e.currentTarget.setAttribute("aria-checked", String(on));
-    await save("settings","main",{...settingsData(), zipTg:on});
+  $("#themePick").onclick = e => { const b = e.target.closest("[data-theme-pick]"); if(!b) return; const t = b.dataset.themePick; try { localStorage.setItem("hhb.theme", t); } catch(_){} applyTheme(t); document.querySelectorAll("[data-theme-pick]").forEach(x=>x.setAttribute("aria-pressed", String(x===b))); };
+  $("#tPay").onclick = async () => {
+    const on = !PD(), gr = state.recurring.filter(r=>r.type==="in" && r.cat==="gehalt");
+    const day = on ? (gr[0] ? Math.min(31, Math.max(1, Number(gr[0].start.slice(8,10)))) : 25) : 0;
+    await setSave({payday:day});
+    if(on) for(const r of gr.filter(r=>!r.confirm)){ const {id, ...d} = r; await store.set("recurring", id, {...d, confirm:true}); }
+    if(!state.navMoved) state.month = curPeriod();
+    again();
+    toast(on ? (gr.length ? "Gehaltsmonat an. Dein Gehalt bestätigst du jetzt mit „Ist da“." : "Gehaltsmonat an") : "Wieder Kalendermonat, vom 1. bis 31.");
+  };
+  if($("#payDay")) $("#payDay").onchange = async e => { await setSave({payday:+e.target.value}); if(!state.navMoved) state.month = curPeriod(); render(); toast("Gehaltstag: "+e.target.value+"."); };
+  const saveBudget = async () => { const budget = parseAmount($("#fBudget").value)||0; if(budget===(state.settings.budget||0)) return;
+    try { await setSave({budget}); toast(budget ? "Budget gespeichert" : "Budget entfernt"); } catch(e){} };
+  $("#fBudget").onchange = saveBudget;
+  $("#fBudget").onkeydown = e => { if(e.key==="Enter") e.target.blur(); };
+  $("#tBiz").onclick = async () => { const on = !bizOn(); try { await setSave({biz:{...((state.settings||{}).biz||{}), on, name: bizName()}}); } catch(_){} again(); toast(on ? "Bereich eingeschaltet, unten neuer Reiter" : "Bereich ausgeblendet"); };
+  if($("#bizNameIn")) $("#bizNameIn").onchange = async e => { const name = e.target.value.trim().slice(0,30) || "Selbstständig"; try { await setSave({biz:{...((state.settings||{}).biz||{}), on:true, name}}); } catch(_){} };
+  $("#tOw").onclick = async e => { const on = !owOn(); setFlip(e, on); try { await setSave({owOff:!on}); toast(on ? "Ausgelegt ist wieder im Eintrag" : "Ausgelegt ausgeblendet, alte Einträge bleiben"); } catch(_){} };
+  $("#tAch").onclick = async e => { const on = !achOn(); setFlip(e, on); try { await setSave({gamify:on}); toast(on ? "Erfolge sind an" : "Erfolge ausgeblendet"); } catch(_){} };
+}
+function setZips(){
+  const on = zipsOn();
+  setSub("Zips", `<div class="sgroup">
+      ${setSw("tZips", "Zips verwenden", "Umschläge für dein Bargeld.", on)}
+      ${on ? setSel("zipSortSel", "Sortieren", [["betrag","Nach Betrag"],["az","Von A bis Z"],["eigen","Eigene Reihenfolge"]], zipSort()) : ""}
+      ${on ? setSw("tZipTg", "Zips mit Tagesgeld", "Ein Teil der Zips darf auf Tagesgeld liegen.", zipTgOn()) : ""}
+    </div>${on ? "" : `<p class="shint">Deine Zips sind nur ausgeblendet. Schaltest du sie wieder ein, ist alles noch da.</p>`}`);
+  $("#tZips").onclick = async () => { const on = !zipsOn(); try { await setSave({zips:on}); toast(on ? "Zips eingeschaltet" : "Zips ausgeblendet"); } catch(_){} setZips(); };
+  if(!on) return;
+  $("#zipSortSel").onchange = async e => { const v = e.target.value; try { await setSave({zipSort:v}); toast(v==="az" ? "Zips von A bis Z" : v==="eigen" ? "Eigene Reihenfolge: Zip halten und ziehen" : "Zips nach Betrag"); } catch(_){} };
+  $("#tZipTg").onclick = async e => {
+    const on = !zipTgOn(); setFlip(e, on);
+    await setSave({zipTg:on});
     if(on && !tgAccs().length){
       const ex = konten().find(a=>a.kind==="konto" && /tagesgeld/i.test(a.name||""));
       if(ex){ const {id, ...d} = ex; await save("accounts", id, {...d, tg:true}); toast(`„${ex.name}“ ist jetzt euer Tagesgeld für Zips`); }
       else { await save("accounts", newId(), {name:"Tagesgeld", kind:"konto", tg:true, start:0, order:Date.now()}); toast("Konto „Tagesgeld“ angelegt. Kontostand trägst du unter Konten ein."); }
     } else toast(on ? "Zips mit Tagesgeld an" : "Tagesgeld bei Zips ausgeblendet");
   };
-  $("#tPay").onclick = async () => {
-    const on = !PD(), gr = state.recurring.filter(r=>r.type==="in" && r.cat==="gehalt");
-    const day = on ? (gr[0] ? Math.min(31, Math.max(1, Number(gr[0].start.slice(8,10)))) : 25) : 0;
-    await save("settings","main",{...settingsData(), payday:day});
-    if(on) for(const r of gr.filter(r=>!r.confirm)){ const {id, ...d} = r; await store.set("recurring", id, {...d, confirm:true}); }
-    if(!state.navMoved) state.month = curPeriod();
-    const sc = $("#sheet").scrollTop; budgetSheet(); $("#sheet").scrollTop = sc;
-    toast(on ? (gr.length ? "Gehaltsmonat an. Dein Gehalt bestätigst du jetzt mit „Ist da“." : "Gehaltsmonat an") : "Wieder Kalendermonat");
-  };
-  if($("#payDay")) $("#payDay").onchange = async e => { await save("settings","main",{...settingsData(), payday:+e.target.value}); if(!state.navMoved) state.month = curPeriod(); render(); toast("Gehaltstag: "+e.target.value+"."); };
-  $("#tHap").onclick = e => { const on = !HAPTIC.on(); try { localStorage.setItem("hhb.haptic", on ? "1" : "0"); } catch(_){} e.currentTarget.setAttribute("aria-checked", String(on)); if(on) HAPTIC.fire("success"); };
-  $("#tCent").onclick = async e => { const on = !centMode(); e.currentTarget.setAttribute("aria-checked", String(on)); try { await save("settings","main",{...settingsData(), centInput:on}); toast(on ? "1800 ergibt jetzt 18,00 €" : "1800 ergibt jetzt 1.800 €"); } catch(_){} };
-  $("#tBiz").onclick = async e => { const on = !bizOn(); try { await save("settings","main",{...settingsData(), biz:{...((state.settings||{}).biz||{}), on, name: bizName()==="Selbstständig" && !(state.settings.biz||{}).name ? "Selbstständig" : bizName()}}); } catch(_){} budgetSheet(); toast(on ? "Bereich eingeschaltet, unten neuer Reiter" : "Bereich ausgeblendet"); };
-  if($("#bizNameIn")) $("#bizNameIn").onchange = async e => { const name = e.target.value.trim().slice(0,30) || "Selbstständig"; try { await save("settings","main",{...settingsData(), biz:{...((state.settings||{}).biz||{}), on:true, name}}); } catch(_){} };
-  $("#tOw").onclick = async e => { const on = !owOn(); e.currentTarget.setAttribute("aria-checked", String(on)); try { await save("settings","main",{...settingsData(), owOff:!on}); toast(on ? "Ausgelegt ist wieder im Eintrag" : "Ausgelegt ausgeblendet, alte Einträge bleiben"); } catch(_){} };
-  if($("#zipSortSel")) $("#zipSortSel").onchange = async e => { const v = e.target.value; try { await save("settings","main",{...settingsData(), zipSort:v}); toast(v==="az" ? "Zips von A bis Z" : v==="eigen" ? "Eigene Reihenfolge: Zip halten und ziehen" : "Zips nach Betrag"); } catch(_){} };
-  $("#tZips").onclick = async e => { const on = !zipsOn(); e.currentTarget.setAttribute("aria-checked", String(on)); try { await save("settings","main",{...settingsData(), zips:on}); toast(on ? "Zips eingeschaltet" : "Zips ausgeblendet"); } catch(_){} };
+}
+function setData(){
+  setSub("Sicherung", `<div class="sgroup">
+      ${setGo("exp", "Daten sichern", "", "Als Datei speichern, z. B. in iCloud Drive")}
+      ${setGo("imp", "Daten wiederherstellen", "", "Aus einer gesicherten Datei zurückholen")}
+      ${setGo("snaps", "Automatische Sicherungen", "", "Täglich von selbst, nur auf diesem iPhone")}
+    </div>
+    <p class="shint">Deine Daten liegen nur auf diesem iPhone.${lastBackupText()}</p>
+    <div class="sgroup setlast"><button class="srow red" id="resetAll">Alle Daten zurücksetzen</button></div>`);
+  $("#exp").onclick = exportBackup;
   $("#imp").onclick = pickBackup;
   $("#snaps").onclick = snapSheet;
-  $("#catsBtn").onclick = () => catSheet();
-  $("#themePick").onclick = e => { const b = e.target.closest("[data-theme-pick]"); if(!b) return; const t = b.dataset.themePick; try { localStorage.setItem("hhb.theme", t); } catch(_){} applyTheme(t); document.querySelectorAll("[data-theme-pick]").forEach(x=>x.setAttribute("aria-pressed", String(x===b))); };
-  const saveBudget = async () => { const budget = parseAmount($("#fBudget").value)||0; if(budget===(state.settings.budget||0)) return;
-    try { await save("settings","main",{...settingsData(), budget}); toast(budget ? "Budget gespeichert" : "Budget entfernt"); } catch(e){} };
-  $("#fBudget").onchange = saveBudget;
-  $("#fBudget").onkeydown = e => { if(e.key==="Enter") e.target.blur(); };
+  $("#resetAll").onclick = resetSheet;
+}
+function setHelp(){
+  setSub("Bedienung &amp; Hilfe", `<div class="sgroup">
+      ${setSw("tCent", "Beträge ohne Komma tippen", "1800 wird zu 18,00 €.", centMode())}
+      ${setSw("tHap", "Leichtes Klicken beim Tippen", "", HAPTIC.on())}
+    </div>
+    <div class="sgl label">Hilfe</div>
+    <div class="sgroup">
+      ${setGo("tourBtn", "Rundgang: Das kann Zip’s")}
+      ${setGo("obBtn", "Einrichtung erneut durchgehen")}
+    </div>`);
+  $("#tHap").onclick = e => { const on = !HAPTIC.on(); try { localStorage.setItem("hhb.haptic", on ? "1" : "0"); } catch(_){} setFlip(e, on); if(on) HAPTIC.fire("success"); };
+  $("#tCent").onclick = async e => { const on = !centMode(); setFlip(e, on); try { await setSave({centInput:on}); toast(on ? "1800 ergibt jetzt 18,00 €" : "1800 ergibt jetzt 1.800 €"); } catch(_){} };
+  $("#obBtn").onclick = () => { closeSheet(); openOnboarding(false); };
+  $("#tourBtn").onclick = () => { closeSheet(); setTimeout(openTour, 230); };
 }
 
 // ---- backup reminder (every 14 days) ----
 const APP_NAME = "Zip’s";
-const APP_VERSION = "3.51 (27.12.2026)";
+const APP_VERSION = "3.52 (27.12.2026)";
 const REMIND_DAYS = 14, DAY = 864e5;
 function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
 function lockHintHtml(){
@@ -7321,24 +7338,18 @@ window.addEventListener("focus", () => setCover(false));
 window.addEventListener("pageshow", () => setCover(false));
 document.addEventListener("visibilitychange", () => setCover(document.hidden));
 
-function securityHtml(){
+function setLock(){
   const cfg = lockCfg(), after = cfg ? (cfg.after ?? 60) : 60, idle = cfg ? (cfg.idle ?? 300) : 300;
-  return `<div class="sgl label">Sicherheit & Privatsphäre</div>
-    <div class="sgroup">
-      <div class="optrow"><div><b>App-Sperre</b><p class="hint">Beim Öffnen nach Face ID oder deinem Code fragen.</p></div>
-        <button class="switch" id="tLock" role="switch" aria-checked="${!!cfg}" aria-label="App-Sperre"${hasCrypto()?"":" disabled"}><i></i></button></div>
-      ${cfg ? `<div class="optrow" id="bioRow" hidden><div><b>Face ID / Touch ID</b><p class="hint">Statt Code mit dem Gesicht oder Finger entsperren.</p></div>
+  setSub("App-Sperre", `<div class="sgroup">
+      ${setSw("tLock", "App-Sperre", "Beim Öffnen nach Face ID oder deinem Code fragen.", !!cfg, !hasCrypto())}
+      ${cfg ? `<div class="optrow" id="bioRow" hidden><div><b>Face ID / Touch ID</b></div>
         <button class="switch" id="tBio" role="switch" aria-checked="${!!cfg.bio}" aria-label="Face ID verwenden"><i></i></button></div>
-      <div><p class="sublabel" style="margin:0 0 8px">Sperren, wenn die App so lange im Hintergrund war</p><div class="chips" id="lockAfter">${[[0,"Sofort"],[60,"1 Min."],[300,"5 Min."],[900,"15 Min."]].map(([v,n])=>`<button class="chip" data-after="${v}" aria-pressed="${after===v}">${n}</button>`).join("")}</div></div>
-      <div><p class="sublabel" style="margin:0 0 8px">Auch sperren, wenn die App offen, aber unbenutzt liegt</p><div class="chips" id="lockIdle">${[[0,"Nie"],[120,"2 Min."],[300,"5 Min."],[900,"15 Min."]].map(([v,n])=>`<button class="chip" data-idle="${v}" aria-pressed="${idle===v}">${n}</button>`).join("")}</div></div>
-      <button class="srow" id="pinChange"><span>Code ändern</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>` : ""}
-      <div class="optrow"><div><b>Im App-Umschalter verdecken</b><p class="hint">Beim App-Wechsel keine Beträge zeigen.</p></div>
-        <button class="switch" id="tCover" role="switch" aria-checked="${coverOn()}" aria-label="Im App-Umschalter verdecken"><i></i></button></div>
-      <div class="optrow"><div><b>Beträge verbergen</b><p class="hint">Auch über das Auge oben.</p></div>
-        <button class="switch" id="tHide" role="switch" aria-checked="${HIDE}" aria-label="Beträge verbergen"><i></i></button></div>
-      <button class="srow two" id="pvBtn"><span>Datenschutz<small>Was mit deinen Daten passiert</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+      ${setSel("lockAfter", "Nach dem Verlassen sperren", [[0,"Sofort"],[60,"1 Min."],[300,"5 Min."],[900,"15 Min."]], after)}
+      ${setSel("lockIdle", "Bei Untätigkeit sperren", [[0,"Nie"],[120,"2 Min."],[300,"5 Min."],[900,"15 Min."]], idle)}
+      ${setGo("pinChange", "Code ändern")}` : ""}
     </div>
-    <p class="shint">Die App schickt nichts ins Internet: kein Konto, keine Werbung, kein Tracking.</p>`;
+    <div class="sgroup setlast">${setSw("tCover", "Im App-Umschalter verdecken", "Beim App-Wechsel keine Beträge zeigen.", coverOn())}</div>`);
+  bindSecurity();
 }
 // Nach dem Code gleich fragen, ob Face ID dazu soll (der Tipp auf den Knopf startet Face ID, das verlangt das iPhone so)
 function offerBio(after){
@@ -7358,13 +7369,11 @@ function offerBio(after){
   });
 }
 function bindSecurity(){
-  const reopen = () => { const sc = $("#sheet").scrollTop; budgetSheet(); $("#sheet").scrollTop = sc; };
+  const reopen = setLock;
   $("#tLock").onclick = () => {
     if(lockCfg()) verifyPin("Sperre ausschalten", ok => { if(ok){ setLockCfg(null); toast("App-Sperre ist aus"); reopen(); } });
     else setupPin(c => { if(c){ setLockCfg({...c, after:60}); toast("App-Sperre ist an"); reopen(); offerBio(reopen); } });
   };
-  $("#tHide").onclick = () => { setHide(!HIDE); reopen(); };
-  $("#pvBtn").onclick = () => privacySheet(true);
   $("#tCover").onclick = () => { try { coverOn() ? localStorage.setItem("hhb.cover","0") : localStorage.removeItem("hhb.cover"); } catch(e){} reopen(); };
   if(!lockCfg()) return;
   BIO.avail().then(ok => { const r = $("#bioRow"); if(ok && r) r.hidden = false; });
@@ -7374,8 +7383,8 @@ function bindSecurity(){
     try { const id = await BIO.register(); setLockCfg({...lockCfg(), bio:id}); toast("Face ID ist an"); } catch(e){ toast("Face ID konnte nicht eingerichtet werden."); }
     reopen();
   };
-  $("#lockAfter").onclick = e => { const b = e.target.closest("[data-after]"); if(!b) return; setLockCfg({...lockCfg(), after:+b.dataset.after}); document.querySelectorAll("#lockAfter [data-after]").forEach(x=>x.setAttribute("aria-pressed", String(x===b))); };
-  $("#lockIdle").onclick = e => { const b = e.target.closest("[data-idle]"); if(!b) return; setLockCfg({...lockCfg(), idle:+b.dataset.idle}); document.querySelectorAll("#lockIdle [data-idle]").forEach(x=>x.setAttribute("aria-pressed", String(x===b))); };
+  $("#lockAfter").onchange = e => setLockCfg({...lockCfg(), after:+e.target.value});
+  $("#lockIdle").onchange = e => setLockCfg({...lockCfg(), idle:+e.target.value});
   $("#pinChange").onclick = () => verifyPin("Code ändern", ok => ok && setupPin(c => { if(c){ setLockCfg({...lockCfg(), ...c}); toast("Neuer Code gespeichert"); } }));
 }
 
@@ -7416,7 +7425,7 @@ function privacySheet(fromSettings){
     <div class="sgl label">So ist es abgesichert</div>
     <div class="sgroup">
       ${li(true, "Nach außen gesperrt", "Eine eingebaute Regel verbietet der App, sich mit fremden Servern zu verbinden.")}
-      ${li(!!cfg, "App-Sperre", cfg ? (cfg.bio ? "Code und Face ID. Face ID prüft dein iPhone selbst, Zip’s sieht dein Gesicht nie." : "Beim Öffnen fragt Zip’s nach deinem Code.") : "Schaltest du in den Einstellungen unter Sicherheit ein.", cfg ? "An" : "Aus")}
+      ${li(!!cfg, "App-Sperre", cfg ? (cfg.bio ? "Code und Face ID. Face ID prüft dein iPhone selbst, Zip’s sieht dein Gesicht nie." : "Beim Öffnen fragt Zip’s nach deinem Code.") : "Schaltest du in den Einstellungen unter „App-Sperre“ ein.", cfg ? "An" : "Aus")}
       ${li(coverOn(), "Sichtschutz", "Im App-Umschalter sieht niemand deine Beträge.", coverOn() ? "An" : "Aus")}
       ${li(true, "Sicherungsdatei", "Du entscheidest, wo sie liegt. Mit Passwort ist sie verschlüsselt (AES-256).")}
       ${li(true, "Belegfotos", "Bleiben auf dem iPhone. In die Sicherung kommen sie nur, wenn du willst.")}
@@ -7430,7 +7439,7 @@ function privacySheet(fromSettings){
     </div>
   `);
   $("#cancel").onclick = closeSheet;
-  if($("#pvBack")) $("#pvBack").onclick = () => { budgetSheet(); const r = $("#pvBtn"); if(r) $("#sheet").scrollTop = Math.max(0, r.offsetTop - 160); };
+  if($("#pvBack")) $("#pvBack").onclick = () => { budgetSheet(); $("#sheet").scrollTop = setScroll; };
   $("#pvExp").onclick = exportBackup;
   $("#pvDel").onclick = resetSheet;
   SAFE.list().then(l => { const b = $("#pvSnaps"); if(b) b.textContent = String((l||[]).length); }).catch(() => { const b = $("#pvSnaps"); if(b) b.textContent = "0"; });
@@ -8117,7 +8126,6 @@ document.addEventListener("click", async e => {
   if(e.target.closest("#fixFills")){ fixFillsSheet(); return; }
   if(e.target.closest("#ksGo") || e.target.closest("#ksOpen")){ ksSheet(); return; }
   if(e.target.closest("#ksLater")){ try { localStorage.setItem("hhb.ksSnooze", String(Date.now()+3*DAY)); } catch(_){} render(); return; }
-  if(e.target.closest("#zipStarts")){ zipStartSheet(); return; }
   if(e.target.closest("#emptyAdd")){ const k = e.target.closest("#emptyAdd").dataset.k; k==="in" ? entrySheet(null,{type:"in"}) : k==="out" ? entrySheet(null,{type:"out"}) : paySheet(); return; }
   if(e.target.closest("#fillAll")){ fillAllSheet(); return; }
   const fl = e.target.closest("[data-fill]");
