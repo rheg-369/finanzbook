@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-89BniZP0l89KTF5CHbCpX5fiQWjQbFXXhIL7MZktvfA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-ToAvwGHqpcU6w/R9CSPMTdhJC8+F1ZhXIaSjAvk9H9k='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Zip’s – Ausgaben im Überblick</title>
@@ -1484,10 +1484,6 @@ section > h2,.sheet-head h3{font-family:var(--f-om)!important;font-weight:500!im
 .ptype button:active{transform:scale(.97)}
 .ptype button[aria-expanded=true]{background:var(--accent);color:var(--surface);box-shadow:none}
 .ptype button[aria-expanded=true] svg{color:var(--surface)}
-.paymore{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .32s cubic-bezier(.2,.8,.2,1),opacity .25s}
-.paymore>div{overflow:hidden;min-height:0}
-.paymore.open{grid-template-rows:1fr;opacity:1}
-.paymore .payq{font-size:1.55rem;margin-top:18px}
 
 /* v3.08 Bank mit Depot als ein Konto */
 .ptiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:10px;margin-top:12px}
@@ -2195,7 +2191,8 @@ h2:has(#zipDone) #fillAll{display:none}
 .sheet-inner:has(#pqAmt){min-height:min(90vh,800px);gap:10px}
 .pqh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.pqhead{gap:10px}.pqhead .seg{flex:1;min-width:0}
 .pqtype button{font-size:clamp(.68rem,3.3vw,.88rem);padding:9px 0;white-space:nowrap;letter-spacing:-.015em}
-#pqAmt{text-align:center;max-width:78vw}#payMore .payq{margin-bottom:12px}
+#pqAmt{text-align:center;max-width:78vw}#payMore .payq{font-size:1.55rem;margin:14px 0 12px}
+#payMore .paytile{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start!important;gap:4px}#payMore .paytile span{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.35;overflow-wrap:anywhere;letter-spacing:.12em}#payMore .paytile b{position:static}
 .pqbox .label{text-align:center}
 .pqs{display:flex;flex-direction:column;gap:8px}
 .pqcard{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;border:0;border-radius:14px;background:var(--surface);color:var(--ink);padding:9px 14px 9px 12px;text-align:left;transition:transform .15s,background-color .2s}
@@ -2207,9 +2204,8 @@ h2:has(#zipDone) #fillAll{display:none}
 .pqs.on .pqgo{background:var(--accent);color:var(--surface)}
 .pqcard.done{background:var(--accent-soft)}.pqs:has(.done) .pqcard:not(.done){opacity:.4}
 .pqmore{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;border:0;background:none;color:var(--ink);padding:0 14px;text-align:left}
-.pqmore[hidden]{display:none}.pqmore span{font-weight:600}.pqmore small{flex:1;color:var(--muted);font-size:.82rem;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pqmore svg{width:17px;height:17px;color:var(--muted);transition:transform .2s}.pqmore[aria-expanded="true"] svg{transform:rotate(90deg)}
-.pqmore{scroll-margin-top:12px}
+.pqmore span{font-weight:600}.pqmore small{flex:1;color:var(--muted);font-size:.82rem;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pqmore svg{width:17px;height:17px;color:var(--muted);transition:transform .2s}
 .amount.nudge{animation:pqn .36s}@keyframes pqn{25%{transform:translateX(-7px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
 @media (prefers-reduced-motion:reduce){.amount.nudge{animation:none}}
 /* v3.52 Einstellungen: Wert rechts in der Zeile, wie in den iPhone-Einstellungen */
@@ -6758,7 +6754,7 @@ function setHelp(){
 
 // ---- backup reminder (every 14 days) ----
 const APP_NAME = "Zip’s";
-const APP_VERSION = "3.57 (27.12.2026)";
+const APP_VERSION = "3.58 (27.12.2026)";
 const REMIND_DAYS = 14, DAY = 864e5;
 function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
 function lockHintHtml(){
@@ -8471,17 +8467,16 @@ function paySheet(){
   const direct = !zs.length && ks.length<=1;
   const tile = (a, zip) => `<button class="paytile${zip?"":" acc"}" data-payfrom="${esc(a.id)}" ${zip?`style="--tc:var(${zipColor(a)})"`:""}><span>${esc(a.name)}</span><b class="num">${money(zip?zipTotal(a):accVal(a))}</b></button>`;
   const cards = konten().filter(a=>a.cc);
-  let sug = quickSug(0, 3), busy = false; const has = sug.length>0, open0 = !has && !direct;
+  let sug = quickSug(0, 3), busy = false; const has = sug.length>0;
   openSheet(`<h3 id="sheetTitle" class="pqh">Neuer Eintrag</h3>
     <div class="sheet-head pqhead"><div class="seg pqtype" style="grid-template-columns:repeat(${hasDepot()?4:3},auto)"><button aria-pressed="true" id="pqOut">Ausgabe</button><button data-paytype="in">Einnahme</button><button data-paytype="transfer">Umbuchung</button>${hasDepot()?`<button id="payInv">Investiert</button>`:""}</div><button class="xbtn" id="cancel" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <label class="amount"><input id="pqAmt" inputmode="decimal" placeholder="0,00" aria-label="Betrag in Euro" autocomplete="off"><span>€</span></label>
     ${has?`<div class="pqbox"><div class="label" id="pqCap" aria-live="polite"></div><div class="pqs" id="pqs"></div></div>`:""}
-    <button class="pqmore" id="payOut" aria-expanded="${open0}" aria-controls="payMore" ${open0?"hidden":""}><span>${has?"Mehr":"Weiter"}</span><small>${has?"Andere Kategorie, Konto oder Zip":"Kategorie und Ort wählen"}</small><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
-    ${direct?"":`<div class="paymore${open0?" open":""}" id="payMore"><div>
+    ${direct?`<button class="pqmore" id="payOut"><span>${has?"Etwas anderes":"Weiter"}</span><small>Kategorie und Ort wählen</small><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>`:`<div id="payMore">
       <div class="payq">Woraus zahlst du?</div>
       <div class="label">Konten</div><div class="paytiles">${ks.concat(cards).map(a=>tile(a,false)).join("")}</div>
       ${zs.length?`<div class="label">Zips</div><div class="paytiles">${zs.map(a=>tile(a,true)).join("")}</div>`:""}
-    </div></div>`}`);
+    </div>`}`);
   const inp = $("#pqAmt"), amt = () => parseAmount(inp.value)||0;
   const draw = () => { if(!has) return; const v = amt(); sug = quickSug(v, 3);
     $("#pqCap").textContent = v ? "Antippen und fertig" : "Betrag eintippen, dann antippen";
@@ -8494,15 +8489,10 @@ function paySheet(){
   try { inp.focus({preventScroll:true}); } catch(_){}
   $("#cancel").onclick = closeSheet;
   $("#pqOut").onclick = () => inp.focus({preventScroll:true});
-  $("#payOut").onclick = () => {
-    if(direct){ const v = amt(); closeSheetNow(); entrySheet(null, {type:"out", amount:v}); return; }
-    inp.blur(); const m = $("#payMore"), b = $("#payOut"), on = !m.classList.contains("open");
-    m.classList.toggle("open", on); b.setAttribute("aria-expanded", on);
-    m.querySelectorAll("button").forEach(x => x.tabIndex = on ? 0 : -1);
-    if(on) setTimeout(() => { if(b.isConnected) b.scrollIntoView({block:"start", behavior: calm()?"auto":"smooth"}); }, 330);
-  };
+  if(direct) $("#payOut").onclick = () => { const v = amt(); closeSheetNow(); entrySheet(null, {type:"out", amount:v}); };
+  // v3.58: Wer nach unten wischt, will Konten und Zips sehen: Tastatur weg
+  $("#sheet .sheet-inner").addEventListener("touchmove", () => { if(document.activeElement===inp && $("#sheet").scrollTop>16) inp.blur(); }, {passive:true});
   if($("#payInv")) $("#payInv").onclick = () => { const v = amt(); closeSheetNow(); investSheet(null, {once:true, ...(v?{amount:v}:{})}); };
-  if(!open0) $("#sheet").querySelectorAll("#payMore button").forEach(x => x.tabIndex = -1);
   $("#sheet").querySelectorAll("[data-payfrom]").forEach(b => b.onclick = () => { const v = amt(); closeSheetNow(); entrySheet(null, {type:"out", account:b.dataset.payfrom, amount:v}); });
   $("#sheet").querySelectorAll("[data-paytype]").forEach(b => b.onclick = () => { const v = amt(); closeSheetNow(); entrySheet(null, {type:b.dataset.paytype, amount:v}); });
   if(has) $("#pqs").onclick = e => { const b = e.target.closest("[data-pq]"); if(!b || busy) return; const v = amt(), x = sug[+b.dataset.pq];
