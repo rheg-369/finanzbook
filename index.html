@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-2Ow8dGrS+/fa9yW/pq0X6my4MVWm0PUkmqcjWpD4or0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-mv0xH6jPlxxS6+T/SgHJ9hZKBL6ENhCsUMgASQAjCu4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Zip’s – Ausgaben im Überblick</title>
@@ -1893,6 +1893,27 @@ section:has(.bizadd)+.empty{display:none!important}
 .pfolds{border-top:0;margin-top:14px}.pfold{border-bottom:0}
 .pmore .pfold{border-top:1px solid var(--line)}.pfold+.chips,.pfold+.prows{border-bottom:0}
 .prows .prow{border-bottom-color:color-mix(in srgb,var(--line) 60%,transparent)}
+/* ===== v3.47.8 Depotentwicklung ===== */
+#dvPerf{display:flex;flex-direction:column;gap:14px}#dvPerf>.asub{text-align:center;color:var(--muted);font-variant-numeric:lining-nums proportional-nums!important}
+#dvPerf>.asub.up,.dpread .up,.dpsum .up,.dptot .up,#dvHist .up{color:var(--pos-c)!important}#dvPerf>.asub.dn,.dpread .dn,.dpsum .dn,.dptot .dn,#dvHist .dn{color:var(--danger)!important}
+#dvPerf>.asub small{color:var(--muted);font-size:.9em;margin-left:7px}
+.dhero{padding-bottom:0!important}.dhero+#dvPerf{margin-top:-10px}#dvSum:empty{display:none}
+.dpc{padding:0 2px}
+.dpread{display:flex;align-items:baseline;gap:16px;min-height:26px;font-size:.8rem;color:var(--muted);margin-bottom:8px}.dpread b{font-family:var(--f-om);font-size:1.25rem;font-weight:600;color:var(--ink);line-height:1.2}.dpread em{font-style:normal}
+.dpread .k{display:inline-block;width:14px;border-top:2px solid var(--accent);vertical-align:middle;margin-right:6px}.dpread .k.r{border-top:1.5px dashed var(--muted)}
+.dpplot{position:relative;height:170px;margin-right:52px;touch-action:pan-y;outline:none;cursor:crosshair;-webkit-user-select:none;user-select:none}.dpplot:focus-visible{box-shadow:0 0 0 2px var(--accent);border-radius:6px}
+.dpplot svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.dpt{position:absolute;left:0;right:0;border-top:1px solid var(--line)}.dpt em{position:absolute;left:calc(100% + 10px);top:-.65em;font-style:normal;font-size:.72rem;line-height:1.3;color:var(--muted);white-space:nowrap}
+.dpline{fill:none;stroke:var(--accent);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}.dpref{fill:none;stroke:var(--muted);stroke-width:1.5;stroke-dasharray:6 4}
+.dparea .up{fill:var(--pos-c);opacity:.14}.dparea .dn{fill:var(--danger);opacity:.16}
+.dpdot{position:absolute;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 2px var(--bg);pointer-events:none}
+.dpcur{position:absolute;top:0;bottom:0;width:1px;background:var(--muted);opacity:.6;pointer-events:none}.dpcur[hidden]{display:none}
+.dpx{display:flex;justify-content:space-between;margin:8px 52px 0 0;font-size:.76rem;color:var(--muted)}
+.dprange{display:flex;justify-content:center;gap:4px}.dprange button{border:0;background:none;color:var(--muted);font:inherit;font-size:.84rem;font-weight:500;min-height:40px;padding:0 14px;border-radius:999px}.dprange button[aria-pressed="true"]{background:var(--chip);color:var(--ink)}
+.dpacts{display:flex;gap:10px}.dpacts>button{flex:1;margin:0;min-height:48px}.dpacts [hidden]{display:none}.dpsec{border:1px solid var(--line);background:none;color:var(--ink);border-radius:999px;font:inherit;font-weight:600}
+.dvform[hidden],#pdForm[hidden],#dvHist [hidden]{display:none}.dvdel{align-self:center;color:var(--danger)!important;min-height:40px}.dvdel[hidden]{display:none}
+.dptot b{text-align:right}.dptot b small{display:block;font-weight:500;color:var(--muted)}.dptot .dpadd{color:var(--brass)}#pdForm{border-top:0!important;padding-top:0}#pdForm .hint{margin:10px 0 0}
+#dvHist .wact small{margin:0 6px 0 0}.dpall{justify-content:center!important;color:var(--muted)!important}
 </style>
 </head>
 <body>
@@ -4358,59 +4379,119 @@ function wealthSheet(){
     ${chart}
     ${groups.map(([n,L])=>`<div class="sgl label wgl"><span>${n}</span><span class="num">${money(L.reduce((s,a)=>s+accVal(a),0))}</span></div>
       <div class="sgroup">${L.map(a=>{ if(a.kind!=="depot") return `<div class="srow wrow"><span>${esc(a.name)}</span><b class="num">${money(accVal(a))}</b></div>`;
-        const lv = depLast(a), paid = balance(a), gain = accVal(a) - paid;
-        return `<button class="srow wrow" data-dval="${esc(a.id)}"><span><span class="wn">${esc(a.name)}</span><small>${lv ? `Wert vom ${esc(fmtShort(lv.d))}${paid>0?` · <b class="${gain<0?"neg":"pos"}">${gain<0?"−":"+"}${money(Math.abs(gain))}</b>`:""}` : "Wert eintragen"}</small></span><b class="num">${money(accVal(a))}</b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>`; }).join("")}</div>`).join("")}
+        const lv = depLast(a), paid = depPaid(a), pf = depPerf(a), gain = paid!==null ? accVal(a) - paid : pf && pf.real ? pf.gain : null;
+        return `<button class="srow wrow" data-dval="${esc(a.id)}"><span><span class="wn">${esc(a.name)}</span><small>${lv ? `Wert vom ${esc(fmtShort(lv.d))}${gain!==null?` · <b class="${gain<0?"neg":"pos"}">${signed(gain)}</b>${paid===null?` seit ${esc(fmtShort(pf.d))}`:""}`:""}` : "Wert eintragen"}</small></span><b class="num">${money(accVal(a))}</b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>`; }).join("")}</div>`).join("")}
     ${ruOpen() ? `<div class="sgroup"><div class="srow wrow"><span><span class="wn">Round-up unterwegs</span><small>schon abgebucht, noch nicht investiert</small></span><b class="num">${money(ruOpen())}</b></div></div>` : ""}
     ${ks.some(a=>a.kind==="depot") ? `<p class="shint">Depotwert tippst du von Hand ein, z. B. aus der Trade-Republic-App. Investiert zählt weiter nur, was du eingezahlt hast.</p>` : ""}
   `);
   $("#cancel").onclick = closeSheet;
   document.querySelectorAll("[data-dval]").forEach(b => b.onclick = () => depValSheet(accById(b.dataset.dval), wealthSheet));
 }
-// v3.08: Depot – Wert eintragen, wann immer du willst, und die Entwicklung sehen
-function depChart(a){
-  const v = depVals(a), today = iso(new Date()), now = depNow(a);
-  const pts = v.map(x=>({d:x.d, v:x.v})); if(!pts.length || pts[pts.length-1].d < today) pts.push({d:today, v:now});
-  if(pts.length < 2) return `<p class="hint" style="text-align:center;margin:6px 0 0">Ab dem zweiten Wert siehst du hier, wie sich dein Depot entwickelt.</p>`;
-  const t = d => new Date(d+"T12:00").getTime(), t0 = t(pts[0].d), t1 = Math.max(t(today), t0+DAY);
-  const paid = pts.map(p=>balAt(a, p.d)), all = pts.map(p=>p.v).concat(paid), mn = Math.min(...all), mx = Math.max(...all), rg = (mx-mn) || 1;
-  const W = 300, H = 110, x = d => (t(d)-t0)/(t1-t0)*W, y = val => (H-8) - (val-mn)/rg*(H-20);
-  const line = pts.map((p,i)=>`${i?"L":"M"}${x(p.d).toFixed(1)} ${y(p.v).toFixed(1)}`).join(" ");
-  const pl = pts.map((p,i)=>`${i?"L":"M"}${x(p.d).toFixed(1)} ${y(paid[i]).toFixed(1)}`).join(" ");
-  const ch = pts[pts.length-1].v - pts[0].v;
-  return `<div class="dchart"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Depotwert im Verlauf"><defs><linearGradient id="dcg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="currentColor" stop-opacity=".22"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs><path d="${line} L${W} ${H} L0 ${H} Z" fill="url(#dcg)"/><path class="dpaid" d="${pl}" fill="none" stroke-width="1.4" stroke-dasharray="3 4" vector-effect="non-scaling-stroke"/><path d="${line}" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>${pts.map(p=>`<circle cx="${x(p.d).toFixed(1)}" cy="${y(p.v).toFixed(1)}" r="2.6" fill="currentColor" vector-effect="non-scaling-stroke"/>`).join("")}</svg>
-    <div class="asplab"><span>${esc(fmtShort(pts[0].d))}</span><span class="${ch>=0?"up":"dn"}">${ch>=0?"+":"−"}${money(Math.abs(ch))}</span><span>Heute</span></div>
-    <div class="dleg"><span><i></i>Wert</span><span><i class="p"></i>Eingezahlt</span></div></div>`;
+// v3.47.8: Depot – Gewinn zählt ab dem ersten eingetragenen Wert; Einzahlungen seitdem werden herausgerechnet
+const signed = c => (c<0?"−":c>0?"+":"")+money(Math.abs(c)), tone = c => c>0?"up":c<0?"dn":"";
+function depPerf(a, from){
+  const v = depVals(a); if(!v.length) return null;
+  const b = (from && v.filter(x=>x.d<=from).pop()) || v[0], now = depNow(a), inn = balance(a) - balAt(a, b.d), gain = now - b.v - inn, cap = b.v + Math.max(0, inn);
+  return {d:b.d, base:b.v, now, inn, gain, pct: cap>0 ? gain/cap*100 : null, real: v[v.length-1].d > b.d};
+}
+// Insgesamt eingezahlt: nur bekannt, wenn einmal eingetragen (acc.paidOff = Einzahlungen, die vor den Buchungen in der App liegen)
+const depPaid = a => typeof a.paidOff==="number" ? balance(a) + a.paidOff : null;
+const pctTxt = p => p===null || !isFinite(p) ? "" : `${p<=-.05?"−":p>=.05?"+":""}${Math.abs(p).toLocaleString("de-DE",{minimumFractionDigits:1, maximumFractionDigits:1})} %`;
+const fmtDM = d => new Date(d+"T12:00").toLocaleDateString("de-DE", {day:"numeric", month:"short", ...(d.slice(0,4)!==iso(new Date()).slice(0,4)?{year:"numeric"}:{})});
+const DEP_R = [["1M",30],["3M",91],["6M",182],["1J",365]];
+let depRange = "all", DP = null;
+const depRanges = first => DEP_R.filter(r => first.d < addDays(iso(new Date()), -r[1]));
+function depView(a){ const first = depVals(a)[0]; if(!first) return null; const r = depRanges(first).find(x=>x[0]===depRange); if(!r) depRange = "all"; return depPerf(a, r ? addDays(iso(new Date()), -r[1]) : null); }
+function depPerfHtml(a){
+  const first = depVals(a)[0];
+  if(!first) return `<div class="asub">Trag ein, was dein Depot gerade wert ist. Ab dem zweiten Wert siehst du die Entwicklung.</div>`;
+  const R = depRanges(first), p = depView(a);
+  if(!p.real) return `<div class="asub">Ab dem zweiten Wert siehst du hier die Entwicklung.</div>`;
+  return `<div class="asub ${tone(p.gain)}">${signed(p.gain)}${p.pct===null?"":` · ${pctTxt(p.pct)}`}<small>seit ${esc(fmtDM(p.d))}</small></div>
+    ${depChart(a, p)}
+    ${R.length ? `<div class="dprange" role="group" aria-label="Zeitraum">${R.map(x=>x[0]).concat("all").map(x=>`<button data-dprange="${x}" aria-pressed="${x===depRange}">${x==="all"?"Gesamt":x}</button>`).join("")}</div>` : ""}`;
+}
+function depSumHtml(a){
+  const p = depView(a); if(!p || !p.real) return "";
+  return `<div class="sgroup dpsum"><div class="srow wrow"><span>Wert am ${esc(fmtDM(p.d))}</span><b class="num">${money(p.base)}</b></div>
+      <div class="srow wrow"><span>${p.inn<0?"Seitdem entnommen":"Seitdem eingezahlt"}</span><b class="num">${p.inn ? signed(p.inn) : money(0)}</b></div>
+      <div class="srow wrow"><span>${p.gain<0?"Kursverlust":"Kursgewinn"}</span><b class="num ${tone(p.gain)}">${p.gain ? signed(p.gain) : money(0)}</b></div></div>`;
+}
+function depChart(a, p){
+  const today = iso(new Date()), pts = depVals(a).filter(x=>x.d>=p.d).map(x=>({d:x.d, v:x.v})); if(pts[pts.length-1].d < today) pts.push({d:today, v:p.now});
+  const b0 = balAt(a, p.d), t = d => new Date(d+"T12:00").getTime(), t0 = t(p.d), t1 = Math.max(t(pts[pts.length-1].d), t0+DAY), end = pts[pts.length-1].d;
+  pts.forEach(q => q.r = p.base + balAt(a, q.d) - b0);
+  // Vergleichslinie: Startwert plus Einzahlungen bis zum jeweiligen Tag. Der Abstand zur Wertlinie ist die Kursänderung
+  const all = pts.map(q=>q.v).concat(pts.map(q=>q.r)), lo0 = Math.min(...all), hi0 = Math.max(...all), pad0 = Math.max((hi0-lo0)*.14, Math.abs(hi0)*.002, 100), lo = lo0-pad0, hi = hi0+pad0;
+  const W = 300, H = 150, x = d => (t(d)-t0)/(t1-t0)*W, y = v => H - (v-lo)/(hi-lo)*H, f = n => n.toFixed(1);
+  const line = pts.map((q,i)=>`${i?"L":"M"}${f(x(q.d))} ${f(y(q.v))}`).join(" ");
+  const refl = pts.map((q,i)=>`${i?"L":"M"}${f(x(q.d))} ${f(y(q.r))}`).join(" ");
+  const back = [...pts].reverse().map(q=>`L${f(x(q.d))} ${f(y(q.v))}`).join(" ");
+  const raw = (hi-lo)/3, mag = Math.pow(10, Math.floor(Math.log10(raw))), st = Math.max(100, [1,2,2.5,5,10].map(k=>k*mag).find(s=>s>=raw)), ticks = []; for(let v=Math.ceil(Math.max(lo, lo0<0 ? lo : 0)/st)*st; v<=hi; v+=st) ticks.push(v || 0);
+  DP = {pts, x: d => x(d)/W*100, y: v => y(v)/H*100, p};
+  const L = pts[pts.length-1];
+  return `<div class="dpc"><div class="dpread" id="dpRead" aria-live="polite">${depRead(-1)}</div>
+    <div class="dpplot" id="dpPlot" tabindex="0" role="group" aria-label="Depotwert von ${esc(fmtDM(p.d))} bis heute: ${esc(signed(p.gain))} Kursänderung. Mit den Pfeiltasten durch die Werte gehen.">
+      ${ticks.map(v=>`<i class="dpt" style="top:${f(y(v)/H*100)}%"><em class="num">${HIDE ? "••" : Math.round(v/100).toLocaleString("de-DE")}</em></i>`).join("")}
+      <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><defs><clipPath id="dpUp"><path d="${refl} V-20 H0 Z"/></clipPath><clipPath id="dpDn"><path d="${refl} V${H+20} H0 Z"/></clipPath></defs>
+        <g class="dparea"><path class="up" clip-path="url(#dpUp)" d="${refl} ${back} Z"/><path class="dn" clip-path="url(#dpDn)" d="${refl} ${back} Z"/></g>
+        <path class="dpref" d="${refl}" vector-effect="non-scaling-stroke"/><path class="dpline" d="${line}" vector-effect="non-scaling-stroke"/></svg>
+      <span class="dpcur" id="dpCur" hidden></span><span class="dpdot" id="dpDot" style="left:${f(x(L.d)/W*100)}%;top:${f(y(L.v)/H*100)}%"></span></div>
+    <div class="dpx"><span>${esc(fmtDM(p.d))}</span><span>${end===today?"Heute":esc(fmtDM(end))}</span></div></div>`;
+}
+function depRead(i){
+  if(i<0) return `<span><i class="k"></i>Depotwert</span><span><i class="k r"></i>Start + Einzahlungen</span>`;
+  const q = DP.pts[i], g = q.v - q.r; return `<b class="num">${money(q.v)}</b><span>${esc(fmtDM(q.d))}${i ? ` · <em class="num ${tone(g)}">${signed(g)}</em>` : ""}</span>`;
+}
+function depScrub(){
+  const pl = $("#dpPlot"); if(!pl) return; let cur = -1;
+  const show = i => { if(i===cur) return; cur = i; const k = i<0 ? DP.pts.length-1 : i, q = DP.pts[k];
+    $("#dpRead").innerHTML = depRead(i); $("#dpCur").hidden = i<0; $("#dpCur").style.left = $("#dpDot").style.left = DP.x(q.d)+"%"; $("#dpDot").style.top = DP.y(q.v)+"%"; };
+  const at = e => { const r = pl.getBoundingClientRect(), px = (e.clientX-r.left)/r.width*100; let b = 0; DP.pts.forEach((q,i)=>{ if(Math.abs(DP.x(q.d)-px) < Math.abs(DP.x(DP.pts[b].d)-px)) b = i; }); show(b); };
+  pl.onpointerdown = pl.onpointermove = at; pl.onpointerleave = pl.onpointerup = pl.onpointercancel = pl.onblur = () => show(-1);
+  pl.onkeydown = e => { const n = DP.pts.length, s = e.key==="ArrowLeft" ? -1 : e.key==="ArrowRight" ? 1 : 0; if(!s) return; e.preventDefault(); show(Math.max(0, Math.min(n-1, (cur<0 ? n-1 : cur) + (cur<0 && s<0 ? 0 : s)))); };
 }
 function depValSheet(a, back){
-  if(!a) return; let d = iso(new Date());
-  const k = pairKonto(a.id), now = depNow(a), vals = depVals(a), paid = balance(a), gain = now - paid, ro = ruOpen(null, a.id);
+  if(!a) return; const today = iso(new Date()); let d = today, edit = null;
+  const k = pairKonto(a.id), now = depNow(a), vals = depVals(a), last = depLast(a), paid = depPaid(a), ro = ruOpen(null, a.id), tot = paid===null ? null : now - paid;
   const [w, c] = money(Math.abs(now)).replace(/\s?€/,"").split(",");
-  const hist = vals.map((x,i)=>({...x, ch: i ? x.v - vals[i-1].v : null})).reverse().slice(0,12);
+  const hist = vals.map((x,i)=>({...x, ch: i ? x.v - vals[i-1].v - balAt(a, x.d) + balAt(a, vals[i-1].d) : null})).reverse(), bank = esc(k ? k.name : "Bank");
   openSheet(`
     <div class="sheet-head"><span style="width:36px;flex:none"></span><h3 id="sheetTitle">${esc(k ? k.name : a.name)}</h3><button class="xbtn" id="cancel" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <div class="ahero dhero"><div class="label">Depot</div><div class="big num">${now<0?"−":""}${esc(w)}<span class="cents">,${esc(c)} €</span></div>
-      ${vals.length ? `<div class="asub ${gain>0?"up":gain<0?"dn":""}">${gain>=0?"+":"−"}${money(Math.abs(gain))} gegenüber eingezahlt</div>` : `<div class="asub">Bisher nur eingezahlt, noch kein Wert eingetragen</div>`}
-      ${depChart(a)}</div>
-    <div class="dvform"><div class="label">Was ist dein Depot wert?</div>
-      <div class="dvrow"><label class="dvin"><input id="dvAmt" class="num" inputmode="decimal" placeholder="${esc(toInput(now))}" aria-label="Depotwert in Euro" autocomplete="off"><span>€</span></label><button class="primary" id="ok">Eintragen</button></div>
+    <div class="ahero dhero"><div class="label">Depot${last && last.d<today ? ` · Stand ${esc(fmtDM(last.d))}` : ""}</div><div class="big num">${now<0?"−":""}${esc(w)}<span class="cents">,${esc(c)} €</span></div></div>
+    <div id="dvPerf">${depPerfHtml(a)}</div>
+    <div class="dpacts"><button class="primary" id="dvOpen" aria-expanded="false" aria-controls="dvForm">Wert eintragen</button>${k ? `<button class="dpsec" id="dvInv">Investieren</button>` : ""}</div>
+    <div class="dvform" id="dvForm"${vals.length?" hidden":""}><div class="label" id="dvTitle">Was ist dein Depot wert?</div>
+      <div class="dvrow"><label class="dvin"><input id="dvAmt" class="num" inputmode="decimal" placeholder="${esc(fmtAmountStr(toInput(now), true)||"0,00")}" aria-label="Depotwert in Euro" autocomplete="off"><span>€</span></label><button class="primary" id="ok">Speichern</button></div>
       <div class="chips" id="dvDate"><button class="chip" data-dd="today" aria-pressed="true">Heute</button><label class="chip datechip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14" rx="3"/><path d="M8 3.5v4M16 3.5v4M4 10h16"/></svg><span id="dvTxt">Anderes Datum</span><input type="date" id="dvIn" value="${d}" max="${d}" aria-label="Datum wählen"></label></div>
-      <p class="hint" style="margin:0">Steht in der ${esc(k ? k.name : "Bank")}-App ganz oben beim Depot. Trag ihn ein, so oft du willst.</p></div>
-    ${k ? `<button class="dvinv" id="dvInv">${svgI("invest")}<span>Geld investieren<small>einmalig, von einem Konto deiner Wahl</small></span></button>` : ""}
+      <p class="hint" id="dvHint" style="margin:0">Steht in der ${bank}-App ganz oben beim Depot.</p><button class="linkbtn dvdel" id="dvDel" data-dvdel="" hidden>Diesen Wert löschen</button></div>
+    <div id="dvSum">${depSumHtml(a)}</div>
+    ${vals.length ? `<div class="sgroup dptot"><button class="srow wrow" id="pdOpen" aria-expanded="false" aria-controls="pdForm"><span><span class="wn">Gewinn insgesamt</span><small>${paid===null ? "Dafür fehlt, was du insgesamt eingezahlt hast" : `${money(paid)} eingezahlt`}</small></span>${paid===null ? `<b class="dpadd">Eintragen</b>` : `<b class="num ${tone(tot)}">${signed(tot)}${paid>0?`<small>${pctTxt(tot/paid*100)}</small>`:""}</b>`}</button>
+      <div id="pdForm" hidden><div class="dvrow"><label class="dvin"><input id="pdAmt" class="num" inputmode="decimal" value="${paid===null?"":esc(toInput(paid))}" placeholder="0,00" aria-label="Insgesamt eingezahlt in Euro" autocomplete="off"><span>€</span></label><button class="primary" id="pdOk">Speichern</button></div><p class="hint">Alles, was du je ins Depot gesteckt hast. Rechne einfach: Depotwert minus der Gewinn, den dir die ${bank}-App insgesamt anzeigt. Neue Einzahlungen zählt ${APP_NAME} selbst dazu.</p></div></div>` : ""}
     ${(() => { const L = state.recurring.filter(r=>isPlan(r) && r.to===a.id); return `<div class="sgl label sgadd"><span>Sparpläne</span><button class="linkbtn" data-planfor>+ Sparplan</button></div>${L.length ? `<ul class="accs recs">${L.map(recRow).join("")}</ul>` : `<p class="hint" style="margin:0 4px">Noch keiner hinterlegt.</p>`}`; })()}
-    ${hist.length ? `<div class="sgl label">Eingetragene Werte</div><div class="sgroup">${hist.map(x=>`<div class="srow wrow"><span>${esc(fmtShort(x.d))}</span><span class="wact">${x.ch!==null&&Math.abs(x.ch)>=0.005?`<small class="num ${x.ch>0?"up":"dn"}">${x.ch>0?"+":"−"}${money(Math.abs(x.ch))}</small>`:""}<b class="num">${money(x.v)}</b><button class="csx" data-dvdel="${esc(x.d)}" aria-label="Wert vom ${esc(fmtShort(x.d))} löschen">${svgI("trash")}</button></span></div>`).join("")}</div>` : ""}
-    <p class="shint">Eingezahlt ${money(paid)}. Was du danach investierst, rechnet ${APP_NAME} bis zum nächsten Wert dazu.${ro ? ` Offener Round-up (${money(ro)}) ist noch nicht dabei.` : ""} Saveback ist geschenkt und zählt nicht als investiert.</p>
+    ${hist.length ? `<div class="sgl label">Eingetragene Werte</div><div class="sgroup" id="dvHist">${hist.map((x,i)=>`<button class="srow wrow" data-dvedit="${esc(x.d)}"${i>3?" hidden":""} aria-label="Wert vom ${esc(fmtDM(x.d))} ändern"><span>${esc(x.d===today?"Heute":fmtDM(x.d))}</span><span class="wact">${x.ch!==null&&x.ch?`<small class="num ${tone(x.ch)}">${signed(x.ch)}</small>`:""}<b class="num">${money(x.v)}</b></span></button>`).join("")}${hist.length>4 ? `<button class="srow dpall" id="dvAll">Alle ${hist.length} Werte</button>` : ""}</div>` : ""}
+    <p class="shint">Einzahlungen und Round-up zählen nicht als Gewinn, geschenktes Saveback schon.${ro ? ` Offener Round-up (${money(ro)}) ist noch nicht dabei.` : ""}</p>
   `);
-  const sync = () => { const t = d===iso(new Date()); document.querySelector('[data-dd="today"]').setAttribute("aria-pressed", String(t)); $("#dvTxt").textContent = t ? "Anderes Datum" : new Date(d+"T12:00").toLocaleDateString("de-DE",{day:"numeric", month:"short"}); };
-  $("#dvDate").onclick = e => { if(e.target.closest('[data-dd="today"]')){ d = iso(new Date()); $("#dvIn").value = d; sync(); } };
-  $("#dvIn").onchange = e => { if(e.target.value){ d = e.target.value; sync(); } };
-  const store1 = async vals => { const {id, ...rest} = accById(a.id) || a; await save("accounts", a.id, {...rest, vals}); };
-  document.querySelectorAll("[data-dvdel]").forEach(b => b.onclick = async () => { await store1(depVals(a).filter(x=>x.d!==b.dataset.dvdel)); toast("Wert gelöscht"); depValSheet(accById(a.id), back); });
+  const again = () => depValSheet(accById(a.id), back);
+  const sync = () => { const t = d===today; document.querySelector('[data-dd="today"]').setAttribute("aria-pressed", String(t)); $("#dvTxt").textContent = t ? "Anderes Datum" : fmtDM(d); };
+  const form = (on, x) => { edit = x ? x.d : null; d = x ? x.d : today; $("#dvIn").value = d; $("#dvAmt").value = x ? fmtAmountStr(toInput(x.v), true) : ""; $("#dvTitle").textContent = x ? `Wert vom ${fmtDM(x.d)} ändern` : "Was ist dein Depot wert?";
+    $("#dvDel").hidden = !x; $("#dvDel").dataset.dvdel = x ? x.d : ""; $("#dvHint").hidden = !!x; $("#dvForm").hidden = !on; $("#dvOpen").setAttribute("aria-expanded", String(on)); sync(); if(on){ $("#dvAmt").focus(); if(x) $("#dvForm").scrollIntoView({block:"center", behavior: calm() ? "auto" : "smooth"}); } };
+  if(!vals.length) $("#dvOpen").hidden = true;
+  $("#dvOpen").onclick = () => form($("#dvForm").hidden || !!edit);
+  $("#dvDate").onclick = e => { if(e.target.closest('[data-dd="today"]')){ d = today; $("#dvIn").value = d; sync(); } };
+  $("#dvIn").onchange = e => { if(e.target.value && e.target.value<=today){ d = e.target.value; sync(); } };
+  const put = async p => { const {id, ...rest} = accById(a.id) || a; await save("accounts", a.id, {...rest, ...p}); render(); };
+  $("#dvDel").onclick = async () => { const old = depVals(accById(a.id)||a); await put({vals: old.filter(x=>x.d!==edit)}); toast("Wert gelöscht", async () => { await put({vals: old}); if($("#dvPerf")) again(); }); again(); };
   $("#cancel").onclick = () => back ? back() : closeSheet();
   $("#sheet [data-planfor]").onclick = () => investSheet(null, {...(k?{from:k.id}:{}), to:a.id});
   if($("#dvInv")) $("#dvInv").onclick = () => investSheet(null, {once:true, from:k.id, to:a.id});
-  $("#ok").onclick = async () => { const t = $("#dvAmt").value.trim(); const v = t ? parseAmount(t) : NaN; if(isNaN(v) || v<0){ $("#dvAmt").focus(); return; }
-    const vals = depVals(a).filter(x=>x.d!==d).concat([{d, v}]).sort((x,y)=>x.d<y.d?-1:1).slice(-400);
-    await store1(vals); render(); toast("Depotwert gespeichert"); depValSheet(accById(a.id), back); };
+  if($("#dvHist")) $("#dvHist").onclick = e => { const b = e.target.closest("[data-dvedit]"); if(b) return form(true, vals.find(x=>x.d===b.dataset.dvedit)); if(e.target.closest("#dvAll")){ $("#dvHist").querySelectorAll("[hidden]").forEach(x=>x.hidden=false); $("#dvAll").remove(); } };
+  if($("#pdOpen")){ $("#pdOpen").onclick = () => { const f = $("#pdForm"); f.hidden = !f.hidden; $("#pdOpen").setAttribute("aria-expanded", String(!f.hidden)); if(!f.hidden) $("#pdAmt").focus(); };
+    $("#pdOk").onclick = async () => { const s = $("#pdAmt").value.trim(), v = s ? parseAmount(s) : null; if(v!==null && (isNaN(v) || v<0)){ $("#pdAmt").focus(); return; }
+      const cur = accById(a.id) || a; await put({paidOff: v===null ? null : v - balance(cur)}); toast("Gespeichert"); again(); }; }
+  const perf = () => { depScrub(); document.querySelectorAll("[data-dprange]").forEach(b => b.onclick = () => { depRange = b.dataset.dprange; $("#dvPerf").innerHTML = depPerfHtml(accById(a.id)); $("#dvSum").innerHTML = depSumHtml(accById(a.id)); perf(); }); }; perf();
+  $("#ok").onclick = async () => { const s = $("#dvAmt").value.trim(), v = s ? parseAmount(s) : NaN; if(isNaN(v) || v<0){ $("#dvAmt").focus(); return; }
+    await put({vals: depVals(accById(a.id)||a).filter(x=>x.d!==d && x.d!==edit).concat([{d, v}]).sort((x,y)=>x.d<y.d?-1:1).slice(-400)}); toast("Depotwert gespeichert"); again(); };
 }
 
 // v2.78: Vermögen als farbiger Balken + Zeilen mit Farbpunkt
@@ -5202,7 +5283,7 @@ function depChange(dp){ const v = depVals(dp); if(!v.length) return {txt:"Startw
   const now = depNow(dp), prev = v.length>1 ? v[v.length-2] : null, last = v[v.length-1];
   if(last.d < addDays(iso(new Date()), -14)) return {txt:`Stand ${fmtShort(last.d)} · aktualisieren`, cls:"old"};
   if(!prev) return {txt:`Stand ${fmtShort(last.d)}`, cls:""};
-  const ch = now - prev.v; return {txt:`${ch>=0?"+":"−"}${money(Math.abs(ch))} seit ${fmtShort(prev.d)}`, cls: ch>0?"up":ch<0?"dn":""}; }
+  const ch = now - prev.v - balance(dp) + balAt(dp, prev.d); return {txt:`${ch>=0?"+":"−"}${money(Math.abs(ch))} seit ${fmtShort(prev.d)}`, cls: ch>0?"up":ch<0?"dn":""}; }
 function pairTiles(acc, dp){ const ro = ruOpen(acc.id), ru = !!(acc.roundup && (acc.roundupTo||acc.depot)), c = depChange(dp);
   return `<div class="ptiles">${ru ? `<button class="ptile" data-ruweek><span class="pt-l">Round-up</span><b class="num">${money(ro)}</b><small>${ro ? `geht am ${esc(WDL[Number.isInteger(acc.ruWd)?acc.ruWd:0])} ins Depot` : "Antippen zum Eintragen"}</small></button>` : ""}<button class="ptile" data-depot="${esc(dp.id)}"><span class="pt-l">Depot</span><b class="num">${money(depNow(dp))}</b><small class="${c.cls}">${esc(c.txt)}</small></button></div>`; }
 function accHistHtml(acc){
@@ -5416,7 +5497,7 @@ function accountSheet(acc, kind, presetName, tab, bizNew){
     if(r.kind==="konto" && (r.tg || (acc && acc.tg && !$("#aTg")))) data.tg = true;
     if((r.kind==="konto" || r.kind==="bar") && r.avail!==null && r.avail !== !(data.tg)) data.avail = r.avail;
     if(acc && acc.lastFill) data.lastFill = acc.lastFill;
-    if(acc && acc.vals && r.kind==="depot") data.vals = acc.vals;
+    if(acc && acc.vals && r.kind==="depot") data.vals = acc.vals; if(acc && typeof acc.paidOff==="number" && r.kind==="depot") data.paidOff = acc.paidOff;
     if(isEnv && zIcon) data.icon = zIcon;
     let moved = [];
     if(r.kind==="konto" && r.payFrom && !r.pair){ data.payFrom = r.payFrom; data.useBal = true; delete data.roundup; delete data.roundupTo; delete data.cc; delete data.tg; delete data.avail;
@@ -6041,7 +6122,7 @@ function budgetSheet(){
 
 // ---- backup reminder (every 14 days) ----
 const APP_NAME = "Zip’s";
-const APP_VERSION = "3.47.7 (27.12.2026)";
+const APP_VERSION = "3.47.8 (27.12.2026)";
 const REMIND_DAYS = 14, DAY = 864e5;
 function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
 function lockHintHtml(){
