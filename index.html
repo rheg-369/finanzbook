@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-aRk2c/KZ1AsSH9+3SS6LrFZgzKAYCVk2vOQhYVA+5WE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-QOk8m7yn2foT9vITKfrALtFP3o4Sn9TFK1MJl7JY0Vo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Zip’s – Ausgaben im Überblick</title>
@@ -5827,7 +5827,7 @@ function depChange(dp){ const v = depVals(dp); if(!v.length) return {txt:"Startw
   if(!prev) return {txt:`Stand ${fmtShort(last.d)}`, cls:""};
   const ch = now - prev.v - balance(dp) + balAt(dp, prev.d); return {txt:`${ch>=0?"+":"−"}${money(Math.abs(ch))} seit ${fmtShort(prev.d)}`, cls: ch>0?"up":ch<0?"dn":""}; }
 function pairTiles(acc, dp){ const ro = ruOpen(acc.id), ru = !!(acc.roundup && (acc.roundupTo||acc.depot)), c = depChange(dp);
-  return `<div class="ptiles">${ru ? `<button class="ptile" data-ruweek><span class="pt-l">Round-up</span><b class="num">${money(ro)}</b><small>${ro ? `geht am ${esc(WDL[Number.isInteger(acc.ruWd)?acc.ruWd:0])} ins Depot` : "Antippen zum Eintragen"}</small></button>` : ""}<button class="ptile" data-depot="${esc(dp.id)}"><span class="pt-l">${esc(depOwn(dp)) || "Depot"}</span><b class="num">${money(depNow(dp))}</b><small class="${c.cls}">${esc(c.txt)}</small></button></div>`; }
+  return `<div class="ptiles">${ru ? `<button class="ptile" data-ruweek><span class="pt-l">Round-up</span><b class="num">${money(ro)}</b><small>${ro ? `geht ${(p => p===dayOffset(0) ? "heute" : p && p>dayOffset(0) ? "am "+esc(ruDay(p)) : "am "+esc(WDL[Number.isInteger(acc.ruWd)?acc.ruWd:0]))(ruPlan(acc))} ins Depot` : "Antippen zum Eintragen"}</small></button>` : ""}<button class="ptile" data-depot="${esc(dp.id)}"><span class="pt-l">${esc(depOwn(dp)) || "Depot"}</span><b class="num">${money(depNow(dp))}</b><small class="${c.cls}">${esc(c.txt)}</small></button></div>`; }
 function accHistHtml(acc){
   const dp = pairOf(acc), ids = new Set([acc.id]);
   const list = state.entries.filter(e => e.type==="transfer" ? (ids.has(e.from)||ids.has(e.to)) : (accOf(e)===acc.id || e.via===acc.id))
@@ -6035,7 +6035,7 @@ function accountSheet(acc, kind, presetName, tab, bizNew){
       else { const dp = accById(r.pair); if(dp && (dp.name!==dn || !!dp.named!==own)){ const {id:did, ...dd} = dp; await save("accounts", did, {...dd, name: dn, named: own}); } }
       data.depot = r.pair; if((r.roundup||r.saveback) && !r.roundupTo) r.roundupTo = r.pair;
     }
-    if(r.kind==="konto" && r.roundup && r.roundupTo){ data.roundup = r.roundup; data.roundupTo = r.roundupTo; data.ruWd = r.ruWd; }
+    if(r.kind==="konto" && r.roundup && r.roundupTo){ data.roundup = r.roundup; data.roundupTo = r.roundupTo; data.ruWd = r.ruWd; if(acc && acc.ruNext && acc.ruWd===r.ruWd) data.ruNext = acc.ruNext; }
     if(r.kind==="konto" && r.saveback && r.roundupTo){
       const pct = Number(String($("#aSbPct").value).replace(",",".")); 
       data.saveback = isFinite(pct) && pct>0 ? pct : 1; data.savebackCap = parseAmount($("#aSbCap").value); data.savebackTo = r.roundupTo;
@@ -6703,7 +6703,7 @@ function setHelp(){
 
 // ---- backup reminder (every 14 days) ----
 const APP_NAME = "Zip’s";
-const APP_VERSION = "3.60 (28.12.2026)";
+const APP_VERSION = "3.61 (28.12.2026)";
 const REMIND_DAYS = 14, DAY = 864e5;
 function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
 function lockHintHtml(){
@@ -6795,13 +6795,17 @@ function unsnooze(id){ const sn = recSnooze(); if(!(id in sn)) return; delete sn
 function reminderHtml(){ return lockHintHtml() + firstStepsHtml() + payHtml() + steadyHtml() + ruHtml() + resetUndoHtml() + checkHtml() + backupHtml(); }
 // Round-up offen: Trade Republic führt den Round-up gesammelt aus (etwa wöchentlich).
 // v2.74: Zip’s fragt am eingestellten Ausführungstag (Konto → Round-up → „Ausgeführt meist am“, Standard Sonntag). „Noch nicht“ fragt am nächsten Tag wieder.
-const ruWd = () => { const a = konten().find(x=>x.kind==="konto" && x.roundup && x.roundupTo && ruOpen(x.id)) || konten().find(x=>x.kind==="konto" && x.roundup); return a && Number.isInteger(a.ruWd) ? a.ruWd : 0; };
+const ruAccNow = () => konten().find(x=>x.kind==="konto" && x.roundup && x.roundupTo && ruOpen(x.id)) || konten().find(x=>x.kind==="konto" && x.roundup);
+const ruWd = () => { const a = ruAccNow(); return a && Number.isInteger(a.ruWd) ? a.ruWd : 0; };
+// v3.61: selbst gewählter Termin; gilt nur, solange Round-up von vor diesem Tag offen ist
+const ruPlan = a => a && a.ruNext && ruPending().some(e => e.from===a.id && (e.ruDate||e.date||"") <= a.ruNext) ? a.ruNext : null;
 function ruDue(){ const t = new Date(); return dayOffset(-((t.getDay() - ruWd() + 7) % 7)); }
 function ruHtml(){ const open = ruOpen(); if(!open) return "";
-  const due = ruDue(), ask = lsGet("hhb.ruAsk")||"", sn = lsGet("hhb.ruSnooze")||""; if(ask >= due || sn > dayOffset(0)) return "";
+  const plan = ruPlan(ruAccNow()); if(plan && plan > dayOffset(0)) return "";
+  const due = plan || ruDue(), ask = lsGet("hhb.ruAsk")||"", sn = lsGet("hhb.ruSnooze")||""; if(ask >= due || sn > dayOffset(0)) return "";
   // Nur fragen, wenn seit dem letzten Ausführungstag schon Round-up offen war
-  if(!ruPending().some(e => (e.ruDate||e.date||"") < due)) return "";
-  return `<div class="fixcard paycard"><div><b>Round-up ausgeführt?</b><p>${money(open)} offen · ${["Sonntag","Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Samstag"][ruWd()]} ist Round-up-Tag. Schon ins Depot investiert?</p></div><button class="later" id="ruLater">Noch nicht</button><button id="ruDone">Ja</button></div>`; }
+  if(!plan && !ruPending().some(e => (e.ruDate||e.date||"") < due)) return "";
+  return `<div class="fixcard paycard"><div><b>Round-up ausgeführt?</b><p>${money(open)} offen · ${plan ? `geplant für ${plan===dayOffset(0) ? "heute" : ruDay(plan)}.` : `${WDL[ruWd()]} ist Round-up-Tag.`} Schon ins Depot investiert?</p></div><button class="later" id="ruLater">Noch nicht</button><button id="ruDone">Ja</button></div>`; }
 // v3.11: Offenen Round-up nachtragen, den die Bank schon vom Verfügbar abgezogen hat: Anfangsbestand gleicht aus, Verfügbar bleibt gleich
 async function ruAddOpen(accId, amount, to, d){ const a = accById(accId); if(!a || !(amount>0)) return; const now = Date.now();
   await save("entries", "ru-fix-"+now, {type:"transfer", auto:true, from:accId, to, amount, date:d, pending:true, note:"Round-up offen", createdAt:now});
@@ -6812,29 +6816,72 @@ async function ruInvestOldest(accId, amount, d){ let left = amount; const now = 
     const {id, pending, ...x} = e, a = Math.min(left, x.amount); left -= a;
     await save("entries", id, {...x, amount:a, ruDate: x.ruDate || x.date, date: d});
     if(a < x.amount){ const {parent, ...r} = x; await save("entries", id+"-r"+now, {...r, ...(parent?{restOf:parent}:{}), amount:x.amount-a, pending:true, note:"Round-up (Rest)"}); } }
+  await ruSetPlan(accId, null);
   try { localStorage.setItem("hhb.ruAsk", d); } catch(_){} }
-// v3.08: Round-up dieser Woche – nur EIN Betrag (wie „Ausstehend“ in der Bank-App)
+// v3.61: Round-up selbst eintragen, mit Datum. „Noch offen“ = Ausstehend + wann er ins Depot geht (acc.ruNext, nur wenn abweichend vom Round-up-Tag),
+// „Investiert“ = Betrag + Tag, an dem die Bank ihn ausgeführt hat.
+const ruDay = x => new Date(x+"T12:00").toLocaleDateString("de-DE",{weekday:"short", day:"numeric", month:"short", ...(x.slice(0,4)!==dayOffset(0).slice(0,4)?{year:"numeric"}:{})});
+const isRuFix = e => String(e.id).startsWith("ru-fix-"); // von Hand eingetragen: das echte Datum des Round-ups ist nicht bekannt
+function ruRegular(acc){ const wd = Number.isInteger(acc.ruWd) ? acc.ruWd : 0, n = (wd - new Date().getDay() + 7) % 7; return dayOffset(n===0 && (lsGet("hhb.ruAsk")||"") >= dayOffset(0) ? 7 : n); }
+async function ruSetPlan(accId, d){ const a = accById(accId); if(!a || (a.ruNext||null)===(d||null)) return; const {id, ruNext, ...rest} = a; await save("accounts", accId, d ? {...rest, ruNext:d} : rest); }
+// Bis zu diesem Tag offene Round-ups, älteste zuerst
+const ruUpTo = (accId, d) => ruPending().filter(e => e.from===accId && (isRuFix(e) || (e.date||"") <= d)).sort((a,b)=>(a.date||"").localeCompare(b.date||"") || (a.createdAt||0)-(b.createdAt||0));
+async function ruInvestOn(accId, amount, to, d){ let left = amount; const now = Date.now();
+  for(const e of ruUpTo(accId, d)){ if(left<=0.004) break;
+    const {id, pending, ...x} = e, a = Math.min(left, x.amount), rd = x.ruDate || x.date; left -= a;
+    await save("entries", id, {...x, amount:a, ruDate: rd > d ? d : rd, date: d});
+    if(a < x.amount){ const {parent, ...r} = x; await save("entries", id+"-r"+now, {...r, ...(parent?{restOf:parent}:{}), amount:x.amount-a, pending:true, note:"Round-up (Rest)"}); } }
+  // Mehr investiert als Zip’s kannte: wie beim offenen Round-up (v3.11) bleibt Verfügbar gleich, die Bank hat es schon abgezogen
+  if(left>0.004){ await save("entries", "ru-fix-"+now, {type:"transfer", auto:true, from:accId, to, amount:left, date:d, ruDate:d, note:"Round-up", createdAt:now});
+    const {id, ...rest} = accById(accId); await save("accounts", accId, {...rest, start:(rest.start||0) + left}); }
+  await ruSetPlan(accId, null);
+  try { localStorage.setItem("hhb.ruAsk", dayOffset(0)); } catch(_){} }
 function ruWeekSheet(accId, back){
-  const acc = accById(accId); if(!acc) return; const to = acc.roundupTo || acc.depot, open = ruOpen(accId), wd = WDL[Number.isInteger(acc.ruWd)?acc.ruWd:0];
+  const acc = accById(accId); if(!acc) return; const to = acc.roundupTo || acc.depot, open = ruOpen(accId), today = dayOffset(0), reg = ruRegular(acc), pl = ruPlan(acc);
+  let inv = false, dOpen = pl && pl >= today ? pl : reg, dInv = today, touched = false;
   openSheet(`<div class="sheet-head"><span style="width:36px;flex:none"></span><h3 id="sheetTitle">Round-up</h3><button class="xbtn" id="cancel" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <p class="hint" style="text-align:center;margin:0">Noch nicht investiert</p>
-    <label class="amount"><input id="rwAmt" inputmode="decimal" placeholder="0,00" value="${esc(open?toInput(open):"")}" aria-label="Round-up ausstehend in Euro" autocomplete="off"><span>€</span></label>
-    <p class="hint" style="text-align:center;margin:0">Steht in der ${esc(acc.name)}-App unter Round-up bei „Ausstehend“. Der Betrag ist schon vom Verfügbar weg und geht am ${esc(wd)} ins Depot.</p>
+    <div class="seg" id="rwMode" role="group" aria-label="Round-up"><button data-rwm="0">Noch offen</button><button data-rwm="1">Investiert</button></div>
+    <label class="amount"><input id="rwAmt" inputmode="decimal" placeholder="0,00" value="${esc(open?toInput(open):"")}" aria-label="Round-up in Euro" autocomplete="off"><span>€</span></label>
+    <div class="gform" id="rwDBox"><label class="grow gdue"><span class="gl" id="rwDl"></span><span class="gv set" id="rwDv"></span><svg class="gch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg><input type="date" id="rwDate" aria-label="Datum"></label></div>
+    <p class="hint" id="rwHint" style="text-align:center;margin:0"></p>
     <p class="hint" id="rwSum" style="text-align:center;margin:0"></p>
-    <div class="row"><button class="primary" id="ok">Speichern</button></div>
-    ${open ? `<button class="linkbtn" id="rwDone" style="align-self:center">Alles ist ins Depot gegangen</button>` : ""}`);
+    <div class="row"><button class="primary" id="ok"></button></div>`);
   const val = () => { const t = $("#rwAmt").value.trim(); if(!t) return 0; const v = parseAmount(t); return isFinite(v) && v>=0 ? v : NaN; };
-  const sync = () => { const v = val(), diff = v - open;
-    $("#rwSum").innerHTML = isNaN(v) ? "Bitte eine Zahl eingeben." : diff>0.004 ? `<b class="num">${money(diff)}</b> werden als offen eingetragen. Verfügbar bleibt gleich, ${esc(acc.name)} hat sie schon abgezogen.` : diff<-0.004 ? `<b class="num">${money(-diff)}</b> sind schon ins Depot gegangen und zählen als investiert.` : "";
-    $("#ok").disabled = isNaN(v) || !to; };
-  sync(); $("#rwAmt").oninput = sync;
+  const known = () => ruUpTo(accId, dInv).reduce((s,e)=>s+e.amount,0);
+  // Solange der Betrag nicht getippt ist, steht dort, was Zip’s kennt
+  const fill = () => { if(touched) return; const v = inv ? known() : open; $("#rwAmt").value = v ? toInput(v) : ""; };
+  const sync = () => { const v = val(), d = inv ? dInv : dOpen, name = esc(acc.name);
+    document.querySelectorAll("#rwMode [data-rwm]").forEach(b=>b.setAttribute("aria-pressed", String((b.dataset.rwm==="1")===inv)));
+    $("#rwDl").textContent = inv ? "Investiert am" : "Ins Depot am"; $("#rwDv").textContent = d===today ? "Heute" : d===dayOffset(-1) ? "Gestern" : d===dayOffset(1) ? "Morgen" : ruDay(d);
+    if($("#rwDate").value!==d) $("#rwDate").value = d;
+    $("#rwDBox").hidden = !inv && v===0;
+    $("#rwHint").textContent = inv ? `Betrag und Tag stehen in der ${acc.name}-App unter Round-up → Transaktionen.` : `Steht in der ${acc.name}-App unter Round-up bei „Ausstehend“. Der Betrag ist schon vom Verfügbar weg.`;
+    let h = "";
+    if(isNaN(v)) h = "Bitte eine Zahl eingeben.";
+    else if(inv){ const k = known(), rest = open - Math.min(v, k);
+      if(v-k>0.004) h = `${APP_NAME} kannte bis zu diesem Tag nur <b class="num">${money(k)}</b>. Verfügbar bleibt trotzdem gleich, ${name} hat den Rest schon abgezogen.`;
+      if(rest>0.004) h += `${h?"<br>":""}<b class="num">${money(rest)}</b> bleiben offen.`; }
+    else { const diff = v - open; h = diff>0.004 ? `<b class="num">${money(diff)}</b> werden als offen eingetragen. Verfügbar bleibt gleich, ${name} hat sie schon abgezogen.` : diff<-0.004 ? `<b class="num">${money(-diff)}</b> sind schon ins Depot gegangen und zählen ab heute als investiert.` : ""; }
+    $("#rwSum").innerHTML = h; $("#rwSum").hidden = !h;
+    $("#ok").textContent = inv ? "Als investiert eintragen" : "Speichern";
+    $("#ok").disabled = isNaN(v) || !to || (inv && !v); };
+  fill(); sync();
+  $("#rwAmt").oninput = () => { touched = true; sync(); };
+  $("#rwMode").onclick = e => { const b = e.target.closest("[data-rwm]"); if(b){ inv = b.dataset.rwm==="1"; fill(); sync(); } };
+  // Vergangener Tag heißt investiert, künftiger Tag heißt noch offen: das Blatt schaltet dann selbst um
+  $("#rwDate").onchange = e => { const v = e.target.value; if(!v){ sync(); return; } if(v < today) inv = true; else if(v > today) inv = false; if(inv) dInv = v; else dOpen = v; fill(); sync(); };
   $("#cancel").onclick = () => back ? back() : closeSheet();
-  const done = async (msg) => { render(); toast(msg); if(back) back(); else closeSheet(); };
-  $("#ok").onclick = async () => { const v = val(); if(isNaN(v)) return; const diff = v - open, today = dayOffset(0);
+  const done = msg => { render(); toast(msg); if(back) back(); else closeSheet(); };
+  let busy = false;
+  $("#ok").onclick = async () => { const v = val(); if(isNaN(v) || busy) return; busy = true;
+    if(inv){ await ruInvestOn(accId, v, to, dInv); done(`${money(v)} Round-up investiert${dInv===today ? "" : " am "+ruDay(dInv)}`); return; }
+    const diff = v - open, plan = v>0 && dOpen!==reg ? dOpen : null;
     if(diff>0.004) await ruAddOpen(accId, diff, to, today);
     if(diff<-0.004) await ruInvestOldest(accId, -diff, today);
-    done(`Round-up jetzt ${money(v)}`); };
-  if($("#rwDone")) $("#rwDone").onclick = async () => { await ruInvestOldest(accId, open, dayOffset(0)); done(`${money(open)} Round-up investiert`); };
+    await ruSetPlan(accId, plan);
+    // Neuer Termin: an diesem Tag wieder fragen, auch wenn vorher „Noch nicht“ getippt wurde
+    if(plan && plan!==pl) try { localStorage.removeItem("hhb.ruSnooze"); if((lsGet("hhb.ruAsk")||"") >= plan) localStorage.setItem("hhb.ruAsk", dayOffset(-1)); } catch(_){}
+    done(v ? `Round-up ${money(v)}, geht ${dOpen===today ? "heute" : "am "+ruDay(dOpen)} ins Depot` : "Kein Round-up mehr offen"); };
 }
 function ruSheet(back){
   const open = ruPending(); let d = dayOffset(0);
@@ -6871,6 +6918,7 @@ function ruSheet(back){
     try { localStorage.setItem("hhb.ruAsk", dayOffset(0)); } catch(_){}
     const newWd = ruAcc && !$("#ruWdRow").hidden && wdOn ? new Date(d+"T12:00").getDay() : null;
     if(newWd !== null){ const {id, ...rest} = accById(ruAcc.id); await save("accounts", id, {...rest, ruWd:newWd}); }
+    if(ruAcc) await ruSetPlan(ruAcc.id, null);
     // Älteste zuerst als investiert zählen, bis der Betrag erreicht ist. Ein angebrochener Round-up wird geteilt, der Rest bleibt offen.
     closeSheet(); let left = sum;
     for(const e of p){ if(left<=0) break; const {id, pending, ...x} = e; const a = Math.min(left, x.amount); left -= a;
@@ -6938,6 +6986,7 @@ function bankSheet(accId, back){
           const {id, pending, ...x} = e, a = Math.min(left, x.amount); left -= a;
           await save("entries", id, {...x, amount:a, ruDate: x.ruDate || x.date, date: today});
           if(a < x.amount){ const {parent, ...r} = x; await save("entries", id+"-r"+now, {...r, ...(parent?{restOf:parent}:{}), amount:x.amount-a, pending:true, note:"Round-up (Rest)"}); } }
+        await ruSetPlan(accId, null);
         try { localStorage.setItem("hhb.ruAsk", today); } catch(_){} }
       if(p.korr) await save("entries", newId(), {type:p.korr>0?"in":"out", cat:"korrektur", account:accId, amount:Math.abs(p.korr), date:today, note:"Abgleich mit "+acc.name, createdAt:now+1});
       if(p.depD!==null){ const dp = accById(acc.depot), {id, ...rest} = dp; await save("accounts", dp.id, {...rest, vals: depVals(dp).filter(x=>x.d!==today).concat([{d:today, v:p.depD}]).sort((x,y)=>x.d<y.d?-1:1).slice(-400)}); }
