@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-yAhcCJhYNNSCq5JnsL209w/fHX8k4teEHLeghldVAUc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-aRk2c/KZ1AsSH9+3SS6LrFZgzKAYCVk2vOQhYVA+5WE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Zip’s – Ausgaben im Überblick</title>
@@ -1579,6 +1579,8 @@ body{font-weight:500;-webkit-font-smoothing:antialiased}
 .ksin{display:flex;align-items:center;gap:6px;flex:none}.ksin .input{width:7.4em;padding:10px 10px;text-align:right}
 .ksok{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--chip);color:var(--accent);display:grid;place-items:center;padding:0}.ksok svg{width:17px;height:17px}
 .kscard{margin-bottom:4px}
+.kssec{display:flex;flex-direction:column;gap:10px;margin-top:10px}.kshd{display:flex;flex-direction:column;gap:1px;padding:0 4px}.kshd b{font-family:var(--f-serif);font-weight:600;font-size:1.3rem;line-height:1.25}.ksn small .num{white-space:nowrap}.kshd small{font-size:.8rem;color:var(--muted)}
+.ksd.last{font-weight:400}.ksd:empty{display:none}#lossSeg [hidden]{display:none}
 /* v3.44 Monatsabschluss */
 .msprog{display:flex;gap:5px;margin:2px 0 0}.msprog i{flex:1;height:4px;border-radius:2px;background:var(--track,var(--line))}.msprog i.done{background:color-mix(in srgb,var(--accent) 55%,var(--line))}.msprog i.on{background:var(--accent)}
 .mskick{margin:8px 0 0;font-size:.74rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
@@ -5148,7 +5150,7 @@ function renderSips(){
   const [whole, cents] = money(Math.abs(inEnv)).replace(/\s?€/,"").split(",");
   let html = reminderHtml() + `<div class="hero">
     <div><div class="label">In allen Zips</div><div class="big num">${inEnv<0?"−":""}${esc(whole)}<span class="cents">,${esc(cents)} €</span></div>${inTg||inPk?`<div class="asub">davon bar <b class="num">${money(inEnv-inTg-inPk)}</b>${inTg?` · Tagesgeld <b class="num">${money(inTg)}</b>`:""}${inPk?` · auf Konten <b class="num">${money(inPk)}</b>`:""}</div>`:""}</div>
-  </div>` + ksHtml();
+  </div>`;
   if(free<0 && us.length) html += `<div class="fixcard"><div><b>Bargeld ohne Zip: ${money(free)}</b><p>Meist wurden Zips aus Bargeld befüllt, obwohl das Geld schon drin steckte.</p></div><button id="fixFills">Korrigieren</button></div>`;
   html += `<section><h2><span>Deine Zips</span>${state.zipEdit && us.length?`<button class="linkbtn" id="zipDone">Fertig</button>`:us.length>1?`<button class="linkbtn" id="fillAll">Alle befüllen</button>`:""}</h2>`;
   if(state.zipEdit && us.length) html += `<p class="zhint">Halten und ziehen zum Verschieben</p>`;
@@ -5166,7 +5168,7 @@ function renderSips(){
       </button>
       <div class="zacta">${b>0?`<button class="zp" data-payzip="${esc(a.id)}">${svgI("pay")}Bezahlen</button>`:""}<button${b>0?"":' class="zp"'} data-fillzip="${esc(a.id)}">${svgI("plus")}Befüllen</button><button class="zi2" data-zipinfo="${esc(a.id)}" aria-label="${esc(a.name)}: Details">${svgI("dots")}</button></div>
     </div>`;
-  }).join("")}<button class="zcard addz" id="addEnv">+ Neuer Zip</button></div><p class="quietlink" style="margin-top:10px"><button class="linkbtn" id="ksOpen">Kassensturz: Bargeld zählen</button></p>${(()=>{ const cl = state.accounts.filter(x=>x.kind==="umschlag" && x.closed); return cl.length ? `<div class="zclosedlist"><span class="label">Geschlossen</span>${cl.map(x=>`<button class="linkbtn" data-zip="${esc(x.id)}">${esc(x.name)}</button>`).join("")}</div>` : ""; })()}`;
+  }).join("")}<button class="zcard addz" id="addEnv">+ Neuer Zip</button></div><p class="quietlink" style="margin-top:10px"><button class="linkbtn" id="ksOpen">Kassensturz: Zips und Konten prüfen</button></p>${(()=>{ const cl = state.accounts.filter(x=>x.kind==="umschlag" && x.closed); return cl.length ? `<div class="zclosedlist"><span class="label">Geschlossen</span>${cl.map(x=>`<button class="linkbtn" data-zip="${esc(x.id)}">${esc(x.name)}</button>`).join("")}</div>` : ""; })()}`;
   html += `</section>`;
   if(us.length && zipTgOn()){
     html += `<section><h2><span>Tagesgeld</span><button class="linkbtn" id="addTg">+ Neu</button></h2>`;
@@ -5368,7 +5370,7 @@ function bizWire(Y, years, ents){
   on("bizErst", () => entrySheet(null, {type:"transfer", from:bk0(), to:pk0(), amount:bizAdvance(), bizErst:true, note:"Erstattung"}));
   on("bizAdvDone", async () => { const sb = (state.settings||{}).biz||{}, a = bizAdvance(); try { await save("settings","main",{...settingsData(), biz:{...sb, advDone:(Number(sb.advDone)||0)+a}}); toast("Als erledigt markiert", () => save("settings","main",{...settingsData(), biz:sb})); } catch(e){} });
   ["addBizKonto","addBizKonto2","addBizKonto3"].forEach(id => on(id, () => accountSheet(null, "konto", null, null, true)));
-  on("bizCheck", () => checkSheet(bizKonten()));
+  on("bizCheck", () => ksSheet(bizKonten().filter(a=>a.kind!=="depot")));
   on("bizTax", bizTaxSheet);
   on("bizCsv", () => taxSheet(Y, years));
 }
@@ -5541,7 +5543,7 @@ function zipSheet(a){
   if($("#zEnd")) $("#zEnd").onclick = () => zipEndSheet(a);
   if($("#zAll")) $("#zAll").onclick = () => zipAllSheet(a);
   if($("#zMore")) $("#zMore").onclick = () => { const o = $("#zMoreBox").hidden; $("#zMoreBox").hidden = !o; $("#zMore").setAttribute("aria-expanded", String(o)); $("#zMore").textContent = o ? "Weniger" : "Geld rausnehmen oder verschieben"; };
-  if($("#zKs")) $("#zKs").onclick = () => ksSheet(a);
+  if($("#zKs")) $("#zKs").onclick = () => ksSheet([a]);
   if($("#zReopen")) $("#zReopen").onclick = async () => { const {id, closed, ...d} = a; await store.set("accounts", id, d); closeSheet(); toast(`${a.name} ist wieder da`); };
   // Rest vom Konto zurück in den Zip (nur Zuordnung) oder freigeben (gehört dann dem Konto)
   document.querySelectorAll("[data-zback],[data-zfree]").forEach(btn => btn.onclick = async () => {
@@ -6495,70 +6497,6 @@ function recNext(rec, start, iv, confirm){
 // Beim Bearbeiten: nichts rückwirkend doppelt buchen, nächster Termin nach heute
 function nextAfterToday(start, iv){ const today = iso(new Date()), day = Number(start.slice(8,10)); let n = start, g = 0; while(n <= today && g++ < 1000) n = addInterval(n, iv, day); return n; }
 
-// ---- Monatlicher Kontostand-Abgleich ----
-const checkAccs = () => konten().filter(a=>a.kind!=="depot").concat(umschlaege());
-function checkSheet(accList){
-  // v2.68: Bargeld in Landeswährung (z. B. MAD) wird in Landeswährung gezählt; Fehlbetrag wahlweise als Rechenfehler oder Verlust
-  const rows = [];
-  for(const a of (accList||checkAccs())){
-    const held = isCashAcc(a.id) ? fxHeld(a.id) : [];
-    const fxEur = held.reduce((s,x)=>s+fxRun(a.id, x.cur).rest.reduce((t,l)=>t+l.eur,0),0);
-    const eurApp = Math.round(balance(a) - fxEur);
-    if(!held.length || eurApp) rows.push({key:a.id, a, app:eurApp, name:(a.kind==="umschlag"?"✉ ":"")+a.name+(held.length?" · Euro":""), appTxt:money(eurApp), ph:toSigned(eurApp)||"0", fmt:d=>money(d)});
-    for(const x of held) rows.push({key:a.id+"|"+x.cur, a, cur:x.cur, rate:x.rate, app:x.have, name:(a.kind==="umschlag"?"✉ ":"")+a.name+" · "+x.cur, appTxt:fxFmt(x.have, x.cur), ph:toSigned(x.have)||"0", fmt:d=>fxFmt(d, x.cur)});
-  }
-  openSheet(`
-    <div class="sheet-head"><span style="width:36px;flex:none"></span><h3 id="sheetTitle">Abgleich</h3><button class="xbtn" id="cancel" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <p class="hint">Schau in deine Bank-App und zähl dein Bargeld. Trag nur ein, wo der echte Stand anders ist. Leere Felder heißen „stimmt“.</p>
-    <div class="chk">${rows.map((r,i)=>`<div class="chkrow${r.cur?" fx":""}"><span class="n">${esc(r.name)}</span><span class="app">In der App: ${esc(r.appTxt)}</span>
-      <input class="input num" data-chk="${i}"${r.cur?` data-unit="${esc(r.cur)}"`:""} inputmode="decimal" placeholder="${esc(r.ph)}" autocomplete="off" aria-label="Echter Stand ${esc(r.name)}">
-      <p class="df" data-df="${i}"></p></div>`).join("")}</div>
-    <div id="lossBox" hidden><div class="label" style="margin-bottom:6px">Fehlbetrag buchen als</div>
-      <div class="seg seg3" id="lossSeg"><button data-loss="0" aria-pressed="true">Nur Stand</button><button data-loss="2" aria-pressed="false">Ausgabe</button><button data-loss="1" aria-pressed="false">Verlust</button></div>
-      <p class="hint" id="lossHint" style="margin-top:6px"></p>
-      <div class="chips" id="lossCat" hidden style="margin-top:4px"></div></div>
-    <div class="row"><button class="primary" id="ok">Alles stimmt</button></div>
-  `);
-  let loss = false, mode = "0", lcat = null;
-  const diffs = () => rows.map((r,i) => { const v = document.querySelector(`[data-chk="${i}"]`).value.trim(); const real = v ? parseSigned(v) : NaN; return {r, d: isNaN(real) ? 0 : real - r.app, bad: !!v && (isNaN(real) || (r.cur && real<0))}; });
-  const sync = () => {
-    const ds = diffs(); let n = 0;
-    ds.forEach(({r,d,bad},i)=>{
-      const el = document.querySelector(`[data-df="${i}"]`);
-      el.textContent = bad ? "Bitte eine Zahl eingeben" : d ? `Differenz ${d>0?"+":"−"}${r.fmt(Math.abs(d))}${r.cur?" (≈ "+money(Math.round(Math.abs(d)/(r.rate||1)))+")":""}` : "";
-      el.style.color = bad||d<0 ? "var(--danger)" : "var(--ink)";
-      if(d) n++;
-    });
-    const neg = ds.some(x=>x.d<0);
-    $("#lossBox").hidden = !neg;
-    loss = mode!=="0";
-    document.querySelectorAll("[data-loss]").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.loss===mode)));
-    $("#lossHint").textContent = mode==="1" ? "Das Geld ist weg (verloren, nicht notiert). Zählt als Ausgabe unter Sonstiges, Notiz „Bargeld-Verlust“." : mode==="2" ? "Du weißt ungefähr, wofür es war? Wähl die Kategorie. Zählt als Ausgabe, Notiz „Nachgetragen“." : "Nur den Stand richtigstellen. Zählt nicht als Ausgabe und taucht trotzdem in der Liste auf.";
-    $("#lossCat").hidden = mode!=="2";
-    if(mode==="2") $("#lossCat").innerHTML = (accList?BIZ_OUT:OUT_CATS).filter(c=>!catHidden(c.id)).map(c=>catTile(c, "lcat", lcat)).join("");
-    $("#ok").textContent = n ? (neg && loss ? `${n} Buchung${n>1?"en":""} speichern` : `${n} Korrektur${n>1?"en":""} buchen`) : "Alles stimmt";
-    $("#ok").disabled = ds.some(x=>x.bad) || (neg && mode==="2" && !lcat);
-  };
-  document.querySelectorAll("[data-chk]").forEach(i => i.oninput = sync);
-  $("#lossSeg").onclick = e => { const b = e.target.closest("[data-loss]"); if(b){ mode = b.dataset.loss; sync(); } };
-  $("#lossCat").onclick = e => { const b = e.target.closest("[data-lcat]"); if(b){ lcat = b.dataset.lcat; sync(); } };
-  sync();
-  $("#cancel").onclick = closeSheet;
-  $("#ok").onclick = async () => {
-    const ds = diffs().filter(x=>x.d); const today = iso(new Date()); const now = Date.now();
-    closeSheet();
-    try {
-      for(const {r,d} of ds){
-        const asLoss = d<0 && loss, base = {account:r.a.id, date:today, createdAt:now, ...(r.a.biz?{biz:true}:{}), ...(asLoss ? (mode==="2" && lcat ? {type:"out", cat:lcat, note:"Nachgetragen"} : {type:"out", cat:r.a.biz?"b-sonst":"sonstiges", note:"Bargeld-Verlust"}) : {type:d>0?"in":"out", cat:"korrektur", note:""})};
-        if(r.cur){ const amt = Math.abs(d), eur = d<0 ? fxCost(r.a.id, r.cur, amt) : Math.max(1, Math.round(amt/(r.rate||1)));
-          await save("entries", newId(), {...base, amount:eur, fx:{cur:r.cur, amt, rate:Math.round(amt/eur*1e6)/1e6}}); }
-        else await save("entries", newId(), {...base, amount:Math.abs(d)});
-      }
-      if(!accList) try { localStorage.setItem("hhb.lastCheck", curMonth()); localStorage.removeItem("hhb.checkSnooze"); } catch(_){}
-      toast(ds.length ? (loss && ds.some(x=>x.d<0) ? "Gebucht" : `${ds.length} Korrektur${ds.length>1?"en":""} gebucht`) : "Super, alles stimmt"); render();
-    } catch(e){}
-  };
-}
 function korrSheet(x){
   const pl = x.type==="in";
   openSheet(`
@@ -6669,6 +6607,7 @@ function budgetSheet(){
     <div class="sgl label">Rückblick</div>
     <div class="sgroup">
       ${setGo("msBtn", "Monatsabschluss")}
+      ${setSw("tInv", "Monatlicher Kassensturz", "Fragt einmal im Monat jeden Stand ab.", invOn())}
       ${setGo("wrBtn", `Jahresrückblick ${wrYear()}`)}
     </div>
     <div class="sgl label">Sicherheit &amp; Daten</div>
@@ -6710,6 +6649,7 @@ function budgetSheet(){
   if($("#bizNameIn")) $("#bizNameIn").onchange = async e => { const name = e.target.value.trim().slice(0,30) || "Selbstständig"; try { await setSave({biz:{...((state.settings||{}).biz||{}), on:true, name}}); } catch(_){} };
   $("#tTax").onclick = async e => { const on = !taxOn(); setFlip(e, on); await setSave({taxOff:!on}); toast(on ? "Steuer-Hinweise sind an" : "Steuer-Hinweise aus, Gemerktes bleibt gespeichert"); };
   $("#tOw").onclick = async e => { const on = !owOn(); setFlip(e, on); try { await setSave({owOff:!on}); toast(on ? "Ausgelegt ist wieder im Eintrag" : "Ausgelegt ausgeblendet, alte Einträge bleiben"); } catch(_){} };
+  $("#tInv").onclick = async e => { const on = !invOn(); setFlip(e, on); try { await setSave({invOff:!on}); toast(on ? "Fragt einmal im Monat nach" : "Fragt nicht mehr von selbst"); } catch(_){} };
   $("#tAch").onclick = async e => { const on = !achOn(); setFlip(e, on); try { await setSave({gamify:on}); toast(on ? "Erfolge sind an" : "Erfolge ausgeblendet"); } catch(_){} };
 }
 function setZips(){
@@ -6763,18 +6703,12 @@ function setHelp(){
 
 // ---- backup reminder (every 14 days) ----
 const APP_NAME = "Zip’s";
-const APP_VERSION = "3.59 (27.12.2026)";
+const APP_VERSION = "3.60 (28.12.2026)";
 const REMIND_DAYS = 14, DAY = 864e5;
 function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
 function lockHintHtml(){
   if(lsGet("hhb.lockHint")!=="1" || lockCfg() || !hasCrypto()) return "";
   return `<div class="remind" role="status"><span>Die App-Sperre ist auf diesem iPhone noch aus. Der Code wird aus Sicherheitsgründen nie mitgesichert.</span><button class="later" id="lockHintNo">Später</button><button class="go" id="lockHintGo">Einschalten</button></div>`;
-}
-function checkHtml(){
-  if(!state.entries.length || lsGet("hhb.lastCheck")===curMonth()) return "";
-  if(new Date().getDate() > 7) return ""; // v3.19: nur in der ersten Woche des Monats
-  if(+(lsGet("hhb.checkSnooze")||0) > Date.now()) return "";
-  return `<div class="remind" role="status"><span>Neuer Monat: Stimmen deine Kontostände und dein Bargeld noch?</span><button class="later" id="checkLater">Später</button><button class="go" id="checkNow">Jetzt prüfen</button></div>`;
 }
 // v2.74: Daueraufträge mit Nachfrage. Einnahmen fragen ab 2 Tage vorher „Ist es da?“, Ausgaben und Sparpläne am Ausführungstag „Ausgeführt?“.
 // „Noch nicht“ fragt am nächsten Tag wieder (hhb.recSnooze = {id: Datum}). v3.42: auch bei Einnahmen („Ist es da?“).
@@ -8034,54 +7968,111 @@ function goalPlanHtml(a, b, cls){
   return `<p class="gplan ${cls||""}"><span>Bis ${esc(dueTxt(a.due))}: <b class="num">${money(g.per)}</b> ${g.months===1?(g.next?"nächsten Monat":"diesen Monat"):"pro Monat"}</span><i class="gst ${g.behind?"warn":"ok"}">${g.behind?`${money(g.behind)} hinterher`:"Im Plan"}</i></p>`;
 }
 
-// ---- v3.20: Kassensturz – Bargeld zählen und Differenz mit einem Tipp ausgleichen ----
+// ---- v3.60: Kassensturz für alles – Konten, Bargeld, Zips und Depots auf einem Blatt ----
+// Ersetzt den alten Abgleich („Prüfen“) und den Zips-Kassensturz (v3.20). Unterschiede werden als Korrektur, Ausgabe oder Verlust gebucht.
+// settings.inv = {Konto-ID: Datum der letzten Prüfung, "" = noch nie}. Einmal im Monat (INV_DAYS) fragt eine Karte alles ab, was dran ist (settings.invOff schaltet sie aus).
+const INV_DAYS = 28;
 const ksAccs = () => (zipsOn() ? zipsSorted().filter(a=>!a.closed && !fxCurs(a.id).length) : []).concat(konten().filter(a=>a.kind==="bar" && !a.biz && !fxCurs(a.id).length));
-function ksHtml(){
-  if(!zipsOn() || !umschlaege().length) return "";
-  const p = curPeriod(); if(lsGet("hhb.kassensturz")===p || +(lsGet("hhb.ksSnooze")||0) > Date.now()) return "";
-  const old = Date.now() - 20*DAY; if(!state.entries.some(e => (e.createdAt||0) < old)) return "";
-  return `<div class="fixcard bizcard kscard"><div><b>Kassensturz für ${esc(monthName(p))}</b><p>Zähl kurz das Bargeld in deinen Zips. Zip’s gleicht kleine Unterschiede mit einem Tipp aus.</p><button class="linkbtn" id="ksLater">Später</button></div><button id="ksGo">Zählen</button></div>`;
+const invAccs = () => [...konten().filter(a=>a.kind==="konto"), ...konten().filter(a=>a.kind==="bar"), ...zipsSorted(), ...(bizOn() ? bizKonten().filter(a=>a.kind!=="depot") : [])];
+const invMap = () => ((state.settings||{}).inv) || {};
+const invOn = () => !(state.settings||{}).invOff;
+// Geprüfte Konten bekommen das heutige Datum, übersprungene merkt sich Zip’s als offen
+function invStamp(done, all){ const inv = {...invMap()}, t = dayOffset(0); (all||[]).forEach(a => { if(inv[a.id]===undefined) inv[a.id] = ""; }); done.forEach(a => { inv[a.id] = t; });
+  Object.keys(inv).forEach(id => { if(!accById(id)) delete inv[id]; }); return inv; }
+// Was ist dran? Erst wenn ein bekanntes Konto fällig ist, dann zusammen mit allen neuen Konten
+function invDue(){
+  const inv = invMap(), list = invAccs(), old = addDays(dayOffset(0), -INV_DAYS);
+  if(!Object.keys(inv).length) return lsGet("hhb.lastCheck")===curMonth() ? [] : list;
+  return list.some(a => inv[a.id]!==undefined && inv[a.id] <= old) ? list.filter(a => (inv[a.id]||"") <= old) : [];
 }
-function ksSheet(only){
-  const list = only ? [only] : ksAccs(), cnt = {};
-  openSheet(`<div class="sheet-head"><span style="width:36px;flex:none"></span><h3 id="sheetTitle">Kassensturz</h3><button class="xbtn" id="cancel" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <p class="hint">Zähl nach und tipp ein, was drin ist. Stimmt es, hak es ab.</p>
-    <div class="ksrows">${list.map(a => { const z = a.kind==="umschlag", v = balance(a);
-      return `<div class="ksrow" style="${z?`--zc:var(${zipColor(a)})`:""}"><span class="ksn"><i class="zi" aria-hidden="true">${z ? zipSvg(a) : svgI("atm")}</i><span><b>${esc(a.name)}</b><small>${z?"Bar im Zip":"Bargeld ohne Zip"} laut App <span class="num">${money(v)}</span></small><small class="ksd" id="ksd-${esc(a.id)}"></small></span></span>
-        <span class="ksin"><input class="input num" inputmode="decimal" placeholder="${esc(fmtAmountStr(toInput(v), centMode()))}" data-ks="${esc(a.id)}" autocomplete="off" aria-label="Gezählt in ${esc(a.name)}"><button class="ksok" data-ksok="${esc(a.id)}" aria-label="${esc(a.name)} stimmt">${svgI("check")}</button></span></div>`; }).join("")}</div>
-    <div class="optrow" id="ksExpRow" hidden><div><b>Fehlbetrag als Ausgabe zählen</b><p class="hint">Wenn du vergessen hast, etwas einzutragen. Sonst nur eine Korrektur, die nicht als Ausgabe zählt.</p></div><button class="switch" id="ksExp" role="switch" aria-checked="false" aria-label="Fehlbetrag als Ausgabe zählen"><i></i></button></div>
+function checkHtml(){
+  if(!invOn() || +(lsGet("hhb.ksSnooze")||0) > Date.now()) return "";
+  const old = Date.now() - 20*DAY; if(!state.entries.some(e => (e.createdAt||0) < old)) return "";
+  if(msTarget()) return ""; // der Monatsabschluss fragt dieselben Stände ab
+  const due = invDue(); if(!due.length) return "";
+  const all = invAccs().length, nZ = due.filter(a=>a.kind==="umschlag").length, nB = due.some(a=>a.kind==="bar"), nK = due.length - nZ - due.filter(a=>a.kind==="bar").length;
+  const what = [nK ? cntTxt(nK, "Konto", "Konten") : "", nB ? "Bargeld" : "", nZ ? cntTxt(nZ, "Zip", "Zips") : ""].filter(Boolean), txt = what.length>1 ? what.slice(0,-1).join(", ")+" und "+what[what.length-1] : what[0];
+  return `<div class="fixcard bizcard kscard"><div><b>${due.length < all ? "Kassensturz: noch offen" : "Zeit für den Kassensturz"}</b><p>${esc(txt)} kurz mit dem echten Stand vergleichen.</p><button class="linkbtn" id="ksLater">Später</button></div><button id="ksGo">Starten</button></div>`;
+}
+let KS = null;
+function ksSheet(list, keep){
+  // list: nur diese Konten (ein Zip, Geschäftskonten), sonst alles. keep: Eingaben behalten, wenn zwischendurch Offenes geklärt wurde
+  if(!keep || !KS) KS = {list: list||null, cnt:{}, mode:"0", lcat:null};
+  const full = !KS.list, accs = full ? invAccs() : KS.list.map(a=>accById(a.id)).filter(Boolean), deps = full ? msDepots() : [], onlyBiz = !full && accs.every(a=>a.biz), inv = invMap();
+  // v2.68: Bargeld in Landeswährung (z. B. MAD) wird in Landeswährung gezählt
+  const rows = [];
+  for(const a of accs){
+    const held = isCashAcc(a.id) ? fxHeld(a.id) : [], fxEur = held.reduce((s,x)=>s+fxRun(a.id, x.cur).rest.reduce((t,l)=>t+l.eur,0),0), eur = Math.round(balance(a) - fxEur);
+    if(!held.length || eur) rows.push({key:a.id, a, app:eur, g: a.biz ? "biz" : a.kind==="konto" ? "konto" : "bar", name:a.name+(held.length?" · Euro":""), fmt:money});
+    for(const x of held) rows.push({key:a.id+"|"+x.cur, a, cur:x.cur, rate:x.rate, app:x.have, g: a.biz ? "biz" : "bar", name:a.name+" · "+x.cur, fmt:v=>fxFmt(v, x.cur)});
+  }
+  for(const a of deps) rows.push({key:a.id, a, dep:true, app:depNow(a), g:"depot", name: pairKonto(a.id) ? depOwn(a) || pairKonto(a.id).name+" Depot" : a.name, fmt:money});
+  const show = (r, v) => r.dep ? toInput(v) : r.a.cc ? toInput(Math.max(0,-v)) : toSigned(v); // Kreditkarte: offener Betrag ohne Minus
+  const sub = r => r.dep ? (depLast(r.a) ? `Zuletzt ${esc(fmtShort(depLast(r.a).d))}:` : "Bisher") : r.a.kind==="umschlag" ? "Bar im Zip:" : r.a.kind==="bar" ? "In Zip’s:" : r.a.cc ? "Offen laut Zip’s:" : r.a.payFrom ? "Guthaben:" : r.a.roundup ? "Verfügbar:" : "In Zip’s:";
+  const row = (r, i) => { const z = r.a.kind==="umschlag", d = inv[r.a.id];
+    return `<div class="ksrow" style="${z?`--zc:var(${zipColor(r.a)})`:""}"><span class="ksn"><i class="zi" aria-hidden="true">${z ? zipSvg(r.a) : svgI(r.dep?"invest":r.a.kind==="bar"?"atm":r.a.cc?"card":"bank")}</i><span><b>${esc(r.name)}</b><small>${sub(r)} <span class="num">${esc(r.fmt(r.a.cc ? Math.max(0,-r.app) : r.app))}</span></small><small class="ksd" id="ksd-${i}" data-last="${d ? "Geprüft "+(d===dayOffset(0) ? "heute" : "am "+esc(fmtShort(d))) : ""}"></small></span></span>
+      <span class="ksin"><input class="input num" inputmode="decimal" placeholder="${esc(fmtAmountStr(show(r, r.app)||"0", centMode()))}" data-ks="${i}"${r.cur?` data-unit="${esc(r.cur)}"`:""} value="${KS.cnt[r.key]!==undefined ? esc(show(r, KS.cnt[r.key])||"0") : ""}" autocomplete="off" aria-label="Echter Stand ${esc(r.name)}"><button class="ksok" data-ksok="${i}" aria-label="${esc(r.name)} stimmt">${svgI("check")}</button></span></div>`; };
+  const G = [["konto","Konten","Schau in deine Banking-Apps."], ["bar", zipsOn() && umschlaege().length ? "Bargeld & Zips" : "Bargeld", "Zähl nach, was wirklich drin ist."], ["biz", bizName(), ""], ["depot","Depots","Nur wenn du magst: der Wert aus der Bank-App."]]
+    .map(([k, t, h]) => ({t, h, l: rows.map((r,i)=>({r,i})).filter(x=>x.r.g===k)})).filter(x=>x.l.length);
+  const open = full ? msOpenItems().filter(x=>x.k!=="info") : [];
+  openSheet(`<div class="sheet-head"><span style="width:36px;flex:none"></span><h3 id="sheetTitle">Kassensturz</h3>${msX}</div>
+    <p class="hint">${rows.length>1 ? "Tipp den echten Stand ein. Stimmt er schon, hak ihn ab." : "Tipp ein, was wirklich drin ist. Stimmt es, hak es ab."}</p>
+    ${open.length ? `<div class="kssec"><div class="kshd"><b>Erst klären</b><small>Noch nicht gebucht, erklärt oft einen Unterschied.</small></div><div class="msopen">${open.map(x=>`<div class="msitem"><span class="badge" style="--bc:var(--c6)" aria-hidden="true">${svgI(x.icon)}</span><span class="msm"><b>${esc(x.t)}</b><small>${esc(x.s)}</small></span><button class="msbtn" data-ksopen="${esc(x.k)}:${esc(x.id)}">${esc(x.btn)}</button></div>`).join("")}</div></div>` : ""}
+    ${G.map(g=>`<div class="kssec">${full || G.length>1 ? `<div class="kshd"><b>${esc(g.t)}</b>${g.h?`<small>${g.h}</small>`:""}</div>` : ""}<div class="ksrows">${g.l.map(x=>row(x.r, x.i)).join("")}</div></div>`).join("")}
+    <div id="lossBox" hidden><div class="label" style="margin-bottom:6px">Was fehlt, buchen als</div>
+      <div class="seg seg3" id="lossSeg"><button data-loss="0">Nur Stand</button><button data-loss="2">Ausgabe</button><button data-loss="1">Verlust</button></div>
+      <p class="hint" id="lossHint" style="margin-top:6px"></p><div class="chips" id="lossCat" hidden style="margin-top:4px"></div></div>
     <p class="splitrest" id="ksSum"></p>
-    <button class="primary" id="ksDo" disabled>Ausgleichen</button>`);
-  let asExp = false;
-  const diffs = () => list.map(a => ({a, d: cnt[a.id]===undefined ? 0 : cnt[a.id] - balance(a), set: cnt[a.id]!==undefined}));
+    <button class="primary" id="ksDo"></button>`);
+  const read = (r, t) => { if(!/\d/.test(t)) return NaN; const n = parseSigned(t); return r.dep || r.cur ? (n<0 ? NaN : n) : r.a.cc ? -Math.abs(n) : n; };
+  const res = () => rows.map(r => { const v = KS.cnt[r.key], set = v!==undefined; return {r, set, bad: set && isNaN(v), d: set && !isNaN(v) ? v - r.app : 0}; });
+  const cash = x => isCashAcc(x.r.a.id);
   const upd = () => {
-    const ds = diffs(); let any = false, minus = false;
-    ds.forEach(x => { const el = document.getElementById("ksd-"+x.a.id); if(!el) return;
-      el.className = "ksd " + (!x.set ? "" : !x.d ? "ok" : x.d>0 ? "pos" : "neg");
-      el.textContent = !x.set ? "" : !x.d ? "Stimmt genau" : (x.d>0 ? "+" : "−") + money(Math.abs(x.d)) + (x.d>0 ? " mehr als gedacht" : " fehlen");
-      if(x.d) any = true; if(x.d<0) minus = true; });
-    const done = ds.filter(x=>x.set).length, tot = ds.reduce((s,x)=>s+x.d,0);
-    $("#ksExpRow").hidden = !minus; $("#ksExp").setAttribute("aria-checked", String(asExp));
-    $("#ksSum").innerHTML = !done ? "Grau steht, was laut App drin sein sollte." : !any ? `<b>${done===list.length?"Alles stimmt.":done+" von "+list.length+" gezählt, alles stimmt."}</b>` : `${done} von ${list.length} gezählt · Unterschied <b class="num ${tot<0?"neg":"pos"}">${tot<0?"−":"+"}${money(Math.abs(tot))}</b>`;
-    $("#ksDo").disabled = false; $("#ksDo").textContent = !done ? "Alles stimmt" : any ? "Ausgleichen" : "Fertig"; // v3.34: ohne Eingabe heißt der Knopf „Alles stimmt“
+    const ds = res(), main = ds.filter(x=>!x.r.dep), minus = main.filter(x=>x.d<0), diff = main.filter(x=>x.d), done = main.filter(x=>x.set && !x.bad).length;
+    ds.forEach((x, i) => { const el = document.getElementById("ksd-"+i), a = Math.abs(x.d);
+      el.className = "ksd " + (x.bad ? "neg" : !x.set ? "last" : x.r.dep || !x.d ? "ok" : x.d>0 ? "pos" : "neg");
+      el.textContent = x.bad ? "Bitte eine Zahl eingeben" : !x.set ? el.dataset.last : x.r.dep ? (a<1 ? "Wert bleibt" : `${x.d>0?"+":"−"}${money(a)} seit dem letzten Wert`) : !x.d ? "Stimmt genau"
+        : x.r.a.cc ? `${x.r.fmt(a)} ${x.d<0?"mehr":"weniger"} offen als in Zip’s` : `${x.d>0?"+":"−"}${x.r.fmt(a)}${x.r.cur?` (≈ ${money(Math.round(a/(x.r.rate||1)))})`:""} ${x.d>0?"mehr als gedacht":cash(x)?"fehlen":"weniger als in Zip’s"}`; });
+    const hasCash = minus.some(cash); if(KS.mode==="1" && !hasCash) KS.mode = "0";
+    $("#lossBox").hidden = !minus.length; $("#lossSeg").classList.toggle("seg3", hasCash);
+    $("#lossSeg").querySelectorAll("[data-loss]").forEach(b => { b.hidden = b.dataset.loss==="1" && !hasCash; b.setAttribute("aria-pressed", String(b.dataset.loss===KS.mode)); });
+    $("#lossHint").textContent = KS.mode==="1" ? "Fehlendes Bargeld zählt als Ausgabe unter Sonstiges, Notiz „Bargeld-Verlust“." : KS.mode==="2" ? "Du weißt ungefähr, wofür es war? Wähl die Kategorie. Zählt als Ausgabe, Notiz „Nachgetragen“." : "Nur richtigstellen. Zählt nicht als Ausgabe.";
+    $("#lossCat").hidden = KS.mode!=="2" || !minus.length;
+    if(KS.mode==="2") $("#lossCat").innerHTML = (onlyBiz?BIZ_OUT:OUT_CATS).filter(c=>!catHidden(c.id)).map(c=>catTile(c, "lcat", KS.lcat)).join("");
+    $("#ksSum").innerHTML = main.length<2 || !done ? "" : !diff.length ? `<b>${done===main.length ? "Alles stimmt." : `${done} von ${main.length} geprüft, alles stimmt.`}</b>` : `${done} von ${main.length} geprüft · ${cntTxt(diff.length, "Unterschied", "Unterschiede")}`;
+    $("#ksDo").textContent = !ds.some(x=>x.set) ? "Alles stimmt" : diff.length ? "Ausgleichen" : "Fertig";
+    $("#ksDo").disabled = ds.some(x=>x.bad) || (KS.mode==="2" && minus.length>0 && !KS.lcat);
   };
   upd();
-  $("#cancel").onclick = closeSheet;
-  $("#sheet").querySelectorAll("[data-ks]").forEach(inp => inp.oninput = () => { const v = String(inp.value).trim(); if(v==="") delete cnt[inp.dataset.ks]; else cnt[inp.dataset.ks] = parseAmount(v)||0; upd(); });
-  $("#sheet").querySelectorAll("[data-ksok]").forEach(b => b.onclick = () => { const a = accById(b.dataset.ksok), inp = $("#sheet").querySelector(`[data-ks="${b.dataset.ksok}"]`); cnt[a.id] = balance(a); inp.value = fmtAmountStr(toInput(balance(a)), centMode()); upd(); });
-  $("#ksExp").onclick = () => { asExp = !asExp; upd(); };
+  const box = $("#sheet");
+  $("#cancel").onclick = () => { KS = null; closeSheet(); };
+  box.querySelectorAll("[data-ks]").forEach(inp => inp.oninput = () => { const r = rows[+inp.dataset.ks], t = String(inp.value).trim(); if(t==="") delete KS.cnt[r.key]; else KS.cnt[r.key] = read(r, t); upd(); });
+  box.querySelectorAll("[data-ksok]").forEach(b => b.onclick = () => { const r = rows[+b.dataset.ksok]; KS.cnt[r.key] = r.app; box.querySelector(`[data-ks="${b.dataset.ksok}"]`).value = fmtAmountStr(show(r, r.app)||"0", centMode()); upd(); });
+  box.querySelectorAll("[data-ksopen]").forEach(b => b.onclick = () => { const [k, id] = b.dataset.ksopen.split(":"), back = () => ksSheet(null, true);
+    if(k==="rec"){ const rr = state.recurring.find(x=>x.id===id); if(rr) payGotSheet(rr, false, back); }
+    if(k==="ru") ruWeekSheet(id, back); });
+  $("#lossSeg").onclick = e => { const b = e.target.closest("[data-loss]"); if(b){ KS.mode = b.dataset.loss; upd(); } };
+  $("#lossCat").onclick = e => { const b = e.target.closest("[data-lcat]"); if(b){ KS.lcat = b.dataset.lcat; upd(); } };
   $("#ksDo").onclick = async () => {
-    if(!list.some(a=>cnt[a.id]!==undefined)) list.forEach(a => cnt[a.id] = balance(a));
-    const ds = diffs().filter(x=>x.set && x.d), ids = [], today = iso(new Date()), now = Date.now();
-    closeSheet();
-    for(const [i, x] of ds.entries()){ const id = newId(); ids.push(id);
-      await save("entries", id, x.d>0 ? {type:"in", cat:"korrektur", account:x.a.id, amount:x.d, date:today, note:"Kassensturz", createdAt:now+i}
-        : asExp ? {type:"out", cat:"sonstiges", account:x.a.id, amount:-x.d, date:today, note:"Kassensturz: nicht eingetragen", createdAt:now+i}
-        : {type:"out", cat:"korrektur", account:x.a.id, amount:-x.d, date:today, note:"Kassensturz", createdAt:now+i}); }
-    if(!only) try { localStorage.setItem("hhb.kassensturz", curPeriod()); } catch(_){}
-    achKs();
+    const all = !Object.keys(KS.cnt).length, ds = res(), {mode, lcat} = KS, today = dayOffset(0), now = Date.now(), ids = [], prevDeps = {}, prevSet = settingsData();
+    if(ds.some(x=>x.bad)) return; KS = null; closeSheet();
+    const fx = ds.filter(x=>!x.r.dep && x.d);
+    for(const [i, x] of fx.entries()){ const r = x.r, a = r.a, amt = Math.abs(x.d), id = newId(), base = {account:a.id, date:today, createdAt:now+i, ...(a.biz?{biz:true}:{})}; ids.push(id);
+      const what = x.d<0 && mode==="2" ? {type:"out", cat: a.biz && !onlyBiz ? "b-sonst" : lcat, note:"Nachgetragen"} : x.d<0 && mode==="1" && cash(x) ? {type:"out", cat:a.biz?"b-sonst":"sonstiges", note:"Bargeld-Verlust"} : {type:x.d>0?"in":"out", cat:"korrektur", note:"Kassensturz"};
+      if(r.cur){ const eur = x.d<0 ? fxCost(a.id, r.cur, amt) : Math.max(1, Math.round(amt/(r.rate||1))); await save("entries", id, {...base, ...what, amount:eur, fx:{cur:r.cur, amt, rate:Math.round(amt/eur*1e6)/1e6}}); }
+      else await save("entries", id, {...base, ...what, amount:amt}); }
+    for(const x of ds.filter(x=>x.r.dep && x.set && !(Math.abs(x.d)<1 && depLast(x.r.a)))){ const {id, ...rest} = accById(x.r.a.id); prevDeps[id] = rest.vals;
+      await save("accounts", id, {...rest, vals: depVals(rest).filter(v=>v.d!==today).concat([{d:today, v:x.r.app+x.d}]).sort((p,q)=>p.d<q.d?-1:1).slice(-400)}); }
+    // Ein Konto gilt als geprüft, wenn jede seiner Zeilen (z. B. Euro und Landeswährung) eingetragen ist
+    const ok = accs.filter(a => all || ds.filter(x=>x.r.a.id===a.id && !x.r.dep).every(x=>x.set)), left = accs.length - ok.length, A = prevSet.ach||{};
+    await save("settings", "main", {...prevSet, inv: invStamp(ok, full ? accs : []), ...(full && ok.length ? {ach:{...A, ks:(A.ks||0)+1}} : {})});
+    if(full && ok.length) try { localStorage.setItem("hhb.lastCheck", curMonth()); localStorage.setItem("hhb.kassensturz", curPeriod());
+      if(left) localStorage.setItem("hhb.ksSnooze", String(Date.now()+3*DAY)); else localStorage.removeItem("hhb.ksSnooze"); } catch(_){}
     render();
-    toast(ds.length ? `Ausgeglichen: ${ds.map(x=>x.a.name).join(", ")}` : "Kassensturz erledigt, alles stimmt", ds.length ? async () => { for(const id of ids) await store.del("entries", id); } : null);
+    toast((fx.length ? `${cntTxt(fx.length, "Unterschied", "Unterschiede")} ausgeglichen` : Object.keys(prevDeps).length && !ok.length ? "Depotwert gespeichert" : "Super, alles stimmt") + (full && left && ok.length ? `, ${left} noch offen` : ""), ids.length || Object.keys(prevDeps).length ? async () => {
+      for(const id of ids) await store.del("entries", id);
+      for(const [aid, vals] of Object.entries(prevDeps)){ const a = accById(aid); if(a){ const {id, ...rest} = a; await save("accounts", aid, {...rest, vals: vals||[]}); } }
+      await save("settings", "main", {...settingsData(), inv: prevSet.inv||{}, ach: prevSet.ach||{}}); render(); } : null);
   };
 }
 
@@ -8152,7 +8143,8 @@ const msRead = (a, t) => a.kind==="depot" ? parseAmount(t) : a.cc ? -parseAmount
 // Unterschied je Konto: gezählt minus App (Depot: kein Unterschied, nur neuer Wert)
 const msDiff = a => MS.cnt[a.id]===undefined ? null : MS.cnt[a.id] - (a.kind==="depot" ? depNow(a) : balance(a));
 function msSheet(m, step){
-  if(!MS || MS.m!==m) MS = {m, step:0, cnt:{}, asExp:false};
+  if(!MS || MS.m!==m){ MS = {m, step:0, cnt:{}, asExp:false}; const inv = invMap(), t = dayOffset(0);
+    [...msKonten(), ...ksAccs()].forEach(a => { if(inv[a.id]===t) MS.cnt[a.id] = balance(a); }); }
   if(step!==undefined) MS.step = step;
   const steps = msSteps(); MS.step = Math.max(0, Math.min(MS.step, steps.length-1));
   const s = steps[MS.step], name = monthName(m), r = periodRange(m), c = msClosed(m);
@@ -8217,8 +8209,9 @@ async function msFinish(m){
   const upto = today <= r.to ? today : r.to, bal = {}; msSnapAccs().forEach(a => { bal[a.id] = balAt(a, upto); });
   const closed = {...(prevSet.closed||{}), [m]: {at: Date.now(), d: today, upto, bal, fix: fx.length, fixSum: fx.reduce((s,x)=>s+x.d,0), chk: chk.length, tot: rows.length}};
   Object.keys(closed).sort().slice(0, -36).forEach(k => delete closed[k]);
-  await save("settings", "main", {...prevSet, closed});
+  await save("settings", "main", {...prevSet, closed, ...(chk.length ? {inv: invStamp(chk, invAccs())} : {})});
   if(ksAccs().some(a=>MS.cnt[a.id]!==undefined)) try { localStorage.setItem("hhb.kassensturz", curPeriod()); } catch(_){}
+  if(chk.length < rows.length) try { localStorage.setItem("hhb.ksSnooze", String(Date.now()+3*DAY)); } catch(_){}
   try { localStorage.removeItem("hhb.msSnooze"); } catch(_){}
   MS = null; render();
   const story = state.entries.some(e=>inPer(e.date,m) && e.type==="out");
@@ -8383,10 +8376,8 @@ document.addEventListener("click", async e => {
   if(e.target.closest("#undoResetNo")){ try { localStorage.removeItem("hhb.resetUndo"); } catch(_){} render(); if(lsGet("hhb.needSetup")) openOnboarding(true); return; }
   const kr = e.target.closest("[data-korr]");
   if(kr){ const x = state.entries.find(y=>y.id===kr.dataset.korr); if(x) korrSheet(x); return; }
-  if(e.target.closest("#checkNow") || e.target.closest("#checkAcc")){ checkSheet(); return; }
   if(e.target.closest("#ruLater")){ laterSheet("Round-up noch nicht ausgeführt", "Bei Trade Republic steht der Termin unter Round up beim Eintrag „Ausstehend“.", d => { try { localStorage.setItem("hhb.ruSnooze", d); } catch(_){} }); return; }
   if(e.target.closest("#ruDone")){ ruSheet(); return; }
-  if(e.target.closest("#checkLater")){ try { localStorage.setItem("hhb.checkSnooze", String(Date.now()+DAY)); } catch(_){} render(); return; }
   if(e.target.closest("#dcClose")){ dcSelect(null); return; }
   const ed = e.target.closest("[data-edit]");
   if(ed){ const x = state.entries.find(y=>y.id===ed.dataset.edit); if(x) entrySheet(x); return; }
@@ -8423,7 +8414,7 @@ document.addEventListener("click", async e => {
   if(e.target.closest("#aboOpen")){ aboSheet(); return; }
   const txo = e.target.closest("#taxOpen"); if(txo){ taxCollect(+txo.dataset.y); return; }
   if(e.target.closest("#fixFills")){ fixFillsSheet(); return; }
-  if(e.target.closest("#ksGo") || e.target.closest("#ksOpen")){ ksSheet(); return; }
+  if(e.target.closest("#ksGo") || e.target.closest("#ksOpen") || e.target.closest("#checkAcc")){ ksSheet(); return; }
   if(e.target.closest("#ksLater")){ try { localStorage.setItem("hhb.ksSnooze", String(Date.now()+3*DAY)); } catch(_){} render(); return; }
   if(e.target.closest("#emptyAdd")){ const k = e.target.closest("#emptyAdd").dataset.k; k==="in" ? entrySheet(null,{type:"in"}) : k==="out" ? entrySheet(null,{type:"out"}) : paySheet(); return; }
   if(e.target.closest("#fillAll")){ fillAllSheet(); return; }
@@ -8654,7 +8645,7 @@ function achList(){
     {id:"beleg", g:"Gewohnheit", ic:"receipt", t:"Belegsammler", d:"Belege fotografiert", tiers:[1,10,50]},
     {id:"start", g:"Überblick", ic:"spark", t:"Erster Schritt", d:"Den ersten Eintrag gemacht"},
     {id:"abschl", g:"Überblick", ic:"book", t:"Abgeschlossen", d:"Monate abgeschlossen", tiers:[1,3,12]},
-    {id:"ks", g:"Überblick", ic:"coins", t:"Kassensturz", d:"Bargeld nachgezählt", tiers:[1,5,12]},
+    {id:"ks", g:"Überblick", ic:"coins", t:"Kassensturz", d:"Konten und Bargeld nachgezählt", tiers:[1,5,12]},
     {id:"sich", g:"Überblick", ic:"cloud", t:"Gut gesichert", d:"Die Daten zum ersten Mal gesichert"},
     {id:"sperre", g:"Überblick", ic:"lock", t:"Hinter Schloss", d:"Die App-Sperre eingerichtet"},
     {id:"plus", g:"Sparen", ic:"piggy", t:"Im Plus", d:"Monate mit mehr rein als raus", tiers:[1,3,6]},
@@ -8708,7 +8699,6 @@ async function achLogDay(){
   try { await save("settings","main",{...settingsData(), ach:{...A, days: days.concat(today).slice(-800)}}); } catch(_){}
   achSaving = false;
 }
-async function achKs(){ const A = (state.settings||{}).ach||{}; try { await save("settings","main",{...settingsData(), ach:{...A, ks:(A.ks||0)+1}}); } catch(_){} }
 let achT = null;
 function achSoon(){ clearTimeout(achT); achT = setTimeout(achCheck, 700); }
 function achCheck(){
