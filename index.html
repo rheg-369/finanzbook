@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-QOk8m7yn2foT9vITKfrALtFP3o4Sn9TFK1MJl7JY0Vo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-1zJBSh4WeyfkwiBddeZTFyDyg0ROdeW8HWqVdos5lGU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Zip’s – Ausgaben im Überblick</title>
@@ -2374,7 +2374,7 @@ const IN_CATS = [
 ];
 // Vordefinierte Orte, gruppiert nach der Kategorie, die beim Auswählen vorgeschlagen wird
 const PLACES = {
-  lebensmittel: ["REWE","EDEKA","Lidl","Aldi Süd","Penny","Bäckerei","Metzgerei","Wochenmarkt","Kaufland","Netto","Norma","tegut","V-Markt","Alnatura","Denns Biomarkt","Getränkemarkt","Flink"],
+  lebensmittel: ["REWE","EDEKA","Lidl","Aldi Süd","Penny","Bäckerei","Metzgerei","Bauernhof","Wochenmarkt","Kaufland","Netto","Norma","tegut","V-Markt","Alnatura","Denns Biomarkt","Getränkemarkt","Flink"],
   restaurant: ["Restaurant","Café","Imbiss","Lieferando","McDonald's","Burger King","Starbucks","Bar","KFC","Subway","L'Osteria","dean&david","Uber Eats","Wolt","Eisdiele","Biergarten"],
   mobilitaet: ["Deutsche Bahn","ÖPNV-Ticket","Parken","Taxi / Uber","Werkstatt","MVG","FlixBus","Lufthansa","Sixt","Miles"],
   tanken: ["Aral","Shell","Esso","Jet","TotalEnergies","Avia","OMV","ENI / Agip","bft","Tankstelle"],
@@ -3045,7 +3045,11 @@ function boot(){
   // v3.47.5: neue Versicherungsarten auch in eine schon angepasste Liste
   try { if(!localStorage.getItem("hhb.mig.vers3475")){ const st = local.read("settings"), m = st.main, L = m && m.subsList && m.subsList.versicherung; if(L){ const k = x => String(x).toLowerCase().replace(/s?versicherung$/,"").trim(), have = new Set(L.map(k)); SUBS.versicherung.slice(9).forEach(n => { if(!have.has(k(n))) L.push(n); }); local.write("settings", st); } localStorage.setItem("hhb.mig.vers3475","1"); } } catch(e){}
   // v3.47.6: neue Arten auch in schon angepasste Listen
-  try { if(!localStorage.getItem("hhb.mig.subs3476")){ const st = local.read("settings"), m = st.main, SL = m && m.subsList; if(SL){ const k = x => String(x).toLowerCase().trim(); let ch = false; for(const [c, n] of Object.entries({wohnen:7,mobilitaet:6,abos:7,lebensmittel:4,restaurant:4,freizeit:5,gesundheit:5,shopping:4,geschenke:4,sonstiges:3})){ const L = SL[c]; if(!L || !L.length) continue; const have = new Set(L.map(k)); SUBS[c].slice(n).forEach(x => { if(!have.has(k(x))){ L.push(x); ch = true; } }); } if(ch) local.write("settings", st); } localStorage.setItem("hhb.mig.subs3476","1"); } } catch(e){}
+  try { if(!localStorage.getItem("hhb.mig.subs3476")){ const st = local.read("settings"), m = st.main, SL = m && m.subsList; if(SL){ const k = x => String(x).toLowerCase().trim(); let ch = false; for(const [c, n] of Object.entries({wohnen:7,mobilitaet:6,abos:7,lebensmittel:6,restaurant:4,freizeit:5,gesundheit:5,shopping:4,geschenke:4,sonstiges:3})){ const L = SL[c]; if(!L || !L.length) continue; const have = new Set(L.map(k)); SUBS[c].slice(n).forEach(x => { if(!have.has(k(x))){ L.push(x); ch = true; } }); } if(ch) local.write("settings", st); } localStorage.setItem("hhb.mig.subs3476","1"); } } catch(e){}
+  // v3.63: Metzger und Bauernhof auch in eine schon angepasste Lebensmittel-Liste, weit vorne (nach „Bäcker“)
+  try { if(!localStorage.getItem("hhb.mig.hof363")){ const st = local.read("settings"), m = st.main, L = m && m.subsList && m.subsList.lebensmittel; if(L){ const at = n => L.findIndex(x => String(x).toLowerCase().trim()===n.toLowerCase()); let prev = at("Bäcker"); if(prev<0) prev = Math.min(L.length, 1)-1;
+    for(const n of ["Metzger","Bauernhof"]){ const i = at(n); if(i>=0 && i<9){ prev = Math.max(prev, i); continue; } const name = i<0 ? n : L.splice(i, 1)[0]; prev = Math.min(prev+1, 8); L.splice(prev, 0, name); }
+    local.write("settings", st); } localStorage.setItem("hhb.mig.hof363","1"); } } catch(e){}
   try { if(!localStorage.getItem("hhb.mig.kf276")){ const st = local.read("settings"), m = st.main; if(m && m.subsList && m.subsList.abos && !m.subsList.abos.includes("Kontoführung")){ m.subsList.abos.splice(2, 0, "Kontoführung"); local.write("settings", st); } localStorage.setItem("hhb.mig.kf276","1"); } } catch(e){}
   try { if(!localStorage.getItem("hhb.mig.ask276")){ const recs = local.read("recurring"); let ch = false;
     for(const r of Object.values(recs)) if(r.type==="out" && !r.confirm){ r.confirm = true; ch = true; }
@@ -3301,7 +3305,7 @@ const SUBS = {
   wohnen:["Miete","Strom","Gas / Heizung","Wasser","Internet","Rundfunk","Möbel","Nebenkosten","Hausgeld","Baukredit","Kaution","Stellplatz / Garage","Müll","Grundsteuer","Schornsteinfeger","Haushaltsgeräte","Deko","Garten & Balkon","Handwerker","Renovierung","Umzug","Putzhilfe"],
   mobilitaet:["Tanken","ÖPNV","Bahn","Werkstatt","Parken","KFZ-Steuer","Strom laden","Reifen","TÜV","Autowäsche","Leasing / Autokredit","Maut","Bußgeld","Deutschlandticket","Fernbus","Fahrrad","E-Scooter","Carsharing","Taxi","Flug","Mietwagen","Fähre"],
   abos:["Handy","Streaming","Kontoführung","Musik","Fitnessstudio","Software","Zeitung","Hörbücher","Gaming","Cloud-Speicher","KI-Dienste","VPN","Verein","Mitgliedschaft","Kreditkarte","Lotterie"],
-  lebensmittel:["Supermarkt","Bäcker","Markt","Getränke","Discounter","Biomarkt","Lieferservice","Metzger","Obst & Gemüse","Fisch","Kaffee & Tee","Wein & Spirituosen","Süßes & Snacks","Feinkost","Babynahrung","Tierfutter"],
+  lebensmittel:["Supermarkt","Bäcker","Metzger","Bauernhof","Markt","Getränke","Discounter","Biomarkt","Lieferservice","Obst & Gemüse","Fisch","Kaffee & Tee","Wein & Spirituosen","Süßes & Snacks","Feinkost","Babynahrung","Tierfutter"],
   restaurant:["Restaurant","Café","Lieferdienst","Imbiss","Fast Food","Brunch","Biergarten","Coffee to go","Eisdiele","Abholen","Kantine","Mittagspause","Bar","Club"],
   freizeit:["Kino","Konzert","Sport","Urlaub","Hobby","Festival","Theater","Museum","Party","Schwimmbad","Skifahren","Stadion","Hotel","Ausflug","Souvenirs","Bücher","Spiele","Basteln","Fotografie"],
   gesundheit:["Apotheke","Arzt","Zähne bleachen","Drogerie","Friseur","Zahnarzt","Physiotherapie","Psychotherapie","Krankenhaus","Vitamine","Optiker","Kontaktlinsen","Hörgerät","Kosmetik","Nägel","Massage","Parfüm"],
@@ -3314,7 +3318,7 @@ const SUB_GROUPS = {
   wohnen:[["Miete & Eigentum",["Miete","Nebenkosten","Hausgeld","Baukredit","Kaution","Stellplatz / Garage"]],["Energie & Wasser",["Strom","Gas / Heizung","Wasser"]],["Internet & Gebühren",["Internet","Rundfunk","Müll","Grundsteuer","Schornsteinfeger"]],["Einrichten",["Möbel","Haushaltsgeräte","Deko","Garten & Balkon"]],["Reparatur & Hilfe",["Handwerker","Renovierung","Umzug","Putzhilfe"]]],
   mobilitaet:[["Auto",["Tanken","Strom laden","Parken","Werkstatt","Reifen","TÜV","Autowäsche","KFZ-Steuer","Leasing / Autokredit","Maut","Bußgeld"]],["Bus & Bahn",["ÖPNV","Bahn","Deutschlandticket","Fernbus"]],["Leihen & Fahrrad",["Fahrrad","E-Scooter","Carsharing","Taxi"]],["Auf Reisen",["Flug","Mietwagen","Fähre"]]],
   abos:[["Schauen & Hören",["Streaming","Musik","Hörbücher","Zeitung","Gaming"]],["Handy & Digital",["Handy","Software","Cloud-Speicher","KI-Dienste","VPN"]],["Sport & Vereine",["Fitnessstudio","Verein","Mitgliedschaft"]],["Geld",["Kontoführung","Kreditkarte","Lotterie"]]],
-  lebensmittel:[["Einkaufen",["Supermarkt","Discounter","Biomarkt","Markt","Lieferservice"]],["Frisch",["Bäcker","Metzger","Obst & Gemüse","Fisch"]],["Trinken",["Getränke","Kaffee & Tee","Wein & Spirituosen"]],["Extras",["Süßes & Snacks","Feinkost","Babynahrung","Tierfutter"]]],
+  lebensmittel:[["Einkaufen",["Supermarkt","Discounter","Biomarkt","Markt","Lieferservice"]],["Frisch",["Bäcker","Metzger","Bauernhof","Obst & Gemüse","Fisch"]],["Trinken",["Getränke","Kaffee & Tee","Wein & Spirituosen"]],["Extras",["Süßes & Snacks","Feinkost","Babynahrung","Tierfutter"]]],
   restaurant:[["Essen gehen",["Restaurant","Imbiss","Fast Food","Brunch","Biergarten"]],["Café & Süßes",["Café","Coffee to go","Eisdiele"]],["Nach Hause",["Lieferdienst","Abholen"]],["Arbeit",["Kantine","Mittagspause"]],["Abends",["Bar","Club"]]],
   freizeit:[["Ausgehen",["Kino","Konzert","Festival","Theater","Museum","Party"]],["Sport",["Sport","Schwimmbad","Skifahren","Stadion"]],["Urlaub",["Urlaub","Hotel","Ausflug","Souvenirs"]],["Hobby & Zuhause",["Hobby","Bücher","Spiele","Basteln","Fotografie"]]],
   gesundheit:[["Arzt & Therapie",["Arzt","Zahnarzt","Physiotherapie","Psychotherapie","Krankenhaus"]],["Apotheke",["Apotheke","Vitamine"]],["Augen & Ohren",["Optiker","Kontaktlinsen","Hörgerät"]],["Pflege & Schönheit",["Friseur","Drogerie","Zähne bleachen","Kosmetik","Nägel","Massage","Parfüm"]]],
@@ -6703,7 +6707,7 @@ function setHelp(){
 
 // ---- backup reminder (every 14 days) ----
 const APP_NAME = "Zip’s";
-const APP_VERSION = "3.61 (28.12.2026)";
+const APP_VERSION = "3.63 (28.12.2026)";
 const REMIND_DAYS = 14, DAY = 864e5;
 function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
 function lockHintHtml(){
