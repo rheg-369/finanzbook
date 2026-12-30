@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-yUwX+pwxg9J3be3bz/eUg2bQqzu2NMVSP8/w61Tr+Wc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-f0Tr9qGAYhYdsCMIO7hUxKiCA94MwYiCBskchnR6Jzw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Zip’s – Ausgaben im Überblick</title>
@@ -4360,13 +4360,18 @@ function entrySheet(entry, preset){
     box.hidden = !opts.length; if(!opts.length) return;
     $("#fZip").innerHTML = `<button class="chip" data-zipsel="" aria-pressed="${!d.zip}">Nein</button>` + opts.map(x=>`<button class="chip" data-zipsel="${esc(x.z.id)}" aria-pressed="${x.z.id===d.zip}"><i class="zi">${zipSvg(x.z)}</i>${esc(x.z.name)} <small class="num" style="opacity:.7">${money(x.v)}</small></button>`).join(""); }
   // v2.89: Zip-Bargeld reicht nicht, Rest liegt auf Tagesgeld → fehlender Teil kommt vom Tagesgeld-Anteil (Bar im Zip bleibt nicht im Minus)
-  const tgPull = () => { if(entry || d.type!=="out" || d.owk==="owe" || !zipTgOn()) return null; const z = accById(effAcc()); if(!z || z.kind!=="umschlag") return null;
+  // v3.65: Dasselbe beim Umbuchen Zip → Konto. Mehr als bar drin ist, kann nur vom Tagesgeld kommen, dann gleich der ganze Betrag (Bar im Zip bleibt, wie es ist).
+  const tgPull = () => { if(!entry && d.type==="transfer" && zipTgOn()){ const z = accById(d.from), to = accById(d.to), amt = parseAmount($("#fAmount").value)||0; if(!z || z.kind!=="umschlag" || !to || to.kind!=="konto" || to.tg || amt<=Math.max(0, balance(z))) return null;
+      const t = tgAccs().map(x=>({a:x, v:tgShare(z.id, x.id)})).filter(x=>x.v>0).sort((x,y)=>y.v-x.v)[0]; return t ? {z, t:t.a, v:Math.min(amt, t.v), tr:to} : null; }
+    if(entry || d.type!=="out" || d.owk==="owe" || !zipTgOn()) return null; const z = accById(effAcc()); if(!z || z.kind!=="umschlag") return null;
     const amt = toEur(parseAmount($("#fAmount").value)) || 0, short = Math.min(amt - Math.max(0, balance(z)), tgShare(z.id)); if(!(short>0)) return null;
     const t = tgAccs().map(x=>({a:x, v:tgShare(z.id, x.id)})).filter(x=>x.v>0).sort((x,y)=>y.v-x.v)[0]; if(!t) return null;
     return {z, t:t.a, v:Math.min(short, t.v)}; };
   function drawTgPull(){ const box = $("#tgPullBox"); if(!box) return; const p = tgPull(); box.hidden = !p; if(!p) return;
     const on = d.tgPull!==false; $("#fTgPull").setAttribute("aria-checked", String(on));
     $("#tgPullT").textContent = `${money(p.v)} vom Tagesgeld nehmen`;
+    if(p.tr){ const left = balance(p.z) + p.v - (parseAmount($("#fAmount").value)||0);
+      $("#tgPullH").textContent = on ? `Bar im Zip sind nur ${money(Math.max(0, balance(p.z)))}, der Rest liegt auf ${p.t.name}. Danach sind bar noch ${money(left)} im Zip. Überweis es in deiner Bank-App genauso.` : `Dann geht Bar im Zip ins Minus.`; return; }
     $("#tgPullH").textContent = on ? `Bar im Zip sind nur ${money(Math.max(0, balance(p.z)))}. Der Rest kommt von ${p.z.name} auf ${p.t.name}. Hol ihn in deiner Bank-App vom Tagesgeld auf das Konto, mit dem du bezahlt hast.` : `Dann geht Bar im Zip ins Minus.`; }
   // Umbuchung Zip ↔ Konto: gehört das Geld weiter zum Zip?
   const parkPair = () => { if(d.type!=="transfer") return null; const f = accById(d.from), t = accById(d.to); if(!f || !t) return null;
@@ -4848,7 +4853,7 @@ function entrySheet(entry, preset){
     try { await save("entries", id, data); await syncRoundup(id, data);
       if(entry && entry.type==="transfer" && data.type==="transfer" && !entry.split) for(const {id:kid, ...k} of state.entries.filter(x=>x.relTo===id && x.parkRel && x.amount===entry.amount)) if(k.amount!==data.amount || k.date!==data.date) await save("entries", kid, {...k, amount:data.amount, date:data.date});
       if(entry && entry.rec && (data.tax||null)!==(entry.tax||null)){ const rr = state.recurring.find(x=>x.id===entry.rec); if(rr){ const {id:rid, tax, ...rd} = rr; await store.set("recurring", rid, data.tax ? {...rd, tax:data.tax} : rd); } }
-      if(tp && data.account===tp.z.id) await save("entries", newId(), {type:"transfer", noRu:true, relTo:id, from:tp.t.id, to:tp.z.id, amount:tp.v, date:data.date, note:"Vom Tagesgeld für "+(data.place||data.note||catById(data.cat).name), createdAt:Date.now()});
+      if(tp && (tp.tr ? data.from : data.account)===tp.z.id) await save("entries", newId(), {type:"transfer", noRu:true, relTo:id, from:tp.t.id, to:tp.z.id, amount:tp.v, date:data.date, note:tp.tr ? "Vom Tagesgeld für "+tp.tr.name : "Vom Tagesgeld für "+(data.place||data.note||catById(data.cat).name), createdAt:Date.now()});
       if(repR) await store.set("recurring", repR.id, {type:"in", amount, name:data.note, interval:d.rep, start:d.date, next:repR.next, cat:data.cat, account:data.account, ...(data.biz?{biz:true}:{}), ...(d.repAsk!==false?{confirm:true}:{})});
       for(const k of splitKids) await store.del("entries", k.id);
       for(const x of sp){ const sid = newId();
@@ -5491,14 +5496,18 @@ function zipSheet(a){
   const pks = parkAccs(a.id), pkTo = konten().filter(a=>isParkAcc(a.id)).sort((x,y)=>(!!y.roundup - !!x.roundup))[0];
   const tgKto = tgToAccs(a)[0];
   const fxV = fxCurs(a.id).length ? fxValue(a.id) : 0, fixAmt = cash<0 ? (fxV - cash) : 0;
-  const pkFix = cash<0 && !fxCurs(a.id).length ? parkAccs(a.id).filter(x=>x.v>0).sort((x,y)=>y.v-x.v)[0] : null, pkFixV = pkFix ? Math.min(-cash, pkFix.v) : 0;
-  const tgFix = cash<0 && !fxCurs(a.id).length && !pkFix ? tgs.map(t=>({a:t, v:tgShare(a.id, t.id)})).filter(x=>x.v>0).sort((x,y)=>y.v-x.v)[0] : null, tgFixV = tgFix ? Math.min(-cash, tgFix.v) : 0;
+  // v3.65: Ist das Geld gerade erst aufs Konto gelegt worden und war so viel gar nicht bar da, fehlt die Abbuchung vom Tagesgeld
+  const lastOut = cash<0 && !fxCurs(a.id).length && zipTgOn() ? state.entries.filter(e=>!e.parkRel && ((e.type==="transfer" && e.from===a.id) || (e.type==="out" && accOf(e)===a.id))).sort((x,y)=>(y.createdAt||0)-(x.createdAt||0))[0] : null;
+  const mvFix = lastOut && lastOut.type==="transfer" && lastOut.park && isParkAcc(lastOut.to) ? tgs.map(t=>({a:t, v:Math.min(lastOut.amount, tgShare(a.id, t.id))})).filter(x=>x.v>=-cash).sort((x,y)=>y.v-x.v)[0] : null;
+  const pkFix = !mvFix && cash<0 && !fxCurs(a.id).length ? parkAccs(a.id).filter(x=>x.v>0).sort((x,y)=>y.v-x.v)[0] : null, pkFixV = pkFix ? Math.min(-cash, pkFix.v) : 0;
+  const tgFix = mvFix || (cash<0 && !fxCurs(a.id).length && !pkFix ? tgs.map(t=>({a:t, v:tgShare(a.id, t.id)})).filter(x=>x.v>0).sort((x,y)=>y.v-x.v)[0] : null), tgFixV = mvFix ? mvFix.v : tgFix ? Math.min(-cash, tgFix.v) : 0;
   openSheet(`
     <div class="sheet-head"><button class="xbtn" id="zEdit" aria-label="Zip bearbeiten">${svgI("edit")}</button><h3 id="sheetTitle">${esc(a.name)}</h3><button class="xbtn" id="cancel" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     ${(()=>{ const [w,c] = money(Math.abs(b)).replace(/\s?€/,"").split(","); return `<div class="ahero zhero" style="--zc:var(${zipColor(a)})"><span class="zdot" aria-hidden="true">${zipSvg(a)}</span>${a.desc?`<div class="zdesc">${esc(a.desc)}</div>`:""}<div class="big num ${b<0?"neg":""}">${b<0?"−":""}${esc(w)}<span class="cents">,${esc(c)} €</span></div></div>`; })()}
     ${a.closed ? `<div class="zclosed"><p class="hint" style="margin:0">Dieser Zip ist geschlossen. Die Ausgaben bleiben in deiner Übersicht.</p><button class="linkbtn" id="zReopen">Wieder öffnen</button></div>` : ""}
     ${fxLineHtml(a.id)}${(()=>{ if(fixAmt<=0) return ""; const cs = fxCurs(a.id), since = cs.length ? state.entries.filter(e=>e.fx && e.type==="transfer" && e.to===a.id).map(e=>e.date).sort()[0] : "";
       const eu = cs.length ? state.entries.filter(e=>e.type==="out" && accOf(e)===a.id && !e.fx && !isKorr(e) && (e.date||"")>=since) : [];
+      if(mvFix) return `<div class="fxfix"><div><b>Bar im Zip <span class="neg num">${money(cash)}</span></b><p class="hint">Du hast ${money(lastOut.amount)} auf ${esc(accName(lastOut.to))} gelegt, so viel war nicht bar im Zip. Das Geld kam vom Tagesgeld, dort ist es aber noch nicht abgebucht. Danach sind bar ${money(cash+tgFixV)} im Zip.</p></div><button class="primary" id="zFixTg">${money(tgFixV)} vom Tagesgeld abbuchen</button><button class="linkbtn" id="zFix" style="justify-self:center">Lieber als Korrektur ausgleichen</button></div>`;
       if(tgFix) return `<div class="fxfix"><div><b>Bar im Zip <span class="neg num">${money(cash)}</span></b><p class="hint">Es wurde mehr bar aus dem Zip bezahlt, als bar drin war. Das Geld dafür liegt aber auf ${esc(tgFix.a.name)}. Ausgleichen nimmt ${money(tgFixV)} vom Tagesgeld-Anteil, der Zip-Betrag bleibt gleich. Hol das Geld in deiner Bank-App vom Tagesgeld auf das Konto, mit dem du bezahlt hast.</p></div><button class="primary" id="zFixTg">Mit ${esc(tgFix.a.name)} ausgleichen (${money(tgFixV)})</button><button class="linkbtn" id="zFix" style="justify-self:center">Lieber als Korrektur ausgleichen</button></div>`;
       if(pkFix) return `<div class="fxfix"><div><b>Bar im Zip <span class="neg num">${money(cash)}</span></b><p class="hint">Bar ist mehr rausgegangen, als drin war. Auf ${esc(pkFix.a.name)} liegen aber noch ${money(pkFix.v)} von diesem Zip. Damit gleichst du das aus, ohne dass sich der Zip-Betrag ändert.</p></div><button class="primary" id="zFixPk">Mit ${esc(pkFix.a.name)} ausgleichen (${money(pkFixV)})</button><button class="linkbtn" id="zFix" style="justify-self:center">Lieber als Korrektur ausgleichen</button></div>`;
       return `<div class="fxfix"><div><b>Bar im Zip <span class="neg num">${money(cash)}</span></b><p class="hint">${eu.length ? `Kommt von ${eu.length===1?"einer Barausgabe":eu.length+" Barausgaben"} in Euro (${eu.slice(0,3).map(e=>esc(e.place||e.note||catById(e.cat).name)+" "+money(e.amount)).join(", ")}). ` : ""}Ausgleichen bringt den Zip auf ${cs.length ? `den Wert deiner ${esc(fxHeld(a.id).map(x=>fxFmt(x.have, x.cur)).join(" + ")||cs[0])} (${money(fxV)})` : money(0)}. Die Ausgaben zählen weiter.</p></div><button class="primary" id="zFix">Ausgleichen</button></div>`; })()}
@@ -6743,7 +6752,7 @@ function setHelp(){
 
 // ---- backup reminder (every 14 days) ----
 const APP_NAME = "Zip’s";
-const APP_VERSION = "3.64 (30.12.2026)";
+const APP_VERSION = "3.65 (30.12.2026)";
 const REMIND_DAYS = 14, DAY = 864e5;
 function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
 function lockHintHtml(){
